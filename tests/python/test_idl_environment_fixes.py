@@ -157,6 +157,7 @@ def test_bootstrap_reads_genuine_encoding_constant_but_does_not_specialize_other
     assert condition_symbol_table(_database()).get("INSTR_ENC_SIZE") is None
 
 
+@pytest.mark.slow
 def test_real_bootstrap_has_genuine_encoding_size_and_resource_safe_symbolic_arrays(monkeypatch):
     root = Path(__file__).resolve().parents[2]
     database = Database.from_path(
@@ -526,6 +527,7 @@ def _csr_semantics(environment):
     return result
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", ["_", "rv32", "rv64", "qc_iu"])
 def test_real_csr_structural_regressions(name):
     env = idl_environment(_real_architecture(name))

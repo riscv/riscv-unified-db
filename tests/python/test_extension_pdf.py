@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,25 +12,6 @@ import pytest
 
 from udb.extension_docs.pdf import PdfOptions, PdfRenderError, copy_resources, render_extension_pdf
 from udb.extension_docs.render_assets import highlight_idl, prepare_render_source, register_svg
-
-
-def official_renderer_command():
-    prefix = (
-        "flock",
-        os.environ["UDB_RUBY_LOCK"],
-        "mise",
-        "exec",
-        "--no-deps",
-        "--env",
-        "UV_NO_SYNC=1",
-        "--",
-    )
-    suffix = (
-        ("asciidoctor-pdf",)
-        if os.environ.get("UDB_PDF_RENDER_DIRECT") == "1"
-        else ("bundle", "exec", "asciidoctor-pdf")
-    )
-    return (*prefix, *suffix)
 
 
 def test_register_diagram_preserves_all_bits_and_labels():
@@ -211,10 +191,8 @@ def test_resource_manifest_has_no_checkout_links_or_unmapped_fonts(tmp_path):
     assert not (tmp_path / "riscv-unified-db").exists()
 
 
-@pytest.mark.skipif(
-    os.environ.get("UDB_RUN_PDF_ACCEPTANCE") != "1",
-    reason="explicit external Ruby renderer boundary: run separately from the heavy Python lock",
-)
+@pytest.mark.slow
+@pytest.mark.needs_tool("asciidoctor-pdf")
 def test_actual_official_pdf_text_metadata_and_rendered_page(tmp_path):
     import pypdf
     import pypdfium2
@@ -233,7 +211,7 @@ def test_actual_official_pdf_text_metadata_and_rendered_page(tmp_path):
     result = render_extension_pdf(
         source,
         tmp_path / "acceptance.pdf",
-        options=PdfOptions(command=official_renderer_command()),
+        options=PdfOptions(command=("asciidoctor-pdf",)),
     )
     document = pypdf.PdfReader(result)
     text = "\n".join(page.extract_text() for page in document.pages)
@@ -263,10 +241,8 @@ def test_actual_official_pdf_text_metadata_and_rendered_page(tmp_path):
     (tmp_path / "acceptance.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
 
 
-@pytest.mark.skipif(
-    os.environ.get("UDB_RUN_PDF_ACCEPTANCE") != "1",
-    reason="external renderer boundary is separately serialized",
-)
+@pytest.mark.slow
+@pytest.mark.needs_tool("asciidoctor-pdf")
 def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
     import hashlib
     import re
@@ -292,7 +268,7 @@ def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
         tmp_path,
         options=DocumentOptions(revision=manifest["head"], today=date(2026, 10, 1)),
     )
-    options = PdfOptions(command=official_renderer_command())
+    options = PdfOptions(command=("asciidoctor-pdf",))
     documents = {}
     evidence = {}
     for label, source in (
@@ -361,10 +337,8 @@ def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
     )
 
 
-@pytest.mark.skipif(
-    os.environ.get("UDB_RUN_PDF_ACCEPTANCE") != "1",
-    reason="explicit official renderer: separate from the heavy Python lock",
-)
+@pytest.mark.slow
+@pytest.mark.needs_tool("asciidoctor-pdf")
 def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
     import hashlib
     from datetime import date
@@ -421,7 +395,7 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
         output = render_extension_pdf(
             source,
             tmp_path / f"{label}.pdf",
-            options=PdfOptions(qc_theme=True, command=official_renderer_command()),
+            options=PdfOptions(qc_theme=True, command=("asciidoctor-pdf",)),
         )
         document = pypdf.PdfReader(output)
         pages = [page.extract_text() for page in document.pages]

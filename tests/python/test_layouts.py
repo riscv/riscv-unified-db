@@ -24,6 +24,7 @@ from udb.layouts import (
 REPOSITORY_ROOT = Path(__file__).parents[2]
 
 
+@pytest.mark.slow
 def test_all_layouts_reproduce_every_tracked_output_byte_for_byte() -> None:
     jobs = iter_layout_jobs(REPOSITORY_ROOT)
     plan = layout_plan(REPOSITORY_ROOT)
@@ -188,6 +189,7 @@ def test_layout_plan_rejects_a_partial_repository_source_set(tmp_path: Path) -> 
         layout_plan(tmp_path)
 
 
+@pytest.mark.slow
 def test_cli_check_reports_drift_without_rewriting(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

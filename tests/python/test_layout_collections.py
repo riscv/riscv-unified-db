@@ -103,7 +103,7 @@ def test_custom_source_and_output_roots_are_independent(tmp_path: Path) -> None:
     )
     assert template.read_bytes() == before
     assert not (output_root / "vendor").exists()
-    assert (output_root / plan.owned_paths[0]).stat().st_mode & 0o777 == 0o444
+    assert (output_root / plan.owned_paths[0]).stat().st_mode & 0o777 == 0o644
 
 
 def test_explicit_source_root_never_falls_back_to_resources(tmp_path: Path) -> None:

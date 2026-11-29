@@ -108,6 +108,7 @@ def check_native_case(name: str, inputs: ProseInputs, corpus=CORPUS) -> tuple[in
     return successes, errors
 
 
+@pytest.mark.slow
 def test_exact_source_inventory():
     frozen = CORPUS["templates"]
     paths = {template["source"] for template in frozen}
@@ -138,6 +139,7 @@ def test_exact_source_inventory():
     assert legacy_sources == []
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", CONFIGURATIONS)
 def test_all_native_source_outputs_and_error_outcomes(name):
     expected_successes = 255 if name in ("cache-small", "cache-large", "h64-mixed-sv57") else 251
@@ -147,6 +149,7 @@ def test_all_native_source_outputs_and_error_outcomes(name):
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", CONFIGURATIONS)
 def test_real_structured_exception_name_consumer(name, source_database):
     capture = CORPUS["captures"][name]["inputs"]["structured_exception_records"]
@@ -166,6 +169,7 @@ def test_real_structured_exception_name_consumer(name, source_database):
     )
 
 
+@pytest.mark.slow
 def test_corrections_are_precise_and_independently_reproduced():
     corrected_indices = {
         index
@@ -186,6 +190,7 @@ def test_corrections_are_precise_and_independently_reproduced():
             assert "VScall" not in {code["name"] for code in facts["exception_codes"]["value"]}
 
 
+@pytest.mark.slow
 def test_raw_parity_is_separate_from_substitutions_and_errors():
     counts = Counter()
     for name, case in CORPUS["captures"].items():
@@ -216,6 +221,7 @@ def test_raw_parity_is_separate_from_substitutions_and_errors():
     }
 
 
+@pytest.mark.slow
 def test_original_raw_archive_has_not_been_rewritten():
     raw = {name: case["raw"] for name, case in CORPUS["captures"].items()}
     digest = hashlib.sha256(
@@ -224,6 +230,7 @@ def test_original_raw_archive_has_not_been_rewritten():
     assert digest == "efe15672fa29e89c0f046e5e0511e3c5c5164f5f8a6a311112df061eb7f68ffa"
 
 
+@pytest.mark.slow
 def test_extended_whitespace_archive_has_not_been_rewritten():
     digest = hashlib.sha256(
         json.dumps(WHITESPACE, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
@@ -231,6 +238,7 @@ def test_extended_whitespace_archive_has_not_been_rewritten():
     assert digest == "b3e69e7f734b069e55e5a53491a3c3c501acdb4543a52061d0ad62bf80440c5c"
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", tuple(SUPPLEMENT["captures"]))
 def test_supplemental_input_projection_matches_frozen_capture(name, source_database):
     inputs = ProseInputs.from_database(
@@ -241,6 +249,7 @@ def test_supplemental_input_projection_matches_frozen_capture(name, source_datab
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", tuple(SUPPLEMENT["captures"]))
 def test_supplemental_native_source_outputs(name):
     assert check_native_case(name, captured_inputs(name, SUPPLEMENT), SUPPLEMENT) == (
@@ -248,6 +257,7 @@ def test_supplemental_native_source_outputs(name):
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", tuple(NAMES["captures"]))
 def test_templated_names_are_selected_from_database_not_rendered_captures(name, source_database):
     if name == "qc_iu":
@@ -281,6 +291,7 @@ def test_templated_names_are_selected_from_database_not_rendered_captures(name, 
     assert all("<%" not in row["name"] for row in raw["value"])
 
 
+@pytest.mark.slow
 def test_independent_valid_mc100_witness_separates_defects_from_synthetic_shapes():
     witness = json.loads(
         (ROOT / "tests/python/fixtures/configured_prose_mc100_witness.json").read_text()
@@ -314,6 +325,7 @@ def source_database():
     return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").resolve()
 
 
+@pytest.mark.slow
 def test_from_architecture_is_the_documented_declaration_projection(source_database):
     configuration = Configuration.builtin("rv64")
     architecture = ConfiguredArchitecture(source_database, configuration)
@@ -322,6 +334,7 @@ def test_from_architecture_is_the_documented_declaration_projection(source_datab
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", CONFIGURATIONS)
 def test_real_database_input_projection_matches_frozen_capture(name, source_database):
     declaration = CORPUS["configurations"][name].get("declaration")

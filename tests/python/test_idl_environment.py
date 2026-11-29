@@ -511,6 +511,7 @@ def _build_cfg_arch(name: str):
     return database.resolve(overlays=overlays).configure(cfg)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", ["_", "rv32", "rv64", "qc_iu"])
 def test_idl_environment_builds_for_real_configs(name: str) -> None:
     cfg_arch = _build_cfg_arch(name)
@@ -529,6 +530,7 @@ _RV32_64_BIT_SUPERVISOR_EXTENSIONS = frozenset(
 )
 
 
+@pytest.mark.slow
 def test_rv32_sxlen_invariant_prohibits_64_bit_supervisor_extensions() -> None:
     cfg_arch = _build_cfg_arch("rv32")
     env = idl_environment(cfg_arch)

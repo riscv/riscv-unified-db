@@ -515,9 +515,9 @@ def test_only_fully_configured_architectures_are_supported(configuration):
         generate_config_header(architecture, "c")
 
 
-@pytest.mark.skipif(
-    os.environ.get("UDB_TEST_HEADER_TOOLS") != "1", reason="native source checks are opt-in"
-)
+@pytest.mark.slow
+@pytest.mark.needs_tool("gcc")
+@pytest.mark.needs_tool("verilator")
 def test_generated_sources_compile_and_lint(full_architecture, tmp_path):
     cc = shutil.which("gcc")
     verilator = shutil.which("verilator")

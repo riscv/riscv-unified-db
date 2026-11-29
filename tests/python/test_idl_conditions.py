@@ -169,6 +169,7 @@ def architecture(request, database):
     return database.configure(config)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("case", CORPUS["cases"], ids=lambda case: case["id"])
 def test_live_database_translation_matches_frozen_expectation(case, architecture):
     from udb.idl_environment import symbol_table

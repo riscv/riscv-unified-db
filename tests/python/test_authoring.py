@@ -30,13 +30,13 @@ def test_plan_writes_atomically_and_check_never_writes(tmp_path: Path) -> None:
     assert not target.exists()
     assert plan.apply(tmp_path) == (PurePosixPath("generated/out.yaml"),)
     assert target.read_bytes() == b"generated\n"
-    assert stat.S_IMODE(target.stat().st_mode) == 0o444
-
-    target.chmod(0o644)
-    assert plan.apply(tmp_path, check=True) == ()
     assert stat.S_IMODE(target.stat().st_mode) == 0o644
+
+    target.chmod(0o600)
+    assert plan.apply(tmp_path, check=True) == ()
+    assert stat.S_IMODE(target.stat().st_mode) == 0o600
     assert plan.apply(tmp_path) == ()
-    assert stat.S_IMODE(target.stat().st_mode) == 0o444
+    assert stat.S_IMODE(target.stat().st_mode) == 0o644
 
     target.chmod(0o644)
     target.write_bytes(b"drift\n")

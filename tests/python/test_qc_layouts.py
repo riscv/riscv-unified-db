@@ -54,11 +54,12 @@ def test_frozen_oracle_provenance_and_complete_output_set() -> None:
     assert {path.name for path in plan.owned_paths} == set(ORACLE["outputs"])
     assert len(layout_sources(ROOT, collections=(QC,))) == 5
     for output in plan.outputs:
-        assert output.mode == 0o444
+        assert output.mode == 0o644
         assert output.dependencies[0].as_posix() == output.owner.removeprefix("layout:")
         assert output.dependencies[1:] == QC.dependencies
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("name", sorted(ORACLE["outputs"]))
 def test_every_qc_output_matches_genuine_native_bytes_and_semantics(name: str) -> None:
     expected = ORACLE["outputs"][name]
@@ -113,6 +114,7 @@ def test_every_qc_output_matches_genuine_native_bytes_and_semantics(name: str) -
     assert semantics["fields"] == fields
 
 
+@pytest.mark.slow
 def test_qc_plan_regenerates_only_owned_files_and_check_never_writes(tmp_path: Path) -> None:
     unowned = tmp_path / QC.output_root / "csr/Xqci/qc.unowned.yaml"
     unowned.parent.mkdir(parents=True)
@@ -125,7 +127,7 @@ def test_qc_plan_regenerates_only_owned_files_and_check_never_writes(tmp_path: P
     assert unowned.read_bytes() == b"unowned\n"
     for output in plan.outputs:
         assert (tmp_path / output.path).read_bytes() == output.content
-        assert (tmp_path / output.path).stat().st_mode & 0o777 == 0o444
+        assert (tmp_path / output.path).stat().st_mode & 0o777 == 0o644
     drift = tmp_path / plan.owned_paths[-1]
     drift.chmod(0o644)
     drift.write_bytes(b"drift\n")
@@ -135,6 +137,7 @@ def test_qc_plan_regenerates_only_owned_files_and_check_never_writes(tmp_path: P
     assert plan.apply(tmp_path, check=True) == ()
 
 
+@pytest.mark.slow
 def test_qc_bundled_resources_generate_without_any_repository_source(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -174,6 +177,7 @@ def test_partial_qc_sources_do_not_mix_with_bundled_resources(tmp_path: Path) ->
     assert not tuple(tmp_path.rglob("*.yaml"))
 
 
+@pytest.mark.slow
 def test_qc_and_standard_collections_preserve_all_standard_bytes() -> None:
     plan = layout_plan(ROOT, collections=(get_layout_collection("standard"), QC))
     assert len(plan.outputs) == 588
@@ -183,12 +187,14 @@ def test_qc_and_standard_collections_preserve_all_standard_bytes() -> None:
     assert all(output.content == (ROOT / output.path).read_bytes() for output in standard)
 
 
+@pytest.mark.slow
 def test_qc_tracked_outputs_are_exactly_the_current_layout_plan() -> None:
     assert generate_layouts(ROOT, collections=(QC,), check=True) == ()
     for output in layout_plan(ROOT, collections=(QC,)).outputs:
         assert (ROOT / output.path).read_bytes() == output.content
 
 
+@pytest.mark.slow
 def test_readonly_qc_outputs_are_excluded_from_eof_rewriting() -> None:
     config = YAML(typ="safe").load(ROOT / ".pre-commit-config.yaml")
     hook = next(
@@ -203,6 +209,7 @@ def test_readonly_qc_outputs_are_excluded_from_eof_rewriting() -> None:
     assert not re.search(hook["exclude"], "spec/custom/isa/qc_iu/csr/Xqci/qc.mcause.yaml")
 
 
+@pytest.mark.slow
 def test_every_qc_output_validates_against_unchanged_current_schema() -> None:
     schemas = SchemaStore(ROOT / "spec/schemas")
     for output in layout_plan(ROOT, collections=(QC,)).outputs:

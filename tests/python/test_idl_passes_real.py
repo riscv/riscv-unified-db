@@ -55,6 +55,7 @@ def configured_architecture(request):
     return name, architecture
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("sample", SAMPLES, ids=[sample["id"] for sample in SAMPLES])
 def test_real_database_passes_match_ruby(configured_architecture, sample):
     config_name, architecture = configured_architecture

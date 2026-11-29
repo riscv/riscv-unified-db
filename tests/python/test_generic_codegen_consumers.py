@@ -22,10 +22,6 @@ from udb.generators.go import generate_go
 from udb.generators.sv_decode import generate_sv_decode
 
 FIXTURES = Path(__file__).parent / "fixtures/generic_codegen"
-pytestmark = pytest.mark.skipif(
-    os.environ.get("UDB_TEST_GENERIC_TOOLS") != "1",
-    reason="generic native consumer checks are opt-in",
-)
 
 
 @pytest.fixture(scope="module")
@@ -58,6 +54,8 @@ def exception_rows():
     )
 
 
+@pytest.mark.slow
+@pytest.mark.needs_tool("gcc")
 def test_c_all_instruction_csr_cause_consumer(database, output_dir):
     native = (FIXTURES / "all/encoding.out.h").read_text()
     matches = dict(re.findall(r"#define MATCH_(\w+) (0x[0-9a-f]+)", native))
@@ -123,6 +121,8 @@ int main(void) {{
     assert len(insns) == 1394 and len(csrs) == 413 and len(causes) == 22
 
 
+@pytest.mark.slow
+@pytest.mark.needs_tool("verilator")
 def test_sv_complete_decode_package_lints(database, output_dir):
     verilator = shutil.which("verilator")
     assert verilator is not None, "SV acceptance requires verilator (mise tool environment)"
@@ -150,6 +150,8 @@ endmodule
     assert len(declarations) == 1394 + 413 + 22
 
 
+@pytest.mark.slow
+@pytest.mark.needs_tool("go")
 def test_go_complete_real_obj_package_adaptor(database, output_dir):
     go = shutil.which("go")
     assert go is not None, "Go acceptance requires Go on PATH"
