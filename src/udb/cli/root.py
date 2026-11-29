@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated
@@ -122,10 +124,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             prog_name="udb",
             standalone_mode=False,
         )
+        flush = getattr(sys.stdout, "flush", None)
+        if flush is not None:
+            flush()
         return int(result or 0)
     except ClickException as error:
         print_error(error.format_message())
         return error.exit_code
+    except BrokenPipeError as error:
+        # The reader closed stdout. Send the rest to /dev/null so that the exit flush is silent.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        print_error(f"stdout: {error}")
+        return 2
 
 
 if __name__ == "__main__":

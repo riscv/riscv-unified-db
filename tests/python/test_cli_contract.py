@@ -204,3 +204,20 @@ def test_subprocess_help_is_clean_when_piped() -> None:
     assert completed.returncode == 0
     assert b"Usage:" in completed.stdout
     assert b"\x1b[" not in completed.stdout + completed.stderr
+
+
+def test_closed_stdout_pipe_is_a_clean_error() -> None:
+    import subprocess
+    import sys
+
+    process = subprocess.Popen(
+        [sys.executable, "-m", "udb", "list", "instruction"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    assert process.stdout is not None
+    process.stdout.close()
+    _, stderr = process.communicate(timeout=120)
+    assert process.returncode in (0, 2)
+    assert b"Exception ignored" not in stderr
+    assert b"Traceback" not in stderr
