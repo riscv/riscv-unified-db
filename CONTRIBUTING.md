@@ -1,7 +1,7 @@
 # UnifiedDB Contribution Guide
 
 Thank you for your interest in UnifiedDB. We accept all contributions that obey our
-[code of conduct](CODE_OF_CONDUCT.adoc).
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to contribute
 
