@@ -99,7 +99,7 @@ The compiler performs these stages:
 5. Run consumer-specific passes such as reachability, pruning, register/CSR
    discovery, return analysis, and C++ hart lowering.
 
-Architecture-aware compilation is provided by `ArchitectureCompiler` in
+Architecture-aware compilation is done by the internal `ArchitectureCompiler` in
 `udb.architecture.idl.compile`. A configured architecture can compile instruction and
 CSR behavior directly, and `type_check()` checks all available architecture IDL.
 
