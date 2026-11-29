@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Go cmd/internal/obj encoder source, retaining the original generator ABI."""
+"""Go cmd/internal/obj encoder source."""
 
 from collections.abc import Sequence
 

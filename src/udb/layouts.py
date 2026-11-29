@@ -5,7 +5,7 @@
 
 The renderer intentionally implements only the constructs used by UDB data
 layouts: scalar interpolation, boolean branches, and bounded iteration.  It
-does not evaluate Python or Ruby source and it has no access to builtins,
+does not evaluate Python source and it has no access to builtins,
 imports, attributes, or the filesystem.
 """
 

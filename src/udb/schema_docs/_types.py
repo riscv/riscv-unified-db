@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Schema type/ref presentation retained from the Ruby MDX generator."""
+"""Schema type and reference presentation for MDX pages."""
 
 from __future__ import annotations
 

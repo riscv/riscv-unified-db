@@ -51,7 +51,7 @@ def run_pdf_render(args: Namespace) -> Path:
 
 
 def add_extension_document_parser(generators) -> ArgumentParser:
-    parser = generators.add_parser("ext-doc", help="generate retained extension AsciiDoc/PDF")
+    parser = generators.add_parser("ext-doc", help="generate extension AsciiDoc/PDF")
     parser.add_argument(
         "-c",
         "--config",
@@ -66,7 +66,7 @@ def add_extension_document_parser(generators) -> ArgumentParser:
     parser.add_argument("-f", "--format", choices=("adoc", "pdf"), default="adoc")
     parser.add_argument("--extension", action="append", default=[])
     parser.add_argument("extensions", nargs="*")
-    parser.add_argument("--xqci-version", help="select original Xqci script components")
+    parser.add_argument("--xqci-version", help="select Xqci components for this version")
     parser.add_argument(
         "--revision", default="unknown", help="explicit provenance, never invokes Git"
     )

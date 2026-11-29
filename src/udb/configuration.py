@@ -88,7 +88,7 @@ class Configuration:
             location = span.label if span is not None else sources.document
             raise ConfigurationError(f"{location}: {message}")
 
-        # Ruby also accepts legacy [name, exact-version] pairs in full configs.
+        # Also accept [name, exact-version] pairs in full configs.
         implemented = copied.get("implemented_extensions")
         if isinstance(implemented, list):
             copied["implemented_extensions"] = [

@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""SchemaStore snapshots and explicit legacy projection boundaries."""
+"""SchemaStore snapshots and explicit projection boundaries."""
 
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def _known_legacy(filename: str, pointer: str, value: Any) -> bool:
 
 @dataclass(frozen=True)
 class ProjectionNotice:
-    """A located schema feature whose legacy presentation is limited."""
+    """A located schema feature whose presentation is limited."""
 
     schema: str
     pointer: str
@@ -103,7 +103,7 @@ class ProjectionNotice:
 
 
 class SchemaDocsProjectionWarning(UserWarning):
-    """Generation includes explicitly disclosed legacy presentation omissions."""
+    """Generation includes explicitly disclosed presentation omissions."""
 
 
 def snapshot(store: SchemaStore | None) -> dict[str, dict[str, Any]]:
@@ -143,7 +143,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                     filename,
                     "/properties",
                     "properties",
-                    "legacy composition presentation suppresses the root property table",
+                    "composition presentation suppresses the root property table",
                 )
             )
         if "const" in node and "type" not in node:
@@ -152,7 +152,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                     filename,
                     f"{pointer}/const",
                     "const",
-                    "legacy constants without an explicit type are not displayed",
+                    "constants without an explicit type are not displayed",
                 )
             )
         for key, value in node.items():
@@ -163,7 +163,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                         filename,
                         location,
                         key,
-                        "legacy non-Draft-7 spelling retained without interpretation",
+                        "non-Draft-7 spelling kept without interpretation",
                     )
                 )
                 continue
@@ -203,7 +203,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                         filename,
                         location,
                         key,
-                        "validated by SchemaStore; legacy MDX is not a complete constraint reference",
+                        "validated by SchemaStore; MDX is not a complete constraint reference",
                     )
                 )
             if key == "items":
@@ -212,7 +212,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                         filename,
                         location,
                         key,
-                        "legacy item presentation is limited to type strings and object mini-tables",
+                        "item presentation is limited to type strings and object mini-tables",
                     )
                 )
             if key in ("oneOf", "anyOf", "$ref") and re.fullmatch(r"/\$defs/[^/]+", pointer):
@@ -230,7 +230,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                         filename,
                         location,
                         key,
-                        "required fields without explicit properties do not have legacy table rows",
+                        "required fields without explicit properties do not have table rows",
                     )
                 )
             if key == "properties" and pointer and not re.fullmatch(r"/\$defs/[^/]+", pointer):
@@ -239,7 +239,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                         filename,
                         location,
                         key,
-                        "nested object properties are shown only in legacy array-item mini-tables",
+                        "nested object properties are shown only in array-item mini-tables",
                     )
                 )
             if key == "type" and value == "null":
@@ -248,7 +248,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                         filename,
                         location,
                         key,
-                        "legacy null placeholder is excluded from property tables",
+                        "null placeholder is excluded from property tables",
                     )
                 )
             if key == "const" and value is False:
@@ -257,7 +257,7 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                         filename,
                         location,
                         key,
-                        "legacy Ruby false constant is not displayed",
+                        "false constant is not displayed",
                     )
                 )
             if key in _MAPS:

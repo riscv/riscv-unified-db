@@ -24,7 +24,7 @@ class MatchingError(DataError, ValueError):
 
 
 class InstructionSelection(StrEnum):
-    """Catalog is the real legacy CLI policy; possible/mandatory are explicit queries."""
+    """Catalog is the default CLI policy; possible/mandatory are explicit queries."""
 
     CATALOG = "catalog"
     POSSIBLE = "possible"
@@ -42,7 +42,7 @@ def parse_encoding(encoding: str | int) -> int:
 
 
 def possible_xlens(architecture: ConfiguredArchitecture) -> tuple[int, ...]:
-    """Legacy effective-mode XLENs, rather than just the machine-mode MXLEN."""
+    """Effective-mode XLENs, rather than just the machine-mode MXLEN."""
     params = architecture.configuration.params
     mxlen = params.get("MXLEN")
     if mxlen is None:
@@ -159,7 +159,7 @@ class DisassemblyReport:
 
 
 def catalog_order(records: Iterable[DatabaseObject]) -> tuple[DatabaseObject, ...]:
-    """Ruby Architecture discovers records in recursive, sorted path order."""
+    """Return records in recursive, sorted path order."""
     return tuple(sorted(records, key=lambda item: item.path.as_posix()))
 
 
@@ -169,7 +169,7 @@ class InstructionMatcher:
     With no width, matching deliberately ignores high bits outside each mask,
     just like ``udb inspect encoding``. Explicit width requires exactly that
     descriptor length and rejects overflowing integers. Decode exclusions are
-    reported, not silently used to remove legacy fixed-bit matches.
+    reported, not silently used to remove fixed-bit matches.
     """
 
     def __init__(self, source: Database | ConfiguredArchitecture) -> None:

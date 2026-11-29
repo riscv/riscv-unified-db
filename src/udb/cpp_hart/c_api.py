@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Retained native callback and opaque-hart declarations."""
+"""Native callback and opaque-hart declarations."""
 
 CALLBACKS = """
 uint64_t (*read_hpm_counter)(uint64_t counternum);

@@ -39,7 +39,7 @@ def add_options(parser: argparse.ArgumentParser, generator: GeneratorName) -> No
         "-e",
         nargs="*",
         default=None,
-        help="extension names, separated by spaces or commas; original name-only filter",
+        help="extension names, separated by spaces or commas; name-only filter",
     )
     parser.add_argument("--include-all", "-a", action="store_true")
     parser.add_argument(

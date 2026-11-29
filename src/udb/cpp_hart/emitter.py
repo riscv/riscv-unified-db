@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Source-only lowering of accepted IDL ASTs to the retained hart macro ABI.
+"""Source-only lowering of accepted IDL ASTs to the hart macro ABI.
 
 All inference, evaluation and pruning belong to the ordinary compiler/passes.
 This consumer only chooses native representations and writes C++.

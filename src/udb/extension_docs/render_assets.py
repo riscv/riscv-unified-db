@@ -74,7 +74,7 @@ HIGHLIGHT_ROLES = """role:
 
 
 def highlight_idl(text: str) -> str:
-    """Port the retained IDL lexer into bounded source markup, not a Ruby plugin.
+    """Highlight IDL as bounded source markup.
 
     Macro tokens emitted by the accepted AsciiDoc pass remain opaque so link
     labels/targets and pass-through operators are never recolored or corrupted.

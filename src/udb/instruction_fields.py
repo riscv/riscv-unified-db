@@ -187,7 +187,7 @@ class InstructionFieldBuilder:
                 for xlen, status in zip((32, 64), presence, strict=True)
                 if status is not QueryPresence.ABSENT
             )
-            # Ruby infers a restriction only when exactly one XLEN is satisfiable.
+            # Infer a restriction only when exactly one XLEN is satisfiable.
             self._bases[key] = supported if len(supported) == 1 else (32, 64)
         return self._bases[key]
 
@@ -248,7 +248,7 @@ class InstructionFieldBuilder:
                 if match[length - bit - 1] != "-":
                     _fail(owner, opcode_path, "opcode fields overlap")
                 match[length - bit - 1] = text
-        # Ruby format encodings obtain ordered variables from the subtype.
+        # Format encodings obtain ordered variables from the subtype.
         subtype = _target(owner, (*path, "subtype"))
         subtype_data = _mapping(subtype, (), subtype.value)
         variables_owner = subtype.child("data") if "data" in subtype_data else subtype
@@ -260,7 +260,7 @@ class InstructionFieldBuilder:
             for name, variable in variables.items()
             if name not in _METADATA
         )
-        # Format-local variables are annotations in legacy Ruby; verify rather than
+        # Format-local variables are annotations only. Verify them rather than
         # silently discard conflicting extraction semantics.
         if "variables" in raw:
             local = _mapping(owner, (*path, "variables"), raw["variables"])
@@ -366,7 +366,7 @@ def _variable(
     location, ranges = _location(owner, (*path, "location"), raw.get("location"), length)
     sign = raw.get("sign_extend", False)
     shift = raw.get("left_shift", 0)
-    # Explicit null modifiers have the same defaults as Ruby.
+    # Explicit null modifiers use the defaults.
     sign = False if sign is None else sign
     shift = 0 if shift is None else shift
     if type(sign) is not bool:

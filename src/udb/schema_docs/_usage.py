@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Track genuinely rendered schema content without changing legacy artifacts."""
+"""Track rendered schema content without changing generated artifacts."""
 
 from __future__ import annotations
 
@@ -72,5 +72,5 @@ class ProjectionUsage:
             qualifier = "only partially rendered" if key in self.used else "not rendered"
             yield (
                 *location,
-                f"legacy presentation: this {location[2]} is {qualifier}",
+                f"presentation: this {location[2]} is {qualifier}",
             )

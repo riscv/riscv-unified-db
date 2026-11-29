@@ -203,7 +203,7 @@ class ReportBuilder:
                     )
             selected = tuple(records[name] for name in sorted(records))
         else:
-            # Ruby preserves the config mapping's insertion order for known values,
+            # Keep the config mapping's insertion order for known values,
             # then catalog order for the remaining applicable parameters.
             selected = []
             for name in self.architecture.configuration.params:

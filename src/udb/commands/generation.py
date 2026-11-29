@@ -202,7 +202,7 @@ def go_encoding(
     )
 
 
-@generate_app.command("cpp-hart", help="Generate retained C++ hart and ISS sources.")
+@generate_app.command("cpp-hart", help="Generate C++ hart and ISS sources.")
 def cpp_hart(
     context: typer.Context,
     output: Annotated[Path, typer.Option("-o", "--output")],

@@ -28,10 +28,9 @@ def generate_sv_decode(
     arch: TargetArch = "BOTH",
     exception_records: Sequence[ExceptionRecord] | None = None,
 ) -> str:
-    """Return an SV package, with the original wrapper's all/BOTH defaults.
+    """Return an SV package, with all/BOTH defaults.
 
-    The CLI derives package_name from the output basename, as the native script
-    did; the library takes this output-dependent name explicitly.
+    The CLI derives package_name from the output basename; the library takes this output-dependent name explicitly.
     """
     identifier(package_name, "SystemVerilog package identifier")
     inputs = build_encoding_inputs(

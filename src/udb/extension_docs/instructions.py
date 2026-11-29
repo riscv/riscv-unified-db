@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Complete retained instruction sections using typed fields and native IDL passes."""
+"""Complete instruction sections using typed fields and native IDL passes."""
 
 from __future__ import annotations
 

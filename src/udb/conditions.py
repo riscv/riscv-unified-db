@@ -20,7 +20,7 @@ class ConditionError(DataError, ValueError):
 
 
 class UnresolvedConditionError(ConditionError):
-    """A condition needs the Stage 4 IDL compiler before it can be decided."""
+    """A condition needs the IDL compiler before it can be decided."""
 
 
 class TruthValue(Enum):

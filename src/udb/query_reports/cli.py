@@ -47,7 +47,7 @@ def _options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--gen",
         type=Path,
-        help="accepted legacy compatibility argument; Python reports need no disk cache",
+        help="accepted and ignored; reports need no disk cache",
     )
 
 
@@ -85,7 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--width",
         type=int,
         choices=(16, 32),
-        help="strict descriptor width, unlike legacy mask-only matching",
+        help="strict descriptor width; without it, matching uses masks only",
     )
     disasm.add_argument("--xlen", type=int, choices=(32, 64))
     disasm.add_argument(

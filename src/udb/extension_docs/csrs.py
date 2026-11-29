@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Retained CSR attributes, formats, field semantics and read/write behavior."""
+"""CSR attributes, formats, field semantics and read/write behavior."""
 
 from __future__ import annotations
 

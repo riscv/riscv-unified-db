@@ -94,7 +94,7 @@ class Version:
         return Version(self.major, self.minor, self.patch + 1, self.prerelease)
 
     def previous_patch(self) -> Version:
-        """Return the preceding representable version using Ruby's 9999 boundary."""
+        """Return the preceding representable version using a 9999 boundary."""
         if self.patch > 0:
             return Version(self.major, self.minor, self.patch - 1, self.prerelease)
         if self.minor > 0:

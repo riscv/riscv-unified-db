@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Retained original Xqci script's ordered extension/version selection."""
+"""Ordered extension and version selection for Xqci documents."""
 
 from __future__ import annotations
 

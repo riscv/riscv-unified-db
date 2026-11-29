@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Immutable inputs shared by the retained generic encoding generators.
+"""Immutable inputs shared by the generic encoding generators.
 
-Selection deliberately retains the original scripts' name-only extension
+Selection deliberately uses a name-only extension
 filter and raw ``base``/encoding-branch policy. It is not a configured presence
 query: in particular a generic encoding is not filtered by MXLEN or by a
 ``definedBy.xlen`` constraint. Use the architecture APIs for presence queries.
@@ -101,7 +101,7 @@ def _requirements(value: Any) -> Sequence:
 
 
 def _legacy_filter(specification: Any, enabled: tuple[str, ...]) -> bool:
-    # Preserve the old generator's deliberately permissive unknown-shape policy,
+    # Use a deliberately permissive unknown-shape policy,
     # including modern {"extension": ...} conditions. Do not invoke a solver.
     if specification is None:
         return False
@@ -155,8 +155,7 @@ def build_encoding_inputs(
     """Project native-script-compatible instructions and CSR addresses.
 
     This does not solve/filter the configured architecture. A configured source
-    supplies its resolved database (and any caller-applied overlays), just as the
-    original Rake task supplied the complete resolved YAML tree.
+    supplies its resolved database (and any caller-applied overlays).
     """
     if arch not in ("RV32", "RV64", "BOTH"):
         raise EncodingGeneratorError(f"unsupported target architecture {arch!r}")
@@ -182,7 +181,7 @@ def build_encoding_inputs(
             continue
         branches = {encoding.xlen: encoding.match for encoding in descriptor.encodings}
         # Descriptor selection is structural; raw declared branches determine
-        # legacy naming, independently of the machine's configured XLEN.
+        # generated names, independently of the machine's configured XLEN.
         for xlen in (64, 32):
             if f"RV{xlen}" not in raw or arch not in (f"RV{xlen}", "BOTH"):
                 continue
@@ -196,8 +195,8 @@ def build_encoding_inputs(
                 name += "_rv32"
             instructions[name] = NamedEncoding(name, match)
     csrs: dict[int, str] = {}
-    # Filesystem traversal in the old loader is extension-major. Use stable path
-    # order for address collisions, not the API's name-major object order.
+    # Use stable, extension-major path order for address collisions, not the
+    # API's name-major object order.
     for record in sorted(database.csrs, key=lambda item: str(item.path)):
         if record.get("base") in (32, 64) and arch not in (f"RV{record['base']}", "BOTH"):
             continue
@@ -209,7 +208,7 @@ def build_encoding_inputs(
             continue
         address = record.get("address")
         indirect = record.get("indirect_address")
-        # The old loader skips a lone zero address; retain this observable rule.
+        # Skip a CSR when both addresses are zero or missing.
         if not address and not indirect:
             continue
         value = address if address is not None else indirect

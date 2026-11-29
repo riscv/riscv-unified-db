@@ -18,9 +18,9 @@ from .encoding_inputs import (
     exception_records as resolve_exception_records,
 )
 
-# These masks are the legacy public interface, not an instruction descriptor.
-# The old loader discards variables before field extraction, so its header
-# always exposes these common masks and no instruction-specific field macros.
+# These masks are a fixed public interface, not an instruction descriptor.
+# Variables are not extracted, so the header always exposes these common
+# masks and no instruction-specific field macros.
 _COMMON_FIELDS = {
     "opcode": (6, 0),
     "rd": (11, 7),
@@ -55,11 +55,10 @@ def generate_c_encoding(
     arch: TargetArch = "BOTH",
     exception_records: Sequence[ExceptionRecord] | None = None,
 ) -> str:
-    """Render a generic header; defaults match the original Rake wrapper.
+    """Render a generic header.
 
-    ``arch`` additionally exposes the native loader's RV32/RV64 selection;
-    the original C script always selected BOTH. Exception rows are independent
-    of the instruction/CSR filter, matching the original all-code wrapper.
+    ``arch`` selects RV32, RV64 or BOTH (the default). Exception rows are
+    independent of the instruction/CSR filter.
     """
     inputs = build_encoding_inputs(
         source, extensions=extensions, include_all=include_all, arch=arch

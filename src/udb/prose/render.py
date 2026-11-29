@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Restricted migration adapter using the existing bounded native layout engine."""
+"""Restricted prose adapter using the bounded native layout engine."""
 
 from __future__ import annotations
 
@@ -407,7 +407,7 @@ def resolved_exception_names(inputs: ProseInputs) -> tuple[Mapping[str, object],
 def resolve_all_exception_records(
     database: ResolvedDatabase, inputs: ProseInputs
 ) -> tuple[Mapping[str, object], ...]:
-    """Database-derived all-code rows for retained generator wrappers.
+    """Database-derived all-code rows for generator wrappers.
 
     Extension-major order and repeated rows are preserved in full configurations,
     even for absent extensions. Configuration facts only render the names.

@@ -361,7 +361,7 @@ def _defining_extensions(value: object) -> tuple[str, ...]:
 def all_exception_records(database: ResolvedDatabase) -> tuple[CodeRecord, ...]:
     """All-code, extension-major wrapper selection, independent of configuration.
 
-    Ruby's extension wrapper enumerates expanded condition mentions, including
+    The extension wrapper enumerates expanded condition mentions, including
     requirements of matching extension versions, not just syntactic definedBy.
     This is a dependency projection using the existing condition/version parser,
     not a presence query or an architectural consistency check.
@@ -464,7 +464,7 @@ def all_exception_records(database: ResolvedDatabase) -> tuple[CodeRecord, ...]:
             parameter = parameters.get("MXLEN")
             if parameter is None:
                 raise DataError(f"{record.path}: no parameter 'MXLEN'")
-            # Ruby adds XLEN relations after recursive requirement expansion.
+            # Add XLEN relations after recursive requirement expansion.
             # Their direct mentions count, but their dependencies are not expanded.
             relation = condition_for(
                 parameter, parameter.data.get("requirements", True), "requirements"

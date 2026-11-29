@@ -86,7 +86,7 @@ class ArchitectureCheck:
 
 @dataclass(frozen=True, slots=True)
 class DeferredQuery:
-    """An explicit Stage 4 boundary for a query that needs IDL semantics."""
+    """An explicit boundary for a query that needs IDL semantics."""
 
     operation: str
     reason: str

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Retained extension source generation, independent of retired publications."""
+"""Extension document source generation."""
 
 from .documents import generate_extension_document, render_extension_document
 from .model import DocumentOptions, ExtensionDocumentError, ProseProvider, select_extensions

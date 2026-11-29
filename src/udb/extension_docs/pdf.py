@@ -106,9 +106,9 @@ def render_extension_pdf(
 ) -> Path:
     """Render only on explicit request; existing output survives all failures.
 
-    A caller may wrap the official executable with a serialization command
-    (the test/CI Ruby lock). The production default is the official executable
-    only. No shell, UDB Ruby require, diagram helper or checkout access occurs.
+    A caller may wrap the official executable with a serialization command,
+    for example a test lock. The production default is the official executable
+    only. No shell, diagram helper or checkout access occurs.
     """
     options = options or PdfOptions()
     if (

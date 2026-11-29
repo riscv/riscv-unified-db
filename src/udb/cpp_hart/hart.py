@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Retained generated hart interface, register storage and native entry points."""
+"""Generated hart interface, register storage and native entry points."""
 
 from udb.idl import ast
 from udb.idl.parser import parse_function_body

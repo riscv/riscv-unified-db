@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Complete, deterministic source plans for the retained generated C++ tree."""
+"""Complete, deterministic source plans for the generated C++ tree."""
 
 from __future__ import annotations
 
@@ -218,8 +218,7 @@ class CppHartGenerator:
         )
         for path, content in zip(SHARED_ARTIFACTS, shared_outputs, strict=True):
             add(path, content)
-        # The legacy source exists and is retained for direct Renode consumers,
-        # although the old task neglected to schedule its generation.
+        # Generated for direct Renode consumers.
         add("include/udb/libhart_renode.h", c_api.header(catalog, renode=True))
         for context in contexts:
             prefix = f"include/udb/cfgs/{context.name}/"

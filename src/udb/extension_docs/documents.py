@@ -240,8 +240,7 @@ def descriptions(
                 "",
             )
         )
-        # Metadata requirements are normative, even though the old helper's
-        # defining_extension_requirements method currently returns [].
+        # Metadata requirements are normative.
         for version in selection.versions:
             condition = selection.requirements_condition(version)
             if not isinstance(condition, ConstantCondition) or not condition.value:

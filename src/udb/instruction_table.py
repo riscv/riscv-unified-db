@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Native, deterministic legacy instruction-table generation."""
+"""Native, deterministic instruction-table generation."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ def instruction_table_rows(
 def render_instruction_table_rows(
     rows: Iterable[InstructionTableRow], *, file_name: str | Path | None = None
 ) -> str:
-    """Render the exact legacy artifact, including stdout/file command provenance."""
+    """Render the exact artifact, including stdout/file command provenance."""
     command = "./bin/generate inst-table"
     if file_name is not None:
         command += f" -o {Path(file_name).name}"
@@ -102,7 +102,7 @@ def render_instruction_table_rows(
 def render_instruction_table(
     source: ArchitectureSource | None = None, *, file_name: str | Path | None = None
 ) -> str:
-    """Render all database instructions, preserving legacy configuration behavior."""
+    """Render all database instructions, independent of configuration."""
     builder = InstructionFieldBuilder(Database.bundled() if source is None else source)
     rows = instruction_table_rows(
         builder.describe(instruction) for instruction in builder.database.instructions
@@ -118,7 +118,7 @@ def generate_instruction_table(
 ) -> str:
     """Write to stdout or a file, returning the exact bytes' Unicode text.
 
-    File mode, like the legacy generator, overwrites a file without creating its
+    File mode overwrites a file without creating its
     parent. The artifact is fully validated before any output is written.
     """
     text = render_instruction_table(source, file_name=output)

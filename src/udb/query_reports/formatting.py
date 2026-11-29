@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Legacy report text conventions; no schema access or architecture solving."""
+"""Report text conventions; no schema access or architecture solving."""
 
 from __future__ import annotations
 
@@ -184,8 +184,8 @@ def _condition_text(condition, pretty: bool, spellings: dict) -> str:
             name += f"[{condition.bit_range[0]}:{condition.bit_range[1]}]"
         value = _value(condition.value)
         if pretty:
-            # The retained renderer preserves the original spelling and missing
-            # scalar @name in Ruby's human report; structured rows keep the name.
+            # The human report keeps the original spelling and omits the scalar
+            # name; structured rows keep the name.
             phrases = {
                 ParameterOperator.EQUAL: "equals",
                 ParameterOperator.NOT_EQUAL: "does not equal",

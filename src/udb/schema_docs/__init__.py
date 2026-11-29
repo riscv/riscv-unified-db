@@ -37,7 +37,7 @@ def _warn(notices: tuple[ProjectionNotice, ...]) -> None:
     if notices:
         keys = ", ".join(sorted({notice.keyword for notice in notices}))
         warnings.warn(
-            f"schema documentation uses the legacy presentation for {len(notices)} "
+            f"schema documentation has limited presentation for {len(notices)} "
             f"located features ({keys}); inspect .notices for precise locations and limits",
             SchemaDocsProjectionWarning,
             stacklevel=3,
@@ -46,7 +46,7 @@ def _warn(notices: tuple[ProjectionNotice, ...]) -> None:
 
 @dataclass(frozen=True)
 class SchemaDocumentationPlan:
-    """Validated outputs plus disclosed legacy presentation limits."""
+    """Validated outputs plus disclosed presentation limits."""
 
     authoring: AuthoringPlan
     notices: tuple[ProjectionNotice, ...]
@@ -133,7 +133,7 @@ class SchemaDocumentation:
         return tuple(self._schemas)
 
     def render(self, schema: str) -> str:
-        """Return one MDX page, preserving legacy provenance and formatting."""
+        """Return one MDX page with its provenance and formatting."""
         if schema not in self._schemas:
             raise SchemaDocsError(f"unknown documentation schema {schema!r}")
         return self._rendered[schema]

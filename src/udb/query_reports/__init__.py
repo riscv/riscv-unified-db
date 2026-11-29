@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Retained human reports and structured fixed-bit instruction queries."""
+"""Human reports and structured fixed-bit instruction queries."""
 
 from .formatting import ReportError
 from .matching import (

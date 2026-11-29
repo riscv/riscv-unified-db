@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
     extension.add_argument(
         "-d", "--debug", choices=("debug", "info", "warn", "error", "fatal"), default="info"
     )
-    xqci = subcommands.add_parser("xqci", help="preserve the original Xqci script selection")
+    xqci = subcommands.add_parser("xqci", help="generate the Xqci extension selection")
     xqci.add_argument("-v", "--version", default="latest")
     xqci.add_argument("-d", "--debug", choices=("debug", "info", "warn", "error", "fatal"))
     xqci.add_argument("-f", "--format", choices=("adoc", "pdf"), default="pdf")

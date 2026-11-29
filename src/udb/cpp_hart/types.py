@@ -13,7 +13,7 @@ from udb.idl.types import WIDTH_UNKNOWN, Type, TypeKind
 
 
 class CppGenerationError(ValueError):
-    """An input cannot be represented by the retained native interface."""
+    """An input cannot be represented by the native interface."""
 
 
 def identifier(name: str) -> str:
