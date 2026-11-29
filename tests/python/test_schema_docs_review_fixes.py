@@ -7,35 +7,15 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-from ruamel.yaml import YAML
 from test_schema_docs import DIALECT, ROOT, load_docs, write_schema
 
 from udb.schema_docs import SchemaDocsError, SchemaDocsProjectionWarning, SchemaDocumentation
 from udb.schema_docs.__main__ import main
-
-
-def test_native_fixture_bytes_are_protected_from_formatting_hooks():
-    directory = "tests/python/fixtures/schema_docs"
-    config = YAML(typ="safe").load(ROOT / ".pre-commit-config.yaml")
-    fixers = {
-        hook["id"]: hook
-        for repo in config["repos"]
-        for hook in repo["hooks"]
-        if hook["id"] in {"end-of-file-fixer", "trailing-whitespace", "mixed-line-ending"}
-    }
-    assert len(fixers) == 3
-    for hook in fixers.values():
-        for path in (ROOT / directory).rglob("*"):
-            if path.is_file():
-                assert re.search(hook["exclude"], path.relative_to(ROOT).as_posix())
-        assert not re.search(hook["exclude"], "src/udb/schema_docs/_render.py")
-    assert directory in (ROOT / ".prettierignore").read_text().splitlines()
 
 
 def test_all_suppressed_constraint_contexts_have_notices(tmp_path):

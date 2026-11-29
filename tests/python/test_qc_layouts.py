@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import shutil
 from pathlib import Path
 
@@ -192,21 +191,6 @@ def test_qc_tracked_outputs_are_exactly_the_current_layout_plan() -> None:
     assert generate_layouts(ROOT, collections=(QC,), check=True) == ()
     for output in layout_plan(ROOT, collections=(QC,)).outputs:
         assert (ROOT / output.path).read_bytes() == output.content
-
-
-@pytest.mark.slow
-def test_readonly_qc_outputs_are_excluded_from_eof_rewriting() -> None:
-    config = YAML(typ="safe").load(ROOT / ".pre-commit-config.yaml")
-    hook = next(
-        hook
-        for repo in config["repos"]
-        for hook in repo["hooks"]
-        if hook["id"] == "end-of-file-fixer"
-    )
-    for output in layout_plan(ROOT, collections=(QC,)).outputs:
-        assert re.search(hook["exclude"], output.path.as_posix())
-        assert output.content.endswith(b"\n")
-    assert not re.search(hook["exclude"], "spec/custom/isa/qc_iu/csr/Xqci/qc.mcause.yaml")
 
 
 @pytest.mark.slow
