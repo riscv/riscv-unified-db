@@ -96,7 +96,7 @@
         "ok": true,
         "ast": {
           "kind": "bits_literal",
-          "width": "6",
+          "width": "7",
           "value": 63,
           "signed": true,
           "radix": 10,
