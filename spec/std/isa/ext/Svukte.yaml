@@ -9,7 +9,7 @@ name: Svukte
 long_name: Address-Independent Latency of User-Mode Faults to Supervisor Addresses
 type: privileged
 description: |
-  == "Svukte" Extension for Address-Independent Latency of User-Mode Faults to Supervisor Addresses, Version 0.4
+  == "Svukte" Extension for Address-Independent Latency of User-Mode Faults to Supervisor Addresses, Version 1.0
 
   The Svukte extension provides a means to make user-mode accesses to supervisor
   memory raise page faults with timing that is independent of the address-translation
@@ -66,6 +66,9 @@ description: |
 versions:
   - version: "0.4.0"
     state: development
+  - version: "1.0.0"
+    state: frozen
+    url: https://github.com/riscv/riscv-isa-manual/pull/1564
 requirements:
   extension:
     name: Sv39
