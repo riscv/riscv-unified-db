@@ -5558,9 +5558,9 @@
       "params": {},
       "expect": {
         "ok": true,
-        "type": "signed const known Bits<6>",
+        "type": "signed const known Bits<7>",
         "kind": "bits",
-        "width": 6,
+        "width": 7,
         "qualifiers": ["const", "known", "signed"],
         "value": "63",
         "value_known": true,
@@ -5574,9 +5574,9 @@
       "params": {},
       "expect": {
         "ok": true,
-        "type": "signed const known Bits<1>",
+        "type": "signed const known Bits<2>",
         "kind": "bits",
-        "width": 1,
+        "width": 2,
         "qualifiers": ["const", "known", "signed"],
         "value": "-1",
         "value_known": true,
@@ -5638,10 +5638,10 @@
       "params": {},
       "expect": {
         "ok": true,
-        "type": "const known Bits<4>",
+        "type": "const Bits<4>",
         "kind": "bits",
         "width": 4,
-        "qualifiers": ["const", "known"],
+        "qualifiers": ["const"],
         "value": "4'bx011",
         "value_known": true,
         "to_idl": "4'bX011",
@@ -5722,8 +5722,8 @@
         "kind": "bits",
         "width": 8,
         "qualifiers": ["const", "known", "signed"],
-        "value": null,
-        "value_known": false,
+        "value": "-56",
+        "value_known": true,
         "to_idl": "8'sd200",
         "warnings": ""
       }
@@ -5786,8 +5786,8 @@
         "kind": "bits",
         "width": 4,
         "qualifiers": ["const", "known", "signed"],
-        "value": null,
-        "value_known": false,
+        "value": "1",
+        "value_known": true,
         "to_idl": "-(4'shf)",
         "warnings": ""
       }
@@ -5944,9 +5944,15 @@
       "text": "4 / 0",
       "params": {},
       "expect": {
-        "ok": false,
-        "error": "other",
-        "message": "ZeroDivisionError: divided by 0"
+        "ok": true,
+        "type": "const known Bits<3>",
+        "kind": "bits",
+        "width": 3,
+        "qualifiers": ["const", "known"],
+        "value": null,
+        "value_known": false,
+        "to_idl": "(4 / 0)",
+        "warnings": ""
       }
     },
     {
@@ -5954,9 +5960,15 @@
       "text": "4 % 0",
       "params": {},
       "expect": {
-        "ok": false,
-        "error": "other",
-        "message": "ZeroDivisionError: divided by 0"
+        "ok": true,
+        "type": "const known Bits<3>",
+        "kind": "bits",
+        "width": 3,
+        "qualifiers": ["const", "known"],
+        "value": null,
+        "value_known": false,
+        "to_idl": "(4 % 0)",
+        "warnings": ""
       }
     },
     {
@@ -5985,7 +5997,7 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> (-1s) < 1 << **HERE**\n\nA type error occurred\n  (-1s) (type = signed const known Bits<1>) and 1 (type = const known Bits<1>) are not comparable\n"
+        "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> (-1s) < 1 << **HERE**\n\nA type error occurred\n  (-1s) (type = signed const known Bits<2>) and 1 (type = const known Bits<1>) are not comparable\n"
       }
     },
     {
@@ -6051,9 +6063,15 @@
       "text": "false && (1 / 0 == 0)",
       "params": {},
       "expect": {
-        "ok": false,
-        "error": "other",
-        "message": "ZeroDivisionError: divided by 0"
+        "ok": true,
+        "type": "const Boolean",
+        "kind": "boolean",
+        "width": null,
+        "qualifiers": ["const"],
+        "value": false,
+        "value_known": true,
+        "to_idl": "(false && (((1 / 0) == 0)))",
+        "warnings": ""
       }
     },
     {
@@ -6061,9 +6079,15 @@
       "text": "true || (1 / 0 == 0)",
       "params": {},
       "expect": {
-        "ok": false,
-        "error": "other",
-        "message": "ZeroDivisionError: divided by 0"
+        "ok": true,
+        "type": "const Boolean",
+        "kind": "boolean",
+        "width": null,
+        "qualifiers": ["const"],
+        "value": true,
+        "value_known": true,
+        "to_idl": "(true || (((1 / 0) == 0)))",
+        "warnings": ""
       }
     },
     {
@@ -6646,10 +6670,10 @@
       },
       "expect": {
         "ok": true,
-        "type": "const Bits<4>",
+        "type": "Bits<4>",
         "kind": "bits",
         "width": 4,
-        "qualifiers": ["const"],
+        "qualifiers": [],
         "value": "11",
         "value_known": true,
         "to_idl": "{a,1'b1}",
@@ -6884,7 +6908,7 @@
         "qualifiers": [],
         "value": true,
         "value_known": true,
-        "to_idl": "$array_size($enum_to_a(PrivilegeMode), 1)",
+        "to_idl": "$array_includes?($enum_to_a(PrivilegeMode), 1)",
         "warnings": ""
       }
     },
@@ -6910,7 +6934,7 @@
         "qualifiers": [],
         "value": false,
         "value_known": true,
-        "to_idl": "$array_size($enum_to_a(PrivilegeMode), 7)",
+        "to_idl": "$array_includes?($enum_to_a(PrivilegeMode), 7)",
         "warnings": ""
       }
     },
