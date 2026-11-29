@@ -49,6 +49,7 @@ endif::[]
 :approx: &#8776;
 :inf: &#8734;
 
+
 = Qualcomm CSR instructions
 
 // Preamble
@@ -97,13 +98,11 @@ Contributors to version 0.4.0 of the Xqcicsr specification (in alphabetical orde
 
   * Albert Yosher <ayosher@qti.qualcomm.com> (Qualcomm Technologies, Inc.)
 
-
 We express our gratitude to everyone that contributed to, reviewed or
 improved this specification through their comments and questions.
 
 [preface]
 == Versions
-
 
 This specification documents the following extension versions:
 
@@ -111,7 +110,6 @@ This specification documents the following extension versions:
 * Xqcicsr@0.2.0
 * Xqcicsr@0.3.0
 * Xqcicsr@0.4.0
-
 
 === Version History
 
@@ -132,6 +130,7 @@ h! Changes a!
 
 
 !===
+
 h| 0.3.0
 a|
 
@@ -145,6 +144,7 @@ h! Changes a!
 
 
 !===
+
 h| 0.2.0
 a|
 
@@ -158,6 +158,7 @@ h! Changes a!
 
 
 !===
+
 h| 0.1.0
 a|
 
@@ -189,19 +190,48 @@ Version requirements are specified as conditions using the following operators:
 | `< VERSION` | Accepts any version less than `VERSION`.
 |===
 
+
 <<<
 == Extension description
 
-
+[#udb-extension-Xqcicsr]
+[#udb:doc:ext:Xqcicsr]
 :leveloffset: +2
 The Xqcicsr extension contains two instructions to read/write CSR which index is in register and not immediate.
 
 :leveloffset: -2
 
+=== Requirements
 
+.Xqcicsr 0.1.0 requirements
+[example]
+--
+xlen+++()+++ == 32
+--
 
+=== Requirements
 
+.Xqcicsr 0.2.0 requirements
+[example]
+--
+xlen+++()+++ == 32
+--
 
+=== Requirements
+
+.Xqcicsr 0.3.0 requirements
+[example]
+--
+xlen+++()+++ == 32
+--
+
+=== Requirements
+
+.Xqcicsr 0.4.0 requirements
+[example]
+--
+xlen+++()+++ == 32
+--
 
 
 
@@ -210,23 +240,15 @@ The Xqcicsr extension contains two instructions to read/write CSR which index is
 
 
 
-
-
-
-
-
-
-
-
-
 [.portrait]
 <<<
 [#insns,reftext="Instructions (in alphabetical order)"]
 == Instructions (in alphabetical order)
 
+
 :leveloffset: +2
 
-
+[#udb-insn-qc_csrrwr]
 [#udb:doc:inst:qc_csrrwr]
 = qc.csrrwr
 
@@ -257,7 +279,6 @@ cause any of the side effects that might occur on a CSR write.
 Instruction encoded in R instruction format.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -266,7 +287,6 @@ Bits<5> rs2 = $encoding[24:20];
 Bits<5> rs1 = $encoding[19:15];
 Bits<5> rd = $encoding[11:7];
 ----
-
 
 Operation::
 [source,idl,subs="specialchars,macros"]
@@ -281,7 +301,6 @@ if pass:[(]rs1 != 0) {
 }
 ----
 
-
 Included in::
 --
 xref:#udb-insn-qc_csrrwr[`qc.csrrwr`] is unconditionally defined by the following:
@@ -291,17 +310,19 @@ xref:#udb-insn-qc_csrrwr[`qc.csrrwr`] is unconditionally defined by the followin
 
 | *Xqcicsr*
 | any
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-qc_csrrwri]
 [#udb:doc:inst:qc_csrrwri]
 = qc.csrrwri
 
@@ -330,7 +351,6 @@ cause any of the side effects that might occur on a CSR read.
 Instruction encoded in R instruction format.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -339,7 +359,6 @@ Bits<5> rs2 = $encoding[24:20];
 Bits<5> imm = $encoding[19:15];
 Bits<5> rd = $encoding[11:7];
 ----
-
 
 Operation::
 [source,idl,subs="specialchars,macros"]
@@ -352,7 +371,6 @@ if pass:[(]rd != 0) {
 xref:#udb-function-csr_sw_write[csr_sw_write]pass:[(]csr, {{MXLEN - 5{1'b0}}, imm});
 ----
 
-
 Included in::
 --
 xref:#udb-insn-qc_csrrwri[`qc.csrrwri`] is unconditionally defined by the following:
@@ -362,10 +380,11 @@ xref:#udb-insn-qc_csrrwri[`qc.csrrwri`] is unconditionally defined by the follow
 
 | *Xqcicsr*
 | any
-
 |===
 
 --
+
+
 
 :leveloffset: -2
 
@@ -376,8 +395,9 @@ xref:#udb-insn-qc_csrrwri[`qc.csrrwri`] is unconditionally defined by the follow
 
 [#udb-function-csr_sw_read]
 === csr_sw_read (generated)
+
 Returns the result of CSR[csr].sw_read(); i.e., the software view of the register
-  
+
 
 [cols="1,4"]
 |===
@@ -396,13 +416,13 @@ h! `Csr`
 
 |===
 
-
 [#udb-function-csr_sw_write]
 === csr_sw_write (generated)
+
 Writes +value+ to +csr+, applying an WARL transformations first.
 
 Uses the sw_write(...) functions of CSR field definitions.
-  
+
 
 [cols="1,4"]
 |===
@@ -424,13 +444,13 @@ h! `Bits<MXLEN>`
 
 |===
 
-
 [#udb-function-direct_csr_lookup]
 === direct_csr_lookup (generated)
+
 Return CSR info for a CSR with direct address +csr_addr+.
 
 If no CSR exists, <return_value>.valid == false
-  
+
 
 [cols="1,4"]
 |===
@@ -448,6 +468,3 @@ h! `Bits<12>`
 !===
 
 |===
-
-
-

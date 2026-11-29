@@ -10,7 +10,7 @@ from udb import Configuration, Database, ResolvedDatabase, parse_version_require
 from udb.profile_configs import profile_configuration, profile_configuration_plan
 
 ROOT = Path(__file__).parents[2]
-ORACLE = Path(__file__).with_name("data") / "profile-configs.json"
+GOLDEN = Path(__file__).with_name("data") / "profile-configs.json"
 PROFILES = tuple(sorted(path.stem for path in (ROOT / "cfgs/profile").glob("*.yaml")))
 
 
@@ -29,21 +29,24 @@ def database():
     return Database.bundled().resolve()
 
 
-def test_oracle_covers_every_bundled_and_tracked_profile(database):
-    expected = json.loads(ORACLE.read_text(encoding="utf-8"))
-    assert set(expected) == {profile.name for profile in database.profiles} == set(PROFILES)
-    assert len(expected) == 10
+def test_every_profile_configuration_matches_golden(database, golden):
+    assert {profile.name for profile in database.profiles} == set(PROFILES)
+    actual = {
+        name: {
+            mode: profile_configuration(database, name, strict=mode == "strict").to_dict()
+            for mode in ("declared", "strict")
+        }
+        for name in PROFILES
+    }
+    golden(GOLDEN, json.dumps(actual, indent=2) + "\n")
 
 
 @pytest.mark.parametrize("name", PROFILES)
-def test_bundled_profile_configuration_matches_native_oracle(database, name):
-    expected = json.loads(ORACLE.read_text(encoding="utf-8"))[name]
+def test_tracked_profile_configuration_matches_strict_generation(database, name):
     before = database.profile(name).to_dict()
-    for mode in ("declared", "strict"):
-        actual = profile_configuration(database, name, strict=mode == "strict")
-        assert canonical_configuration(actual.to_dict()) == canonical_configuration(expected[mode])
+    strict = profile_configuration(database, name, strict=True)
     tracked = Configuration.from_file(ROOT / "cfgs/profile" / f"{name}.yaml")
-    assert canonical_configuration(tracked.to_dict()) == canonical_configuration(expected["strict"])
+    assert canonical_configuration(tracked.to_dict()) == canonical_configuration(strict.to_dict())
     assert database.profile(name).to_dict() == before
 
 

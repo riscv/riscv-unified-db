@@ -23,15 +23,16 @@ from udb.schema_docs._psych_scalars import ruby_string
 from udb.serialization import dumps_yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-ORACLE = Path(__file__).parent / "fixtures/schema_docs/ruby-current/all"
+FIXTURES = Path(__file__).parent / "fixtures/schema_docs"
+GOLDEN = FIXTURES / "current/all"
 
 
-def test_current_top_level_example_yaml_matches_genuine_ruby():
+def test_current_top_level_example_yaml_matches_golden():
     for name, version in (("config_schema", "v0.1"), ("ext_schema", "v0.2")):
         schema = json.loads((ROOT / f"spec/schemas/{name}.json").read_text())
         expected = re.findall(
             r"```yaml\n(.*?)\n```",
-            (ORACLE / version / f"{name}.mdx").read_text(),
+            (GOLDEN / version / f"{name}.mdx").read_text(),
             re.DOTALL,
         )
         rendered = [example_text(example) for example in schema["examples"]]
@@ -57,7 +58,7 @@ def test_example_yaml_does_not_mutate_core_serializer():
     ],
 )
 def test_expanded_scalar_collection_corpus_matches_raw_psych(filename, count, inputs):
-    oracle = json.loads((ORACLE.parent.parent / filename).read_text())
+    oracle = json.loads((FIXTURES / filename).read_text())
     assert (oracle["ruby_version"], oracle["psych_version"], oracle["libyaml_version"]) == (
         "3.4.10",
         "5.3.1",

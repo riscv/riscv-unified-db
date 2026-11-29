@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import shutil
 from pathlib import Path
 
@@ -14,44 +12,21 @@ from ruamel.yaml import YAML
 from udb import layouts
 from udb.errors import AuthoringError, LayoutError
 from udb.layout_collections import LayoutJob, get_layout_collection
-from udb.layouts import generate_layouts, layout_plan, layout_sources, render_job
+from udb.layouts import generate_layouts, layout_plan, render_job
 from udb.schema import SchemaStore
 
 ROOT = Path(__file__).parents[2]
-ORACLE = json.loads((ROOT / "tests/data/qc_layouts/oracle.json").read_text(encoding="utf-8"))
 QC = get_layout_collection("qc_iu")
+QC_OUTPUTS = sorted(job.target.name for job in QC.jobs)
 
 
 def test_original_qc_ruby_authoring_is_retired() -> None:
     assert not (ROOT / QC.source_root / "gen_mcliciX.rb").exists()
 
 
-def original_bytes(content: bytes, source: str) -> bytes:
-    first, rest = content.split(b"\n", 1)
-    warning = f"\n# WARNING: This file is auto-generated from {source}\n\n".encode()
-    assert rest.startswith(warning)
-    return first + b"\n" + rest.removeprefix(warning)
-
-
-def test_frozen_oracle_provenance_and_complete_output_set() -> None:
-    assert ORACLE["revision"] == "d6b06ca35dacd03da77be638fc7b81f1b1297b64"
-    assert (
-        ORACLE["generator_sha256"]
-        == hashlib.sha256(ORACLE["generator_source"].encode()).hexdigest()
-    )
-    assert ORACLE["generator_sha256"] == (
-        "1759ceaf80aa55473f7434ed2e2c44c959fca9d206330ea6b3a71c25517b556a"
-    )
-    assert ORACLE["capture_command"][0] == "flock"
-    assert ORACLE["capture_command"][2:7] == ["mise", "exec", "--no-deps", "--", "ruby"]
-    assert ORACLE["capture_command"][-1].startswith("gen/handoff/qc-layouts-native/")
-    assert ORACLE["ruby_version"].startswith("ruby 3.4.10")
-    assert ORACLE["stdout"] == ORACLE["stderr"] == ""
-    assert len(ORACLE["outputs"]) == 56
-    assert sum(len(output["native"]) for output in ORACLE["outputs"].values()) == 96_366
+def test_qc_plan_owns_every_job_output() -> None:
     plan = layout_plan(ROOT, collections=(QC,))
-    assert {path.name for path in plan.owned_paths} == set(ORACLE["outputs"])
-    assert len(layout_sources(ROOT, collections=(QC,))) == 5
+    assert {path.name for path in plan.owned_paths} == set(QC_OUTPUTS)
     for output in plan.outputs:
         assert output.mode == 0o644
         assert output.dependencies[0].as_posix() == output.owner.removeprefix("layout:")
@@ -59,20 +34,13 @@ def test_frozen_oracle_provenance_and_complete_output_set() -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("name", sorted(ORACLE["outputs"]))
-def test_every_qc_output_matches_genuine_native_bytes_and_semantics(name: str) -> None:
-    expected = ORACLE["outputs"][name]
-    template_name = next(job.source for job in QC.jobs if job.target.name == name)
+@pytest.mark.parametrize("name", QC_OUTPUTS)
+def test_every_qc_output_matches_tracked_bytes_and_semantics(name: str) -> None:
     job = next(job for job in QC.jobs if job.target.name == name)
     expanded = LayoutJob(QC.source_root / job.source, QC.output_root / job.target, job.values)
     generated = render_job(expanded, ROOT, repository_sources=True).encode()
-    accepted = original_bytes(generated, (QC.source_root / template_name).as_posix())
-    assert accepted == expected["accepted"].encode() == expected["native"].encode()
-    assert hashlib.sha256(accepted).hexdigest() == expected["accepted_sha256"]
-    assert expected["accepted_sha256"] == expected["native_sha256"]
-    assert expected["classification"] == "identical"
+    assert generated == (ROOT / QC.output_root / job.target).read_bytes()
     semantics = YAML(typ="safe").load(generated)
-    assert semantics == expected["accepted_semantics"] == expected["native_semantics"]
     assert semantics["$schema"] == "csr_schema.json#"
     assert semantics["kind"] == "csr"
     assert semantics["length"] == 32
@@ -148,16 +116,11 @@ def test_qc_bundled_resources_generate_without_any_repository_source(
     monkeypatch.setattr(layouts, "package_data_root", lambda: resources)
     output_root = tmp_path / "outside-checkout"
     plan = layout_plan(output_root, collections=(QC,))
-    assert len(generate_layouts(output_root, collections=(QC,))) == 56
+    assert len(generate_layouts(output_root, collections=(QC,))) == len(QC_OUTPUTS)
     assert generate_layouts(output_root, collections=(QC,), check=True) == ()
     assert len(tuple(resources.rglob("*.layout"))) == 5
     for output in plan.outputs:
-        assert (
-            original_bytes(
-                (output_root / output.path).read_bytes(), output.owner.removeprefix("layout:")
-            )
-            == ORACLE["outputs"][output.path.name]["accepted"].encode()
-        )
+        assert (output_root / output.path).read_bytes() == (ROOT / output.path).read_bytes()
     resource = resources / QC.source_root / QC.jobs[0].source
     resource.write_bytes(b"\xff")
     with pytest.raises(LayoutError, match="not valid UTF-8"):

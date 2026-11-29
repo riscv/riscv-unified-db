@@ -28,7 +28,13 @@ from udb.generators.go import generate_go
 from udb.generators.sv_decode import generate_sv_decode
 
 FIXTURES = Path(__file__).parent / "fixtures/generic_codegen"
-MATRIX = json.loads((FIXTURES / "matrix.json").read_text())
+MATRIX_PATH = FIXTURES / "matrix.json"
+MATRIX = json.loads(MATRIX_PATH.read_text())
+LABELS = ("all", "rv32", "rv64", "full")
+INTERPOLATED_TEMPLATE = (
+    "{% if extensions.H %}Guest{% else %}Host{% endif %}/"
+    "{% if derived.has_xlen_32 %}32{% else %}64{% endif %}-fault"
+)
 
 
 @pytest.fixture(scope="module")
@@ -45,11 +51,42 @@ def configured(database, label):
     return database.configure(config)
 
 
-def records(label="all", filename="exceptions.json"):
-    return tuple(
-        ExceptionRecord.from_mapping(row)
-        for row in json.loads((FIXTURES / label / filename).read_text())
+def json_text(rows):
+    return json.dumps([dict(row) for row in rows], indent=2)
+
+
+def exception_rows(database, label):
+    prose = prose_provider()
+    source = configured(database, label)
+    return prose.resolve_all_exception_records(
+        database, prose.ProseInputs.from_architecture(source)
     )
+
+
+def interpolated_rows(database, label):
+    """Resolve exception rows after one exception name is replaced with a template."""
+    prose = prose_provider()
+    mutation = json.loads((FIXTURES / label / "interpolation.json").read_text())
+    changed = []
+    for record in prose.all_exception_records(database):
+        if record.name == mutation["original_name"]:
+            assert record.name_source is not None
+            record = replace(
+                record,
+                name=INTERPOLATED_TEMPLATE,
+                var=mutation["template"],
+                name_source=replace(record.name_source, text=INTERPOLATED_TEMPLATE),
+            )
+        changed.append(record)
+    assert any(record.name == INTERPOLATED_TEMPLATE for record in changed)
+    source = configured(database, label)
+    # Change code.name in memory only, not its YAML filename or the
+    # already-selected extension-major rows.
+    return prose.resolve_exception_records(changed, prose.ProseInputs.from_architecture(source))
+
+
+def records(rows):
+    return tuple(ExceptionRecord.from_mapping(row) for row in rows)
 
 
 def prose_provider():
@@ -98,7 +135,7 @@ def small_database(*instructions, csrs=(), extensions=()):
     )
 
 
-def test_frozen_matrix_artifact_integrity():
+def test_matrix_artifact_integrity():
     assert len(MATRIX["cases"]) == 48
     for digest, text in MATRIX["artifacts"].items():
         assert hashlib.sha256(text.encode()).hexdigest() == digest
@@ -107,24 +144,55 @@ def test_frozen_matrix_artifact_integrity():
     assert "AttributeError: 'list' object has no attribute 'split'" in failure["stderr"]
 
 
-@pytest.mark.parametrize("label", ["all", "rv32", "rv64", "full"])
-def test_original_rake_wrapper_bytes(database, label):
+@pytest.mark.parametrize("label", LABELS)
+def test_explicit_exception_records_wrapper_bytes(database, golden, label):
     source = configured(database, label)
-    rows = records(label)
-    assert (
-        generate_c_encoding(source, exception_records=rows)
-        == (FIXTURES / label / "encoding.out.h").read_text()
+    rows = records(exception_rows(database, label))
+    golden(FIXTURES / label / "encoding.out.h", generate_c_encoding(source, exception_records=rows))
+    golden(
+        FIXTURES / label / "riscv_decode_package.svh",
+        generate_sv_decode(source, exception_records=rows),
     )
-    assert (
-        generate_sv_decode(source, exception_records=rows)
-        == (FIXTURES / label / "riscv_decode_package.svh").read_text()
-    )
-    # The native header embeds interpreter arguments and absolute checkout
-    # paths. Only that single incidental line is intentionally different.
-    assert (
-        generate_go(source).split("\n", 1)[1]
-        == (FIXTURES / label / "inst.go").read_text().split("\n", 1)[1]
-    )
+    golden(FIXTURES / label / "inst.go", generate_go(source))
+
+
+def matrix_case(database, case, rows_by_label):
+    """Return the golden matrix record for one case."""
+    source = configured(database, case["config"])
+    options = {key: case[key] for key in ("extensions", "include_all", "arch")}
+    projection = build_encoding_inputs(source, **options)
+    rows = rows_by_label[case["config"]]
+    artifacts = {"sv": generate_sv_decode(source, exception_records=rows, **options)}
+    if "c" in case:
+        artifacts["c"] = generate_c_encoding(source, exception_records=rows, **options)
+    if case["mode"] != "empty":
+        artifacts["go"] = generate_go(source, **options)
+    result = {key: case[key] for key in ("config", "arch", "mode", "extensions", "include_all")}
+    result["instructions"] = {row.name: row.match for row in projection.instructions}
+    result["csrs"] = {str(addr): name for addr, name in projection.csrs}
+    digests = {kind: hashlib.sha256(text.encode()).hexdigest() for kind, text in artifacts.items()}
+    for kind in ("sv", "go", "c"):
+        if kind in case:
+            result[kind] = digests.get(kind, case[kind])
+    return result, {digests[kind]: text for kind, text in artifacts.items()}, projection
+
+
+def test_update_matrix_golden(database, golden):
+    """Rewrite ``matrix.json`` from the current data. Runs only with ``--update-goldens``."""
+    if not golden.update:
+        pytest.skip("runs only with --update-goldens")
+    rows_by_label = {label: records(exception_rows(database, label)) for label in LABELS}
+    cases, artifacts = [], {}
+    for case in MATRIX["cases"]:
+        result, texts, _ = matrix_case(database, case, rows_by_label)
+        cases.append(result)
+        for kind in ("sv", "go", "c"):
+            if kind in result:
+                digest = result[kind]
+                artifacts[digest] = texts.get(digest, MATRIX["artifacts"].get(digest))
+    matrix = {"artifacts": artifacts, "cases": cases}
+    matrix["errors"] = MATRIX["errors"]
+    golden(MATRIX_PATH, json.dumps(matrix, separators=(",", ":")) + "\n")
 
 
 @pytest.mark.parametrize(
@@ -132,26 +200,24 @@ def test_original_rake_wrapper_bytes(database, label):
     MATRIX["cases"],
     ids=lambda case: f"{case['config']}-{case['arch']}-{case['mode']}",
 )
-def test_complete_native_loader_and_renderer_matrix(database, case):
-    source = configured(database, case["config"])
-    options = {key: case[key] for key in ("extensions", "include_all", "arch")}
-    projection = build_encoding_inputs(source, **options)
-    assert {row.name: row.match for row in projection.instructions} == case["instructions"]
-    assert {str(addr): name for addr, name in projection.csrs} == case["csrs"]
-    rows = records(case["config"])
-    assert (
-        generate_sv_decode(source, exception_records=rows, **options)
-        == MATRIX["artifacts"][case["sv"]]
-    )
+def test_complete_loader_and_renderer_matrix(database, golden, case):
+    if golden.update:
+        pytest.skip("test_update_matrix_golden rewrites the matrix")
+    rows_by_label = {case["config"]: records(exception_rows(database, case["config"]))}
+    result, texts, projection = matrix_case(database, case, rows_by_label)
+    assert result["instructions"] == case["instructions"]
+    assert result["csrs"] == case["csrs"]
+    assert texts.get(result["sv"]) == MATRIX["artifacts"][case["sv"]]
     if "c" in case:
-        assert (
-            generate_c_encoding(source, exception_records=rows, **options)
-            == MATRIX["artifacts"][case["c"]]
-        )
+        assert texts.get(result["c"]) == MATRIX["artifacts"][case["c"]]
     else:
-        # There is no native C --arch. Check every generated opcode/mask and
-        # CSR against the real native loader rather than invent a C byte oracle.
-        header = generate_c_encoding(source, exception_records=rows, **options)
+        # There is no C --arch. Check every generated opcode/mask and CSR
+        # against the loader projection.
+        source = configured(database, case["config"])
+        options = {key: case[key] for key in ("extensions", "include_all", "arch")}
+        header = generate_c_encoding(
+            source, exception_records=rows_by_label[case["config"]], **options
+        )
         for row in projection.instructions:
             name = row.name.upper().replace(".", "_")
             assert f"#define MATCH_{name} 0x{row.value:x}\n" in header
@@ -159,90 +225,53 @@ def test_complete_native_loader_and_renderer_matrix(database, case):
         for addr, name in projection.csrs:
             assert f"#define CSR_{name.replace('.', '_')} 0x{addr:x}\n" in header
     if case["mode"] != "empty":
-        assert (
-            generate_go(source, **options).split("\n", 1)[1]
-            == (MATRIX["artifacts"][case["go"]].split("\n", 1)[1])
-        )
+        assert texts.get(result["go"]) == MATRIX["artifacts"][case["go"]]
+    assert result == case
 
 
-def test_native_all_code_rows_not_configured_selection():
-    baseline = json.loads((FIXTURES / "all/exceptions.json").read_text())
-    assert len(baseline) == 37
-    assert len(causes(records())) == 22
+def test_all_code_rows_not_configured_selection(database):
+    baseline = list(exception_rows(database, "all"))
     assert [row["ext"] for row in baseline] == sorted(row["ext"] for row in baseline)
     assert [row["ext"] for row in baseline if row["num"] == 20] == ["H", "S", "Sm", "U"]
     for label in ("rv32", "rv64", "full"):
-        assert json.loads((FIXTURES / label / "exceptions.json").read_text()) == baseline
+        assert list(exception_rows(database, label)) == baseline
 
 
-@pytest.mark.parametrize("label", ["all", "rv32", "rv64", "full"])
-def test_genuine_ruby_interpolated_names_reach_identifiers(database, label):
-    rows = records(label, "interpolated-exceptions.json")
-    native_names = {num: name for num, name in causes(rows)}
-    expected = native_names[20]
+@pytest.mark.parametrize("label", LABELS)
+def test_interpolated_names_reach_identifiers(database, golden, label):
+    rows = records(interpolated_rows(database, label))
+    names = {num: name for num, name in causes(rows)}
+    expected = names[20]
     assert expected.startswith("host_")
-    assert "<%" not in expected
+    assert "{%" not in expected and "<%" not in expected
     source = configured(database, label)
     header = generate_c_encoding(source, exception_records=rows)
     sv = generate_sv_decode(source, exception_records=rows)
     assert f"#define CAUSE_{expected.upper()} 0x14\n" in header
     assert f"CAUSE_{expected.upper()}" in sv
-    assert header == (FIXTURES / label / "interpolated-encoding.out.h").read_text()
-    assert sv == (FIXTURES / label / "interpolated-decode.svh").read_text()
-    assert (
-        generate_go(source, extensions="", arch="BOTH").split("\n", 1)[1]
-        == (FIXTURES / label / "empty-extension-inst.go").read_text().split("\n", 1)[1]
+    golden(FIXTURES / label / "interpolated-encoding.out.h", header)
+    golden(FIXTURES / label / "interpolated-decode.svh", sv)
+    golden(
+        FIXTURES / label / "empty-extension-inst.go",
+        generate_go(source, extensions="", arch="BOTH"),
     )
 
 
-@pytest.mark.parametrize("label", ["all", "rv32", "rv64", "full"])
-def test_shared_prose_provider_genuine_original_wrapper_rows(database, label):
+@pytest.mark.parametrize("label", LABELS)
+def test_shared_prose_provider_original_wrapper_rows(database, golden, label):
     # Mandatory integration gate. Missing provider is an explicitly reported
     # prerequisite, not evidence of exception-name resolution parity.
-    prose = prose_provider()
     source = configured(database, label)
-    rows = prose.resolve_all_exception_records(
-        database, prose.ProseInputs.from_architecture(source)
-    )
-    assert list(rows) == json.loads((FIXTURES / label / "exceptions.json").read_text())
-    assert generate_c_encoding(source) == (FIXTURES / label / "encoding.out.h").read_text()
-    assert generate_sv_decode(source) == (FIXTURES / label / "riscv_decode_package.svh").read_text()
+    golden(FIXTURES / label / "exceptions.json", json_text(exception_rows(database, label)))
+    golden(FIXTURES / label / "encoding.out.h", generate_c_encoding(source))
+    golden(FIXTURES / label / "riscv_decode_package.svh", generate_sv_decode(source))
 
 
-@pytest.mark.parametrize("label", ["all", "rv32", "rv64", "full"])
-def test_shared_prose_provider_genuine_interpolation_capture(database, label):
-    prose = prose_provider()
-    mutation = json.loads((FIXTURES / label / "interpolation.json").read_text())
-    native_template = (
-        "{% if extensions.H %}Guest{% else %}Host{% endif %}/"
-        "{% if derived.has_xlen_32 %}32{% else %}64{% endif %}-fault"
-    )
-    selected = prose.all_exception_records(database)
-    changed = []
-    for record in selected:
-        if record.name == mutation["original_name"]:
-            assert record.name_source is not None
-            record = replace(
-                record,
-                name=native_template,
-                var=mutation["template"],
-                name_source=replace(record.name_source, text=native_template),
-            )
-        changed.append(record)
-    assert any(record.name == native_template for record in changed)
-    source = configured(database, label)
-    # The native capture changes code.name in memory, not its YAML filename
-    # or the already-selected extension-major rows.
-    rows = prose.resolve_exception_records(changed, prose.ProseInputs.from_architecture(source))
-    assert list(rows) == json.loads((FIXTURES / label / "interpolated-exceptions.json").read_text())
-    typed = tuple(ExceptionRecord.from_mapping(row) for row in rows)
-    assert (
-        generate_c_encoding(source, exception_records=typed)
-        == (FIXTURES / label / "interpolated-encoding.out.h").read_text()
-    )
-    assert (
-        generate_sv_decode(source, exception_records=typed)
-        == (FIXTURES / label / "interpolated-decode.svh").read_text()
+@pytest.mark.parametrize("label", LABELS)
+def test_shared_prose_provider_interpolation(database, golden, label):
+    golden(
+        FIXTURES / label / "interpolated-exceptions.json",
+        json_text(interpolated_rows(database, label)),
     )
 
 

@@ -8,36 +8,19 @@ from pathlib import Path
 
 import pytest
 from idl_passes_helpers import analyze_real_sample
-from idl_passes_real_corrections import corrected_real_expectation
 
 from udb import Configuration, Database
+from udb.errors import DataError
 
 ROOT = Path(__file__).parents[2]
 DATA_FILE = Path(__file__).parent / "data" / "idl" / "passes.json"
 DOCUMENT = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 SAMPLES = DOCUMENT["real_samples"]
+GOLDEN_DIR = Path(__file__).parent / "data" / "idl" / "passes-real"
 
 
-def _without_known_ruby_pass_crashes(value):
-    def clean(passes):
-        return {
-            name: observation
-            for name, observation in passes.items()
-            if name not in {"return_values", "option_adoc"}
-        }
-
-    if isinstance(value, list):
-        return [
-            {
-                **entry,
-                "value": {
-                    **entry["value"],
-                    "passes": clean(entry["value"]["passes"]),
-                },
-            }
-            for entry in value
-        ]
-    return clean(value)
+def golden_path(config_name: str) -> Path:
+    return GOLDEN_DIR / f"{config_name}.json"
 
 
 @pytest.fixture(scope="module", params=DOCUMENT["configs"])
@@ -56,16 +39,18 @@ def configured_architecture(request):
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("sample", SAMPLES, ids=[sample["id"] for sample in SAMPLES])
-def test_real_database_passes_match_ruby(configured_architecture, sample):
+def test_real_database_passes_match_golden(configured_architecture, golden):
+    """Run ``pytest -m slow --update-goldens`` to rewrite the goldens after a data change."""
     config_name, architecture = configured_architecture
-    expected = {result["id"]: result for result in DOCUMENT["real"][config_name]}[sample["id"]]
-    if not expected["ok"]:
-        pytest.skip(f"Ruby sample is unavailable: {expected['error']}")
-    actual = analyze_real_sample(architecture, sample)
-    # Ruby's return-value pass crashes on every non-empty real body, and option
-    # rendering lacks array-element support. Corrected behavior for both is
-    # specified by synthetic cases; retain real crashes without copying them.
-    assert _without_known_ruby_pass_crashes(actual) == _without_known_ruby_pass_crashes(
-        corrected_real_expectation(config_name, sample["id"], expected["value"])
+    actual = []
+    for sample in SAMPLES:
+        try:
+            value = analyze_real_sample(architecture, sample)
+        except DataError as error:
+            actual.append({"id": sample["id"], "ok": False, "error": str(error)})
+        else:
+            actual.append({"id": sample["id"], "ok": True, "value": value})
+    golden(
+        golden_path(config_name),
+        json.dumps(actual, indent=2, sort_keys=True) + "\n",
     )

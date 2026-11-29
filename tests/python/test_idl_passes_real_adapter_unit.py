@@ -3,6 +3,8 @@
 
 """Canonical real observations without changing standalone pass results."""
 
+import json
+
 import test_idl_passes_real as real_contract
 from idl_passes_helpers import _instruction_xlens, _observations, _register_records
 
@@ -18,7 +20,8 @@ def test_actual_instruction_xlen_entries_match_all_frozen_configuration_shapes(
     configured_architecture,
 ):
     config, architecture = configured_architecture
-    expected = {item["id"]: item for item in real_contract.DOCUMENT["real"][config]}
+    golden = json.loads(real_contract.golden_path(config).read_text(encoding="utf-8"))
+    expected = {item["id"]: item for item in golden}
     for sample in real_contract.SAMPLES:
         if sample["kind"] == "instruction":
             record = architecture.database.instruction(sample["name"])

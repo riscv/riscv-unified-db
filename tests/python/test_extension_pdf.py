@@ -346,7 +346,6 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
     import pypdf
     import pypdfium2
     from extension_documents_helpers import configured_prose_provider
-    from test_extension_fidelity import corrected_native
 
     from udb import Configuration, Database, SchemaStore
     from udb.extension_docs import DocumentOptions, generate_extension_document
@@ -373,7 +372,7 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
             prose=configured_prose_provider(architecture),
         ),
     )
-    native_csrs = corrected_native("zicsr-all", preserve_format=True)
+    native_csrs = (fixtures / "zicsr-all/zicsr-all.adoc").read_text()
     start = native_csrs.index("[#udb-csr-fcsr]")
     end = native_csrs.index("[#udb-csr-fflags]", start)
     complete_csr = native_csrs[start:end].rsplit(":leveloffset: -2", 1)[0]
@@ -385,7 +384,7 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
     )
     write_source_assets(source_asset_closure(supplement), tmp_path)
     originals = {
-        "native-source": corrected_native("qcicsr", preserve_format=True),
+        "native-source": (fixtures / "qcicsr/qcicsr.adoc").read_text(),
         "python-source": generated.read_text(),
     }
     evidence, texts = {}, {}

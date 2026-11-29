@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import subprocess
@@ -12,11 +11,7 @@ from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 
 import pytest
-from extension_documents_helpers import (
-    configured_prose_provider,
-    formatter_lines,
-    repaired_anchor_expectation,
-)
+from extension_documents_helpers import configured_prose_provider
 
 from udb import Configuration, Database
 from udb.database import DatabaseObject
@@ -44,27 +39,14 @@ def architecture(database):
     return database.configure(Configuration.builtin("_"))
 
 
-def test_native_capture_integrity():
+def test_complete_zba_artifact_matches_golden(architecture, golden):
     manifest = json.loads((FIXTURES / "manifest.json").read_text())
-    for outcome in manifest["outcomes"]:
-        if outcome["ok"]:
-            data = (FIXTURES / outcome["artifact"]).read_bytes()
-            assert len(data) == outcome["bytes"]
-            assert hashlib.sha256(data).hexdigest() == outcome["sha256"]
-        else:
-            assert outcome["error"]["class"] and outcome["error"]["message"]
-
-
-def test_complete_zba_artifact_matches_native_after_explicit_link_repair(architecture):
-    manifest = json.loads((FIXTURES / "manifest.json").read_text())
-    outcome = next(item for item in manifest["outcomes"] if item["id"] == "zba-all")
-    raw = (FIXTURES / outcome["artifact"]).read_text()
     actual = render_extension_document(
         architecture,
         ["Zba"],
         options=DocumentOptions(revision=manifest["head"], today=date(2026, 10, 1)),
     )
-    assert formatter_lines(actual) == formatter_lines(repaired_anchor_expectation(raw, ["Zba"]))
+    golden(FIXTURES / "zba-all/zba-all.adoc", actual)
 
 
 @pytest.mark.parametrize("selector", ["Zba", "Zba@latest", "Zba@1", "Zba@>=1", "Zba@~>1"])
@@ -258,19 +240,3 @@ def test_parameters_use_global_model_records_and_complete_schemas(architecture):
     schema = json.loads(re.search(r"\[source,json\]\n----\n(.*?)\n----", nested_text, re.DOTALL)[1])
     assert schema == json.loads(json.dumps(dict(nested.data["schema"]), default=dict))
     assert isinstance(schema["items"], (dict, list))
-
-
-def test_original_xqci_golden_only_differs_by_captured_commit_provenance():
-    manifest = json.loads((FIXTURES / "manifest.json").read_text())
-    golden = (FIXTURES / manifest["original_golden"]["path"]).read_bytes()
-    assert hashlib.sha256(golden).hexdigest() == manifest["original_golden"]["sha256"]
-    case = next(item for item in manifest["outcomes"] if item["id"] == "xqci-original-script")
-    current = (FIXTURES / case["artifact"]).read_text()
-    provenance = (
-        "This document was created using the "
-        "http://github.org/riscv/riscv-unified-db[RISC-V Unified Database] at commit "
-        + manifest["head"]
-        + ".\n"
-    )
-    assert current.count(provenance) == 1
-    assert formatter_lines(current.replace(provenance, "")) == formatter_lines(golden.decode())

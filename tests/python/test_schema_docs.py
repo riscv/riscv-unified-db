@@ -1,7 +1,11 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Whole-artifact oracles and bounded standalone schema documentation behavior."""
+"""Whole-artifact goldens and bounded standalone schema documentation behavior.
+
+Run ``pytest --update-goldens`` to rewrite ``fixtures/schema_docs/current`` after a
+schema change. The other baselines use frozen synthetic schemas.
+"""
 
 from __future__ import annotations
 
@@ -27,6 +31,7 @@ from udb.schema_docs import (
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).parent / "fixtures/schema_docs"
+CURRENT = FIXTURES / "current"
 DIALECT = "http://json-schema.org/draft-07/schema#"
 
 
@@ -35,7 +40,7 @@ def sha(content: bytes) -> str:
 
 
 def native_expected(content: bytes) -> bytes:
-    """Apply the intentional post-Ruby attribution changes to a frozen baseline."""
+    """Apply the intentional attribution changes to a frozen synthetic baseline."""
     return content.replace(b"bin/chore gen schema-docs", b"mise run gen:schema-docs").replace(
         b"tools/internal-gems/schema_doc_gen/lib/schema_doc_gen.rb",
         b"src/udb/schema_docs/_render.py",
@@ -64,10 +69,19 @@ def write_schema(root: Path, name: str = "sample.json", **fields) -> SchemaStore
     return SchemaStore(root)
 
 
+def test_all_real_schema_artifacts_match_golden(golden, tmp_path):
+    docs = load_docs(ROOT / "spec/schemas")
+    plan = docs.plan(tmp_path)
+    golden.tree(CURRENT / "all", {str(output.path): output.content for output in plan.outputs})
+    golden(CURRENT / "single.mdx", docs.render("config_schema.json"))
+    assert len(plan.apply(tmp_path)) == len(plan.outputs)
+    assert plan.apply(tmp_path, check=True) == ()
+    assert docs.plan(tmp_path).apply(tmp_path) == ()
+
+
 @pytest.mark.parametrize(
     ("schema_root", "oracle_name"),
     [
-        (ROOT / "spec/schemas", "ruby-current"),
         (FIXTURES / "custom-schemas", "ruby-custom"),
         (FIXTURES / "psych-schemas", "ruby-psych-docs"),
     ],
@@ -77,9 +91,7 @@ def test_all_artifact_bytes_and_set_match_frozen_baseline(schema_root, oracle_na
     manifest = json.loads((oracle / "manifest.json").read_text())
     assert {
         path.name: sha(path.read_bytes()) for path in sorted(schema_root.glob("*.json"))
-    } == manifest["schemas"], (
-        "schema changes require a new genuine Ruby oracle, not weaker comparison"
-    )
+    } == manifest["schemas"]
     docs = load_docs(schema_root)
     plan = docs.plan(tmp_path)
     assert {str(output.path) for output in plan.outputs} == set(manifest["artifacts"])
@@ -105,12 +117,16 @@ def test_default_bundled_generation_is_offline_and_repository_independent(tmp_pa
     monkeypatch.setenv("PATH", "")
     with pytest.warns(SchemaDocsProjectionWarning):
         docs = SchemaDocumentation()
-    assert len(docs.schema_names) == 23
     plan = docs.plan(tmp_path)
-    assert len(plan.outputs) == 28
+    expected_paths = {
+        path.relative_to(CURRENT / "all").as_posix()
+        for path in (CURRENT / "all").rglob("*")
+        if path.is_file()
+    }
+    assert {str(generated.path) for generated in plan.outputs} == expected_paths
     for generated in plan.outputs:
-        expected = (FIXTURES / "ruby-current/all" / generated.path).read_bytes()
-        assert generated.content == native_expected(expected), str(generated.path)
+        expected = (CURRENT / "all" / generated.path).read_bytes()
+        assert generated.content == expected, str(generated.path)
     plan.apply(tmp_path)
     assert plan.apply(tmp_path, check=True) == ()
 

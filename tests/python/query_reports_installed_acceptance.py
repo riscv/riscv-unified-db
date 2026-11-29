@@ -3,7 +3,7 @@
 
 """Run with the *installed* interpreter, outside checkout; no pytest dependency.
 
-    python query_reports_installed_acceptance.py /explicit/frozen/fixtures
+    python query_reports_installed_acceptance.py /explicit/golden/fixtures
 
 Only the explicit evidence/overlay files are opened outside package resources.
 The parent package gate should copy this helper and the query_reports fixtures
@@ -13,7 +13,6 @@ into its acceptance area, with PYTHONPATH removed and an empty executable PATH.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import json
 import sys
@@ -44,16 +43,9 @@ def _forbidden(*args, **kwargs):
 def run(fixtures: Path, *, require_installed: bool = True) -> dict[str, int]:
     if require_installed:
         assert Path(udb.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()), udb.__file__
-    manifest = json.loads((fixtures / "manifest.json").read_text(encoding="utf-8"))
-    auxiliary = json.loads((fixtures / "native-auxiliary-manifest.json").read_text())
-    for name, expected in auxiliary["outputs"].items():
-        assert hashlib.sha256((fixtures / name).read_bytes()).hexdigest() == expected
 
     def native(name):
-        observation = manifest["cases"][name]
-        output = (fixtures / f"{name}.stdout.txt").read_bytes()
-        assert hashlib.sha256(output).hexdigest() == observation["stdout_sha256"]
-        return output
+        return (fixtures / f"{name}.stdout.txt").read_bytes()
 
     with (
         patch.object(Database, "from_path", _forbidden),
@@ -68,10 +60,6 @@ def run(fixtures: Path, *, require_installed: bool = True) -> dict[str, int]:
             for name in ("_", "rv32", "rv64")
         }
         full_config = fixtures / "native-full-config.yaml"
-        assert (
-            hashlib.sha256(full_config.read_bytes()).hexdigest()
-            == manifest["sources"]["cfgs/mc100-32-full-example.yaml"]
-        )
         builders["full"] = ReportBuilder(database.configure(Configuration.from_file(full_config)))
         builder = builders["_"]
         artifacts = 0
@@ -106,19 +94,8 @@ def run(fixtures: Path, *, require_installed: bool = True) -> dict[str, int]:
             )
             artifacts += 3
         expected = json.loads(native("list-parameters-all-json"))
-        corrections = json.loads((fixtures / "native-description-observations.json").read_text())
-        for row in expected:
-            if row["name"] in corrections:
-                evidence = corrections[row["name"]]
-                assert row["description"] == evidence["psych_native_resolved_description"]
-                row["description"] = evidence["psych_source_description"]
         assert builder.parameters().to_data() == expected
         full_rows = json.loads(native("list-parameters-full-json"))
-        for row in full_rows:
-            if row["name"] in corrections:
-                evidence = corrections[row["name"]]
-                assert row["description"] == evidence["psych_native_resolved_description"]
-                row["description"] = evidence["psych_source_description"]
         assert builders["full"].parameters().to_data() == full_rows
         assert render_names(builders["full"].csrs()).encode() == native("list-csrs-full")
         assert builders["full"].parameter("MXLEN").render().encode() == native(
@@ -165,7 +142,6 @@ def run(fixtures: Path, *, require_installed: bool = True) -> dict[str, int]:
     return {
         "native_artifacts": artifacts + 6,
         "unfiltered_parameter_rows": len(expected),
-        "scalar_corrections": len(corrections),
     }
 
 

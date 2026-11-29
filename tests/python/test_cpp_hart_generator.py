@@ -383,8 +383,11 @@ def test_invalid_or_missing_inputs_are_explicit(architecture, tmp_path):
     assert build_type("asan") == "Asan"
 
 
-def test_native_instruction_field_interfaces(plan, architecture):
-    oracle = json.loads((FIXTURES / "cpp-smoke-oracle.json").read_text())
+def interface_json(value):
+    return json.dumps(value, indent=2, sort_keys=True) + "\n"
+
+
+def test_instruction_field_interfaces(plan, architecture, golden):
     observed = interface(
         _contents(plan)["include/udb/cfgs/cpp-smoke/inst.hxx"].decode(), prefix="CppSmoke_"
     )
@@ -393,29 +396,20 @@ def test_native_instruction_field_interfaces(plan, architecture):
         for record in architecture.possible_instructions
     }
     assert set(observed["classes"]) == expected
-    old = oracle["observations"]["inst.hxx"]
-    for name in expected:
-        assert observed["decode_fields"][name] == [
-            tuple(field) for field in old["decode_fields"][name]
-        ]
-    assert set(old["classes"]) - expected == set(oracle["classified_native_extra_instructions"])
-    assert oracle["classification"] == "native-full-config-positive-only-SAT"
+    golden(FIXTURES / "cpp-smoke-inst-interface.json", interface_json(observed["decode_fields"]))
 
 
-def test_native_shared_and_csr_class_interfaces(plan):
-    oracle = json.loads((FIXTURES / "cpp-smoke-oracle.json").read_text())
+def test_shared_and_csr_class_interfaces(plan, golden):
     contents = _contents(plan)
+    observed = {}
     for artifact in ("db_data.hxx", "csrs.hxx", "structs.hxx", "hart.hxx", "csr_container.hxx"):
         path = (
             f"include/udb/{artifact}"
             if artifact == "db_data.hxx"
             else f"include/udb/cfgs/cpp-smoke/{artifact}"
         )
-        observed = set(interface(contents[path].decode(), prefix="CppSmoke_")["classes"])
-        old = set(oracle["observations"][artifact]["classes"])
-        differences = oracle["classified_interfaces"][artifact]
-        assert observed - old == set(differences["python_extra"])
-        assert old - observed == set(differences["native_extra"])
+        observed[artifact] = interface(contents[path].decode(), prefix="CppSmoke_")["classes"]
+    golden(FIXTURES / "cpp-smoke-class-interfaces.json", interface_json(observed))
 
 
 def test_catalog_shares_parameter_definitions_across_full_and_partial(database, architecture):

@@ -106,15 +106,42 @@ def schema_store() -> SchemaStore:
     return SchemaStore(root)
 
 
-@pytest.fixture(scope="session")
-def golden(request: pytest.FixtureRequest):
-    update = request.config.getoption("--update-goldens")
+class Golden:
+    """Compare output with reviewed files; rewrite them with ``--update-goldens``."""
 
-    def compare(path: Path, content: bytes | str) -> None:
+    def __init__(self, update: bool) -> None:
+        self.update = update
+
+    def __call__(self, path: Path, content: bytes | str) -> None:
         payload = content.encode() if isinstance(content, str) else content
-        if update:
+        if self.update:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(payload)
-        assert path.read_bytes() == payload
+        assert path.exists(), f"{path} is missing; run pytest --update-goldens"
+        assert path.read_bytes() == payload, f"{path} differs; run pytest --update-goldens"
 
-    return compare
+    def tree(self, root: Path, files: dict[str, bytes | str]) -> None:
+        """Compare a complete directory. Update also removes files that are not in ``files``.
+
+        REUSE ``.license`` sidecars are not compared.
+        """
+        if self.update and root.exists():
+            for path in sorted(root.rglob("*"), reverse=True):
+                relative = path.relative_to(root).as_posix()
+                if path.is_file() and relative not in files and path.suffix != ".license":
+                    path.unlink()
+                elif path.is_dir() and not any(path.iterdir()):
+                    path.rmdir()
+        for relative, content in files.items():
+            self(root / relative, content)
+        actual = {
+            path.relative_to(root).as_posix()
+            for path in root.rglob("*")
+            if path.is_file() and path.suffix != ".license"
+        }
+        assert actual == set(files), f"{root} differs; run pytest --update-goldens"
+
+
+@pytest.fixture(scope="session")
+def golden(request: pytest.FixtureRequest) -> Golden:
+    return Golden(request.config.getoption("--update-goldens"))

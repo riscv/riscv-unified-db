@@ -48,6 +48,7 @@ endif::[]
 :approx: &#8776;
 :inf: &#8734;
 
+
 = Address generation
 
 // Preamble
@@ -134,13 +135,11 @@ Contributors to version 1.0.0 of the Zba specification (in alphabetical order) i
 
   * Claire Wolf <> ()
 
-
 We express our gratitude to everyone that contributed to, reviewed or
 improved this specification through their comments and questions.
 
 [preface]
 == Versions
-
 
 This specification documents version 1.0.0 of Zba.
 
@@ -182,10 +181,12 @@ Version requirements are specified as conditions using the following operators:
 | `< VERSION` | Accepts any version less than `VERSION`.
 |===
 
+
 <<<
 == Extension description
 
-
+[#udb-extension-Zba]
+[#udb:doc:ext:Zba]
 :leveloffset: +2
 The Zba instructions can be used to accelerate the generation of addresses that index into
 arrays of basic types (halfword, word, doubleword) using both unsigned word-sized and
@@ -205,22 +206,16 @@ be interpreted as an unsigned word.
 
 
 
-
-
-
-
-
 <<<
 == Instruction list
-
-
 
 The following 9 instructions must be implemented when Zba is implemented:
 
 .Instructions defined by Zba
 [cols="1,1,5,5"]
 |===
-| RV32 | RV64 | Mnemonic | Instruction 
+| RV32 | RV64 | Mnemonic | Instruction
+
 | 
 | &#x2713;
 | `add.uw xd, xs1, xs2`
@@ -261,20 +256,15 @@ The following 9 instructions must be implemented when Zba is implemented:
 
 
 
-
-
-
-
-
-
 [.portrait]
 <<<
 [#insns,reftext="Instructions (in alphabetical order)"]
 == Instructions (in alphabetical order)
 
+
 :leveloffset: +2
 
-
+[#udb-insn-add_uw]
 [#udb:doc:inst:add_uw]
 = add.uw
 
@@ -297,7 +287,6 @@ Performs an XLEN-wide addition between xs2 and the
 zero-extended least-significant word of xs1.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -307,13 +296,11 @@ Bits<5> xs1 = $encoding[19:15];
 Bits<5> xd = $encoding[11:7];
 ----
 
-
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 X[xd] = X[xs2] pass:[+] X[xs1][31:0];
 ----
-
 
 Included in::
 --
@@ -322,17 +309,19 @@ xref:#udb-insn-add_uw[`add.uw`] is unconditionally defined by the following:
 |===
 | Extension | Version
 
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-c_zext_w]
 [#udb:doc:inst:c_zext_w]
 = c.zext.w
 
@@ -355,14 +344,12 @@ Takes a single source/destination operand.
 It zero-extends the least-significant word of the operand to XLEN bits by inserting zeros into all of the bits more significant than 31.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
 ----
 Bits<3> xd = $encoding[9:7];
 ----
-
 
 Operation::
 [source,idl,subs="specialchars,macros"]
@@ -373,7 +360,6 @@ if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::C
 X[xref:#udb-function-creg2reg[creg2reg]pass:[(]xd)] = X[xref:#udb-function-creg2reg[creg2reg]pass:[(]xd)][31:0];
 ----
 
-
 Included in::
 --
 xref:#udb-insn-c_zext_w[`c.zext.w`] is unconditionally defined by the following:
@@ -381,17 +367,19 @@ xref:#udb-insn-c_zext_w[`c.zext.w`] is unconditionally defined by the following:
 |===
 | Extension | Version
 
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-sh1add]
 [#udb:doc:inst:sh1add]
 = sh1add
 
@@ -413,7 +401,6 @@ Description::
 Shifts `xs1` to the left by 1 bit and adds it to `xs2`.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -423,13 +410,11 @@ Bits<5> xs1 = $encoding[19:15];
 Bits<5> xd = $encoding[11:7];
 ----
 
-
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 X[xd] = X[xs2] pass:[+] (X[xs1] << 1);
 ----
-
 
 Included in::
 --
@@ -440,17 +425,19 @@ xref:#udb-insn-sh1add[`sh1add`] is unconditionally defined by the following:
 
 | *Zba*
 | any
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-sh1add_uw]
 [#udb:doc:inst:sh1add_uw]
 = sh1add.uw
 
@@ -474,7 +461,6 @@ The second addend is the unsigned value formed by extracting the least-significa
 and shifting it left by 1 place.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -484,13 +470,11 @@ Bits<5> xs1 = $encoding[19:15];
 Bits<5> xd = $encoding[11:7];
 ----
 
-
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 X[xd] = X[xs2] pass:[+] (X[xs1][31:0] << 1);
 ----
-
 
 Included in::
 --
@@ -499,17 +483,19 @@ xref:#udb-insn-sh1add_uw[`sh1add.uw`] is unconditionally defined by the followin
 |===
 | Extension | Version
 
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-sh2add]
 [#udb:doc:inst:sh2add]
 = sh2add
 
@@ -531,7 +517,6 @@ Description::
 Shifts `xs1` to the left by 2 places and adds it to `xs2`.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -541,13 +526,11 @@ Bits<5> xs1 = $encoding[19:15];
 Bits<5> xd = $encoding[11:7];
 ----
 
-
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 X[xd] = X[xs2] pass:[+] (X[xs1] << 2);
 ----
-
 
 Included in::
 --
@@ -558,17 +541,19 @@ xref:#udb-insn-sh2add[`sh2add`] is unconditionally defined by the following:
 
 | *Zba*
 | any
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-sh2add_uw]
 [#udb:doc:inst:sh2add_uw]
 = sh2add.uw
 
@@ -592,7 +577,6 @@ The second addend is the unsigned value formed by extracting the least-significa
 and shifting it left by 2 places.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -602,13 +586,11 @@ Bits<5> xs1 = $encoding[19:15];
 Bits<5> xd = $encoding[11:7];
 ----
 
-
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 X[xd] = X[xs2] pass:[+] (X[xs1][31:0] << 2);
 ----
-
 
 Included in::
 --
@@ -617,17 +599,19 @@ xref:#udb-insn-sh2add_uw[`sh2add.uw`] is unconditionally defined by the followin
 |===
 | Extension | Version
 
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-sh3add]
 [#udb:doc:inst:sh3add]
 = sh3add
 
@@ -649,7 +633,6 @@ Description::
 Shifts `xs1` to the left by 3 places and adds it to `xs2`.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -659,13 +642,11 @@ Bits<5> xs1 = $encoding[19:15];
 Bits<5> xd = $encoding[11:7];
 ----
 
-
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 X[xd] = X[xs2] pass:[+] (X[xs1] << 3);
 ----
-
 
 Included in::
 --
@@ -676,17 +657,19 @@ xref:#udb-insn-sh3add[`sh3add`] is unconditionally defined by the following:
 
 | *Zba*
 | any
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-sh3add_uw]
 [#udb:doc:inst:sh3add_uw]
 = sh3add.uw
 
@@ -710,7 +693,6 @@ The second addend is the unsigned value formed by extracting the least-significa
 and shifting it left by 3 places.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -720,13 +702,11 @@ Bits<5> xs1 = $encoding[19:15];
 Bits<5> xd = $encoding[11:7];
 ----
 
-
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 X[xd] = X[xs2] pass:[+] (X[xs1][31:0] << 3);
 ----
-
 
 Included in::
 --
@@ -735,17 +715,19 @@ xref:#udb-insn-sh3add_uw[`sh3add.uw`] is unconditionally defined by the followin
 |===
 | Extension | Version
 
-
 |===
 
 --
 
+
+
 :leveloffset: -2
 
 <<<
+
 :leveloffset: +2
 
-
+[#udb-insn-slli_uw]
 [#udb:doc:inst:slli_uw]
 = slli.uw
 
@@ -771,7 +753,6 @@ left by the immediate.
 This instruction is the same as xref:#udb-insn-slli[`slli`] with `zext.w` performed on xs1 before shifting.
 
 
-
 Decode Variables::
 
 [source,idl,subs="specialchars,macros"]
@@ -781,13 +762,11 @@ Bits<5> xs1 = $encoding[19:15];
 Bits<5> xd = $encoding[11:7];
 ----
 
-
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 X[xd] = X[xs1][31:0] << shamt;
 ----
-
 
 Included in::
 --
@@ -796,10 +775,11 @@ xref:#udb-insn-slli_uw[`slli.uw`] is unconditionally defined by the following:
 |===
 | Extension | Version
 
-
 |===
 
 --
+
+
 
 :leveloffset: -2
 
@@ -810,8 +790,9 @@ xref:#udb-insn-slli_uw[`slli.uw`] is unconditionally defined by the following:
 
 [#udb-function-abort_current_instruction]
 === abort_current_instruction (builtin)
+
 Abort the current instruction, and start refetching from $pc.
-  
+
 
 [cols="1,4"]
 |===
@@ -823,9 +804,9 @@ None
 
 |===
 
-
 [#udb-function-creg2reg]
 === creg2reg
+
 Maps a C register index (_e.g._, `rs1'` in the specification) to an X register index. From the
 specification:
 
@@ -853,7 +834,7 @@ specification:
 !`fs0` !`fs1` !`fa0` !`fa1` !`fa2` !`fa3` !`fa4` !`fa5`
 !===
 |===
-  
+
 
 [cols="1,4"]
 |===
@@ -879,8 +860,9 @@ return {2'b01, creg_idx};
 
 [#udb-function-exception_handling_mode]
 === exception_handling_mode
+
 Returns the target privilege mode that will handle synchronous exception `exception_code`
-  
+
 
 [cols="1,4"]
 |===
@@ -926,8 +908,9 @@ if pass:[(]xref:#udb-function-mode[mode]pass:[(]) == PrivilegeMode::M) {
 
 [#udb-function-implemented?]
 === implemented? (generated)
+
 Return true if the implementation supports `extension`.
-  
+
 
 [cols="1,4"]
 |===
@@ -946,11 +929,11 @@ h! `ExtensionName`
 
 |===
 
-
 [#udb-function-implemented_version?]
 === implemented_version? (generated)
+
 Return true if the implementation supports `extension` meeting 'version_requirement'.
-  
+
 
 [cols="1,4"]
 |===
@@ -972,11 +955,11 @@ h! `String`
 
 |===
 
-
 [#udb-function-mode]
 === mode
+
 Returns the current active privilege mode.
-  
+
 
 [cols="1,4"]
 |===
@@ -999,9 +982,10 @@ if pass:[(](!xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName:
 
 [#udb-function-mtval_for]
 === mtval_for
+
 Given an exception code and a *legal* non-zero value for mtval,
 returns the value to be written in mtval considering implementation options
-  
+
 
 [cols="1,4"]
 |===
@@ -1056,8 +1040,9 @@ if pass:[(]exception_code == ExceptionCode::Breakpoint) {
 
 [#udb-function-mtval_readonly?]
 === mtval_readonly?
+
 Returns whether or not CSR[mtval] is read-only based on implementation options
-  
+
 
 [cols="1,4"]
 |===
@@ -1076,8 +1061,9 @@ return !(REPORT_VA_IN_MTVAL_ON_BREAKPOINT || REPORT_VA_IN_MTVAL_ON_LOAD_MISALIGN
 
 [#udb-function-notify_mode_change]
 === notify_mode_change (builtin)
+
 Called whenever the privilege mode changes. Downstream tools can use this to hook events.
-  
+
 
 [cols="1,4"]
 |===
@@ -1099,16 +1085,16 @@ h! `PrivilegeMode`
 
 |===
 
-
 [#udb-function-raise]
 === raise
+
 Raise synchronous exception number `exception_code`.
 
 The exception may be imprecise, and will cause execution to enter an
 unpredictable state, if PRECISE_SYNCHRONOUS_EXCEPTIONS is false.
 
 Otherwise, the exception will be precise.
-  
+
 
 [cols="1,4"]
 |===
@@ -1144,8 +1130,9 @@ if pass:[(]!PRECISE_SYNCHRONOUS_EXCEPTIONS) {
 
 [#udb-function-raise_precise]
 === raise_precise
+
 Raise synchronous exception number `exception_code`.
-  
+
 
 [cols="1,4"]
 |===
@@ -1241,6 +1228,7 @@ xref:#udb-function-abort_current_instruction[abort_current_instruction]pass:[(])
 
 [#udb-function-refresh_pending_interrupts]
 === refresh_pending_interrupts
+
 refreshes the calculation of a pending interrupt
 
 needs to be called after any state update that could change a pending interrupt. This includes:
@@ -1256,7 +1244,7 @@ needs to be called after any state update that could change a pending interrupt.
    - CSR[hgeip]
    - CSR[hgeie]
    - mode changes
-  
+
 
 [cols="1,4"]
 |===
@@ -1295,12 +1283,13 @@ pending_and_enabled_interrupts = 0;
 
 [#udb-function-reserved_instruction]
 === reserved_instruction
+
 Either raises an IllegalInstruction exception or enters unpredictable state,
 depending on the setting of the TRAP_ON_UNIMPLEMENTED_INSTRUCTION parameter.
 
 This should be called when an instruction is architecturally defined but
 has been disabled at runtime (_e.g._, by clearing misa.A).
-  
+
 
 [cols="1,4"]
 |===
@@ -1330,8 +1319,9 @@ if pass:[(]TRAP_ON_UNIMPLEMENTED_INSTRUCTION) {
 
 [#udb-function-set_mode]
 === set_mode
+
 Set the current privilege mode to `new_mode`
-  
+
 
 [cols="1,4"]
 |===
@@ -1361,9 +1351,10 @@ if pass:[(]new_mode != current_mode) {
 
 [#udb-function-stval_for]
 === stval_for
+
 Given an exception code and a *legal* non-zero value for stval,
 returns the value to be written in stval considering implementation options
-  
+
 
 [cols="1,4"]
 |===
@@ -1418,8 +1409,9 @@ if pass:[(]exception_code == ExceptionCode::Breakpoint) {
 
 [#udb-function-stval_readonly?]
 === stval_readonly?
+
 Returns whether or not CSR[stval] is read-only based on implementation options
-  
+
 
 [cols="1,4"]
 |===
@@ -1442,13 +1434,14 @@ if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::S
 
 [#udb-function-unpredictable]
 === unpredictable (builtin)
+
 Indicate that the hart has reached a state that is unpredictable because the
 RISC-V spec allows multiple behaviors. Generally, this will be a fatal condition
 to any emulation, since it is unclear what to do next.
 
 The single argument _why_ is a string describing why the hart entered an
 unpredictable state.
-  
+
 
 [cols="1,4"]
 |===
@@ -1467,13 +1460,13 @@ h! `String`
 
 |===
 
-
 [#udb-function-unreachable]
 === unreachable (builtin)
+
 Indicate that the IDL line should be unreachable.
 
 If this function is called, it represents a bug in the IDL code.
-  
+
 
 [cols="1,4"]
 |===
@@ -1485,12 +1478,12 @@ None
 
 |===
 
-
 [#udb-function-vstval_for]
 === vstval_for
+
 Given an exception code and a *legal* non-zero value for vstval,
 returns the value to be written in vstval considering implementation options
-  
+
 
 [cols="1,4"]
 |===
@@ -1545,8 +1538,9 @@ if pass:[(]exception_code == ExceptionCode::Breakpoint) {
 
 [#udb-function-vstval_readonly?]
 === vstval_readonly?
+
 Returns whether or not CSR[vstval] is read-only based on implementation options
-  
+
 
 [cols="1,4"]
 |===
@@ -1566,5 +1560,3 @@ if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H
   return true;
 }
 ----
-
-

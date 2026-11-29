@@ -1,7 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Full native table comparisons against frozen, unmodified Ruby artifacts."""
+"""Complete real-data tables compared with reviewed goldens.
+
+Run ``pytest --update-goldens`` to rewrite the goldens after a data change.
+"""
 
 import socket
 import subprocess
@@ -25,7 +28,7 @@ ROOT = Path(__file__).parents[2]
         ("cfgs/mc100-32-full-example.yaml", "native-full-stdout.txt"),
     ],
 )
-def test_bundled_complete_table_against_native_ruby(config, fixture):
+def test_bundled_complete_table_matches_golden(golden, config, fixture):
     database = Database.bundled().resolve()
     configuration = (
         Configuration.from_file(ROOT / config)
@@ -35,16 +38,15 @@ def test_bundled_complete_table_against_native_ruby(config, fixture):
     architecture = database.configure(configuration)
     actual = render_instruction_table(architecture)
     # No normalization of semantic rows, provenance, whitespace, or ordering.
-    assert actual.encode() == (FIXTURES / fixture).read_bytes()
-    assert len([line for line in actual.splitlines() if not line.startswith("#")]) == 1400
+    golden(FIXTURES / fixture, actual)
 
 
-def test_bundled_complete_file_table_against_genuine_integration_fixture():
+def test_bundled_complete_file_table_matches_golden(golden):
     actual = render_instruction_table(Database.bundled(), file_name="test_table.txt")
-    assert actual.encode() == (FIXTURES / "legacy-all-file.txt").read_bytes()
+    golden(FIXTURES / "legacy-all-file.txt", actual)
 
 
-def test_source_tree_complete_table_matches_bundled_and_ruby():
+def test_source_tree_complete_table_matches_bundled():
     source = Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").resolve()
     actual = render_instruction_table(source, file_name="test_table.txt")
     assert actual.encode() == (FIXTURES / "legacy-all-file.txt").read_bytes()

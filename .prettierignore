@@ -6,6 +6,9 @@ node_modules
 ext
 # Preserve the Python generator's byte-for-byte canonical corpus serialization.
 tests/python/data/idl/passes.json
+tests/python/data/idl/passes-real
+# Preserve the profile configuration golden written by pytest --update-goldens.
+tests/python/data/profile-configs.json
 # Preserve frozen configured-prose templates, raw Ruby oracles and whitespace probes.
 tests/python/fixtures/configured_prose*.json
 # Preserve native schema-documentation captures and their hashed input schemas.

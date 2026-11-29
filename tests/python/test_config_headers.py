@@ -81,9 +81,8 @@ def full_architecture():
 
 
 @pytest.mark.parametrize("language,extension", [("c", "h"), ("svh", "svh")])
-def test_full_configuration_matches_unchanged_golden(full_architecture, language, extension):
-    actual = generate_config_header(full_architecture, language)
-    assert actual.encode() == Path(f"{GOLDEN}.{extension}").read_bytes()
+def test_full_configuration_matches_golden(full_architecture, golden, language, extension):
+    golden(Path(f"{GOLDEN}.{extension}"), generate_config_header(full_architecture, language))
 
 
 @pytest.mark.parametrize("language,directive", [("c", "#define"), ("svh", "`define")])

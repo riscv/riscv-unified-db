@@ -1,0 +1,1403 @@
+[
+  {
+    "id": "inst_add",
+    "ok": true,
+    "value": [
+      {
+        "ok": true,
+        "value": {
+          "passes": {
+            "adoc": {
+              "ok": true,
+              "value": "X[xd] = X[xs1] pass:[+] X[xs2];"
+            },
+            "destination_registers": {
+              "ok": true,
+              "value": [
+                {
+                  "file": "X",
+                  "index": "xd()"
+                }
+              ]
+            },
+            "prune": {
+              "ok": true,
+              "value": {
+                "ast_class": "FunctionBodyAst",
+                "to_idl": "X[xd] = (X[xs1] + X[xs2]);"
+              }
+            },
+            "reachable_exceptions": {
+              "ok": true,
+              "value": {
+                "codes": [],
+                "mask": 0
+              }
+            },
+            "reachable_functions": {
+              "ok": true,
+              "value": []
+            },
+            "referenced_csrs": {
+              "ok": true,
+              "value": []
+            },
+            "return_values": {
+              "ok": true,
+              "value": []
+            },
+            "source_registers": {
+              "ok": true,
+              "value": [
+                {
+                  "file": "X",
+                  "index": "xs1()"
+                },
+                {
+                  "file": "X",
+                  "index": "xs2()"
+                }
+              ]
+            }
+          },
+          "xlen": 32
+        }
+      }
+    ]
+  },
+  {
+    "id": "inst_lw",
+    "ok": true,
+    "value": [
+      {
+        "ok": true,
+        "value": {
+          "passes": {
+            "adoc": {
+              "ok": true,
+              "value": "XReg virtual_address = X[xs1] pass:[+] $signed+++(+++imm);\nX[xd] = %%UDB_DOC_LINK%func;sext;sext%%pass:[(]%%UDB_DOC_LINK%func;read_memory;read_memory%%pass:[(]32, virtual_address, $encoding), 32);"
+            },
+            "destination_registers": {
+              "ok": true,
+              "value": [
+                {
+                  "file": "X",
+                  "index": "xd()"
+                }
+              ]
+            },
+            "prune": {
+              "ok": true,
+              "value": {
+                "ast_class": "FunctionBodyAst",
+                "to_idl": "XReg virtual_address = (X[xs1] + $signed(imm));\nX[xd] = sext(read_memory(32,virtual_address,$encoding),32);"
+              }
+            },
+            "reachable_exceptions": {
+              "ok": true,
+              "value": {
+                "codes": [
+                  4,
+                  5
+                ],
+                "mask": 48
+              }
+            },
+            "reachable_functions": {
+              "ok": true,
+              "value": [
+                "abort_current_instruction",
+                "access_check",
+                "assert",
+                "cached_translation",
+                "csr_hw_read",
+                "csr_sw_read",
+                "current_translation_mode",
+                "direct_csr_lookup",
+                "effective_ldst_mode",
+                "exception_handling_mode",
+                "implemented?",
+                "implemented_version?",
+                "in_naturally_aligned_region?",
+                "is_naturally_aligned",
+                "maybe_cache_translation",
+                "misaligned_is_atomic?",
+                "mode",
+                "mtval_for",
+                "mtval_readonly?",
+                "notify_mode_change",
+                "pma_applies?",
+                "pmp_check",
+                "pmp_match",
+                "pmp_match_32",
+                "raise",
+                "raise_precise",
+                "read_memory",
+                "read_memory_aligned",
+                "read_physical_memory",
+                "read_physical_memory_32",
+                "refresh_pending_interrupts",
+                "set_mode",
+                "sext",
+                "translate"
+              ]
+            },
+            "referenced_csrs": {
+              "ok": true,
+              "value": []
+            },
+            "return_values": {
+              "ok": true,
+              "value": []
+            },
+            "source_registers": {
+              "ok": true,
+              "value": [
+                {
+                  "file": "X",
+                  "index": "xs1()"
+                }
+              ]
+            }
+          },
+          "xlen": 32
+        }
+      }
+    ]
+  },
+  {
+    "id": "inst_csrrw",
+    "ok": true,
+    "value": [
+      {
+        "ok": true,
+        "value": {
+          "passes": {
+            "adoc": {
+              "ok": true,
+              "value": "Csr csr_handle = %%UDB_DOC_LINK%func;direct_csr_lookup;direct_csr_lookup%%pass:[(]csr);\nBits<MXLEN> initial_value = X[xs1];\nif pass:[(]csr_handle.valid == false) {\n  %%UDB_DOC_LINK%func;unimplemented_csr;unimplemented_csr%%pass:[(]$encoding);\n} else if pass:[(]!%%UDB_DOC_LINK%func;compatible_mode?;compatible_mode?%%pass:[(]csr_handle.mode, %%UDB_DOC_LINK%func;mode;mode%%pass:[(]))) {\n  %%UDB_DOC_LINK%func;raise;raise%%pass:[(]ExceptionCode::IllegalInstruction, %%UDB_DOC_LINK%func;mode;mode%%pass:[(]), $encoding);\n} else if pass:[(]csr_handle.writable == false) {\n  %%UDB_DOC_LINK%func;raise;raise%%pass:[(]ExceptionCode::IllegalInstruction, %%UDB_DOC_LINK%func;mode;mode%%pass:[(]), $encoding);\n}\nif pass:[(]xd != 0) {\n  X[xd] = %%UDB_DOC_LINK%func;csr_sw_read;csr_sw_read%%pass:[(]csr_handle);\n}\n%%UDB_DOC_LINK%func;csr_sw_write;csr_sw_write%%pass:[(]csr_handle, initial_value);"
+            },
+            "destination_registers": {
+              "ok": true,
+              "value": [
+                {
+                  "file": "X",
+                  "index": "xd()"
+                }
+              ]
+            },
+            "prune": {
+              "ok": true,
+              "value": {
+                "ast_class": "FunctionBodyAst",
+                "to_idl": "Csr csr_handle = direct_csr_lookup(csr);\nBits<MXLEN> initial_value = X[xs1];\nif ((csr_handle.valid == false)) { unimplemented_csr($encoding);}  else if (!compatible_mode?(csr_handle.mode,PrivilegeMode::M)) { raise(ExceptionCode::IllegalInstruction,PrivilegeMode::M,$encoding); } else if ((csr_handle.writable == false)) { raise(ExceptionCode::IllegalInstruction,PrivilegeMode::M,$encoding); }\nif ((xd != 0)) { X[xd] = csr_sw_read(csr_handle);} \ncsr_sw_write(csr_handle,initial_value);"
+              }
+            },
+            "reachable_exceptions": {
+              "ok": true,
+              "value": {
+                "codes": [
+                  2
+                ],
+                "mask": 4
+              }
+            },
+            "reachable_functions": {
+              "ok": true,
+              "value": [
+                "abort_current_instruction",
+                "compatible_mode?",
+                "csr_sw_read",
+                "csr_sw_write",
+                "direct_csr_lookup",
+                "exception_handling_mode",
+                "implemented?",
+                "implemented_version?",
+                "mode",
+                "mtval_for",
+                "mtval_readonly?",
+                "notify_mode_change",
+                "raise",
+                "raise_precise",
+                "refresh_pending_interrupts",
+                "set_mode",
+                "unimplemented_csr"
+              ]
+            },
+            "referenced_csrs": {
+              "ok": true,
+              "value": []
+            },
+            "return_values": {
+              "ok": true,
+              "value": []
+            },
+            "source_registers": {
+              "ok": true,
+              "value": [
+                {
+                  "file": "X",
+                  "index": "xs1()"
+                }
+              ]
+            }
+          },
+          "xlen": 32
+        }
+      }
+    ]
+  },
+  {
+    "id": "inst_vadd.vv",
+    "ok": true,
+    "value": [
+      {
+        "ok": true,
+        "value": {
+          "passes": {
+            "adoc": {
+              "ok": true,
+              "value": "VectorState state = %%UDB_DOC_LINK%func;vector_state;vector_state%%pass:[(]);\nVectorLmulType lmul_type = state.lmul_type;\nXReg vlen = VLEN;\nXReg vlmax;\nif pass:[(]lmul_type == VectorLmulType::Multiply) {\n  vlmax = (vlen << state.log2_lmul) >> state.log2_sew;\n} else {\n  vlmax = (vlen >> state.log2_lmul) >> state.log2_sew;\n}\nfor pass:[(]U32 i = CSR[%%UDB_DOC_LINK%csr;vstart;vstart%%].%%UDB_DOC_LINK%csr_field;vstart*VALUE;VALUE%%; i < CSR[%%UDB_DOC_LINK%csr;vl;vl%%].%%UDB_DOC_LINK%csr_field;vl*VALUE;VALUE%%; i++) {\n  U32 start_bit_pos = i * state.sew;\n  U32 end_bit_pos = start_bit_pos pass:[+] state.sew - 1;\n  V[vd][end_bit_pos:start_bit_pos] = V[vs2][end_bit_pos:start_bit_pos] pass:[+] V[vs1][end_bit_pos:start_bit_pos];\n}\nCSR[%%UDB_DOC_LINK%csr;vstart;vstart%%].%%UDB_DOC_LINK%csr_field;vstart*VALUE;VALUE%% = 0;"
+            },
+            "destination_registers": {
+              "ok": true,
+              "value": [
+                {
+                  "file": "V",
+                  "index": "vd()"
+                }
+              ]
+            },
+            "prune": {
+              "ok": true,
+              "value": {
+                "ast_class": "FunctionBodyAst",
+                "to_idl": "VectorState state = vector_state();\nVectorLmulType lmul_type = VectorLmulType::Multiply;\nXReg vlen = VLEN;\nXReg vlmax;\nvlmax = (((vlen << 2'0)) >> 3'3);\nfor (U32 i = 32'0; (i < 32'0); i++) {U32 start_bit_pos = (i * 7'8);U32 end_bit_pos = ((start_bit_pos + 7'8) - 1);V[vd][end_bit_pos:start_bit_pos] = (V[vs2][end_bit_pos:start_bit_pos] + V[vs1][end_bit_pos:start_bit_pos]);}\nCSR[vstart].VALUE = 0;"
+              }
+            },
+            "reachable_exceptions": {
+              "ok": true,
+              "value": {
+                "codes": [],
+                "mask": 0
+              }
+            },
+            "reachable_functions": {
+              "ok": true,
+              "value": [
+                "vector_state"
+              ]
+            },
+            "referenced_csrs": {
+              "ok": true,
+              "value": [
+                "vl",
+                "vstart"
+              ]
+            },
+            "return_values": {
+              "ok": true,
+              "value": []
+            },
+            "source_registers": {
+              "ok": true,
+              "value": [
+                {
+                  "file": "V",
+                  "index": "vd()"
+                },
+                {
+                  "file": "V",
+                  "index": "vs1()"
+                },
+                {
+                  "file": "V",
+                  "index": "vs2()"
+                }
+              ]
+            }
+          },
+          "xlen": 32
+        }
+      }
+    ]
+  },
+  {
+    "id": "inst_fence",
+    "ok": true,
+    "value": [
+      {
+        "ok": true,
+        "value": {
+          "passes": {
+            "adoc": {
+              "ok": true,
+              "value": "Boolean pred_i = pred[3] == 1;\nBoolean pred_o = pred[2] == 1;\nBoolean pred_r = pred[1] == 1;\nBoolean pred_w = pred[0] == 1;\nBoolean succ_i = succ[3] == 1;\nBoolean succ_o = succ[2] == 1;\nBoolean succ_r = succ[1] == 1;\nBoolean succ_w = succ[0] == 1;\nif pass:[(]%%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::S) {\n  if pass:[(]CSR[%%UDB_DOC_LINK%csr;menvcfg;menvcfg%%].%%UDB_DOC_LINK%csr_field;menvcfg*FIOM;FIOM%% == 1) {\n    if pass:[(]pred_i) {\n      pred_r = true;\n    }\n    if pass:[(]pred_o) {\n      pred_w = true;\n    }\n    if pass:[(]succ_i) {\n      succ_r = true;\n    }\n    if pass:[(]succ_o) {\n      succ_w = true;\n    }\n  }\n} else if pass:[(]%%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::U) {\n  if pass:[(](CSR[%%UDB_DOC_LINK%csr;menvcfg;menvcfg%%].%%UDB_DOC_LINK%csr_field;menvcfg*FIOM;FIOM%% | CSR[%%UDB_DOC_LINK%csr;senvcfg;senvcfg%%].%%UDB_DOC_LINK%csr_field;senvcfg*FIOM;FIOM%%) == 1) {\n    if pass:[(]pred_i) {\n      pred_r = true;\n    }\n    if pass:[(]pred_o) {\n      pred_w = true;\n    }\n    if pass:[(]succ_i) {\n      succ_r = true;\n    }\n    if pass:[(]succ_o) {\n      succ_w = true;\n    }\n  }\n} else if pass:[(]%%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::VS || %%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::VU) {\n  if pass:[(](CSR[%%UDB_DOC_LINK%csr;menvcfg;menvcfg%%].%%UDB_DOC_LINK%csr_field;menvcfg*FIOM;FIOM%% | CSR[%%UDB_DOC_LINK%csr;henvcfg;henvcfg%%].%%UDB_DOC_LINK%csr_field;henvcfg*FIOM;FIOM%%) == 1) {\n    if pass:[(]pred_i) {\n      pred_r = true;\n    }\n    if pass:[(]pred_o) {\n      pred_w = true;\n    }\n    if pass:[(]succ_i) {\n      succ_r = true;\n    }\n    if pass:[(]succ_o) {\n      succ_w = true;\n    }\n  }\n}\n%%UDB_DOC_LINK%func;fence;fence%%pass:[(]pred_i, pred_o, pred_r, pred_w, succ_i, succ_o, succ_r, succ_w);"
+            },
+            "destination_registers": {
+              "ok": true,
+              "value": []
+            },
+            "prune": {
+              "ok": true,
+              "value": {
+                "ast_class": "FunctionBodyAst",
+                "to_idl": "Boolean pred_i = (pred[3] == 1);\nBoolean pred_o = (pred[2] == 1);\nBoolean pred_r = (pred[1] == 1);\nBoolean pred_w = (pred[0] == 1);\nBoolean succ_i = (succ[3] == 1);\nBoolean succ_o = (succ[2] == 1);\nBoolean succ_r = (succ[1] == 1);\nBoolean succ_w = (succ[0] == 1);\n\nfence(pred_i,pred_o,pred_r,pred_w,succ_i,succ_o,succ_r,succ_w);"
+              }
+            },
+            "reachable_exceptions": {
+              "ok": true,
+              "value": {
+                "codes": [],
+                "mask": 0
+              }
+            },
+            "reachable_functions": {
+              "ok": true,
+              "value": [
+                "fence",
+                "implemented?",
+                "mode"
+              ]
+            },
+            "referenced_csrs": {
+              "ok": true,
+              "value": [
+                "henvcfg",
+                "menvcfg",
+                "senvcfg"
+              ]
+            },
+            "return_values": {
+              "ok": true,
+              "value": []
+            },
+            "source_registers": {
+              "ok": true,
+              "value": []
+            }
+          },
+          "xlen": 32
+        }
+      }
+    ]
+  },
+  {
+    "id": "inst_ecall",
+    "ok": true,
+    "value": [
+      {
+        "ok": true,
+        "value": {
+          "passes": {
+            "adoc": {
+              "ok": true,
+              "value": "if pass:[(]%%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::M) {\n  if pass:[(]TRAP_ON_ECALL_FROM_M) {\n    %%UDB_DOC_LINK%func;raise_precise;raise_precise%%pass:[(]ExceptionCode::Mcall, PrivilegeMode::M, 0);\n  } else {\n    %%UDB_DOC_LINK%func;eei_ecall_from_m;eei_ecall_from_m%%pass:[(]);\n  }\n} else if pass:[(]%%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::S) {\n  if pass:[(]TRAP_ON_ECALL_FROM_S) {\n    %%UDB_DOC_LINK%func;raise_precise;raise_precise%%pass:[(]ExceptionCode::Scall, PrivilegeMode::S, 0);\n  } else {\n    %%UDB_DOC_LINK%func;eei_ecall_from_s;eei_ecall_from_s%%pass:[(]);\n  }\n} else if pass:[(]%%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::U || %%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::VU) {\n  if pass:[(]TRAP_ON_ECALL_FROM_U) {\n    %%UDB_DOC_LINK%func;raise_precise;raise_precise%%pass:[(]ExceptionCode::Ucall, %%UDB_DOC_LINK%func;mode;mode%%pass:[(]), 0);\n  } else {\n    %%UDB_DOC_LINK%func;eei_ecall_from_u;eei_ecall_from_u%%pass:[(]);\n  }\n} else if pass:[(]%%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::VS) {\n  if pass:[(]TRAP_ON_ECALL_FROM_VS) {\n    %%UDB_DOC_LINK%func;raise_precise;raise_precise%%pass:[(]ExceptionCode::VScall, PrivilegeMode::VS, 0);\n  } else {\n    %%UDB_DOC_LINK%func;eei_ecall_from_vs;eei_ecall_from_vs%%pass:[(]);\n  }\n}"
+            },
+            "destination_registers": {
+              "ok": true,
+              "value": []
+            },
+            "prune": {
+              "ok": true,
+              "value": {
+                "ast_class": "FunctionBodyAst",
+                "to_idl": "raise_precise(ExceptionCode::Mcall,PrivilegeMode::M,0);"
+              }
+            },
+            "reachable_exceptions": {
+              "ok": true,
+              "value": {
+                "codes": [
+                  11
+                ],
+                "mask": 2048
+              }
+            },
+            "reachable_functions": {
+              "ok": true,
+              "value": [
+                "abort_current_instruction",
+                "exception_handling_mode",
+                "implemented?",
+                "implemented_version?",
+                "mode",
+                "mtval_for",
+                "mtval_readonly?",
+                "notify_mode_change",
+                "raise_precise",
+                "refresh_pending_interrupts",
+                "set_mode"
+              ]
+            },
+            "referenced_csrs": {
+              "ok": true,
+              "value": []
+            },
+            "return_values": {
+              "ok": true,
+              "value": []
+            },
+            "source_registers": {
+              "ok": true,
+              "value": []
+            }
+          },
+          "xlen": 32
+        }
+      }
+    ]
+  },
+  {
+    "id": "function_xlen",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "if pass:[(]MXLEN == 32) {\n  return 32;\n} else {\n  if pass:[(]%%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::M) {\n    if pass:[(]CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*MXL;MXL%% == $bits(XRegWidth::XLEN32)) {\n      return 32;\n    } else if pass:[(]CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*MXL;MXL%% == $bits(XRegWidth::XLEN64)) {\n      return 64;\n    } else {\n      %%UDB_DOC_LINK%func;unreachable;unreachable%%pass:[(]);\n    }\n  } else if pass:[(]%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::S) && %%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::S) {\n    if pass:[(]CSR[%%UDB_DOC_LINK%csr;mstatus;mstatus%%].%%UDB_DOC_LINK%csr_field;mstatus*SXL;SXL%% == $bits(XRegWidth::XLEN32)) {\n      return 32;\n    } else if pass:[(]CSR[%%UDB_DOC_LINK%csr;mstatus;mstatus%%].%%UDB_DOC_LINK%csr_field;mstatus*SXL;SXL%% == $bits(XRegWidth::XLEN64)) {\n      return 64;\n    } else {\n      %%UDB_DOC_LINK%func;unreachable;unreachable%%pass:[(]);\n    }\n  } else if pass:[(]%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::U) && %%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::U) {\n    if pass:[(]CSR[%%UDB_DOC_LINK%csr;mstatus;mstatus%%].%%UDB_DOC_LINK%csr_field;mstatus*UXL;UXL%% == $bits(XRegWidth::XLEN32)) {\n      return 32;\n    } else if pass:[(]CSR[%%UDB_DOC_LINK%csr;mstatus;mstatus%%].%%UDB_DOC_LINK%csr_field;mstatus*UXL;UXL%% == $bits(XRegWidth::XLEN64)) {\n      return 64;\n    } else {\n      %%UDB_DOC_LINK%func;unreachable;unreachable%%pass:[(]);\n    }\n  } else if pass:[(]%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::H) && %%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::VS) {\n    if pass:[(]CSR[%%UDB_DOC_LINK%csr;hstatus;hstatus%%].%%UDB_DOC_LINK%csr_field;hstatus*VSXL;VSXL%% == $bits(XRegWidth::XLEN32)) {\n      return 32;\n    } else if pass:[(]CSR[%%UDB_DOC_LINK%csr;hstatus;hstatus%%].%%UDB_DOC_LINK%csr_field;hstatus*VSXL;VSXL%% == $bits(XRegWidth::XLEN64)) {\n      return 64;\n    } else {\n      %%UDB_DOC_LINK%func;unreachable;unreachable%%pass:[(]);\n    }\n  } else if pass:[(]%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::H) && %%UDB_DOC_LINK%func;mode;mode%%pass:[(]) == PrivilegeMode::VU) {\n    if pass:[(]CSR[%%UDB_DOC_LINK%csr;vsstatus;vsstatus%%].%%UDB_DOC_LINK%csr_field;vsstatus*UXL;UXL%% == $bits(XRegWidth::XLEN32)) {\n      return 32;\n    } else if pass:[(]CSR[%%UDB_DOC_LINK%csr;vsstatus;vsstatus%%].%%UDB_DOC_LINK%csr_field;vsstatus*UXL;UXL%% == $bits(XRegWidth::XLEN64)) {\n      return 64;\n    } else {\n      %%UDB_DOC_LINK%func;unreachable;unreachable%%pass:[(]);\n    }\n  } else {\n    %%UDB_DOC_LINK%func;unreachable;unreachable%%pass:[(]);\n  }\n}"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "return 32;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": []
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": [
+          "hstatus",
+          "misa",
+          "mstatus",
+          "vsstatus"
+        ]
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "(MXLEN == 32)"
+            ],
+            "expression": "32"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "(mode() == PrivilegeMode::M)",
+              "(CSR[misa].MXL == $bits(XRegWidth::XLEN32))"
+            ],
+            "expression": "32"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "(mode() == PrivilegeMode::M)",
+              "!(CSR[misa].MXL == $bits(XRegWidth::XLEN32))",
+              "(CSR[misa].MXL == $bits(XRegWidth::XLEN64))"
+            ],
+            "expression": "64"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "!(mode() == PrivilegeMode::M)",
+              "(implemented?(ExtensionName::S) && (mode() == PrivilegeMode::S))",
+              "(CSR[mstatus].SXL == $bits(XRegWidth::XLEN32))"
+            ],
+            "expression": "32"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "!(mode() == PrivilegeMode::M)",
+              "(implemented?(ExtensionName::S) && (mode() == PrivilegeMode::S))",
+              "!(CSR[mstatus].SXL == $bits(XRegWidth::XLEN32))",
+              "(CSR[mstatus].SXL == $bits(XRegWidth::XLEN64))"
+            ],
+            "expression": "64"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "!(mode() == PrivilegeMode::M)",
+              "!(implemented?(ExtensionName::S) && (mode() == PrivilegeMode::S))",
+              "(implemented?(ExtensionName::U) && (mode() == PrivilegeMode::U))",
+              "(CSR[mstatus].UXL == $bits(XRegWidth::XLEN32))"
+            ],
+            "expression": "32"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "!(mode() == PrivilegeMode::M)",
+              "!(implemented?(ExtensionName::S) && (mode() == PrivilegeMode::S))",
+              "(implemented?(ExtensionName::U) && (mode() == PrivilegeMode::U))",
+              "!(CSR[mstatus].UXL == $bits(XRegWidth::XLEN32))",
+              "(CSR[mstatus].UXL == $bits(XRegWidth::XLEN64))"
+            ],
+            "expression": "64"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "!(mode() == PrivilegeMode::M)",
+              "!(implemented?(ExtensionName::S) && (mode() == PrivilegeMode::S))",
+              "!(implemented?(ExtensionName::U) && (mode() == PrivilegeMode::U))",
+              "(implemented?(ExtensionName::H) && (mode() == PrivilegeMode::VS))",
+              "(CSR[hstatus].VSXL == $bits(XRegWidth::XLEN32))"
+            ],
+            "expression": "32"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "!(mode() == PrivilegeMode::M)",
+              "!(implemented?(ExtensionName::S) && (mode() == PrivilegeMode::S))",
+              "!(implemented?(ExtensionName::U) && (mode() == PrivilegeMode::U))",
+              "(implemented?(ExtensionName::H) && (mode() == PrivilegeMode::VS))",
+              "!(CSR[hstatus].VSXL == $bits(XRegWidth::XLEN32))",
+              "(CSR[hstatus].VSXL == $bits(XRegWidth::XLEN64))"
+            ],
+            "expression": "64"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "!(mode() == PrivilegeMode::M)",
+              "!(implemented?(ExtensionName::S) && (mode() == PrivilegeMode::S))",
+              "!(implemented?(ExtensionName::U) && (mode() == PrivilegeMode::U))",
+              "!(implemented?(ExtensionName::H) && (mode() == PrivilegeMode::VS))",
+              "(implemented?(ExtensionName::H) && (mode() == PrivilegeMode::VU))",
+              "(CSR[vsstatus].UXL == $bits(XRegWidth::XLEN32))"
+            ],
+            "expression": "32"
+          },
+          {
+            "conditions": [
+              "!(MXLEN == 32)",
+              "!(mode() == PrivilegeMode::M)",
+              "!(implemented?(ExtensionName::S) && (mode() == PrivilegeMode::S))",
+              "!(implemented?(ExtensionName::U) && (mode() == PrivilegeMode::U))",
+              "!(implemented?(ExtensionName::H) && (mode() == PrivilegeMode::VS))",
+              "(implemented?(ExtensionName::H) && (mode() == PrivilegeMode::VU))",
+              "!(CSR[vsstatus].UXL == $bits(XRegWidth::XLEN32))",
+              "(CSR[vsstatus].UXL == $bits(XRegWidth::XLEN64))"
+            ],
+            "expression": "64"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "function_read_memory",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "Boolean aligned = %%UDB_DOC_LINK%func;is_naturally_aligned;is_naturally_aligned%%pass:[(]LEN, virtual_address);\nXReg physical_address;\nif pass:[(]aligned) {\n  return %%UDB_DOC_LINK%func;read_memory_aligned;read_memory_aligned%%pass:[(]LEN, virtual_address, encoding, 1'b0, 1'b0);\n}\nif pass:[(]MISALIGNED_MAX_ATOMICITY_GRANULE_SIZE > 0) {\n  %%UDB_DOC_LINK%func;assert;assert%%pass:[(]MISALIGNED_LDST_EXCEPTION_PRIORITY == \"low\", \"Invalid config: can't mix low-priority misaligned exceptions with large atomicity granule\");\n  physical_address = (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*S;S%% == 1) ? %%UDB_DOC_LINK%func;translate;translate%%pass:[(]virtual_address, MemoryOperation::Read, %%UDB_DOC_LINK%func;effective_ldst_mode;effective_ldst_mode%%pass:[(]), encoding).paddr : virtual_address;\n  if pass:[(]%%UDB_DOC_LINK%func;misaligned_is_atomic?;misaligned_is_atomic?%%pass:[(]LEN, physical_address)) {\n    %%UDB_DOC_LINK%func;access_check;access_check%%pass:[(]physical_address, LEN, virtual_address, MemoryOperation::Read, ExceptionCode::LoadAccessFault, %%UDB_DOC_LINK%func;effective_ldst_mode;effective_ldst_mode%%pass:[(]));\n    return %%UDB_DOC_LINK%func;read_physical_memory;read_physical_memory%%pass:[(]LEN, physical_address);\n  }\n}\nif pass:[(]!MISALIGNED_LDST) {\n  if pass:[(]MISALIGNED_LDST_EXCEPTION_PRIORITY == \"low\") {\n    physical_address = (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*S;S%% == 1) ? %%UDB_DOC_LINK%func;translate;translate%%pass:[(]virtual_address, MemoryOperation::Read, %%UDB_DOC_LINK%func;effective_ldst_mode;effective_ldst_mode%%pass:[(]), encoding).paddr : virtual_address;\n    %%UDB_DOC_LINK%func;access_check;access_check%%pass:[(]physical_address, LEN, virtual_address, MemoryOperation::Read, ExceptionCode::LoadAccessFault, %%UDB_DOC_LINK%func;effective_ldst_mode;effective_ldst_mode%%pass:[(]));\n  }\n  %%UDB_DOC_LINK%func;raise;raise%%pass:[(]ExceptionCode::LoadAddressMisaligned, %%UDB_DOC_LINK%func;mode;mode%%pass:[(]), virtual_address);\n} else {\n  if pass:[(]MISALIGNED_SPLIT_STRATEGY == \"sequential_bytes\") {\n    XReg result = 0;\n    for pass:[(]U32 I = 0; I < (LEN / 8); I++) {\n      result = result | (%%UDB_DOC_LINK%func;read_memory_aligned;read_memory_aligned%%pass:[(]8, virtual_address pass:[+] I, encoding, 1'b0, 1'b0) pass:[`]<< (8 * I));\n    }\n    return result;\n  } else if pass:[(]MISALIGNED_SPLIT_STRATEGY == \"custom\") {\n    %%UDB_DOC_LINK%func;unpredictable;unpredictable%%pass:[(]\"An implementation is free to break a misaligned access any way, leading to unpredictable behavior when any part of the misaligned access causes an exception\");\n    return 0;\n  }\n}\nreturn 0;"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "Boolean aligned = is_naturally_aligned(LEN,virtual_address);\nXReg physical_address;\nif (aligned) { return read_memory_aligned(LEN,virtual_address,encoding,1'b0,1'b0);} \nif ((MISALIGNED_MAX_ATOMICITY_GRANULE_SIZE > 0)) { assert(true,\"Invalid config: can't mix low-priority misaligned exceptions with large atomicity granule\");physical_address = virtual_address;if (misaligned_is_atomic?(LEN,physical_address)) { access_check(physical_address,LEN,virtual_address,MemoryOperation::Read,ExceptionCode::LoadAccessFault,PrivilegeMode::M);return read_physical_memory(LEN,physical_address);} } \nphysical_address = virtual_address;\naccess_check(physical_address,LEN,virtual_address,MemoryOperation::Read,ExceptionCode::LoadAccessFault,PrivilegeMode::M);\nraise(ExceptionCode::LoadAddressMisaligned,PrivilegeMode::M,virtual_address);"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [
+            4,
+            5
+          ],
+          "mask": 48
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": [
+          "abort_current_instruction",
+          "access_check",
+          "assert",
+          "cached_translation",
+          "csr_hw_read",
+          "csr_sw_read",
+          "current_translation_mode",
+          "direct_csr_lookup",
+          "effective_ldst_mode",
+          "exception_handling_mode",
+          "implemented?",
+          "implemented_version?",
+          "in_naturally_aligned_region?",
+          "is_naturally_aligned",
+          "maybe_cache_translation",
+          "misaligned_is_atomic?",
+          "mode",
+          "mtval_for",
+          "mtval_readonly?",
+          "notify_mode_change",
+          "pma_applies?",
+          "pmp_check",
+          "pmp_match",
+          "pmp_match_32",
+          "raise",
+          "raise_precise",
+          "read_memory_aligned",
+          "read_physical_memory",
+          "read_physical_memory_16",
+          "read_physical_memory_32",
+          "read_physical_memory_64",
+          "read_physical_memory_8",
+          "refresh_pending_interrupts",
+          "set_mode",
+          "translate"
+        ]
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": [
+          "misa"
+        ]
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "aligned"
+            ],
+            "expression": "read_memory_aligned(LEN,virtual_address,encoding,1'b0,1'b0)"
+          },
+          {
+            "conditions": [
+              "(MISALIGNED_MAX_ATOMICITY_GRANULE_SIZE > 0)",
+              "misaligned_is_atomic?(LEN,physical_address)"
+            ],
+            "expression": "read_physical_memory(LEN,physical_address)"
+          },
+          {
+            "conditions": [
+              "!!MISALIGNED_LDST",
+              "(MISALIGNED_SPLIT_STRATEGY == \"sequential_bytes\")"
+            ],
+            "expression": "result"
+          },
+          {
+            "conditions": [
+              "!!MISALIGNED_LDST",
+              "!(MISALIGNED_SPLIT_STRATEGY == \"sequential_bytes\")",
+              "(MISALIGNED_SPLIT_STRATEGY == \"custom\")"
+            ],
+            "expression": "0"
+          },
+          {
+            "conditions": [],
+            "expression": "0"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "function_mstatus_sd_reset_value",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "%%UDB_DOC_LINK%func;assert;assert%%pass:[(]%%UDB_DOC_LINK%func;mstatus_sd_has_known_reset;mstatus_sd_has_known_reset%%pass:[(]), \"mstatus_sd_reset_value is only defined when mstatus_sd_has_known_reset() == true\");\nBits<2> fs_value, vs_value;\nif pass:[(](!%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F)) || ($array_size(MSTATUS_FS_LEGAL_VALUES) == 1)) {\n  fs_value = (!%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F)) ? 0 : MSTATUS_FS_LEGAL_VALUES[0];\n}\nif pass:[(](!%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::V)) || ($array_size(MSTATUS_VS_LEGAL_VALUES) == 1)) {\n  vs_value = (!%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::V)) ? 0 : MSTATUS_VS_LEGAL_VALUES[0];\n}\nreturn ((fs_value == 3) || (vs_value == 3)) ? 1 : 0;"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "assert(true,\"mstatus_sd_reset_value is only defined when mstatus_sd_has_known_reset() == true\");\nBits<2> fs_value, vs_value;\nfs_value = 2'd0;\nvs_value = 2'd0;\nreturn 1'd0;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": [
+          "assert",
+          "implemented?",
+          "mstatus_sd_has_known_reset"
+        ]
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": []
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "((((fs_value == 3)) || ((vs_value == 3))))"
+            ],
+            "expression": "1"
+          },
+          {
+            "conditions": [
+              "!((((fs_value == 3)) || ((vs_value == 3))))"
+            ],
+            "expression": "0"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_misa_sw_read_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "return ((CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*MXL;MXL%% pass:[`]<< (%%UDB_DOC_LINK%func;xlen;xlen%%pass:[(]) - 2)) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*X;X%% pass:[`]<< 23) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*V;V%% pass:[`]<< 21) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*U;U%% pass:[`]<< 20) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*S;S%% pass:[`]<< 18) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*Q;Q%% pass:[`]<< 16) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*M;M%% pass:[`]<< 12) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*I;I%% pass:[`]<< 8) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*H;H%% pass:[`]<< 7) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*F;F%% pass:[`]<< 5) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*D;D%% pass:[`]<< 3) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*C;C%% pass:[`]<< 2) | (CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*B;B%% pass:[`]<< 1) | CSR[%%UDB_DOC_LINK%csr;misa;misa%%].%%UDB_DOC_LINK%csr_field;misa*A;A%%);"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "return 32'h40801102;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": [
+          "xlen"
+        ]
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": [
+          "misa"
+        ]
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [],
+            "expression": "((((((((((((((((CSR[misa].MXL `<< ((xlen() - 2)))) | ((CSR[misa].X `<< 23))) | ((CSR[misa].V `<< 21))) | ((CSR[misa].U `<< 20))) | ((CSR[misa].S `<< 18))) | ((CSR[misa].Q `<< 16))) | ((CSR[misa].M `<< 12))) | ((CSR[misa].I `<< 8))) | ((CSR[misa].H `<< 7))) | ((CSR[misa].F `<< 5))) | ((CSR[misa].D `<< 3))) | ((CSR[misa].C `<< 2))) | ((CSR[misa].B `<< 1))) | CSR[misa].A))"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_misa_f_type_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "return (%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F) && MUTABLE_MISA_F) ? CsrFieldType::RW : CsrFieldType::RO;"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "option_adoc": {
+        "ok": true,
+        "value": "[when,\"%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F) && MUTABLE_MISA_F\"]\nRW\n\n[when,\"!(%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F) && MUTABLE_MISA_F)\"]\nRO\n\n"
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "return CsrFieldType::RO;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": [
+          "implemented?"
+        ]
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": []
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "((implemented?(ExtensionName::F) && MUTABLE_MISA_F))"
+            ],
+            "expression": "CsrFieldType::RW"
+          },
+          {
+            "conditions": [
+              "!((implemented?(ExtensionName::F) && MUTABLE_MISA_F))"
+            ],
+            "expression": "CsrFieldType::RO"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_misa_f_reset_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "return %%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F) ? 1 : 0;"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "option_adoc": {
+        "ok": true,
+        "value": "[when,\"%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F)\"]\n1\n\n[when,\"!(%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F))\"]\n0\n\n"
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "return 1'd0;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": [
+          "implemented?"
+        ]
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": []
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "implemented?(ExtensionName::F)"
+            ],
+            "expression": "1"
+          },
+          {
+            "conditions": [
+              "!implemented?(ExtensionName::F)"
+            ],
+            "expression": "0"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_misa_f_sw_write_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "if pass:[(]csr_value.F == 0 && csr_value.D == 1) {\n  return UNDEFINED_LEGAL_DETERMINISTIC;\n}\nreturn csr_value.F;"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "if (((csr_value.F == 0) && (csr_value.D == 1))) { return UNDEFINED_LEGAL_DETERMINISTIC;} \nreturn csr_value.F;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": []
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": []
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "((csr_value.F == 0) && (csr_value.D == 1))"
+            ],
+            "expression": "UNDEFINED_LEGAL_DETERMINISTIC"
+          },
+          {
+            "conditions": [],
+            "expression": "csr_value.F"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_mtvec_mode_type_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "if pass:[(]MTVEC_ACCESS == \"ro\") {\n  return CsrFieldType::RO;\n}\nreturn ($array_size(MTVEC_MODES) == 1) ? CsrFieldType::RO : CsrFieldType::RWR;"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "option_adoc": {
+        "ok": true,
+        "value": "[when,\"(MTVEC_ACCESS == \"ro\")\"]\nRO\n\n[when,\"$array_size(MTVEC_MODES) == 1\"]\nRO\n\n[when,\"$array_size(MTVEC_MODES) != 1\"]\nRW-R\n\n"
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "\nreturn (($array_size([1'0,1'1]) == 1)) ? CsrFieldType::RO : CsrFieldType::RWR;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": []
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": []
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "(MTVEC_ACCESS == \"ro\")"
+            ],
+            "expression": "CsrFieldType::RO"
+          },
+          {
+            "conditions": [
+              "(($array_size(MTVEC_MODES) == 1))"
+            ],
+            "expression": "CsrFieldType::RO"
+          },
+          {
+            "conditions": [
+              "!(($array_size(MTVEC_MODES) == 1))"
+            ],
+            "expression": "CsrFieldType::RWR"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_mtvec_mode_reset_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "return ($array_size(MTVEC_MODES) == 1) ? MTVEC_MODES[0] : UNDEFINED_LEGAL;"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "option_adoc": {
+        "ok": true,
+        "value": "[when,\"$array_size(MTVEC_MODES) == 1\"]\nMTVEC_MODES[0]\n\n[when,\"$array_size(MTVEC_MODES) != 1\"]\nUNDEFINED_LEGAL\n\n"
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "return (($array_size([1'0,1'1]) == 1)) ? 1'0 : UNDEFINED_LEGAL;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": []
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": []
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "(($array_size(MTVEC_MODES) == 1))"
+            ],
+            "expression": "MTVEC_MODES[0]"
+          },
+          {
+            "conditions": [
+              "!(($array_size(MTVEC_MODES) == 1))"
+            ],
+            "expression": "UNDEFINED_LEGAL"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_mtvec_mode_sw_write_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "if pass:[(]$array_includes?(MTVEC_MODES, csr_value.MODE)) {\n  return csr_value.MODE;\n}\nif pass:[(]MTVEC_ILLEGAL_WRITE_BEHAVIOR == \"retain\") {\n  return CSR[%%UDB_DOC_LINK%csr;mtvec;mtvec%%].%%UDB_DOC_LINK%csr_field;mtvec*MODE;MODE%%;\n} else if pass:[(]MTVEC_ILLEGAL_WRITE_BEHAVIOR == \"custom\") {\n  return UNDEFINED_LEGAL_DETERMINISTIC;\n}\n%%UDB_DOC_LINK%func;unreachable;unreachable%%pass:[(]);"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "if ($array_includes?([1'0,1'1], csr_value.MODE)) { return csr_value.MODE;} \nreturn CSR[mtvec].MODE;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": [
+          "unreachable"
+        ]
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": [
+          "mtvec"
+        ]
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "$array_includes?(MTVEC_MODES, csr_value.MODE)"
+            ],
+            "expression": "csr_value.MODE"
+          },
+          {
+            "conditions": [
+              "(MTVEC_ILLEGAL_WRITE_BEHAVIOR == \"retain\")"
+            ],
+            "expression": "CSR[mtvec].MODE"
+          },
+          {
+            "conditions": [
+              "!(MTVEC_ILLEGAL_WRITE_BEHAVIOR == \"retain\")",
+              "(MTVEC_ILLEGAL_WRITE_BEHAVIOR == \"custom\")"
+            ],
+            "expression": "UNDEFINED_LEGAL_DETERMINISTIC"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_mstatus_sd_type_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "if pass:[(]%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::F)) {\n  return CsrFieldType::ROH;\n} else if pass:[(]%%UDB_DOC_LINK%func;implemented?;implemented?%%pass:[(]ExtensionName::V)) {\n  return CsrFieldType::ROH;\n} else {\n  return CsrFieldType::RO;\n}"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "option_adoc": {
+        "ok": true,
+        "value": "[when,\"implemented?(ExtensionName::F)\"]\nRO-H\n[when,\"implemented?(ExtensionName::V)\"]\nRO-H\n[when,\"else\"]\nRO\n"
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "return CsrFieldType::RO;"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": [
+          "implemented?"
+        ]
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": []
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "implemented?(ExtensionName::F)"
+            ],
+            "expression": "CsrFieldType::ROH"
+          },
+          {
+            "conditions": [
+              "!implemented?(ExtensionName::F)",
+              "implemented?(ExtensionName::V)"
+            ],
+            "expression": "CsrFieldType::ROH"
+          },
+          {
+            "conditions": [
+              "!implemented?(ExtensionName::F)",
+              "!implemented?(ExtensionName::V)"
+            ],
+            "expression": "CsrFieldType::RO"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "id": "csr_mstatus_sd_reset_rv32",
+    "ok": true,
+    "value": {
+      "adoc": {
+        "ok": true,
+        "value": "if pass:[(]%%UDB_DOC_LINK%func;mstatus_sd_has_known_reset;mstatus_sd_has_known_reset%%pass:[(])) {\n  return %%UDB_DOC_LINK%func;mstatus_sd_reset_value;mstatus_sd_reset_value%%pass:[(]);\n} else {\n  return UNDEFINED_LEGAL;\n}"
+      },
+      "destination_registers": {
+        "ok": true,
+        "value": []
+      },
+      "option_adoc": {
+        "ok": true,
+        "value": "[when,\"mstatus_sd_has_known_reset()\"]\n%%UDB_DOC_LINK%func;mstatus_sd_reset_value;mstatus_sd_reset_value%%pass:[(])\n[when,\"!(mstatus_sd_has_known_reset())\"]\nUNDEFINED_LEGAL\n"
+      },
+      "prune": {
+        "ok": true,
+        "value": {
+          "ast_class": "FunctionBodyAst",
+          "to_idl": "return mstatus_sd_reset_value();"
+        }
+      },
+      "reachable_exceptions": {
+        "ok": true,
+        "value": {
+          "codes": [],
+          "mask": 0
+        }
+      },
+      "reachable_functions": {
+        "ok": true,
+        "value": [
+          "assert",
+          "implemented?",
+          "mstatus_sd_has_known_reset",
+          "mstatus_sd_reset_value"
+        ]
+      },
+      "referenced_csrs": {
+        "ok": true,
+        "value": []
+      },
+      "return_values": {
+        "ok": true,
+        "value": [
+          {
+            "conditions": [
+              "mstatus_sd_has_known_reset()"
+            ],
+            "expression": "mstatus_sd_reset_value()"
+          },
+          {
+            "conditions": [
+              "!mstatus_sd_has_known_reset()"
+            ],
+            "expression": "UNDEFINED_LEGAL"
+          }
+        ]
+      },
+      "source_registers": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_misa_sw_read_rv64",
+    "ok": false
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_misa_f_type_rv64",
+    "ok": false
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_misa_f_reset_rv64",
+    "ok": false
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_misa_f_sw_write_rv64",
+    "ok": false
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_mtvec_mode_type_rv64",
+    "ok": false
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_mtvec_mode_reset_rv64",
+    "ok": false
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_mtvec_mode_sw_write_rv64",
+    "ok": false
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_mstatus_sd_type_rv64",
+    "ok": false
+  },
+  {
+    "error": "Effective XLEN RV64 is not defined for this architecture",
+    "id": "csr_mstatus_sd_reset_rv64",
+    "ok": false
+  }
+]

@@ -33,7 +33,7 @@ def table_inputs(tmp_path):
     return inst, data, args
 
 
-def test_cli_complete_rv32_table_matches_unfiltered_ruby(capsys, tmp_path):
+def test_cli_complete_rv32_table_matches_golden(capsys, tmp_path):
     assert main(["generate", "instruction-table", "--config", "rv32"]) == 0
     captured = capsys.readouterr()
     assert captured.out.encode() == (FIXTURES / "native-rv32-stdout.txt").read_bytes()
