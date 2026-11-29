@@ -36,28 +36,11 @@ message("* Current build type is : ${CMAKE_BUILD_TYPE}")
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} -no-pie)
 
-# Only track dependencies within the project tree by default. Filters out
-# compiler-internal headers (e.g. /opt/rh/gcc-toolset-14/...) that exist only
-# inside the build container and would otherwise cause spurious full rebuilds
-# on every invocation. Allow callers/CI to override this with
-# -DCMAKE_DEPENDS_IN_PROJECT_ONLY=OFF when they need rebuilds to react to
-# non-project header or toolchain changes.
-if(NOT DEFINED CMAKE_DEPENDS_IN_PROJECT_ONLY)
-  set(CMAKE_DEPENDS_IN_PROJECT_ONLY ON)
-endif()
-
 if(NOT DEFINED UDB_ROOT OR UDB_ROOT STREQUAL "")
   get_filename_component(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 endif()
 
-set(UDB_CHECK_CXX_CMAKE "${UDB_ROOT}/.toolchain/check_cxx.cmake")
-if(NOT EXISTS "${UDB_CHECK_CXX_CMAKE}")
-  message(FATAL_ERROR
-    "Unable to locate '${UDB_CHECK_CXX_CMAKE}'. "
-    "Set UDB_ROOT to the repository root or configure from the expected source tree.")
-endif()
-# Check C++ compiler requirements (C++23 + concepts) — single source of truth in check_cxx.cmake
-include(${UDB_ROOT}/.toolchain/check_cxx.cmake)
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/check_cxx.cmake")
 
 include(FetchContent)
 
@@ -173,10 +156,18 @@ add_dependencies(libsoftfloat_static berkeley_softfloat)
 ExternalProject_Add(elfutils_libelf
   URL      https://sourceware.org/elfutils/ftp/0.195/elfutils-0.195.tar.bz2
   URL_HASH SHA256=37629fdf7f1f3dc2818e138fca2b8094177d6c2d0f701d3bb650a561218dc026
-  CONFIGURE_COMMAND ""
-  BUILD_COMMAND   ${UDB_ROOT}/.toolchain/.build-elfutils.sh
-                    <SOURCE_DIR> <BINARY_DIR> <INSTALL_DIR>
-  INSTALL_COMMAND ""
+  CONFIGURE_COMMAND <SOURCE_DIR>/configure
+                      --prefix=<INSTALL_DIR>
+                      --disable-shared
+                      --enable-static
+                      --disable-nls
+                      --disable-debuginfod
+                      --disable-libdebuginfod
+                      --without-zstd
+                      --without-bzlib
+                      --without-lzma
+  BUILD_COMMAND     make -s -C lib COMMAND make -s -C libelf
+  INSTALL_COMMAND   make -s -C libelf install
 )
 
 ExternalProject_Get_Property(elfutils_libelf INSTALL_DIR BINARY_DIR)

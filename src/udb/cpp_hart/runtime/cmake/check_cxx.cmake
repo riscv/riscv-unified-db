@@ -1,12 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 #
-# Shared C++ compiler requirements check.
-# Used by:
-#   - backends/cpp_hart_gen/CMakeLists.txt (build-time check)
-#   - bin/.toolchain.sh (wrapper pre-flight check via cmake)
-#
-# To change C++ requirements, update this file only.
+# C++ compiler requirements shared by the hart and native test builds.
 
 cmake_policy(SET CMP0067 NEW) # Force check_cxx_source_compiles to respect CMAKE_CXX_STANDARD
 set(CMAKE_CXX_STANDARD 23)

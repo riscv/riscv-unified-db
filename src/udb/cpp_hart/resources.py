@@ -21,6 +21,7 @@ GROUPS = {
     "cpp/src": ("src", {".cpp"}),
     "gdb": ("gdb", {".xml"}),
     "renode": ("renode", {".cs", ".repl", ".resc"}),
+    "cmake": ("cmake", {".cmake"}),
 }
 SUPPORT = (
     "LICENSE-BSD-3-Clause-Clear.txt",
@@ -28,8 +29,6 @@ SUPPORT = (
     "LICENSE-CC-BY.txt",
     "LICENSES/BSD-2-Clause.txt",
     "NOTICE",
-    ".toolchain/check_cxx.cmake",
-    ".toolchain/.build-elfutils.sh",
 )
 # Native unit tests exist only in a checkout; the wheel does not ship them.
 TEST_GROUP = ("cpp/test", "test", {".cmake", ".cpp", ".hpp"})
@@ -64,11 +63,7 @@ def resource_entries(root: Any) -> Iterator[tuple[PurePosixPath, int, PurePosixP
     for source in support:
         if not root.joinpath(source).is_file():
             raise ValueError(f"Runtime resources lack {source}")
-        yield (
-            PurePosixPath(source),
-            0o755 if source.endswith(".sh") else 0o644,
-            PurePosixPath(source),
-        )
+        yield PurePosixPath(source), 0o644, PurePosixPath(source)
 
 
 @dataclass(frozen=True)
@@ -105,11 +100,7 @@ def standalone_cmake(
   get_filename_component(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 endif()"""
     new = """if(NOT DEFINED UDB_ROOT OR UDB_ROOT STREQUAL "")
-  if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/.toolchain/check_cxx.cmake")
-    set(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}")
-  else()
-    get_filename_component(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
-  endif()
+  set(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}")
 endif()"""
     if old not in text:
         raise CppGenerationError("Unrecognized runtime CMake UDB_ROOT contract")

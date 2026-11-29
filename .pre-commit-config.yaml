@@ -163,14 +163,11 @@ repos:
       #       "file://spec/schemas/",
       #     ]
 
-  - repo: local
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
     hooks:
       - id: shellcheck
-        name: shellcheck
         priority: 30
-        types: [shell]
-        language: system
-        entry: shellcheck
         args: ["--severity=error"]
 
   - repo: https://github.com/fsfe/reuse-tool
@@ -194,4 +191,4 @@ repos:
         files: ^(\.pre-commit-config\.yaml|spec/std/isa/csr/.*\.ya?ml)$
         pass_filenames: false
         language: system
-        entry: mise run check:csrs
+        entry: uv run udb validate csrs

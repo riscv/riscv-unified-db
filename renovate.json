@@ -18,7 +18,6 @@
     "doc/node_modules/**",
     "ext/**",
     "gen/**",
-    "node_modules/**",
     "tools/eclipse/udb-vscode/node_modules/**"
   ],
   "lockFileMaintenance": {
@@ -32,15 +31,6 @@
     "enabled": true
   },
   "customManagers": [
-    {
-      "description": "RISC-V GNU toolchain release in the toolchain container",
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.toolchain/Dockerfile$/"],
-      "matchStrings": ["ARG RISCV_TOOLCHAIN_VERSION=(?<currentValue>[\\d.]+)"],
-      "depNameTemplate": "riscv-collab/riscv-gnu-toolchain",
-      "datasourceTemplate": "github-releases",
-      "versioningTemplate": "loose"
-    },
     {
       "description": "Xtext version shared by the Eclipse Maven and Gradle projects",
       "customType": "regex",
@@ -134,11 +124,6 @@
       "groupName": "ruff"
     },
     {
-      "description": "Keep uv in sync across .mise.toml and the pre-commit hook",
-      "matchDepNames": ["uv", "astral-sh/uv-pre-commit"],
-      "groupName": "uv"
-    },
-    {
       "description": "Group GitHub Actions updates into one PR",
       "matchManagers": ["github-actions"],
       "groupName": "github-actions"
@@ -146,10 +131,7 @@
     {
       "description": "Group remaining pre-commit hook bumps",
       "matchManagers": ["pre-commit"],
-      "matchDepNames": [
-        "!astral-sh/ruff-pre-commit",
-        "!astral-sh/uv-pre-commit"
-      ],
+      "matchDepNames": ["!astral-sh/ruff-pre-commit"],
       "groupName": "pre-commit hooks",
       "schedule": ["before 6am on monday"]
     },
@@ -158,13 +140,6 @@
       "matchManagers": ["git-submodules"],
       "matchDepNames": ["ext/llvm-project"],
       "schedule": ["before 6am on monday"]
-    },
-    {
-      "description": "Keep AlmaLinux on major version 8 (toolchain container requires its older glibc for prebuilt toolchain compatibility)",
-      "matchDatasources": ["docker"],
-      "matchDepNames": ["almalinux"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false
     }
   ]
 }

@@ -4,8 +4,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(udb_native_bits_tests LANGUAGES CXX)
 
-get_filename_component(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../.." ABSOLUTE)
-include("${UDB_ROOT}/.toolchain/check_cxx.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/check_cxx.cmake")
 include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "Use cached dependency sources")
 FetchContent_Declare(fmt

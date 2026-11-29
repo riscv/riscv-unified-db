@@ -80,6 +80,7 @@ def _native_resource_sources():
         ("cpp/test", {".cmake", ".cpp", ".hpp"}),
         ("gdb", {".xml"}),
         ("renode", {".cs", ".repl", ".resc"}),
+        ("cmake", {".cmake"}),
     ):
         sources.update(
             path.relative_to(ROOT)
@@ -94,8 +95,6 @@ def _native_resource_sources():
             "LICENSE-CC-BY.txt",
             "LICENSES/BSD-2-Clause.txt",
             "NOTICE",
-            ".toolchain/check_cxx.cmake",
-            ".toolchain/.build-elfutils.sh",
             "cfgs/rv64-riscv-tests.yaml",
             "tests/data/fp/directed/f32_fpgen_expanded.jsonl",
         )
@@ -122,8 +121,7 @@ def test_complete_artifact_set_and_provenance(plan):
     assert {f"include/udb/cfgs/cpp-smoke/{name}" for name in CONFIG_ARTIFACTS} <= contents.keys()
     assert {
         "CMakeLists.txt",
-        ".toolchain/check_cxx.cmake",
-        ".toolchain/.build-elfutils.sh",
+        "cmake/check_cxx.cmake",
         "include/udb/bits.hpp",
         "src/iss.cpp",
         "cfgs/cpp-smoke.json",
@@ -154,7 +152,6 @@ def test_safe_repeatable_writer(plan, tmp_path):
     assert path.read_text() == "stale"
     plan.apply(tmp_path)
     assert path.read_bytes() == _contents(plan)["include/udb/enum.hxx"]
-    assert (tmp_path / ".toolchain/.build-elfutils.sh").stat().st_mode & 0o777 == 0o755
 
 
 def test_explicit_resources_are_byte_exact(plan):
@@ -207,7 +204,6 @@ def test_standalone_cmake_preserves_explicit_repository_override():
     assert 'set(CONFIG_LIST "rv32;rv64")' in text
     assert 'if(NOT DEFINED UDB_ROOT OR UDB_ROOT STREQUAL "")' in text
     assert 'set(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}")' in text
-    assert 'get_filename_component(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)' in text
     assert (ROOT / "src/udb/cpp_hart/runtime/CMakeLists.txt").read_bytes() == original
     debug = standalone_cmake(original, ("rv32",), "Debug").decode()
     assert "SET(CMAKE_BUILD_TYPE Debug" in debug
