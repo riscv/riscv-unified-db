@@ -14,7 +14,10 @@
     },
     "db_data.hxx": {
       "native_extra": [],
-      "python_extra": []
+      "python_extra": [
+        "MEDELEG_DELEGATABLE_Parameter",
+        "MIDELEG_DELEGATABLE_Parameter"
+      ]
     },
     "hart.hxx": {
       "native_extra": [],
