@@ -41,7 +41,7 @@ def sha(content: bytes) -> str:
 
 def native_expected(content: bytes) -> bytes:
     """Apply the intentional attribution changes to a frozen synthetic baseline."""
-    return content.replace(b"bin/chore gen schema-docs", b"mise run gen:schema-docs").replace(
+    return content.replace(b"bin/chore gen schema-docs", b"mise run gen").replace(
         b"tools/internal-gems/schema_doc_gen/lib/schema_doc_gen.rb",
         b"src/udb/schema_docs/_render.py",
     )

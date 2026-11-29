@@ -55,7 +55,7 @@ class PageRenderer(TypeFormatter):
             f"sidebar_label: {title}\n"
             "custom_edit_url: null\n"
             f"# This file is auto-generated from {self.name}\n"
-            "# Do not edit manually - run `mise run gen:schema-docs` to regenerate\n"
+            "# Do not edit manually - run `mise run gen` to regenerate\n"
             "---\n"
         )
         body = [self.header(title)]
@@ -104,7 +104,7 @@ class PageRenderer(TypeFormatter):
             f"(https://github.com/riscv/riscv-unified-db/blob/main/spec/schemas/{self.name}) "
             "by the [schema doc generator](https://github.com/riscv/riscv-unified-db/blob/main/"
             "src/udb/schema_docs/_render.py). "
-            "To update this page, edit the schema file and run `mise run gen:schema-docs`.\n:::\n"
+            "To update this page, edit the schema file and run `mise run gen`.\n:::\n"
         )
         if self.schema.get("description"):
             self.consume(self.schema, "description")
