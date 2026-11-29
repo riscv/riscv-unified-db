@@ -36,8 +36,8 @@ See [Develop UDB](README.md#develop-udb) to set up a checkout. Then:
 
 ### Tasks and CI
 
-- Short tasks are in `mise.toml`. Longer tasks are shell scripts in `tools/tasks/`; the path
-  gives the task name (`tools/tasks/test/hart` is `test:hart`).
+- Short tasks are in `mise.toml`. Longer tasks are shell scripts in `mise-tasks/`; the path
+  gives the task name (`mise-tasks/test/hart` is `test:hart`).
 - CI is in `.github/workflows/regress.yml`. Its jobs call the same mise tasks that you run
   locally. The `CI complete` job is the required check.
 - In the merge queue and on `main`, CI also builds the artifacts that

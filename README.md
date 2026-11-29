@@ -47,7 +47,7 @@ Development uses [mise](https://mise.jdx.dev) for tools and tasks. Install mise,
 commands in the repository root:
 
 ```bash
-mise install       # install uv, Node.js, prek, and CMake
+mise install       # install uv, Node.js, prek, CMake, and the shell linters
 mise run setup     # install Python dependencies and the pre-commit hooks
 mise run test      # run the default tests
 ```

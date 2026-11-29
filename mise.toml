@@ -8,9 +8,8 @@ uv = "0.12.19"
 prek = "0.5.3"
 node = "24.18.0"
 cmake = "4.4.3"
-
-[task_config]
-includes = ["tools/tasks"]
+shellcheck = "0.11.0"
+shfmt = "3.14.1"
 
 [tasks.setup]
 description = "Install Python dependencies and the pre-commit hooks"
@@ -107,7 +106,7 @@ uv run udb generate profile-configs -o cfgs/profile $check
 uv run udb generate schema-docs -o doc/docs/schemas $schema_docs
 uv run udb generate config-c-header -c $header -o tests/golden/mc100-32-full-example.golden.h $check
 uv run udb generate config-sv-header -c $header -o tests/golden/mc100-32-full-example.golden.svh $check
-node tools/node/idl-grammar-gen/index.js $check
+node tools/vscode/generate-idl-grammar.js $check
 '''
 
 # Documentation

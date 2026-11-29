@@ -66,16 +66,6 @@ repos:
         priority: 30
         args: ["--fix"]
 
-  - repo: https://github.com/scop/pre-commit-shfmt
-    rev: v3.11.0-1
-    hooks:
-      - id: shfmt
-        priority: 20
-        args:
-          - --indent
-          - "2"
-          - --case-indent
-
   # JSON-schema validation: each variant filters a different subtree, so they
   # are independent and benefit greatly from running in parallel.
   - repo: https://github.com/python-jsonschema/check-jsonschema
@@ -163,13 +153,6 @@ repos:
       #       "file://spec/schemas/",
       #     ]
 
-  - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
-    hooks:
-      - id: shellcheck
-        priority: 30
-        args: ["--severity=error"]
-
   - repo: https://github.com/fsfe/reuse-tool
     rev: v6.2.0
     hooks:
@@ -183,8 +166,22 @@ repos:
       - id: renovate-config-validator
         priority: 30
 
+  # Shell tools come from mise (see mise.toml).
   - repo: local
     hooks:
+      - id: shfmt
+        name: shfmt
+        priority: 20
+        language: system
+        types: [shell]
+        entry: mise exec -- shfmt --write --indent 2 --case-indent
+        exclude: (^|/)gradlew$
+      - id: shellcheck
+        name: shellcheck
+        priority: 30
+        language: system
+        types: [shell]
+        entry: mise exec -- shellcheck --severity=error
       - id: check-csr-conflicts
         name: Check CSR address conflicts
         priority: 40

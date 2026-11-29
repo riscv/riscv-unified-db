@@ -42,7 +42,7 @@ for suite in ui um uc si uf; do
   for test in "${tests[@]}"; do
     name="${config}${suite}-p-${test}"
     if ! timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" \
-      "$build/$name" > "$build/$name.log" 2>&1; then
+      "$build/$name" >"$build/$name.log" 2>&1; then
       echo "FAIL: $name (see $build/$name.log)"
       failed=1
     fi

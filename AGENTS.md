@@ -20,7 +20,7 @@ work in progress.
 ## Setup and commands
 
 ```bash
-mise install                  # install uv, Node.js, prek, and CMake
+mise install                  # install uv, Node.js, prek, CMake, and the shell linters
 mise run setup                # uv sync and install the pre-commit hooks
 mise tasks                    # list all tasks
 mise run test                 # default Python tests
@@ -44,7 +44,7 @@ interpreter directly.
   generators. The C++ hart runtime is in `src/udb/cpp_hart/runtime/`.
 - `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
   sources (`tests/isa/`).
-- `tools/tasks/` — mise file tasks (native builds and tests). `tools/eclipse/` and
+- `mise-tasks/` — mise file tasks (native builds and tests). `tools/eclipse/` and
   `tools/vscode/` — IDL editor support. `tools/scripts/` — schema publishing scripts.
 - `doc/` — Docusaurus documentation site. `doc/python-api.md` — Python API guide.
 - `gen/` — generated output (not committed). `ext/` — git submodules.

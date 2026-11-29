@@ -17,6 +17,6 @@ for xlen in 32 64; do
   fi
 done
 for xlen in 32 64; do
-  sed "s/__INSTR__/$name/g" "tests/isa/template-rv${xlen}.S" > "tests/isa/rv${xlen}uv/$name.S"
+  sed "s/__INSTR__/$name/g" "tests/isa/template-rv${xlen}.S" >"tests/isa/rv${xlen}uv/$name.S"
   sed -i "s/rv${xlen}uv_sc_tests =/rv${xlen}uv_sc_tests = $name/" "tests/isa/rv${xlen}uv/Makefrag"
 done
