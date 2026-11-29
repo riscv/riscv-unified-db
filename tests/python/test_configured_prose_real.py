@@ -21,8 +21,8 @@ from udb.generators.prose import (
     CapturedProse,
     ProseError,
     ProseInputs,
-    native_prose_values,
-    render_native,
+    prose_values,
+    render_prose,
     resolve_all_exception_records,
 )
 
@@ -81,7 +81,7 @@ def field_label(prose: CapturedProse) -> str:
 
 def render(prose: CapturedProse, inputs: ProseInputs) -> str:
     try:
-        return render_native(prose, native_prose_values(prose, inputs))
+        return render_prose(prose, prose_values(prose, inputs))
     except ProseError as error:
         return f"ERROR: {error}"
 
@@ -135,7 +135,7 @@ def test_exception_names_match_golden(golden):
     golden(DATA / "exception-records.txt", grouped(outputs))
 
 
-def test_database_has_only_native_prose_syntax():
+def test_database_uses_only_supported_prose_syntax():
     fields = prose_fields(database())
     assert fields
     roots = (ROOT / "spec/std/isa", ROOT / "spec/custom/isa")

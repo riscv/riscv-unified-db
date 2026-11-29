@@ -29,8 +29,8 @@ def configured_prose_provider(architecture: ConfiguredArchitecture) -> ProseProv
         from ..prose import (
             CapturedProse,
             ProseInputs,
-            native_prose_values,
-            render_native,
+            prose_values,
+            render_prose,
         )
     except ModuleNotFoundError as error:
         raise ExtensionDocumentError(
@@ -45,6 +45,6 @@ def configured_prose_provider(architecture: ConfiguredArchitecture) -> ProseProv
             raise ExtensionDocumentError(
                 f"{captured.label}: configured prose scalar changed during rendering"
             )
-        return render_native(captured, native_prose_values(captured, inputs))
+        return render_prose(captured, prose_values(captured, inputs))
 
     return provider

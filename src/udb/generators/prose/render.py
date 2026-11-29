@@ -65,7 +65,6 @@ class ProseDiagnostic:
     configuration: str
     tag: str | None
     observed_inputs: Mapping[str, object]
-    legacy_error_class: str | None = None
     configuration_source: str | None = None
     input_sources: Mapping[str, SourceSpan] | None = None
 
@@ -250,8 +249,7 @@ class _NativeInputs:
         )
         typed_records = cast(tuple[CodeRecord, ...], records)
         return tuple(
-            f"! {record.num} ! {_render_native_code_name(record, self.inputs)}"
-            for record in typed_records
+            f"! {record.num} ! {_render_code_name(record, self.inputs)}" for record in typed_records
         )
 
 
@@ -302,7 +300,7 @@ def _native_references(
     return namespaced, bare
 
 
-def native_prose_values(prose: CapturedProse, inputs: ProseInputs) -> Mapping[str, object]:
+def prose_values(prose: CapturedProse, inputs: ProseInputs) -> Mapping[str, object]:
     """Return the lazy, per-template native projection of ``ProseInputs``.
 
     Only supported fields referenced by this scalar are exposed. Captured failures
@@ -365,7 +363,7 @@ def native_prose_values(prose: CapturedProse, inputs: ProseInputs) -> Mapping[st
     return values
 
 
-def render_native(prose: CapturedProse, values: Mapping[str, object]) -> str:
+def render_prose(prose: CapturedProse, values: Mapping[str, object]) -> str:
     """Render captured native syntax with the shared bounded layout machinery."""
     if "<%" in prose.text:
         raise ProseError(
@@ -436,7 +434,7 @@ def resolve_exception_records(
         raise DataError("Structured exception output exceeds 1024 extension rows")
     result = []
     for code in records:
-        name = _render_native_code_name(code, inputs)
+        name = _render_code_name(code, inputs)
         for extension in code.extensions or ("",):
             result.append(
                 _freeze(
@@ -451,6 +449,6 @@ def resolve_exception_records(
     return tuple(result)
 
 
-def _render_native_code_name(code: CodeRecord, inputs: ProseInputs) -> str:
+def _render_code_name(code: CodeRecord, inputs: ProseInputs) -> str:
     prose = code.name_source or CapturedProse(code.name, f"<exception {code.var}>")
-    return render_native(prose, native_prose_values(prose, inputs))
+    return render_prose(prose, prose_values(prose, inputs))

@@ -21,8 +21,8 @@ from udb.generators.prose import (
     ParameterState,
     ProseError,
     ProseInputs,
-    native_prose_values,
-    render_native,
+    prose_values,
+    render_prose,
     resolve_all_exception_records,
     resolved_exception_names,
 )
@@ -56,13 +56,13 @@ def test_native_format_rejects_legacy_syntax():
         "{% if extensions.H %}H{% else %}M{% endif %}:"
         "{% for name in names %}{{ name }};{% endfor %}"
     )
-    assert render_native(prose, {"extensions": {"H": True}, "names": ("a", "b")}) == "H:a;b;"
+    assert render_prose(prose, {"extensions": {"H": True}, "names": ("a", "b")}) == "H:a;b;"
     with pytest.raises(ProseError):
-        render_native(CapturedProse("<% if ext?(:H) %>H<% end %>"), {})
+        render_prose(CapturedProse("<% if ext?(:H) %>H<% end %>"), {})
     with pytest.raises(ProseError):
-        render_native(CapturedProse("{{ __import__('os') }}"), {})
+        render_prose(CapturedProse("{{ __import__('os') }}"), {})
     with pytest.raises(ProseError):
-        render_native(
+        render_prose(
             CapturedProse("{% if flag %}{{ value.__class__ }}{% endif %}"), {"flag": False}
         )
 
@@ -82,7 +82,7 @@ def test_captured_source_survives_deleted_tree(tmp_path):
     assert prose.span is not None
     assert prose.span.source == "csr/a.yaml"
     inputs = ProseInputs("offline", extensions={"H": True})
-    assert render_native(prose, native_prose_values(prose, inputs)) == "xH\n"
+    assert render_prose(prose, prose_values(prose, inputs)) == "xH\n"
 
 
 @pytest.mark.parametrize("path", [("missing",), ("description", 0), ("names", 4), ("names", -1)])
@@ -196,14 +196,12 @@ def test_malformed_derived_operands_raise_integer_diagnostics():
     with pytest.raises(ProseError) as bit_length:
         prose = CapturedProse("{{ derived.cache_block_size_log2 }}")
         inputs = ProseInputs("test", parameters={"CACHE_BLOCK_SIZE": True})
-        render_native(prose, native_prose_values(prose, inputs))
-    assert bit_length.value.diagnostic.legacy_error_class is None
+        render_prose(prose, prose_values(prose, inputs))
     assert "must be an integer" in bit_length.value.diagnostic.message
     with pytest.raises(ProseError) as minimum:
         prose = CapturedProse("{{ derived.min_cache_granularity }}")
         inputs = ProseInputs("test", parameters={"PMP_GRANULARITY": 3, "PMA_GRANULARITY": False})
-        render_native(prose, native_prose_values(prose, inputs))
-    assert minimum.value.diagnostic.legacy_error_class is None
+        render_prose(prose, prose_values(prose, inputs))
     assert "must be an integer" in minimum.value.diagnostic.message
 
 
@@ -223,7 +221,7 @@ def test_input_projection_does_not_claim_satisfiability():
 
 def test_limits_and_invalid_inputs():
     with pytest.raises(ProseError):
-        render_native(
+        render_prose(
             CapturedProse("{% for x in xs %}{{ x }}{% endfor %}"), {"xs": tuple(range(1025))}
         )
     with pytest.raises(DataError, match="1024 records"):
@@ -249,19 +247,19 @@ def test_parameter_source_and_configuration_text_are_retained():
     inputs = ProseInputs.from_database(database, config)
     prose = CapturedProse("{{ derived.cache_block_size_log2 }}")
     with pytest.raises(ProseError) as raised:
-        render_native(prose, native_prose_values(prose, inputs))
+        render_prose(prose, prose_values(prose, inputs))
     assert raised.value.diagnostic.configuration_source == config.source_text
     span = raised.value.diagnostic.input_sources["CACHE_BLOCK_SIZE"]
     assert span.source == "captured-config.yaml"
     assert span.start_line == 8
 
 
-def test_code_rows_render_native_names_and_sort_by_number():
+def test_code_rows_render_names_and_sort_by_number():
     template = CapturedProse("{% for row in exception_code_rows %}{{ row }}\n{% endfor %}")
     assert (
-        render_native(
+        render_prose(
             template,
-            native_prose_values(
+            prose_values(
                 template,
                 ProseInputs(
                     "test",
@@ -273,9 +271,9 @@ def test_code_rows_render_native_names_and_sort_by_number():
         == "! 1 ! 64\n"
     )
     assert (
-        render_native(
+        render_prose(
             template,
-            native_prose_values(
+            prose_values(
                 template,
                 ProseInputs(
                     "test",
@@ -303,7 +301,7 @@ def test_missing_version_facts_and_restricted_partial_scopes_are_explicit():
     with pytest.raises(ProseError, match="Missing captured version predicate"):
         prose = CapturedProse("{% if extension_queries.S_gt_1_9_1 %}S{% endif %}")
         inputs = ProseInputs("test", extensions={"S": True})
-        render_native(prose, native_prose_values(prose, inputs))
+        render_prose(prose, prose_values(prose, inputs))
     database = ResolvedDatabase({})
     config = Configuration(
         {
@@ -330,20 +328,18 @@ def test_layout_authoring_can_quote_native_configured_tags_without_a_second_rend
         "before\n{%- if extensions.H -%}\nH\n{%- endif -%}\n{{ params.MXLEN }}\nafter\n"
     )
     assert (
-        render_native(
-            CapturedProse(generated), {"extensions": {"H": True}, "params": {"MXLEN": 64}}
-        )
+        render_prose(CapturedProse(generated), {"extensions": {"H": True}, "params": {"MXLEN": 64}})
         == "before\nH\n64\nafter\n"
     )
     assert (
-        render_native(
+        render_prose(
             CapturedProse(generated), {"extensions": {"H": False}, "params": {"MXLEN": 64}}
         )
         == "before\n64\nafter\n"
     )
 
 
-def test_native_prose_values_support_the_source_contract():
+def test_prose_values_support_the_source_contract():
     prose = CapturedProse(
         "{% if extensions.H and extension_queries.S_gt_1_9_1 %}H:S{% endif %}:"
         "{{ params.MXLEN }}:{{ derived.va_size }}:{{ derived.cache_block_size_log2 }}:"
@@ -365,7 +361,7 @@ def test_native_prose_values_support_the_source_contract():
         interrupt_codes=(CodeRecord(7, "Timer"),),
         exception_codes=(CodeRecord(2, "Illegal"),),
     )
-    values = native_prose_values(prose, inputs)
+    values = prose_values(prose, inputs)
     assert set(values) == {
         "extensions",
         "extension_queries",
@@ -374,10 +370,10 @@ def test_native_prose_values_support_the_source_contract():
         "interrupt_code_rows",
         "exception_code_rows",
     }
-    assert render_native(prose, values) == "H:S:64:48:6:5:32\n! 7 ! Timer\n! 2 ! Illegal\n"
+    assert render_prose(prose, values) == "H:S:64:48:6:5:32\n! 7 ! Timer\n! 2 ! Illegal\n"
 
 
-def test_native_prose_inputs_are_lazy_and_keep_native_diagnostics():
+def test_prose_inputs_are_lazy_and_keep_diagnostics():
     inputs = ProseInputs(
         "native",
         {"CACHE_BLOCK_SIZE": "invalid"},
@@ -390,15 +386,13 @@ def test_native_prose_inputs_are_lazy_and_keep_native_diagnostics():
         "{% for row in exception_code_rows %}{{ row }}{% endfor %}"
         "{{ derived.has_xlen_32 }}{% endif %}safe"
     )
-    assert render_native(inactive, native_prose_values(inactive, inputs)) == "safe"
+    assert render_prose(inactive, prose_values(inactive, inputs)) == "safe"
 
     malformed = CapturedProse("{{ derived.cache_block_size_log2 }}", "cache.yaml")
     with pytest.raises(ProseError, match="CACHE_BLOCK_SIZE must be an integer") as raised:
-        render_native(malformed, native_prose_values(malformed, inputs))
-    assert raised.value.diagnostic.legacy_error_class is None
+        render_prose(malformed, prose_values(malformed, inputs))
     assert raised.value.diagnostic.observed_inputs == {"CACHE_BLOCK_SIZE": "invalid"}
 
     failed = CapturedProse("{% if derived.has_xlen_32 %}32{% endif %}", "width.yaml")
-    with pytest.raises(ProseError, match="width projection failed") as captured:
-        render_native(failed, native_prose_values(failed, inputs))
-    assert captured.value.diagnostic.legacy_error_class is None
+    with pytest.raises(ProseError, match="width projection failed"):
+        render_prose(failed, prose_values(failed, inputs))
