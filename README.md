@@ -1,4 +1,4 @@
-![UDB banner](doc/udb.svg)
+![UDB banner](doc/static/img/udb.svg)
 
 [![REUSE status](https://api.reuse.software/badge/github.com/riscv/riscv-unified-db)](https://api.reuse.software/info/github.com/riscv/riscv-unified-db)
 

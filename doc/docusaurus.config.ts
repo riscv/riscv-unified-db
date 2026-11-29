@@ -52,7 +52,6 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/udb-social-card.jpg',
     announcementBar: {
       id: 'under_construction',
       content: '🚧 This documentation site is under active construction. See <a href="docs/intro/doc-status">Documentation Status</a> for details.',
