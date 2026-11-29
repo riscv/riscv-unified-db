@@ -65,7 +65,7 @@ def package_version() -> str:
     """Return the installed distribution version."""
 
     try:
-        return version("udb")
+        return version("riscv-udb")
     except PackageNotFoundError:
         return "0.1.0a0"
 

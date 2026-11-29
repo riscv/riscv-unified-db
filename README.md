@@ -25,8 +25,9 @@ standard through the
 
 ## Use UDB
 
-You need only [uv](https://docs.astral.sh/uv/). The `udb` package includes the database, so you
-do not need a checkout.
+You need only [uv](https://docs.astral.sh/uv/). The package includes the database, so you do not
+need a checkout. The distribution name is `riscv-udb`. The command and the Python import name
+are `udb`. Until the first release on PyPI, install from GitHub:
 
 ```bash
 # Run udb one time

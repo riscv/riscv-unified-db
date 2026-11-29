@@ -43,6 +43,27 @@ See [Develop UDB](README.md#develop-udb) to set up a checkout. Then:
 - In the merge queue and on `main`, CI also builds the artifacts that
   `.github/workflows/pages.yml` publishes to GitHub Pages.
 
+### Releases
+
+The `riscv-udb` package is published to PyPI with the **Release** workflow
+(`.github/workflows/release.yml`). It uses
+[trusted publishing](https://docs.pypi.org/trusted-publishers/), so there are no API tokens.
+
+1. Open a pull request that sets the new version: `uv version <version>` or
+   `uv version --bump minor`. Merge it.
+2. Run the **Release** workflow on `main` (Actions tab, *Run workflow*):
+   - `none` builds and tests the wheel and the sdist only.
+   - `testpypi` also publishes to TestPyPI.
+   - `pypi` publishes to TestPyPI, then to PyPI, then creates the tag `v<version>` and a GitHub
+     release with the files.
+
+The workflow fails if the tag for the version already exists.
+
+One-time setup (maintainers): on PyPI and on TestPyPI, add a trusted publisher for the project
+`riscv-udb` with the repository `riscv/riscv-unified-db`, the workflow `release.yml`, and the
+environments `pypi` and `testpypi`. In the GitHub repository settings, create the environments
+`pypi` and `testpypi`. Add required reviewers to `pypi`.
+
 ## Pull requests
 
 All pull requests must:

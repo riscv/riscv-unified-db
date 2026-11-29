@@ -6,7 +6,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "udb"
+name = "riscv-udb"
 version = "0.1.0a0"
 description = "Python access to the RISC-V Unified Database"
 readme = "doc/python-api.md"
@@ -19,6 +19,8 @@ classifiers = [
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [

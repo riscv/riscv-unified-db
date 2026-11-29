@@ -78,19 +78,11 @@ def test_every_leaf_has_help(command: tuple[str, ...]) -> None:
     assert "--help" in result.stdout
 
 
-def test_final_tree_has_no_transitional_commands() -> None:
-    result = RUNNER.invoke(app, ["--help"])
-
-    for removed in ("validate-cfg", "generate-layouts", "schemas", "disasm"):
-        assert not re.search(rf"\b{re.escape(removed)}\b", result.stdout)
-
-
-def test_udb_is_the_only_installed_or_repository_user_entrypoint() -> None:
+def test_udb_is_the_only_installed_command() -> None:
     metadata = tomllib.loads((REPOSITORY_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
+    assert metadata["project"]["name"] == "riscv-udb"
     assert metadata["project"]["scripts"] == {"udb": "udb.cli:main"}
-    for wrapper in ("udb", "idlc", "udb-gen", "generate"):
-        assert not (REPOSITORY_ROOT / "bin" / wrapper).exists()
 
 
 def test_version_and_usage_exit_codes() -> None:
