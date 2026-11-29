@@ -1,4 +1,4 @@
-![UDB banner](doc/static/img/udb.svg)
+![UDB banner](https://raw.githubusercontent.com/riscv/riscv-unified-db/main/doc/static/img/udb.svg)
 
 [![REUSE status](https://api.reuse.software/badge/github.com/riscv/riscv-unified-db)](https://api.reuse.software/info/github.com/riscv/riscv-unified-db)
 
@@ -15,8 +15,9 @@ encodings, and a C++ instruction-set simulator.
 
 - [Documentation site (preview)](https://riscv.github.io/riscv-unified-db/docs-preview/)
 - [Generated **unofficial** RISC-V specifications](https://riscv.github.io/riscv-unified-db/index.html)
-- [Python API](doc/python-api.md)
-- [Contribution guide](CONTRIBUTING.md)
+- [Python API](https://github.com/riscv/riscv-unified-db/blob/main/doc/docs/tools/python-api.md)
+- [Contribution guide](https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md)
+- [Code of conduct](https://github.com/riscv/riscv-unified-db/blob/main/CODE_OF_CONDUCT.md)
 
 UnifiedDB is an open-source project. Contributors do not need to be members of
 [RISC-V International (RVI)](https://riscv.org). The maintainers coordinate with the RISC-V
@@ -40,7 +41,7 @@ udb inspect encoding fff10093 --width 32
 ```
 
 Run `udb --help` at any command level to see the options. To use UDB from Python, see the
-[Python API](doc/python-api.md).
+[Python API](https://github.com/riscv/riscv-unified-db/blob/main/doc/docs/tools/python-api.md).
 
 ## Develop UDB
 

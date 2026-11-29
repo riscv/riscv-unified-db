@@ -71,6 +71,11 @@ path = [
 SPDX-FileCopyrightText = "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries."
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
+[[annotations]]
+path = ["doc/docs/tools/python-api.md"]
+SPDX-FileCopyrightText = "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>"
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
 # Site pages converted from older documents
 [[annotations]]
 path = [
