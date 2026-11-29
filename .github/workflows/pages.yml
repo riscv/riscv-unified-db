@@ -16,8 +16,6 @@ jobs:
   pages:
     runs-on: ubuntu-latest
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    env:
-      DOCKER: 1
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -33,4 +33,4 @@ jobs:
       - name: Publish changed schema versions
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: mise run release:schemas
+        run: uv run tools/scripts/publish_schemas.py

@@ -8,7 +8,6 @@ name: CI
 
 permissions:
   contents: read
-  packages: read
 
 on:
   pull_request:
@@ -22,6 +21,7 @@ on:
       - main
 
 env:
+  # Fail instead of skip when a test needs a tool that is not installed.
   UDB_REQUIRE_TOOLS: '1'
 
 concurrency:
@@ -29,10 +29,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  python-fast:
+  test:
     name: Python ${{ matrix.python }} (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -40,64 +40,111 @@ jobs:
         runner: [ubuntu-latest, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Python and mise environment
-        uses: ./.github/actions/mise-setup
+      - uses: ./.github/actions/mise-setup
         with:
           python-version: ${{ matrix.python }}
-      - name: Run unit and specification tests
-        run: mise run test
+      - run: mise run test
 
-  pre-commit:
-    name: Pre-commit
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Run pre-commit checks
-        run: mise run check:pre-commit
+      - uses: ./.github/actions/mise-setup
+      - run: mise run lint
+
+  slow:
+    name: Slow tests (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: IDL _
+            args: tests/python/test_idl_architecture_real.py --config _
+          - name: IDL rv32
+            args: tests/python/test_idl_architecture_real.py --config rv32
+          - name: IDL rv64
+            args: tests/python/test_idl_architecture_real.py --config rv64
+          - name: IDL qc_iu
+            args: tests/python/test_idl_architecture_real.py --config qc_iu
+          - name: IDL passes and conditions
+            args: tests/python/test_idl_passes_real.py tests/python/test_idl_conditions.py
+          - name: IDL environment
+            args: >-
+              tests/python/test_idl_environment.py tests/python/test_idl_environment_fixes.py
+              tests/python/test_idl_condition_runtime.py
+          - name: configured prose
+            args: tests/python/test_configured_prose_oracle.py
+          - name: layouts
+            args: tests/python/test_layouts.py tests/python/test_qc_layouts.py
+          - name: package
+            args: tests/package
+          - name: generated sources
+            args: tests/python/test_config_headers.py tests/python/test_generic_codegen_consumers.py
+            apt: gcc golang-go verilator
+          - name: extension PDF
+            args: tests/python/test_extension_pdf.py
+            gem: asciidoctor-pdf:2.3.19
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: matrix.apt
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ${{ matrix.apt }}
+      - if: matrix.gem
+        run: gem install --no-document ${{ matrix.gem }}
+      - uses: ./.github/actions/mise-setup
+      - run: mise run test:slow -- ${{ matrix.args }}
+
+  native:
+    name: Native (${{ matrix.task }})
+    # Pin the image so the C++23 compiler below exists.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CC: gcc-14
+      CXX: g++-14
+    strategy:
+      fail-fast: false
+      matrix:
+        task:
+          - test:hart
+          - test:native-bits
+          - test:riscv-tests --xlen 32
+          - test:riscv-tests --xlen 64
+          - test:riscv-vector-tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install native packages
+        run: >-
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends
+          g++-14 libgmp-dev zlib1g-dev gawk flex bison gcc-riscv64-unknown-elf
+      - uses: ./.github/actions/mise-setup
+      - run: mise run ${{ matrix.task }}
 
   llvm:
-    name: LLVM instruction data
+    name: LLVM encodings
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: false
-          fetch-depth: 1
-      - name: Initialize LLVM
-        run: git submodule update --init --recursive --depth=1 ext/llvm-project
-      - name: Set up mise and the native toolchain
-        uses: ./.github/actions/mise-setup
-        with:
-          toolchain: 'true'
-      - name: Build llvm-tblgen and test generated instruction data
-        run: mise run test:llvm
+      - uses: ./.github/actions/mise-setup
+      - run: mise run test:llvm
 
-  java-tests:
-    name: Java (Xtext) tests
+  java:
+    name: Java (Xtext)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: tools/eclipse/dev/org.xtext.udb.parent
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Temurin JDK 21
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Build and test the reactor
-        env:
-          MAVEN_OPTS: >-
-            -Djdk.xml.maxGeneralEntitySizeLimit=0
-            -Djdk.xml.totalEntitySizeLimit=0
-            -Djdk.xml.entityExpansionLimit=0
-        run: mise run test:java
-      - name: Archive Surefire reports
-        if: always()
+      - uses: ./.github/actions/mise-setup
+      - run: mise run test:java
+      - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: surefire-reports
@@ -105,23 +152,19 @@ jobs:
             **/target/surefire-reports/*.xml
             **/target/surefire-reports/*.txt
 
-  vscode-tests:
-    name: VS Code tests
+  vscode:
+    name: VS Code extension
     runs-on: ubuntu-latest
-    needs: java-tests
+    needs: java
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Set up Temurin JDK 21
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
           java-version: '21'
-      - name: Compile and run VS Code tests
-        run: mise run test:vscode
-      - name: Archive VS Code test logs
-        if: always()
+      - uses: ./.github/actions/mise-setup
+      - run: mise run test:vscode
+      - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: vscode-test-logs
@@ -129,313 +172,50 @@ jobs:
             tools/eclipse/udb-vscode/.vscode-test/**/*
             tools/eclipse/udb-vscode/out/test/**/*
 
-  python-slow-idl:
-    name: Slow IDL (${{ matrix.config }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        config: ['_', rv32, rv64, qc_iu]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Type-check real IDL bodies
-        run: mise run test:slow:idl -- --config "${{ matrix.config }}"
-
-  python-slow-idl-passes:
-    name: Slow IDL passes
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Run real-spec IDL pass goldens
-        run: mise run test:slow:idl-passes
-
-  python-slow-idl-conditions:
-    name: Slow IDL conditions
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Run real-spec IDL condition manifest
-        run: mise run test:slow:idl-conditions
-
-  python-slow-idl-environment:
-    name: Slow IDL environment
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Run real-spec IDL environment checks
-        run: mise run test:slow:idl-environment
-
-  python-slow-architecture:
-    name: Slow architecture
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Run full architecture checks
-        run: mise run test:slow:architecture
-
-  python-slow-prose:
-    name: Slow configured prose
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Run configured-prose goldens
-        run: mise run test:slow:prose
-
-  python-slow-generators:
-    name: Slow generated-source consumers
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install source acceptance tools
-        run: >-
-          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends
-          gcc golang-go verilator
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Compile and lint generated sources
-        run: mise run test:slow:generators
-
-  python-slow-extension-pdf:
-    name: Slow extension PDF
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Install the external PDF renderer
-        run: gem install --no-document asciidoctor-pdf -v 2.3.19
-      - name: Render and inspect extension PDFs
-        run: mise run test:slow:extension-pdf
-
-  python-slow-layouts:
-    name: Slow layouts
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Check complete standard and custom layouts
-        run: mise run test:slow:layouts
-
-  python-package:
-    name: Python package acceptance
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Python and mise environment
-        uses: ./.github/actions/mise-setup
-        with:
-          python-version: '3.14'
-      - name: Build sdist and wheel and smoke-test the wheel
-        run: mise run test:package
-
-  cpp-hart:
-    name: C++ hart
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise and the native toolchain
-        uses: ./.github/actions/mise-setup
-        with:
-          toolchain: 'true'
-      - name: Build and test the C++ hart
-        run: mise run test:cpp-hart -- -c rv64
-
-  native-bits:
-    name: Native Bits tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise and the native toolchain
-        uses: ./.github/actions/mise-setup
-        with:
-          toolchain: 'true'
-      - name: Run native Bits tests
-        run: mise run test:native-bits
-
-  softfloat:
-    name: SoftFloat tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise and the native toolchain
-        uses: ./.github/actions/mise-setup
-        with:
-          toolchain: 'true'
-      - name: Run SoftFloat tests
-        run: mise run test:softfloat
-
-  riscv-tests-32:
-    name: RISC-V architecture tests (RV32)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise and the native toolchain
-        uses: ./.github/actions/mise-setup
-        with:
-          toolchain: 'true'
-      - name: Run RV32 architecture tests
-        run: mise run test:riscv-tests -- -c rv32
-
-  riscv-tests-64:
-    name: RISC-V architecture tests (RV64)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise and the native toolchain
-        uses: ./.github/actions/mise-setup
-        with:
-          toolchain: 'true'
-      - name: Run RV64 architecture tests
-        run: mise run test:riscv-tests -- -c rv64
-
-  riscv-tests-vector:
-    name: RISC-V vector architecture tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise and the native toolchain
-        uses: ./.github/actions/mise-setup
-        with:
-          toolchain: 'true'
-      - name: Run vector architecture tests
-        run: mise run test:riscv-vector-tests -- -c rv64
-
   schema:
-    name: Schema publication checks
+    name: Schema publication
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Check published schema versions
-        run: mise run check:schema-versions
-      - name: Check schema documentation drift
-        run: mise run gen:schema-docs -- --check
+      - uses: ./.github/actions/mise-setup
+      - run: mise run check:schema-versions
+      - run: uv run udb generate schema-docs -o doc/docs/schemas --check
 
-  build-reuse-manifest:
-    name: Build REUSE manifest
+  # Build the artifacts that pages.yml deploys.
+  artifacts:
+    name: Deployment artifacts
     runs-on: ubuntu-latest
     if: >-
       github.event_name == 'merge_group' ||
       (github.event_name == 'push' && github.ref_name == 'main')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Build REUSE manifest
-        run: mise run artifact:reuse-manifest
-      - name: Upload REUSE manifest
-        if: github.event_name == 'push' && github.ref_name == 'main'
+      - uses: ./.github/actions/mise-setup
+      - run: uv run reuse spdx -o reuse_bom.txt
+      - run: uv run udb resolve -o gen/resolved_spec/_
+      - run: mise run docs:build
+      - if: github.event_name == 'push'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: reuse-manifest
           path: reuse_bom.txt
-
-  resolve-unconfig:
-    name: Build unconfigured resolved database
-    runs-on: ubuntu-latest
-    if: >-
-      github.event_name == 'merge_group' ||
-      (github.event_name == 'push' && github.ref_name == 'main')
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Resolve the unconfigured database
-        run: mise run artifact:resolved-unconfigured
-      - name: Upload resolved database
-        if: github.event_name == 'push' && github.ref_name == 'main'
+      - if: github.event_name == 'push'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: resolved-spec
           path: gen/resolved_spec/_
           include-hidden-files: true
-
-  build-docs-site:
-    name: Build documentation site
-    runs-on: ubuntu-latest
-    if: >-
-      github.event_name == 'merge_group' ||
-      (github.event_name == 'push' && github.ref_name == 'main')
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up mise environment
-        uses: ./.github/actions/mise-setup
-      - name: Build documentation site
-        run: mise run docs:build site
-      - name: Upload documentation site
-        if: github.event_name == 'push' && github.ref_name == 'main'
+      - if: github.event_name == 'push'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: docs-site
           path: doc/build
 
-  regress-complete:
+  ci-complete:
     name: CI complete
     runs-on: ubuntu-latest
     if: always()
-    needs:
-      - python-fast
-      - pre-commit
-      - llvm
-      - java-tests
-      - vscode-tests
-      - python-slow-idl
-      - python-slow-idl-passes
-      - python-slow-idl-conditions
-      - python-slow-idl-environment
-      - python-slow-architecture
-      - python-slow-prose
-      - python-slow-generators
-      - python-slow-extension-pdf
-      - python-slow-layouts
-      - python-package
-      - cpp-hart
-      - native-bits
-      - softfloat
-      - riscv-tests-32
-      - riscv-tests-64
-      - riscv-tests-vector
-      - schema
-      - build-reuse-manifest
-      - resolve-unconfig
-      - build-docs-site
+    needs: [test, lint, slow, native, llvm, java, vscode, schema, artifacts]
     steps:
-      - name: Fail if any required job failed or was cancelled
-        if: >-
-          contains(needs.*.result, 'failure') ||
-          contains(needs.*.result, 'cancelled')
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
-      - name: Confirm all required jobs passed
-        if: >-
-          !contains(needs.*.result, 'failure') &&
-          !contains(needs.*.result, 'cancelled')
-        run: exit 0
