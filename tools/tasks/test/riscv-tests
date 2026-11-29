@@ -30,7 +30,7 @@ uf=(fadd fclass fcmp fcvt fcvt_w fdiv fmadd fmin ldst move recoding)
 mise run build:hart -c "$config" iss
 iss="$root/gen/cpp-hart/${config}-RelWithDebInfo/build/iss"
 
-git submodule update --init --recursive ext/riscv-tests
+[ -e ext/riscv-tests/env/LICENSE ] || git submodule update --init --recursive ext/riscv-tests
 mkdir -p "$build"
 make -C "$build" -f "$root/ext/riscv-tests/isa/Makefile" -j"$(nproc)" \
   src_dir="$root/ext/riscv-tests/isa" XLEN="$usage_xlen" RISCV_PREFIX="$prefix" \

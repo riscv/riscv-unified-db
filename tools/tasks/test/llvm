@@ -5,7 +5,7 @@
 set -euo pipefail
 
 llvm=ext/llvm-project
-git submodule update --init --depth=1 "$llvm"
+[ -e "$llvm/llvm/CMakeLists.txt" ] || git submodule update --init --depth=1 "$llvm"
 cmake -S "$llvm/llvm" -B gen/llvm -DCMAKE_BUILD_TYPE=Release
 cmake --build gen/llvm --parallel --target llvm-tblgen
 gen/llvm/bin/llvm-tblgen -I "$llvm/llvm/include" -I "$llvm/llvm/lib/Target/RISCV" \
