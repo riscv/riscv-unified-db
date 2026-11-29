@@ -22,7 +22,7 @@ from ..database.database import Database
 
 _HEADER = """# SPDX-License-Identifier: BSD-3-Clause-Clear
 #
-# GENERATED WITH https://github.com/riscv-software-src/riscv-unified-db
+# GENERATED WITH https://github.com/riscv/riscv-unified-db
 # "{command}"
 #
 # Each line of the instruction table should have the following format:
@@ -92,7 +92,7 @@ def render_instruction_table_rows(
     rows: Iterable[InstructionTableRow], *, file_name: str | Path | None = None
 ) -> str:
     """Render the exact artifact, including stdout/file command provenance."""
-    command = "./bin/generate inst-table"
+    command = "udb generate instruction-table"
     if file_name is not None:
         command += f" -o {Path(file_name).name}"
     lines = sorted(row.render() for row in rows)

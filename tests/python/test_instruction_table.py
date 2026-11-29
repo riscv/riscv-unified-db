@@ -328,14 +328,14 @@ def test_stdout_and_file_prelude_no_directory_provenance(output_dir):
     output = io.StringIO()
     text = generate_instruction_table(source, stdout=output)
     assert output.getvalue() == text
-    assert '# "./bin/generate inst-table"\n' in text
+    assert '# "udb generate instruction-table"\n' in text
     path = output_dir / "table.txt"
     path.write_text("old data")
     untouched = io.StringIO()
     generated = generate_instruction_table(source, output=path, stdout=untouched)
     assert path.read_bytes() == generated.encode()
     assert untouched.getvalue() == ""
-    assert '# "./bin/generate inst-table -o table.txt"\n' in generated
+    assert '# "udb generate instruction-table -o table.txt"\n' in generated
     assert str(output_dir) not in generated
     with pytest.raises(FileNotFoundError):
         generate_instruction_table(source, output=output_dir / "absent/table.txt")
