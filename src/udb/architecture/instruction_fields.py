@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Validated builder outputs and typed instruction fields for native generators."""
+"""Validated builder outputs and typed instruction fields for generators."""
 
 from __future__ import annotations
 

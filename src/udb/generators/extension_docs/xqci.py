@@ -20,8 +20,8 @@ def xqci_selectors(database: Database, version: str = "latest") -> tuple[str, ..
     if version == "latest":
         selected = extension.versions[-1]
     else:
-        # The native script requires exact metadata spelling, not equivalent
-        # abbreviated versions. Preserve that genuine script boundary.
+        # The version must match the metadata spelling exactly, not an
+        # equivalent abbreviated version.
         selected = next(
             (item for item in extension.versions if item.metadata["version"] == version), None
         )
@@ -43,8 +43,8 @@ def xqci_selectors(database: Database, version: str = "latest") -> tuple[str, ..
         requirement = VersionRequirement.parse(raw)
         if requirement.operator.value != "=":
             raise ExtensionDocumentError(f"{selected}: non-exact component requirement {raw!r}")
-        # Retain the declared version spelling (native removes only '=' and
-        # surrounding whitespace), not a reconstructed/canonical version.
+        # Keep the declared version spelling (remove only '=' and surrounding
+        # whitespace), not a canonical version.
         spelling = raw.replace("=", "").strip()
         Version.parse(spelling)
         result.append(f"{component['name']}@{spelling}")

@@ -51,7 +51,7 @@ def test_structured_exception_names_are_immutable_and_resolved():
         result[0]["name"] = "changed"
 
 
-def test_native_format_rejects_legacy_syntax():
+def test_prose_format_rejects_erb_syntax():
     prose = CapturedProse(
         "{% if extensions.H %}H{% else %}M{% endif %}:"
         "{% for name in names %}{{ name }};{% endfor %}"
@@ -318,7 +318,7 @@ def test_missing_version_facts_and_restricted_partial_scopes_are_explicit():
         ProseInputs.from_database(database, config)
 
 
-def test_layout_authoring_can_quote_native_configured_tags_without_a_second_renderer():
+def test_layout_authoring_can_quote_configured_prose_tags():
     authoring = (
         'before\n{{ "{%- if extensions.H -%}" }}\nH\n'
         '{{ "{%- endif -%}" }}\n{{ "{{ params.MXLEN }}" }}\nafter\n'
@@ -349,7 +349,7 @@ def test_prose_values_support_the_source_contract():
         "{% for row in exception_code_rows %}{{ row }}\n{% endfor %}"
     )
     inputs = ProseInputs(
-        "native",
+        "test",
         {
             "MXLEN": 64,
             "CACHE_BLOCK_SIZE": 64,
@@ -375,11 +375,11 @@ def test_prose_values_support_the_source_contract():
 
 def test_prose_inputs_are_lazy_and_keep_diagnostics():
     inputs = ProseInputs(
-        "native",
+        "test",
         {"CACHE_BLOCK_SIZE": "invalid"},
         {"H": False},
-        possible_xlens=CapturedFailure("LegacyError", "width projection failed"),
-        exception_codes=CapturedFailure("LegacyError", "code projection failed"),
+        possible_xlens=CapturedFailure("InputError", "width projection failed"),
+        exception_codes=CapturedFailure("InputError", "code projection failed"),
     )
     inactive = CapturedProse(
         "{% if extensions.H %}{{ derived.cache_block_size_log2 }}"

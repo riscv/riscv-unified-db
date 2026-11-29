@@ -89,8 +89,8 @@ def source_asset_closure(
                     f"Offline source requires an explicit local image: {name}"
                 )
             path = safe_relative(name)
-            # Native headers use image names relative to imagesdir; actual
-            # source assets are emitted under the conventional images folder.
+            # Headers use image names relative to imagesdir. Source assets go
+            # in the images folder.
             asset = path if path.parts[0] == "images" else Path("images") / path
             if asset not in result:
                 result[asset] = read(asset)

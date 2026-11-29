@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Restricted prose adapter using the bounded native layout engine."""
+"""Restricted prose adapter using the bounded layout engine."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from .inputs import (
     all_exception_records,
 )
 
-_NATIVE_DELIMITERS = ("{{", "{%", "{#")
+_TEMPLATE_DELIMITERS = ("{{", "{%", "{#")
 _ALLOWED_AST = (
     ast.Expression,
     ast.Constant,
@@ -111,15 +111,15 @@ class _CodeRows(Sequence[str]):
         return len(self._rows())
 
 
-class _NativeValues(dict[str, object]):
-    """Marker for a validated, per-template lazy native input projection."""
+class _ProseValues(dict[str, object]):
+    """Marker for a validated, per-template lazy input projection."""
 
-    def __init__(self, adapter: _NativeInputs):
+    def __init__(self, adapter: _ProseInputAdapter):
         super().__init__()
         self.adapter = adapter
 
 
-def _validate_native(nodes: Sequence[object], source: Path) -> None:
+def _validate_template(nodes: Sequence[object], source: Path) -> None:
     """Reject unsupported expressions even when their branches are inactive."""
     expressions = []
     for node in nodes:
@@ -129,42 +129,42 @@ def _validate_native(nodes: Sequence[object], source: Path) -> None:
             for condition, body in node.branches:
                 if condition is not None:
                     expressions.append(condition)
-                _validate_native(body, source)
+                _validate_template(body, source)
         elif isinstance(node, layouts._For):
             expressions.append(node.values)
-            _validate_native(node.body, source)
-    extra_native = (ast.Add, ast.Mult, ast.FloorDiv, ast.Mod, ast.UAdd)
+            _validate_template(node.body, source)
+    extra_operators = (ast.Add, ast.Mult, ast.FloorDiv, ast.Mod, ast.UAdd)
     for expression in expressions:
         if len(expression) > 4096:
-            raise LayoutError(f"{source}: native expression exceeds 4096 characters")
+            raise LayoutError(f"{source}: prose expression exceeds 4096 characters")
         try:
             tree = ast.parse(expression, mode="eval")
         except (SyntaxError, RecursionError) as error:
-            raise LayoutError(f"{source}: invalid native expression {expression!r}") from error
+            raise LayoutError(f"{source}: invalid prose expression {expression!r}") from error
         parts = list(ast.walk(tree))
         if len(parts) > 256:
-            raise LayoutError(f"{source}: native expression exceeds 256 AST nodes")
+            raise LayoutError(f"{source}: prose expression exceeds 256 AST nodes")
         if any(
-            not isinstance(part, _ALLOWED_AST + extra_native)
+            not isinstance(part, _ALLOWED_AST + extra_operators)
             or (isinstance(part, ast.Attribute) and part.attr.startswith("_"))
             or (isinstance(part, ast.Constant) and type(part.value) not in (int, bool, str))
             for part in parts
         ):
-            raise LayoutError(f"{source}: unsupported native expression {expression!r}")
+            raise LayoutError(f"{source}: unsupported prose expression {expression!r}")
 
 
-_NATIVE_NAMESPACES = {"extensions", "extension_queries", "params", "derived"}
-_NATIVE_DERIVED = {
+_INPUT_NAMESPACES = {"extensions", "extension_queries", "params", "derived"}
+_DERIVED_INPUTS = {
     "has_xlen_32",
     "va_size",
     "cache_block_size_log2",
     "min_cache_granularity",
 }
-_NATIVE_CODE_ROWS = {"interrupt_code_rows", "exception_code_rows"}
+_CODE_ROW_INPUTS = {"interrupt_code_rows", "exception_code_rows"}
 
 
-class _NativeInputs:
-    """Build only the native values referenced by one captured scalar."""
+class _ProseInputAdapter:
+    """Build only the values referenced by one captured scalar."""
 
     def __init__(self, prose: CapturedProse, inputs: ProseInputs):
         self.prose = prose
@@ -240,7 +240,7 @@ class _NativeInputs:
                 self.integer_parameter("PMP_GRANULARITY"),
                 self.integer_parameter("PMA_GRANULARITY"),
             )
-        raise self.fail("unsupported-native-input", f"unsupported derived input {name!r}")
+        raise self.fail("unsupported-prose-input", f"unsupported derived input {name!r}")
 
     def code_rows(self, kind: str) -> tuple[str, ...]:
         records = self.consumed(
@@ -253,7 +253,7 @@ class _NativeInputs:
         )
 
 
-def _native_references(
+def _input_references(
     nodes: Sequence[object], source: Path
 ) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
     namespaced: dict[str, dict[str, str]] = {}
@@ -263,13 +263,13 @@ def _native_references(
         try:
             tree = ast.parse(expression, mode="eval")
         except (SyntaxError, RecursionError) as error:  # Already diagnosed by validation.
-            raise LayoutError(f"{source}: invalid native expression {expression!r}") from error
+            raise LayoutError(f"{source}: invalid prose expression {expression!r}") from error
         attribute_parents: set[int] = set()
         for node in ast.walk(tree):
             if not isinstance(node, ast.Attribute):
                 continue
-            if not isinstance(node.value, ast.Name) or node.value.id not in _NATIVE_NAMESPACES:
-                raise LayoutError(f"{source}: unsupported native prose input in {expression!r}")
+            if not isinstance(node.value, ast.Name) or node.value.id not in _INPUT_NAMESPACES:
+                raise LayoutError(f"{source}: unsupported prose input in {expression!r}")
             attribute_parents.add(id(node.value))
             namespaced.setdefault(node.value.id, {}).setdefault(node.attr, expression)
         for node in ast.walk(tree):
@@ -277,9 +277,9 @@ def _native_references(
                 continue
             if node.id in locals_:
                 continue
-            if node.id not in _NATIVE_CODE_ROWS:
+            if node.id not in _CODE_ROW_INPUTS:
                 raise LayoutError(
-                    f"{source}: unsupported native prose input {node.id!r} in {expression!r}"
+                    f"{source}: unsupported prose input {node.id!r} in {expression!r}"
                 )
             bare.setdefault(node.id, expression)
 
@@ -301,22 +301,22 @@ def _native_references(
 
 
 def prose_values(prose: CapturedProse, inputs: ProseInputs) -> Mapping[str, object]:
-    """Return the lazy, per-template native projection of ``ProseInputs``.
+    """Return the lazy, per-template projection of ``ProseInputs``.
 
     Only supported fields referenced by this scalar are exposed. Captured failures
     and malformed parameters are therefore observed only if rendering evaluates the
     expression that consumes them.
     """
-    adapter = _NativeInputs(prose, inputs)
+    adapter = _ProseInputAdapter(prose, inputs)
     source = Path(prose.source)
     try:
         nodes = layouts._parse(prose.text, source)
-        _validate_native(nodes, source)
-        namespaced, bare = _native_references(nodes, source)
+        _validate_template(nodes, source)
+        namespaced, bare = _input_references(nodes, source)
     except LayoutError as error:
-        raise adapter.fail("native-template-error", str(error)) from error
+        raise adapter.fail("template-error", str(error)) from error
 
-    values = _NativeValues(adapter)
+    values = _ProseValues(adapter)
     for namespace, fields in namespaced.items():
         factories: dict[str, Callable[[], object]] = {}
         for field, expression in fields.items():
@@ -326,20 +326,20 @@ def prose_values(prose: CapturedProse, inputs: ProseInputs) -> Mapping[str, obje
             elif namespace == "extension_queries":
                 if field != "S_gt_1_9_1":
                     raise adapter.fail(
-                        "unsupported-native-input",
+                        "unsupported-prose-input",
                         f"unsupported extension query {field!r}",
                     )
                 factory = lambda: adapter.extension("S", "> 1.9.1")
             elif namespace == "params":
                 if re.fullmatch(r"[A-Z][A-Z0-9_]*", field) is None:
                     raise adapter.fail(
-                        "unsupported-native-input", f"unsupported parameter input {field!r}"
+                        "unsupported-prose-input", f"unsupported parameter input {field!r}"
                     )
                 factory = lambda field=field: adapter.parameter(field)
             else:
-                if field not in _NATIVE_DERIVED:
+                if field not in _DERIVED_INPUTS:
                     raise adapter.fail(
-                        "unsupported-native-input", f"unsupported derived input {field!r}"
+                        "unsupported-prose-input", f"unsupported derived input {field!r}"
                     )
                 factory = lambda field=field: adapter.derived(field)
 
@@ -364,14 +364,14 @@ def prose_values(prose: CapturedProse, inputs: ProseInputs) -> Mapping[str, obje
 
 
 def render_prose(prose: CapturedProse, values: Mapping[str, object]) -> str:
-    """Render captured native syntax with the shared bounded layout machinery."""
+    """Render captured prose with the shared bounded layout machinery."""
     if "<%" in prose.text:
         raise ProseError(
             ProseDiagnostic(
-                "legacy-template-format",
-                "native templates cannot contain ERB",
+                "erb-template",
+                "prose templates cannot contain ERB",
                 prose,
-                "<native>",
+                "<prose>",
                 None,
                 {},
             )
@@ -379,20 +379,20 @@ def render_prose(prose: CapturedProse, values: Mapping[str, object]) -> str:
     source = Path(prose.source)
     try:
         nodes = layouts._parse(prose.text, source)
-        _validate_native(nodes, source)
-        render_values = values if isinstance(values, _NativeValues) else _freeze(values)
+        _validate_template(nodes, source)
+        render_values = values if isinstance(values, _ProseValues) else _freeze(values)
         return layouts._render_nodes(nodes, render_values, source)
     except ProseError:
         raise
     except (LayoutError, RecursionError, TypeError, ValueError) as error:
-        if isinstance(values, _NativeValues):
-            raise values.adapter.fail("native-template-error", str(error)) from error
+        if isinstance(values, _ProseValues):
+            raise values.adapter.fail("template-error", str(error)) from error
         raise ProseError(
             ProseDiagnostic(
-                "native-template-error",
+                "template-error",
                 str(error),
                 prose,
-                "<native>",
+                "<prose>",
                 None,
                 _freeze(values),
             )
@@ -402,7 +402,7 @@ def render_prose(prose: CapturedProse, values: Mapping[str, object]) -> str:
 def resolved_exception_names(inputs: ProseInputs) -> tuple[Mapping[str, object], ...]:
     """Config-available codes, NOT the all-code C/SV/Go wrapper selection."""
     if isinstance(inputs.exception_codes, CapturedFailure):
-        adapter = _NativeInputs(CapturedProse("", "<exception names>"), inputs)
+        adapter = _ProseInputAdapter(CapturedProse("", "<exception names>"), inputs)
         adapter.consumed(inputs.exception_codes, "exception_codes")
         return ()  # pragma: no cover
     return resolve_exception_records(inputs.exception_codes, inputs)

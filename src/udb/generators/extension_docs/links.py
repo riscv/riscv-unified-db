@@ -62,7 +62,7 @@ class LinkResolver:
         self.architecture = architecture
         self.instruction_architecture = architecture
         if architecture.kind is ConfigurationKind.FULL:
-            # Native instruction SAT permits undeclared extensions, unlike its
+            # Instruction queries permit undeclared extensions, unlike the
             # closed full-config CSR/extension lists. Use the accepted partial
             # model with exactly the same mandatory versions and parameter facts.
             configuration = architecture.configuration
@@ -72,7 +72,7 @@ class LinkResolver:
                         "$schema": "config_schema.json#",
                         "kind": "architecture configuration",
                         "name": configuration.name + "-instruction-links",
-                        "description": "Native open-world instruction-link query projection",
+                        "description": "Open-world instruction-link query projection",
                         "type": ConfigurationKind.PARTIAL.value,
                         "mandatory_extensions": [
                             {
@@ -100,7 +100,7 @@ class LinkResolver:
     def resolve(self, text: str) -> str:
         def monospace(match: re.Match[str]) -> str:
             name = match[1]
-            # Native precedence: CSR field, CSR, instruction, extension.
+            # Precedence: CSR field, CSR, instruction, extension.
             if "." in name:
                 csr, field = name.split(".", 1)
                 if f"{csr}*{field}" in self.available["csr_field"] and self._possible("csr", csr):
@@ -119,7 +119,7 @@ class LinkResolver:
             if kind not in _KINDS:
                 raise ExtensionDocumentError(f"Unknown intermediate link {match[0]!r}")
             # Function existence was already checked by the compiler. Some links
-            # reference valid definitions outside this document; keep native links.
+            # reference valid definitions outside this document; keep those links.
             if kind == "func" or name in self.available.get(kind, set()):
                 return link(kind, name, label)
             return match[0]

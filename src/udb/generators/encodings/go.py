@@ -25,7 +25,7 @@ def generate_go(
 ) -> str:
     """Return unformatted source for Go's RISC-V assembler package.
 
-    As in the native script, an empty extension list disables filtering. The
+    An empty extension list disables filtering. The
     caller supplies its assembler's ``A<INSTRUCTION>`` obj.As constants; this is
     not a standalone replacement for the cmd/internal/obj assembler package.
     No gofmt or other executable is needed to generate the artifact.

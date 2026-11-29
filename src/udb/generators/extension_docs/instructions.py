@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Complete instruction sections using typed fields and native IDL passes."""
+"""Complete instruction sections using typed fields and IDL passes."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def waveform(encoding: EncodingFields) -> str:
     ]
     for variable in encoding.variables:
         # Adjacent pieces are a single display field, even if extraction has
-        # multiple pieces. This matches the native grouped_encoding_fields.
+        # multiple pieces.
         groups: list[list[int]] = []
         for part in sorted(variable.ranges, key=lambda part: part.low):
             if groups and groups[-1][1] + 1 == part.low:
@@ -121,8 +121,8 @@ def instruction_summary(
     for selection in selections:
         if len(selections) > 1:
             lines.extend((f"=== {selection.name}", ""))
-        # Preserve native's direction: records whose definition implies at
-        # least one of the selected extension versions.
+        # Select records whose definition implies at least one of the
+        # selected extension versions.
         direct = [
             item
             for item in instructions
@@ -266,7 +266,7 @@ class InstructionSections:
         self.queries = queries
         self.options = options
         # Unconfigured descriptors retain both structural encodings, including
-        # RV32 diagrams in a configured RV64 document (the native policy).
+        # RV32 diagrams in a configured RV64 document.
         self.fields = InstructionFieldBuilder(architecture.database)
         self.functions = {}
         self.cache = {}

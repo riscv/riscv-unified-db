@@ -149,7 +149,7 @@ class SelectionQueries:
 
     def __init__(self, architecture: ConfiguredArchitecture) -> None:
         self.architecture = architecture
-        # Native unsatisfiable_by_arch? intentionally ignores configuration
+        # Extension selection intentionally ignores configuration
         # closure. Selection describes the extension, while prose and IDL use
         # the requested configuration. Reuse the accepted unconfigured model.
         self.selection_architecture = (
@@ -354,6 +354,5 @@ def version_subset_pretty(extension: Extension, versions: Sequence[ExtensionVers
         return f"<= {high.canonical}"
     if selected == tuple(v for v in available if low <= v <= high):
         return f">= {low.canonical} and <= {high.canonical}"
-    # Native raises TODO for noncontiguous sets. Preserve the complete version
-    # set explicitly rather than fabricate a range that includes extra releases.
+    # A noncontiguous set is listed in full. A range would include extra releases.
     return " pass:[||] ".join(f"= {version.canonical}" for version in selected)

@@ -156,7 +156,7 @@ def build_encoding_inputs(
     include_all: bool = True,
     arch: TargetArch = "BOTH",
 ) -> EncodingInputs:
-    """Project native-script-compatible instructions and CSR addresses.
+    """Project the instructions and CSR addresses.
 
     This does not solve/filter the configured architecture. A configured source
     supplies its resolved database (and any caller-applied overlays).
@@ -258,7 +258,7 @@ def exception_records(
 
 
 def causes(records: Sequence[ExceptionRecord]) -> tuple[tuple[int, str], ...]:
-    """Stable numeric sort, first-code deduplication and native sanitization."""
+    """Stable numeric sort, first-code deduplication and name sanitization."""
     unique: dict[int, str] = {}
     for row in sorted(records, key=lambda item: item.num):
         name = row.name.lower().replace(" ", "_").replace("/", "_").replace("-", "_")

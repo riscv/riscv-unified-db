@@ -33,7 +33,7 @@ def register(app: typer.Typer) -> None:
 
 @author_app.command(
     "layouts",
-    help="Generate architecture files from Python-native layout templates.",
+    help="Generate architecture files from layout templates.",
     epilog="Example: [bold]udb author layouts --root . --check[/bold]",
 )
 def author_layouts(
