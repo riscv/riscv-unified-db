@@ -56,7 +56,7 @@
       "datasourceTemplate": "maven"
     },
     {
-      "description": "fmt version fetched by cpp_hart_gen's CMake FetchContent",
+      "description": "fmt version fetched by the C++ hart runtime CMake build",
       "customType": "regex",
       "managerFilePatterns": [
         "/^src/udb/generators/cpp_hart/runtime/CMakeLists\\.txt$/"
@@ -68,7 +68,7 @@
       "datasourceTemplate": "github-releases"
     },
     {
-      "description": "yaml-cpp version fetched by cpp_hart_gen's CMake FetchContent",
+      "description": "yaml-cpp version fetched by the C++ hart runtime CMake build",
       "customType": "regex",
       "managerFilePatterns": [
         "/^src/udb/generators/cpp_hart/runtime/CMakeLists\\.txt$/"
@@ -81,7 +81,7 @@
       "extractVersionTemplate": "^(?:yaml-cpp-)?(?<version>.*)$"
     },
     {
-      "description": "CLI11 version fetched by cpp_hart_gen's CMake FetchContent",
+      "description": "CLI11 version fetched by the C++ hart runtime CMake build",
       "customType": "regex",
       "managerFilePatterns": [
         "/^src/udb/generators/cpp_hart/runtime/CMakeLists\\.txt$/"
@@ -93,7 +93,7 @@
       "datasourceTemplate": "github-releases"
     },
     {
-      "description": "Catch2 version fetched by cpp_hart_gen's CMake FetchContent",
+      "description": "Catch2 version fetched by the C++ hart runtime CMake build",
       "customType": "regex",
       "managerFilePatterns": [
         "/^src/udb/generators/cpp_hart/runtime/CMakeLists\\.txt$/"
@@ -105,7 +105,7 @@
       "datasourceTemplate": "github-releases"
     },
     {
-      "description": "json-schema-validator version fetched by cpp_hart_gen's CMake FetchContent",
+      "description": "json-schema-validator version fetched by the C++ hart runtime CMake build",
       "customType": "regex",
       "managerFilePatterns": [
         "/^src/udb/generators/cpp_hart/runtime/CMakeLists\\.txt$/"
@@ -117,7 +117,7 @@
       "datasourceTemplate": "github-releases"
     },
     {
-      "description": "compile-time-regular-expressions version fetched by cpp_hart_gen's CMake FetchContent",
+      "description": "compile-time-regular-expressions version fetched by the C++ hart runtime CMake build",
       "customType": "regex",
       "managerFilePatterns": [
         "/^src/udb/generators/cpp_hart/runtime/CMakeLists\\.txt$/"
