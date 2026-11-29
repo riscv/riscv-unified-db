@@ -54,7 +54,7 @@ def test_source_tree_complete_table_matches_bundled():
 
 def test_default_source_uses_only_bundled_resources(monkeypatch):
     def forbidden(*args, **kwargs):
-        raise AssertionError("generation must not open a checkout or run Ruby")
+        raise AssertionError("generation must not open a checkout or start a process")
 
     monkeypatch.setattr(Database, "from_path", forbidden)
     monkeypatch.setattr(subprocess, "Popen", forbidden)

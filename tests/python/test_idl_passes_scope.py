@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Precision and ownership complements to the parent's semantic review oracles."""
+"""Precision and ownership tests for the IDL analysis passes."""
 
 import pytest
 from test_idl_passes_discovery_unit import _register_symtab

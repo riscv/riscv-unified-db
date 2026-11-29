@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Independent semantic oracles for the slice 17 cross-family review."""
+"""Semantic tests for the IDL analysis passes."""
 
 import pytest
 from test_idl_passes_discovery_unit import _register_symtab

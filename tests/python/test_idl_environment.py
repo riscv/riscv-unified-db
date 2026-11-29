@@ -111,7 +111,7 @@ def test_parameter_adapter_with_value() -> None:
 
 
 # ---------------------------------------------------------------------------
-# udb.idl.value_bounds -- retained migration coverage
+# udb.idl.value_bounds
 # (TestTernaryMaxMinValue)
 # ---------------------------------------------------------------------------
 

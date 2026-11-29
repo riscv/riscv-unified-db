@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Native public body probes for defects exposed by actual architecture acceptance."""
+"""Tests for CSR descriptors and functions in the architecture symbol table."""
 
 import pytest
 from test_idl_architecture_adapter import _architecture
@@ -37,7 +37,7 @@ def _field_architecture(*, condition=True, access="RO", reset=7):
     )
 
 
-def test_public_symbol_table_has_actual_native_descriptor_protocol_and_ro_value():
+def test_public_symbol_table_has_descriptor_protocol_and_ro_value():
     architecture = _field_architecture()
     table = symbol_table(architecture)
     csr = table.csr_hash["demo"]
@@ -60,7 +60,7 @@ def test_public_symbol_table_has_actual_native_descriptor_protocol_and_ro_value(
     assert parse_expression("CSR[demo].F").value(direct) == 7
 
 
-def test_native_field_properties_do_not_treat_bound_predicates_as_true():
+def test_field_properties_do_not_treat_bound_predicates_as_true():
     table = symbol_table(_field_architecture(condition={"xlen": 32}))
     field = table.csr_hash["demo"].fields[0]
     assert field.defined_in_all_bases is False
@@ -69,13 +69,13 @@ def test_native_field_properties_do_not_treat_bound_predicates_as_true():
     assert parse_expression("CSR[demo].F").type(table).width == 4
 
 
-def test_native_absent_field_read_is_zero_not_a_truthy_bound_method():
+def test_absent_field_read_is_zero_not_a_truthy_bound_method():
     table = symbol_table(_field_architecture(condition={"xlen": 64}))
     assert table.csr_hash["demo"].fields[0].exists is False
     assert parse_expression("CSR[demo].F").value(table) == 0
 
 
-def test_native_non_ro_and_undefined_reset_stay_explicitly_unknown():
+def test_non_ro_and_undefined_reset_stay_explicitly_unknown():
     for architecture in (
         _field_architecture(access="RW"),
         _field_architecture(reset="UNDEFINED_LEGAL"),

@@ -198,7 +198,7 @@ def test_expressions_fixture_self_consistency() -> None:
     _run_expression_fixture(_yaml_entries("expressions.yaml"))
 
 
-# --- Regressions from the slice 14 cross-family review ---------------------------------------
+# --- Regression tests ---------------------------------------
 
 
 def _eval(text: str, symtab: SymbolTable) -> tuple[str, Any]:

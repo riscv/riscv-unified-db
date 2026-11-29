@@ -75,7 +75,7 @@ def test_idl_python_highlighter_preserves_accepted_pass_macros():
     assert "[.idl-builtin]##true##" in highlighted
 
 
-def test_render_preparation_has_no_udb_ruby_require_or_wavedrom_process(tmp_path):
+def test_render_preparation_replaces_wavedrom_and_highlights_idl(tmp_path):
     raw = (
         "[wavedrom, ,svg]\n....\n"
         '{"reg":[{"bits":32,"name":"value","type":4}]}\n....\n'

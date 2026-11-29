@@ -28,10 +28,6 @@ QC = get_layout_collection("qc_iu")
 QC_OUTPUTS = sorted(job.target.name for job in QC.jobs)
 
 
-def test_original_qc_ruby_authoring_is_retired() -> None:
-    assert not (ROOT / QC.source_root / "gen_mcliciX.rb").exists()
-
-
 def test_qc_plan_owns_every_job_output() -> None:
     plan = layout_plan(ROOT, collections=(QC,))
     assert {path.name for path in plan.owned_paths} == set(QC_OUTPUTS)

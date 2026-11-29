@@ -16,6 +16,8 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, is_dataclass
 from typing import Any
 
+from udb.idl import passes
+
 __all__ = [
     "analyze_real_sample",
     "assert_case_matches",
@@ -32,27 +34,9 @@ __all__ = [
 ]
 
 
-_MISSING = (
-    "Slice 17 IDL analysis passes are not implemented. Bind the proposed "
-    "udb.idl.passes API in tests/python/idl_passes_helpers.py."
-)
-
-
-def _passes():
-    try:
-        from udb.idl import passes
-    except ImportError as error:
-        raise NotImplementedError(_MISSING) from error
-    return passes
-
-
 def prune(node: Any, symtab: Any, *, forced_type: Any | None = None) -> Any:
     """Return a semantically equivalent tree with known values and paths folded."""
-
-    function = getattr(_passes(), "prune", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return function(node, symtab, forced_type=forced_type)
+    return passes.prune(node, symtab, forced_type=forced_type)
 
 
 def reachable_functions(
@@ -62,11 +46,7 @@ def reachable_functions(
     cache: dict[Any, tuple[Any, ...]] | None = None,
 ) -> tuple[Any, ...]:
     """Return unique direct and transitive callees reachable from ``node``."""
-
-    function = getattr(_passes(), "reachable_functions", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return tuple(function(node, symtab, cache=cache))
+    return tuple(passes.reachable_functions(node, symtab, cache=cache))
 
 
 def reachable_exceptions(
@@ -76,65 +56,37 @@ def reachable_exceptions(
     cache: dict[Any, int] | None = None,
 ) -> int:
     """Return the exception-code bit mask reachable from ``node``."""
-
-    function = getattr(_passes(), "reachable_exceptions", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return int(function(node, symtab, cache=cache))
+    return int(passes.reachable_exceptions(node, symtab, cache=cache))
 
 
 def referenced_csrs(node: Any) -> frozenset[str]:
     """Return names of statically referenced CSRs, excluding numeric handles."""
-
-    function = getattr(_passes(), "referenced_csrs", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return frozenset(function(node))
+    return frozenset(passes.referenced_csrs(node))
 
 
 def source_registers(node: Any, symtab: Any) -> frozenset[Any]:
     """Return register-file elements read by ``node``."""
-
-    function = getattr(_passes(), "source_registers", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return frozenset(function(node, symtab))
+    return frozenset(passes.source_registers(node, symtab))
 
 
 def destination_registers(node: Any, symtab: Any) -> frozenset[Any]:
     """Return register-file elements written by ``node``."""
-
-    function = getattr(_passes(), "destination_registers", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return frozenset(function(node, symtab))
+    return frozenset(passes.destination_registers(node, symtab))
 
 
 def return_values(node: Any, symtab: Any) -> tuple[Any, ...]:
     """Return each possible value and the path conditions under which it returns."""
-
-    function = getattr(_passes(), "return_values", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return tuple(function(node, symtab))
+    return tuple(passes.return_values(node, symtab))
 
 
 def to_adoc(node: Any, *, indent: int = 0, indent_spaces: int = 2) -> str:
     """Render normal IDL documentation AsciiDoc."""
-
-    function = getattr(_passes(), "to_adoc", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return str(function(node, indent=indent, indent_spaces=indent_spaces))
+    return str(passes.to_adoc(node, indent=indent, indent_spaces=indent_spaces))
 
 
 def to_option_adoc(node: Any) -> str:
     """Render implementation-option conditional AsciiDoc."""
-
-    function = getattr(_passes(), "to_option_adoc", None)
-    if function is None:
-        raise NotImplementedError(_MISSING)
-    return str(function(node))
+    return str(passes.to_option_adoc(node))
 
 
 def _record(value: Any) -> dict[str, Any]:

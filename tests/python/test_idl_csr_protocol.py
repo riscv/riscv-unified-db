@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Independent public-compiler oracles for the real CSR descriptor protocol."""
+"""Tests for the real CSR descriptor protocol through the public compiler."""
 
 import pytest
 from test_idl_architecture_adapter import _architecture

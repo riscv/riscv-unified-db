@@ -192,7 +192,7 @@ def test_xlen_relations_add_direct_mentions_without_reexpanding_requirements():
     )
 
 
-def test_unobserved_malformed_operands_have_python_not_invented_ruby_diagnostics():
+def test_malformed_derived_operands_raise_integer_diagnostics():
     with pytest.raises(ProseError) as bit_length:
         prose = CapturedProse("{{ derived.cache_block_size_log2 }}")
         inputs = ProseInputs("test", parameters={"CACHE_BLOCK_SIZE": True})

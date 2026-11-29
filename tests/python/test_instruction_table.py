@@ -274,7 +274,7 @@ def test_equal_textual_columns_ignore_branch_source_metadata():
     assert row_text(source) == ["test common 1<2|0<0 x=1"]
 
 
-def test_logical_xlen_restriction_and_unsatisfiable_definition_match_legacy_base():
+def test_logical_xlen_restriction_and_unsatisfiable_definition():
     source = database(
         inst("only32", definedBy={"not": {"xlen": 64}}),
         inst("neither", definedBy={"allOf": [{"xlen": 32}, {"xlen": 64}]}),
@@ -438,7 +438,7 @@ def test_captured_source_metadata_after_input_is_removed(output_dir):
     assert row_text(source) == ["test common 1<3|0<0 x=2-1"]
 
 
-def test_genuine_legacy_mock_fixture_preserves_supplied_opcode_order():
+def test_mock_fixture_preserves_supplied_opcode_order():
     source = database(inst("one"), inst("two"), inst("three"))
     builder = InstructionFieldBuilder(source)
 
@@ -486,4 +486,4 @@ def test_genuine_legacy_mock_fixture_preserves_supplied_opcode_order():
         instruction_table_rows([third, second, first]),
         file_name="test_table.txt",
     )
-    assert actual.encode() == (FIXTURES / "legacy-unit.txt").read_bytes()
+    assert actual.encode() == (FIXTURES / "mock-unit.txt").read_bytes()

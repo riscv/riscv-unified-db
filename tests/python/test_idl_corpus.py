@@ -7,9 +7,9 @@ Two independent corpora are exercised here without an external implementation:
 
 * ``tests/python/data/idl/syntax/*.yaml`` -- a small, representative corpus
   (~50 cases spanning almost every AST node kind) whose expected ``to_h()``
-  output is frozen so this test can run offline.
-* ``tests/python/data/idl/{expressions.json,constraints.yaml}`` -- reviewed
-  frozen expression, literal, and constraint inputs retained from the migration.
+  output is stored with the case.
+* ``tests/python/data/idl/{expressions.json,constraints.yaml}`` -- expression,
+  literal, and constraint inputs.
 """
 
 from __future__ import annotations
@@ -31,10 +31,10 @@ _yaml = YAML(typ="safe")
 
 
 def _dump(node: idl.Node) -> dict[str, Any]:
-    """Mirror the frozen capture serializer's special-casing:
-    ``IncludeStatementAst#to_h`` did not support includes, so the capture uses
-    ``{"kind": "include", "filename": ...}``, and ``IsaAst`` is dumped via its own
-    ``source_yaml``-derived source rather than ``to_h()``'s default."""
+    """Serialize ``node`` in the corpus format.
+
+    An include is ``{"kind": "include", "filename": ...}``. An ``Isa`` node uses its own
+    source location, not the ``to_h()`` default."""
     if isinstance(node, ast.IncludeStatement):
         return {"kind": "include", "filename": node.filename}
     if isinstance(node, ast.Isa):
@@ -94,6 +94,5 @@ def test_frozen_constraints_parse(constraint: str) -> None:
 
 @pytest.mark.parametrize("constraint", _constraint_inputs("error_tests"))
 def test_frozen_constraint_errors_parse(constraint: str) -> None:
-    # These are syntactically valid implication statements that fail *type
-    # checking* (a later migration slice) -- they must still parse cleanly.
+    # These implication statements fail type checking, but they must parse.
     parse(constraint, "constraint_body")
