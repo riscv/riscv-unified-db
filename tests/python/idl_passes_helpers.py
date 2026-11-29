@@ -1,37 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Single adaptation layer for the slice-17 IDL analysis-pass contract.
+"""Shared helpers for the IDL analysis-pass tests.
 
-Every black-box test calls through this module, which binds the standalone
-Python passes without changing the oracle corpus or assertions. Synthetic
-environments are constructed from the frozen setup records. Real sources are
-compiled through slice 16's ordinary architecture compiler and owned contexts.
-
-The proposed standalone API in :mod:`udb.idl.passes` is:
-
-* ``prune(node, symtab, *, forced_type=None) -> Node``
-* ``reachable_functions(node, symtab, *, cache=None) -> tuple[FunctionDef, ...]``
-* ``reachable_exceptions(node, symtab, *, cache=None) -> int``
-* ``referenced_csrs(node) -> frozenset[str]``
-* ``source_registers(node, symtab) -> frozenset[RegisterRef]``
-* ``destination_registers(node, symtab) -> frozenset[RegisterRef]``
-* ``return_values(body, symtab) -> tuple[ConditionalReturnValue, ...]``
-* ``to_adoc(node, *, indent=0, indent_spaces=2) -> str``
-* ``to_option_adoc(node) -> str``
-
-``RegisterRef`` is proposed as an immutable record with ``file`` and ``index``
-fields, where ``index`` is either an integer or a generated expression string.
-``ConditionalReturnValue`` is proposed as an immutable record containing the
-returned expression node and a tuple of condition nodes.
-
-All semantic passes take an explicit ``SymbolTable`` when they need semantic
-state. No compiler or architecture global is permitted. Unknown values and
-complex register selection use UDB exceptions rather than printing or exiting.
-
-The real-database helper uses ``udb.architecture.idl.compile.ArchitectureCompiler``;
-compiler/source integration failures remain explicit, without synthetic
-fallbacks or fabricated architecture observations.
+``run_synthetic_case`` compiles one case from ``tests/python/data/idl/passes.json`` and returns
+the pass observations in the format of its ``expect`` entry. ``analyze_real_sample`` does the
+same for a real instruction, CSR, or function, through
+``udb.architecture.idl.compile.ArchitectureCompiler``.
 """
 
 from __future__ import annotations
@@ -276,12 +251,9 @@ class _Csr:
 
 
 def run_synthetic_case(case: Mapping[str, Any]) -> dict[str, Any]:
-    """Compile one frozen synthetic input and return canonical pass observations.
+    """Compile one synthetic case and return its pass observations.
 
-    Construct the parser root and synthetic ``IdlEnvironment`` described by
-    ``case["setup"]``, then serialize the pass observations in the Ruby oracle's
-    canonical shape. Keeping construction here prevents tests from depending
-    on parser or symbol-table convenience APIs.
+    The parser root and the synthetic ``IdlEnvironment`` come from ``case["setup"]``.
     """
 
     from udb.idl import ast, parse
@@ -431,8 +403,8 @@ def analyze_real_sample(
 ) -> dict[str, Any] | list[dict[str, Any]]:
     """Analyze one real instruction, CSR body, field body, or ISA function.
 
-    Preserve explicit instruction XLEN entries and the oracle's decode-getter
-    spelling without changing standalone pass expression indices.
+    Keep explicit instruction XLEN entries and the decode-getter spelling without
+    changing standalone pass expression indices.
     """
 
     from udb.architecture.idl.compile import ArchitectureCompiler
@@ -494,7 +466,7 @@ def analyze_real_sample(
 
 
 def assert_case_matches(case: Mapping[str, Any]) -> None:
-    """Assert one synthetic case against its frozen Ruby observation."""
+    """Assert one synthetic case against its expectation."""
 
     actual = run_synthetic_case(case)
-    assert actual == case.get("python_expect", case["expect"])
+    assert actual == case["expect"]

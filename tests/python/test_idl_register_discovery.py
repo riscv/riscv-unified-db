@@ -20,12 +20,12 @@ CSR_CASES = [case for case in ALL_CASES if "referenced_csrs" in case["passes"]]
 
 
 @pytest.mark.parametrize("case", REGISTER_CASES, ids=[case["id"] for case in REGISTER_CASES])
-def test_register_discovery_matches_ruby_oracle(case):
+def test_register_discovery_case(case):
     assert_case_matches(case)
 
 
 @pytest.mark.parametrize("case", CSR_CASES, ids=[case["id"] for case in CSR_CASES])
-def test_referenced_csrs_match_ruby_oracle(case):
+def test_referenced_csrs_case(case):
     assert_case_matches(case)
 
 

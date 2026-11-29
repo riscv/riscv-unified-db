@@ -20,23 +20,10 @@ EXCEPTION_CASES = [case for case in ALL_CASES if "reachable_exceptions" in case[
 
 
 @pytest.mark.parametrize("case", FUNCTION_CASES, ids=[case["id"] for case in FUNCTION_CASES])
-def test_reachable_functions_match_ruby_oracle(case):
+def test_reachable_functions_case(case):
     assert_case_matches(case)
 
 
 @pytest.mark.parametrize("case", EXCEPTION_CASES, ids=[case["id"] for case in EXCEPTION_CASES])
-def test_reachable_exceptions_match_ruby_oracle(case):
+def test_reachable_exceptions_case(case):
     assert_case_matches(case)
-
-
-def test_ruby_function_pass_contract_is_fully_represented():
-    # Nine entries cover every reachable-functions test in test_functions.rb,
-    # including the shared-cache regression. Four exception entries include the
-    # two Ruby tests plus direct union/empty behavior.
-    assert len(FUNCTION_CASES) == 9
-    assert len(EXCEPTION_CASES) == 4
-    assert all(
-        observation["ok"]
-        for case in FUNCTION_CASES + EXCEPTION_CASES
-        for observation in case["expect"]["passes"].values()
-    )

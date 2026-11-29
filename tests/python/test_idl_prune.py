@@ -18,12 +18,5 @@ CASES = [
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
-def test_prune_matches_ruby_oracle(case):
+def test_prune_case(case):
     assert_case_matches(case)
-
-
-def test_every_ruby_prune_case_is_ported():
-    # test_prune.rb has 31 methods; looped operators and multi-part CSR coverage
-    # expand those methods to 40 independent black-box corpus entries.
-    assert len(CASES) == 40
-    assert all(case["expect"]["passes"]["prune"]["ok"] for case in CASES)

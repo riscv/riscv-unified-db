@@ -3330,14 +3330,6 @@
       "passes": [
         "return_values"
       ],
-      "python_expect": {
-        "passes": {
-          "return_values": {
-            "ok": true,
-            "value": []
-          }
-        }
-      },
       "return_type": "Bits<8>",
       "root": "function_body",
       "setup": {
@@ -3362,19 +3354,6 @@
       "expect": {
         "passes": {
           "return_values": {
-            "error": "undefined local variable or method 'first' for an instance of Idl::ReturnStatementAst",
-            "error_class": "NameError",
-            "ok": false
-          }
-        }
-      },
-      "id": "return_values_direct",
-      "passes": [
-        "return_values"
-      ],
-      "python_expect": {
-        "passes": {
-          "return_values": {
             "ok": true,
             "value": [
               {
@@ -3385,6 +3364,10 @@
           }
         }
       },
+      "id": "return_values_direct",
+      "passes": [
+        "return_values"
+      ],
       "return_type": "Bits<8>",
       "root": "function_body",
       "setup": {
@@ -3409,19 +3392,6 @@
       "expect": {
         "passes": {
           "return_values": {
-            "error": "undefined method 'elements' for an instance of Idl::IfBodyAst",
-            "error_class": "NoMethodError",
-            "ok": false
-          }
-        }
-      },
-      "id": "return_values_if_without_else",
-      "passes": [
-        "return_values"
-      ],
-      "python_expect": {
-        "passes": {
-          "return_values": {
             "ok": true,
             "value": [
               {
@@ -3434,6 +3404,10 @@
           }
         }
       },
+      "id": "return_values_if_without_else",
+      "passes": [
+        "return_values"
+      ],
       "return_type": "Bits<8>",
       "root": "function_body",
       "setup": {
@@ -3458,19 +3432,6 @@
       "expect": {
         "passes": {
           "return_values": {
-            "error": "undefined method 'elements' for an instance of Idl::IfBodyAst",
-            "error_class": "NoMethodError",
-            "ok": false
-          }
-        }
-      },
-      "id": "return_values_if_else",
-      "passes": [
-        "return_values"
-      ],
-      "python_expect": {
-        "passes": {
-          "return_values": {
             "ok": true,
             "value": [
               {
@@ -3489,6 +3450,10 @@
           }
         }
       },
+      "id": "return_values_if_else",
+      "passes": [
+        "return_values"
+      ],
       "return_type": "Bits<8>",
       "root": "function_body",
       "setup": {
@@ -3513,19 +3478,6 @@
       "expect": {
         "passes": {
           "return_values": {
-            "error": "undefined method 'elements' for an instance of Idl::IfBodyAst",
-            "error_class": "NoMethodError",
-            "ok": false
-          }
-        }
-      },
-      "id": "return_values_else_if",
-      "passes": [
-        "return_values"
-      ],
-      "python_expect": {
-        "passes": {
-          "return_values": {
             "ok": true,
             "value": [
               {
@@ -3552,6 +3504,10 @@
           }
         }
       },
+      "id": "return_values_else_if",
+      "passes": [
+        "return_values"
+      ],
       "return_type": "Bits<8>",
       "root": "function_body",
       "setup": {
@@ -3576,19 +3532,6 @@
       "expect": {
         "passes": {
           "return_values": {
-            "error": "undefined method 'elements' for an instance of Idl::IfBodyAst",
-            "error_class": "NoMethodError",
-            "ok": false
-          }
-        }
-      },
-      "id": "return_values_nested_conditions",
-      "passes": [
-        "return_values"
-      ],
-      "python_expect": {
-        "passes": {
-          "return_values": {
             "ok": true,
             "value": [
               {
@@ -3615,6 +3558,10 @@
           }
         }
       },
+      "id": "return_values_nested_conditions",
+      "passes": [
+        "return_values"
+      ],
       "return_type": "Bits<8>",
       "root": "function_body",
       "setup": {
@@ -3639,19 +3586,6 @@
       "expect": {
         "passes": {
           "return_values": {
-            "error": "undefined local variable or method 'first' for an instance of Idl::ReturnStatementAst",
-            "error_class": "NameError",
-            "ok": false
-          }
-        }
-      },
-      "id": "return_values_ternary",
-      "passes": [
-        "return_values"
-      ],
-      "python_expect": {
-        "passes": {
-          "return_values": {
             "ok": true,
             "value": [
               {
@@ -3670,6 +3604,10 @@
           }
         }
       },
+      "id": "return_values_ternary",
+      "passes": [
+        "return_values"
+      ],
       "return_type": "Bits<8>",
       "root": "function_body",
       "setup": {
@@ -3694,19 +3632,6 @@
       "expect": {
         "passes": {
           "return_values": {
-            "error": "undefined local variable or method 'first' for an instance of Idl::ReturnStatementAst",
-            "error_class": "NameError",
-            "ok": false
-          }
-        }
-      },
-      "id": "return_values_sequential",
-      "passes": [
-        "return_values"
-      ],
-      "python_expect": {
-        "passes": {
-          "return_values": {
             "ok": true,
             "value": [
               {
@@ -3723,6 +3648,10 @@
           }
         }
       },
+      "id": "return_values_sequential",
+      "passes": [
+        "return_values"
+      ],
       "return_type": "Bits<8>",
       "root": "function_body",
       "setup": {
@@ -4035,9 +3964,8 @@
       "expect": {
         "passes": {
           "adoc": {
-            "error": "In file \nOn line 1\n  An internal error occurred\n  must implement gen_adoc for Idl::DontCareLvalueAst",
-            "error_class": "Idl::AstNode::InternalError",
-            "ok": false
+            "ok": true,
+            "value": "(a, -, b) = %%UDB_DOC_LINK%func;helper;helper%%pass:[()];\nreturn a, b;"
           }
         }
       },
@@ -4045,14 +3973,6 @@
       "passes": [
         "adoc"
       ],
-      "python_expect": {
-        "passes": {
-          "adoc": {
-            "ok": true,
-            "value": "(a, -, b) = %%UDB_DOC_LINK%func;helper;helper%%pass:[()];\nreturn a, b;"
-          }
-        }
-      },
       "root": "function_body_syntax",
       "text": "(a, -, b) = helper(); return a, b;"
     },
@@ -4204,9 +4124,8 @@
       "expect": {
         "passes": {
           "option_adoc": {
-            "error": "In file \nOn line 1\n  An internal error occurred\n  must implement gen_option_adoc for Idl::AryElementAccessAst",
-            "error_class": "Idl::AstNode::InternalError",
-            "ok": false
+            "ok": true,
+            "value": "[when,\"$array_size(MTVEC_MODES) == 1\"]\nMTVEC_MODES[0]\n\n[when,\"$array_size(MTVEC_MODES) != 1\"]\nUNDEFINED_LEGAL\n\n"
           }
         }
       },
@@ -4214,14 +4133,6 @@
       "passes": [
         "option_adoc"
       ],
-      "python_expect": {
-        "passes": {
-          "option_adoc": {
-            "ok": true,
-            "value": "[when,\"$array_size(MTVEC_MODES) == 1\"]\nMTVEC_MODES[0]\n\n[when,\"$array_size(MTVEC_MODES) != 1\"]\nUNDEFINED_LEGAL\n\n"
-          }
-        }
-      },
       "root": "function_body_syntax",
       "text": "return ($array_size(MTVEC_MODES) == 1) ? MTVEC_MODES[0] : UNDEFINED_LEGAL;"
     }
@@ -4232,7 +4143,6 @@
     "rv64",
     "qc_iu"
   ],
-  "real": {},
   "real_samples": [
     {
       "id": "inst_add",
@@ -4422,6 +4332,5 @@
       "xlen": 64
     }
   ],
-  "ruby_oracle": "ruby_idl_pass_oracle.rb",
   "schema_version": 1
 }

@@ -16,18 +16,10 @@ OPTION_CASES = [case for case in ALL_CASES if "option_adoc" in case["passes"]]
 
 
 @pytest.mark.parametrize("case", ADOC_CASES, ids=[case["id"] for case in ADOC_CASES])
-def test_adoc_matches_ruby_or_corrected_oracle(case):
+def test_adoc_case(case):
     assert_case_matches(case)
 
 
 @pytest.mark.parametrize("case", OPTION_CASES, ids=[case["id"] for case in OPTION_CASES])
-def test_option_adoc_matches_ruby_oracle(case):
+def test_option_adoc_case(case):
     assert_case_matches(case)
-
-
-def test_adoc_corpus_covers_documents_and_options():
-    assert len(ADOC_CASES) == 20
-    assert len(OPTION_CASES) == 9
-    broken = [case for case in ADOC_CASES if not case["expect"]["passes"]["adoc"]["ok"]]
-    assert [case["id"] for case in broken] == ["adoc_multi_return_and_assignment"]
-    assert "python_expect" in broken[0]
