@@ -48,9 +48,9 @@
   "main": "./out/extension.js",
   "scripts": {
     "compile": "tsc -p .",
-    "test": "aube run compile && aube node ./out/test/runTests.js",
+    "test": "npm run compile && node ./out/test/runTests.js",
     "watch": "tsc -w",
-    "vscode:prepublish": "aube run compile"
+    "vscode:prepublish": "npm run compile"
   },
   "devDependencies": {
     "@types/mocha": "10.0.10",
