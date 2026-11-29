@@ -39,7 +39,7 @@ An ISA extension defines a named set of instructions, CSRs, and behaviors that c
 
 **Minimal Extension (Zicsr):**
 ```yaml
-"$schema": ext_schema.json#
+$schema: ext_schema.json#
 kind: extension
 name: Zicsr
 long_name: Control and status register instructions
@@ -100,12 +100,11 @@ versions:
 <summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Extension with Requirements (B)</summary>
 
 ```yaml
-"$schema": ext_schema.json#
+$schema: ext_schema.json#
 kind: extension
 name: B
 long_name: Bit Manipulation
-description: The B standard extension comprises instructions provided by the Zba,
-  Zbb, and Zbs extensions.
+description: The B standard extension comprises instructions provided by the Zba, Zbb, and Zbs extensions.
 type: unprivileged
 company:
   name: RISC-V International
@@ -122,11 +121,11 @@ versions:
     extension:
       allOf:
       - name: Zba
-        version: "= 1.0.0"
+        version: = 1.0.0
       - name: Zbb
-        version: "= 1.0.0"
+        version: = 1.0.0
       - name: Zbs
-        version: "= 1.0.0"
+        version: = 1.0.0
 
 ```
 

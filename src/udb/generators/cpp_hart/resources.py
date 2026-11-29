@@ -27,7 +27,6 @@ SUPPORT = (
     "LICENSE-BSD-3-Clause-Clear.txt",
     "LICENSE-MIT.txt",
     "LICENSE-CC-BY.txt",
-    "LICENSES/BSD-2-Clause.txt",
     "NOTICE",
 )
 # Native unit tests exist only in a checkout; the wheel does not ship them.

@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from ...errors import UdbError
-from ._examples import ruby_string
+from ._examples import value_text
 from ._usage import ProjectionUsage
 
 
@@ -22,7 +22,7 @@ def truth(value: Any) -> bool:
 
 
 def enum_text(values: list[Any]) -> str:
-    return " \\| ".join(f"`{ruby_string(value)}`" for value in values)
+    return " \\| ".join(f"`{value_text(value)}`" for value in values)
 
 
 class TypeFormatter:
@@ -161,13 +161,13 @@ class TypeFormatter:
                             value = (
                                 f"`{schema[key]}`"
                                 if key in ("pattern", "format")
-                                else ruby_string(schema[key])
+                                else value_text(schema[key])
                             )
                             constraints.append(f"{label}: {value}")
                 elif schema["type"] in ("integer", "number"):
                     for key, label in (("minimum", "min"), ("maximum", "max")):
                         if key in schema:
-                            constraints.append(f"{label}: {ruby_string(schema[key])}")
+                            constraints.append(f"{label}: {value_text(schema[key])}")
                 result = f"`{schema['type']}`"
                 if constraints:
                     result += " (" + ", ".join(constraints) + ")"
@@ -186,7 +186,7 @@ class TypeFormatter:
             kind = schema["type"]
             if truth(schema.get("const")):
                 self.consume(schema, "type", "const")
-                return f"`{kind}` (const: `{ruby_string(schema['const'])}`)"
+                return f"`{kind}` (const: `{value_text(schema['const'])}`)"
             if "enum" in schema:
                 self.consume(schema, "enum")
                 return enum_text(schema["enum"])

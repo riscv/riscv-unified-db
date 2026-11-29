@@ -31,7 +31,6 @@ DATA_PATHS = (
     "LICENSE-BSD-3-Clause-Clear.txt",
     "LICENSE-CC-BY.txt",
     "LICENSE-MIT.txt",
-    "LICENSES/BSD-2-Clause.txt",
     "NOTICE",
 )
 

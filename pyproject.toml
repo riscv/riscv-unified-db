@@ -11,8 +11,8 @@ version = "0.1.0a0"
 description = "Python access to the RISC-V Unified Database"
 readme = "README.md"
 requires-python = ">=3.12"
-license = "BSD-3-Clause-Clear AND CC-BY-4.0 AND BSD-2-Clause AND MIT AND OFL-1.1 AND mplus"
-license-files = ["LICENSE-BSD-3-Clause-Clear.txt", "LICENSE-CC-BY.txt", "LICENSES/BSD-2-Clause.txt", "LICENSES/OFL-1.1.txt", "LICENSES/mplus.txt", "LICENSE-MIT.txt", "NOTICE", "REUSE.toml", "src/udb/generators/schema_docs/NOTICE", "src/udb/generators/cpp_hart/NOTICE", "src/udb/generators/extension_docs/assets/NOTICE.txt", "src/udb/generators/extension_docs/assets/fonts/OFL-M.txt", "src/udb/generators/extension_docs/assets/fonts/OFL-P.txt", "src/udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt"]
+license = "BSD-3-Clause-Clear AND CC-BY-4.0 AND MIT AND OFL-1.1 AND mplus"
+license-files = ["LICENSE-BSD-3-Clause-Clear.txt", "LICENSE-CC-BY.txt", "LICENSES/OFL-1.1.txt", "LICENSES/mplus.txt", "LICENSE-MIT.txt", "NOTICE", "REUSE.toml", "src/udb/generators/cpp_hart/NOTICE", "src/udb/generators/extension_docs/assets/NOTICE.txt", "src/udb/generators/extension_docs/assets/fonts/OFL-M.txt", "src/udb/generators/extension_docs/assets/fonts/OFL-P.txt", "src/udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt"]
 authors = [{ name = "RISC-V UnifiedDB contributors" }]
 classifiers = [
     "Development Status :: 3 - Alpha",

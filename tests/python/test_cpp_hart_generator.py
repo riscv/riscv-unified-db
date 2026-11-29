@@ -99,7 +99,6 @@ def _native_resource_sources():
             "LICENSE-BSD-3-Clause-Clear.txt",
             "LICENSE-MIT.txt",
             "LICENSE-CC-BY.txt",
-            "LICENSES/BSD-2-Clause.txt",
             "NOTICE",
             "cfgs/rv64-riscv-tests.yaml",
             "tests/data/fp/directed/f32_fpgen_expanded.jsonl",

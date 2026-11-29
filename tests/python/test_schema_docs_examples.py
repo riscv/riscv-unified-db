@@ -1,14 +1,13 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-import hashlib
 import json
 import re
-from io import StringIO
 from pathlib import Path
 
 import pytest
-from schema_docs_psych_cases import (
+from ruamel.yaml import YAML
+from schema_docs_yaml_cases import (
     block_scalar_cases,
     boundary_cases,
     cases,
@@ -18,13 +17,12 @@ from schema_docs_psych_cases import (
 
 from udb.database.serialization import dumps_yaml
 from udb.generators.schema_docs._examples import (
+    dump,
     example_text,
     full_examples,
     quick_start,
+    value_text,
 )
-from udb.generators.schema_docs._psych import dump
-from udb.generators.schema_docs._psych_emitter import PsychEmitter
-from udb.generators.schema_docs._psych_scalars import ruby_string
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).parent / "fixtures/schema_docs"
@@ -52,34 +50,26 @@ def test_example_yaml_does_not_mutate_core_serializer():
 
 
 @pytest.mark.parametrize(
-    ("filename", "count", "inputs"),
-    [
-        ("ruby-psych.json", 1092, cases),
-        ("ruby-psych-edge.json", 483, edge_cases),
-        ("ruby-psych-boundaries.json", 513, boundary_cases),
-        ("ruby-psych-scanner.json", 312, scanner_cases),
-        ("ruby-psych-block-chains.json", 176, block_scalar_cases),
-    ],
+    "inputs", [cases, edge_cases, boundary_cases, scanner_cases, block_scalar_cases]
 )
-def test_expanded_scalar_collection_corpus_matches_raw_psych(filename, count, inputs):
-    oracle = json.loads((FIXTURES / filename).read_text())
-    assert (oracle["ruby_version"], oracle["psych_version"], oracle["libyaml_version"]) == (
-        "3.4.10",
-        "5.3.1",
-        [0, 2, 5],
-    )
-    assert len(oracle["inputs"]) == count
-    assert oracle["inputs"] == inputs()
-    payload = json.dumps(oracle["inputs"], ensure_ascii=False, allow_nan=False).encode()
-    assert hashlib.sha256(payload).hexdigest() == oracle["input_sha256"]
-    for index, (value, expected) in enumerate(zip(oracle["inputs"], oracle["yaml"], strict=True)):
-        assert dump(value) == expected, (index, value)
-    for value, expected in zip(oracle["inputs"], oracle["scalar_text"], strict=True):
-        if expected is not None:
-            assert ruby_string(value["value"]) == expected
+def test_example_yaml_round_trips(inputs):
+    loader = YAML(typ="safe", pure=True)
+    for value in inputs():
+        assert loader.load(dump(value)) == value, value
 
 
-def test_metadata_uses_ruby_truth_and_null_false_caption_fallback():
+def test_literal_values_are_plain_text_or_json():
+    assert value_text(None) == ""
+    assert value_text(True) == "true"
+    assert value_text(False) == "false"
+    assert value_text(3) == "3"
+    assert value_text(1.5) == "1.5"
+    assert value_text("text") == "text"
+    assert value_text(["a", 1, None]) == '["a", 1, null]'
+    assert value_text({"key": "é"}) == '{"key": "é"}'
+
+
+def test_metadata_truth_and_null_false_caption_fallback():
     for value in (0, "", [], {}):
         example = {"_quick_start": value, "_title": None, "field": "line1\n"}
         assert "**Example:**" in quick_start([example])
@@ -88,13 +78,5 @@ def test_metadata_uses_ruby_truth_and_null_false_caption_fallback():
         example = {"_quick_start": value, "_title": value, "field": 1e20}
         assert quick_start([example]) == ""
         assert ">Example 1</summary>" in full_examples([example])
-        assert "field: 1.0e+20\n" in full_examples([example])
+        assert "field: 1e+20\n" in full_examples([example])
     assert ">Example 1</summary>" in full_examples([[1], 2])
-
-
-def test_plain_root_scalar_retains_open_ended_state():
-    emitter = PsychEmitter(StringIO())
-    emitter.root_context = True
-    emitter.write_plain("root scalar")
-    assert emitter.open_ended is True
-    assert emitter._keep_document_end is False

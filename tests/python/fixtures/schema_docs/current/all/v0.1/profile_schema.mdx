@@ -31,17 +31,26 @@ This page is generated from [`profile_schema.json`](https://github.com/riscv/ris
 | `name` | `string` | ✓ | Name (database key) of this Profile |
 | `long_name` | `string` | ✓ | One line description of profile |
 | `base` | `integer` | ✓ | 32 for RV32I or 64 for RV64I |
-| `extensions` | `object` |  |  |
-| `extra_notes` | Array&lt;\{`text`, `presence`\}&gt; [↓&nbsp;schema](#extra-notes-schema) |  |  |
-| `recommendations` | Array&lt;\{`text`\}&gt; [↓&nbsp;schema](#recommendations-schema) |  |  |
-| `introduction` | `string` |  |  |
-| `release` | `object` |  |  |
-| `mode` | `M` \| `S` \| `U` \| `Unpriv` |  |  |
-| `marketing_name` | `string` |  |  |
-| `requirements` | A condition (YAML structure or IDL function). See the conditions reference for details. |  |  |
-| `$child_of` | `string` |  |  |
-| `$parent_of` | `string` |  |  |
 | `$inherits` | `string` |  |  |
+| `$parent_of` | `string` |  |  |
+| `$child_of` | `string` |  |  |
+| `requirements` | A condition (YAML structure or IDL function). See the conditions reference for details. |  |  |
+| `marketing_name` | `string` |  |  |
+| `mode` | `M` \| `S` \| `U` \| `Unpriv` |  |  |
+| `release` | `object` |  |  |
+| `introduction` | `string` |  |  |
+| `recommendations` | Array&lt;\{`text`\}&gt; [↓&nbsp;schema](#recommendations-schema) |  |  |
+| `extra_notes` | Array&lt;\{`text`, `presence`\}&gt; [↓&nbsp;schema](#extra-notes-schema) |  |  |
+| `extensions` | `object` |  |  |
+
+<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="recommendations-schema"></a><code>recommendations</code> item schema</summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `text` | `string` | ✓ |  |
+
+</details>
 
 <details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
 <summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="extra-notes-schema"></a><code>extra_notes</code> item schema</summary>
@@ -50,15 +59,6 @@ This page is generated from [`profile_schema.json`](https://github.com/riscv/ris
 |----------|------|----------|-------------|
 | `text` | `string` | ✓ |  |
 | `presence` | `optional` \| `mandatory` | ✓ |  |
-
-</details>
-
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="recommendations-schema"></a><code>recommendations</code> item schema</summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `text` | `string` | ✓ |  |
 
 </details>
 

@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Realistic scalar/collection cases, including the independent review probes."""
+"""Scalar and collection values that are hard to write as YAML."""
 
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Byte-compatible MDX pages and schema index."""
+"""MDX pages and the schema index."""
 
 from __future__ import annotations
 
@@ -14,9 +14,8 @@ from ._examples import (
     full_examples,
     property_example,
     quick_start,
-    ruby_string,
+    value_text,
 )
-from ._ordering import property_order
 from ._types import (
     TypeFormatter,
     truth,
@@ -153,7 +152,7 @@ class PageRenderer(TypeFormatter):
         kind = definition.get("properties", {}).get("type", {})
         if isinstance(kind, dict) and truth(kind.get("const")):
             self.consume(kind, "const")
-            return ruby_string(kind["const"])
+            return value_text(kind["const"])
         return name.replace("_", " ")
 
     def variants_section(self, key: str, variants: list[dict[str, Any]]) -> str:
@@ -222,7 +221,7 @@ class PageRenderer(TypeFormatter):
                 self.consume(definition, "enum")
                 result += (
                     "**Allowed values:**\n\n"
-                    + "".join(f"- `{ruby_string(value)}`\n" for value in definition["enum"])
+                    + "".join(f"- `{value_text(value)}`\n" for value in definition["enum"])
                     + "\n"
                 )
             elif "type" in definition:
@@ -261,7 +260,9 @@ class PageRenderer(TypeFormatter):
         examples = []
         items = []
         source = False
-        for name, prop in property_order(schema["properties"], required):
+        # Required properties first; equal keys keep their schema order.
+        properties = sorted(schema["properties"].items(), key=lambda item: item[0] not in required)
+        for name, prop in properties:
             if isinstance(prop, dict) and prop.get("type") == "null":
                 continue
             if name == "$source":

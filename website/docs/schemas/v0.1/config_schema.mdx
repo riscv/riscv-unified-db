@@ -42,7 +42,7 @@ The variant is selected by the `type` field. Fields common to all variants: `nam
 
 **Minimal Fully Configured:**
 ```yaml
-"$schema": config_schema.json#
+$schema: config_schema.json#
 kind: architecture configuration
 type: fully configured
 name: MyProcessor
@@ -59,20 +59,20 @@ implemented_extensions:
 
 **Minimal Partially Configured:**
 ```yaml
-"$schema": config_schema.json#
+$schema: config_schema.json#
 kind: architecture configuration
 type: partially configured
 name: MyProfile
 description: A minimal profile requiring base integer instructions
 mandatory_extensions:
 - name: I
-  version: ">= 2.1"
+  version: '>= 2.1'
 
 ```
 
 **Minimal Unconfigured:**
 ```yaml
-"$schema": config_schema.json#
+$schema: config_schema.json#
 kind: architecture configuration
 type: unconfigured
 name: generic
@@ -228,7 +228,7 @@ profile/RVA23U64
 <summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Full Configuration Example (RV64)</summary>
 
 ```yaml
-"$schema": config_schema.json#
+$schema: config_schema.json#
 kind: architecture configuration
 type: fully configured
 name: RV64GC
@@ -264,29 +264,29 @@ implemented_extensions:
 <summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Partial Configuration Example (Profile)</summary>
 
 ```yaml
-"$schema": config_schema.json#
+$schema: config_schema.json#
 kind: architecture configuration
 type: partially configured
 name: RVA22U64
 description: RISC-V Application Profile for 64-bit Unix-like systems
 mandatory_extensions:
 - name: I
-  version: ">= 2.1"
+  version: '>= 2.1'
 - name: M
-  version: ">= 2.0"
+  version: '>= 2.0'
 - name: A
-  version: ">= 2.1"
+  version: '>= 2.1'
 - name: F
-  version: ">= 2.2"
+  version: '>= 2.2'
 - name: D
-  version: ">= 2.2"
+  version: '>= 2.2'
 - name: C
-  version: ">= 2.0"
+  version: '>= 2.0'
 - name: Zicsr
-  version: ">= 2.0"
+  version: '>= 2.0'
 non_mandatory_extensions:
 - name: V
-  version: ">= 1.0"
+  version: '>= 1.0'
 params:
   XLEN: 64
 additional_extensions: false
@@ -299,7 +299,7 @@ additional_extensions: false
 <summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Unconfigured Example</summary>
 
 ```yaml
-"$schema": config_schema.json#
+$schema: config_schema.json#
 kind: architecture configuration
 type: unconfigured
 name: generic

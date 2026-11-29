@@ -103,14 +103,23 @@ Decode field
 | `definedBy` | A condition (YAML structure or IDL function). See the conditions reference for details. | ✓ | Extension(s) that defines the instruction |
 | `access` | `object` | ✓ |  |
 | `assembly` | `string` | ✓ | Assembly format of the instruction. Can use decode variables |
-| `encoding` | One of: [`old_encoding`](#old-encoding) \| `object` |  | Instruction encoding and decode variables |
-| `format` | `object` |  |  |
-| `pseudoinstructions` | Array&lt;\{`when`, `to`\}&gt; [↓&nbsp;schema](#pseudoinstructions-schema) |  | Variations of this instruction that form a pseudoinstruction |
-| `data_independent_timing` | `boolean` |  | Whether or not the instruction must execute with data-independent timing when the Zkt extension is supported |
-| `operation_ast` | `object` |  |  |
-| `operation()` | `string` |  | Functional description of the instruction using IDL language |
-| `access_detail` | `string` |  | Extra detail about access when at least one mode is 'sometimes' |
 | `hints` | Array&lt;\{`$ref`\}&gt; [↓&nbsp;schema](#hints-schema) |  | List of HINTs that use this instruction's codepoints |
+| `access_detail` | `string` |  | Extra detail about access when at least one mode is 'sometimes' |
+| `operation()` | `string` |  | Functional description of the instruction using IDL language |
+| `operation_ast` | `object` |  |  |
+| `data_independent_timing` | `boolean` |  | Whether or not the instruction must execute with data-independent timing when the Zkt extension is supported |
+| `pseudoinstructions` | Array&lt;\{`when`, `to`\}&gt; [↓&nbsp;schema](#pseudoinstructions-schema) |  | Variations of this instruction that form a pseudoinstruction |
+| `format` | `object` |  |  |
+| `encoding` | One of: [`old_encoding`](#old-encoding) \| `object` |  | Instruction encoding and decode variables |
+
+<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="hints-schema"></a><code>hints</code> item schema</summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `$ref` | `string` | ✓ | Ref to an instruction that is using a HINT codepoint(s) of this instruction |
+
+</details>
 
 <details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
 <summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="pseudoinstructions-schema"></a><code>pseudoinstructions</code> item schema</summary>
@@ -119,15 +128,6 @@ Decode field
 |----------|------|----------|-------------|
 | `when` | `string` |  | Condition when the instruction has an alias |
 | `to` | `string` |  | pseudoinstruction format |
-
-</details>
-
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="hints-schema"></a><code>hints</code> item schema</summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$ref` | `string` | ✓ | Ref to an instruction that is using a HINT codepoint(s) of this instruction |
 
 </details>
 
