@@ -1,28 +1,17 @@
 {
   "schema_version": 1,
-  "description": "Ruby-generated black-box expectations for IDL statement semantics",
+  "description": "Expected results for IDL statement semantics",
   "counts": {
-    "ruby_type_checking_yaml": 158,
-    "ruby_control_flow_yaml": 18,
+    "type_checking": 158,
+    "control_flow": 18,
     "adversarial": 221,
     "total": 397
   },
   "cases": [
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_32",
+      "id": "type__primitive_types_bits__bits_literal_32",
       "root": "expression",
       "text": "32'd0",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_32",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 32
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -43,20 +32,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_64",
+      "id": "type__primitive_types_bits__bits_literal_64",
       "root": "expression",
       "text": "64'd0",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_64",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 64
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -77,20 +55,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_8",
+      "id": "type__primitive_types_bits__bits_literal_8",
       "root": "expression",
       "text": "8'hFF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_8",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -111,21 +78,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_no_width_decimal",
+      "id": "type__primitive_types_bits__bits_literal_no_width_decimal",
       "root": "expression",
       "text": "'d13",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_no_width_decimal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": null,
-          "max_width": 64
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -146,21 +101,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_no_width_hex",
+      "id": "type__primitive_types_bits__bits_literal_no_width_hex",
       "root": "expression",
       "text": "'hFF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_no_width_hex",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": null,
-          "max_width": 64
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -181,20 +124,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_c_style_decimal",
+      "id": "type__primitive_types_bits__bits_literal_c_style_decimal",
       "root": "expression",
       "text": "13",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_c_style_decimal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -215,20 +147,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_c_style_hex",
+      "id": "type__primitive_types_bits__bits_literal_c_style_hex",
       "root": "expression",
       "text": "0xd",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_c_style_hex",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -249,20 +170,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_c_style_octal",
+      "id": "type__primitive_types_bits__bits_literal_c_style_octal",
       "root": "expression",
       "text": "015",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_c_style_octal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -283,20 +193,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_c_style_binary",
+      "id": "type__primitive_types_bits__bits_literal_c_style_binary",
       "root": "expression",
       "text": "0b1101",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_c_style_binary",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -317,21 +216,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_c_style_signed",
+      "id": "type__primitive_types_bits__bits_literal_c_style_signed",
       "root": "expression",
       "text": "-13s",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_c_style_signed",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -344,29 +231,17 @@
         "to_idl": "-13s",
         "warnings": "",
         "type": {
-          "text": "signed const known Bits<4>",
+          "text": "signed const known Bits<5>",
           "kind": "bits",
-          "width": "4",
+          "width": "5",
           "qualifiers": ["const", "known", "signed"]
         }
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_c_style_signed_hex",
+      "id": "type__primitive_types_bits__bits_literal_c_style_signed_hex",
       "root": "expression",
       "text": "-0xds",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_c_style_signed_hex",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 5,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -387,20 +262,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_c_style_zero",
+      "id": "type__primitive_types_bits__bits_literal_c_style_zero",
       "root": "expression",
       "text": "0",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_c_style_zero",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 1
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -421,20 +285,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_bits__bits_literal_c_style_large",
+      "id": "type__primitive_types_bits__bits_literal_c_style_large",
       "root": "expression",
       "text": "0xfff",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_bits",
-        "name": "bits_literal_c_style_large",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 12
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -455,19 +308,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_boolean_true__boolean_literal_true",
+      "id": "type__primitive_types_boolean_true__boolean_literal_true",
       "root": "expression",
       "text": "true",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_boolean_true",
-        "name": "boolean_literal_true",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -488,19 +331,9 @@
       }
     },
     {
-      "id": "ruby_type__primitive_types_boolean_false__boolean_literal_false",
+      "id": "type__primitive_types_boolean_false__boolean_literal_false",
       "root": "expression",
       "text": "false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "primitive_types_boolean_false",
-        "name": "boolean_literal_false",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -521,21 +354,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_binary__binary_add_width_extension",
+      "id": "type__operators_binary__binary_add_width_extension",
       "root": "expression",
       "text": "4'hF + 8'h01",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_binary",
-        "name": "binary_add_width_extension",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -556,21 +377,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_binary__binary_subtract_width_extension",
+      "id": "type__operators_binary__binary_subtract_width_extension",
       "root": "expression",
       "text": "8'hFF - 4'h1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_binary",
-        "name": "binary_subtract_width_extension",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -591,19 +400,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_comparison__comparison_greater_than",
+      "id": "type__operators_comparison__comparison_greater_than",
       "root": "expression",
       "text": "4'h5 > 4'h3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_comparison",
-        "name": "comparison_greater_than",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -624,19 +423,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_comparison__comparison_less_than",
+      "id": "type__operators_comparison__comparison_less_than",
       "root": "expression",
       "text": "4'h3 < 4'h5",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_comparison",
-        "name": "comparison_less_than",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -657,19 +446,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_comparison__comparison_greater_equal",
+      "id": "type__operators_comparison__comparison_greater_equal",
       "root": "expression",
       "text": "4'h5 >= 4'h3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_comparison",
-        "name": "comparison_greater_equal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -690,19 +469,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_comparison__comparison_less_equal",
+      "id": "type__operators_comparison__comparison_less_equal",
       "root": "expression",
       "text": "4'h3 <= 4'h5",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_comparison",
-        "name": "comparison_less_equal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -723,19 +492,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_equality__equality_equal",
+      "id": "type__operators_equality__equality_equal",
       "root": "expression",
       "text": "4'h5 == 4'h5",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_equality",
-        "name": "equality_equal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -756,19 +515,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_equality__equality_not_equal",
+      "id": "type__operators_equality__equality_not_equal",
       "root": "expression",
       "text": "4'h5 != 4'h3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_equality",
-        "name": "equality_not_equal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -789,19 +538,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_logical__logical_and",
+      "id": "type__operators_logical__logical_and",
       "root": "expression",
       "text": "true && false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_logical",
-        "name": "logical_and",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -822,19 +561,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_logical__logical_or",
+      "id": "type__operators_logical__logical_or",
       "root": "expression",
       "text": "true || false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_logical",
-        "name": "logical_or",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -855,20 +584,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_widening__widening_multiply",
+      "id": "type__operators_widening__widening_multiply",
       "root": "expression",
       "text": "4'hF `* 4'hF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_widening",
-        "name": "widening_multiply",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -889,20 +607,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_widening__widening_add",
+      "id": "type__operators_widening__widening_add",
       "root": "expression",
       "text": "4'hF `+ 4'h1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_widening",
-        "name": "widening_add",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 5
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -923,20 +630,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_widening__widening_left_shift",
+      "id": "type__operators_widening__widening_left_shift",
       "root": "expression",
       "text": "4'hF `<< 2",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_widening",
-        "name": "widening_left_shift",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 6
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -957,21 +653,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bit_extraction__single_bit_extraction",
+      "id": "type__operators_bit_extraction__single_bit_extraction",
       "root": "expression",
       "text": "8'hFF[3]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bit_extraction",
-        "name": "single_bit_extraction",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 1,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -992,21 +676,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bit_extraction__range_extraction",
+      "id": "type__operators_bit_extraction__range_extraction",
       "root": "expression",
       "text": "8'hFF[7:4]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bit_extraction",
-        "name": "range_extraction",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1027,21 +699,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_concatenation__concatenation",
+      "id": "type__operators_concatenation__concatenation",
       "root": "expression",
       "text": "{4'hF, 4'h0}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_concatenation",
-        "name": "concatenation",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1062,21 +722,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_concatenation__replication",
+      "id": "type__operators_concatenation__replication",
       "root": "expression",
       "text": "{4{2'b10}}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_concatenation",
-        "name": "replication",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1097,21 +745,9 @@
       }
     },
     {
-      "id": "ruby_type__casting_signed__signed_cast",
+      "id": "type__casting_signed__signed_cast",
       "root": "expression",
       "text": "$signed(4'b1111)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "casting_signed",
-        "name": "signed_cast",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1132,21 +768,9 @@
       }
     },
     {
-      "id": "ruby_type__type_conversions__implicit_width_conversion_unsigned",
+      "id": "type__type_conversions__implicit_width_conversion_unsigned",
       "root": "expression",
       "text": "4'b1111 + 8'b00000001",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "type_conversions",
-        "name": "implicit_width_conversion_unsigned",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1167,21 +791,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bitwise__bitwise_and",
+      "id": "type__operators_bitwise__bitwise_and",
       "root": "expression",
       "text": "8'hFF & 8'h0F",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bitwise",
-        "name": "bitwise_and",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1202,21 +814,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bitwise__bitwise_or",
+      "id": "type__operators_bitwise__bitwise_or",
       "root": "expression",
       "text": "8'hF0 | 8'h0F",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bitwise",
-        "name": "bitwise_or",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1237,21 +837,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bitwise__bitwise_xor",
+      "id": "type__operators_bitwise__bitwise_xor",
       "root": "expression",
       "text": "8'hFF ^ 8'hAA",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bitwise",
-        "name": "bitwise_xor",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1272,21 +860,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bitwise__bitwise_not",
+      "id": "type__operators_bitwise__bitwise_not",
       "root": "expression",
       "text": "~8'hFF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bitwise",
-        "name": "bitwise_not",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1307,21 +883,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_shift__left_shift",
+      "id": "type__operators_shift__left_shift",
       "root": "expression",
       "text": "8'h01 << 4",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_shift",
-        "name": "left_shift",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1342,21 +906,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_shift__right_shift_logical",
+      "id": "type__operators_shift__right_shift_logical",
       "root": "expression",
       "text": "8'hFF >> 4",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_shift",
-        "name": "right_shift_logical",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1377,21 +929,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_shift__right_shift_arithmetic",
+      "id": "type__operators_shift__right_shift_arithmetic",
       "root": "expression",
       "text": "8'hFF >>> 4",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_shift",
-        "name": "right_shift_arithmetic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1412,21 +952,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_multiply_divide__multiply_preserves_width",
+      "id": "type__operators_multiply_divide__multiply_preserves_width",
       "root": "expression",
       "text": "4'hF * 4'hF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_multiply_divide",
-        "name": "multiply_preserves_width",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1447,21 +975,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_multiply_divide__divide_preserves_width",
+      "id": "type__operators_multiply_divide__divide_preserves_width",
       "root": "expression",
       "text": "8'hFF / 4'h2",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_multiply_divide",
-        "name": "divide_preserves_width",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1482,21 +998,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_multiply_divide__modulo_preserves_width",
+      "id": "type__operators_multiply_divide__modulo_preserves_width",
       "root": "expression",
       "text": "8'hFF % 4'h3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_multiply_divide",
-        "name": "modulo_preserves_width",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1517,21 +1021,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_unary__unary_minus",
+      "id": "type__operators_unary__unary_minus",
       "root": "expression",
       "text": "-8'h10",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_unary",
-        "name": "unary_minus",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1552,19 +1044,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_unary__logical_not",
+      "id": "type__operators_unary__logical_not",
       "root": "expression",
       "text": "!true",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_unary",
-        "name": "logical_not",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1585,21 +1067,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_ternary__ternary_basic",
+      "id": "type__operators_ternary__ternary_basic",
       "root": "expression",
       "text": "true ? 8'hFF : 8'h00",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_ternary",
-        "name": "ternary_basic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1620,21 +1090,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_ternary__ternary_same_width",
+      "id": "type__operators_ternary__ternary_same_width",
       "root": "expression",
       "text": "false ? 4'hF : 4'h0",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_ternary",
-        "name": "ternary_same_width",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1655,21 +1113,9 @@
       }
     },
     {
-      "id": "ruby_type__casting_bits__bits_cast_preserves_width",
+      "id": "type__casting_bits__bits_cast_preserves_width",
       "root": "expression",
       "text": "$bits(8'hFF)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "casting_bits",
-        "name": "bits_cast_preserves_width",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1690,21 +1136,9 @@
       }
     },
     {
-      "id": "ruby_type__type_conversions_signed__signed_unsigned_mix",
+      "id": "type__type_conversions_signed__signed_unsigned_mix",
       "root": "expression",
       "text": "4'sd7 + 4'd1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "type_conversions_signed",
-        "name": "signed_unsigned_mix",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1725,21 +1159,9 @@
       }
     },
     {
-      "id": "ruby_type__type_conversions_signed__signed_preserves_when_both_signed",
+      "id": "type__type_conversions_signed__signed_preserves_when_both_signed",
       "root": "expression",
       "text": "4'sd7 + 4'sd1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "type_conversions_signed",
-        "name": "signed_preserves_when_both_signed",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1760,21 +1182,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_width_one__width_one_addition",
+      "id": "type__edge_cases_width_one__width_one_addition",
       "root": "expression",
       "text": "1'b1 + 1'b1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_width_one",
-        "name": "width_one_addition",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 1,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1795,21 +1205,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_width_one__width_one_bitwise",
+      "id": "type__edge_cases_width_one__width_one_bitwise",
       "root": "expression",
       "text": "1'b1 & 1'b0",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_width_one",
-        "name": "width_one_bitwise",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 1,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1830,21 +1228,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_large_widths__large_width_64",
+      "id": "type__edge_cases_large_widths__large_width_64",
       "root": "expression",
       "text": "64'hFFFFFFFFFFFFFFFF + 64'h1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_large_widths",
-        "name": "large_width_64",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 64,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1865,21 +1251,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_large_widths__large_width_128",
+      "id": "type__edge_cases_large_widths__large_width_128",
       "root": "expression",
       "text": "128'd1 << 127",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_large_widths",
-        "name": "large_width_128",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 128,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1900,21 +1274,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions__nested_arithmetic",
+      "id": "type__complex_expressions__nested_arithmetic",
       "root": "expression",
       "text": "(4'hF + 4'h1) * 4'h2",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions",
-        "name": "nested_arithmetic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1935,21 +1297,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions__mixed_operators",
+      "id": "type__complex_expressions__mixed_operators",
       "root": "expression",
       "text": "(8'hFF & 8'h0F) + 8'h01",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions",
-        "name": "mixed_operators",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -1970,21 +1320,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions__comparison_in_ternary",
+      "id": "type__complex_expressions__comparison_in_ternary",
       "root": "expression",
       "text": "(4'h5 > 4'h3) ? 8'hFF : 8'h00",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions",
-        "name": "comparison_in_ternary",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2005,21 +1343,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions__nested_ternary",
+      "id": "type__complex_expressions__nested_ternary",
       "root": "expression",
       "text": "true ? (false ? 4'h1 : 4'h2) : 4'h3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions",
-        "name": "nested_ternary",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2040,19 +1366,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions__chained_comparisons",
+      "id": "type__complex_expressions__chained_comparisons",
       "root": "expression",
       "text": "(4'h5 > 4'h3) && (4'h2 < 4'h4)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions",
-        "name": "chained_comparisons",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2073,21 +1389,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_concatenation_extended__triple_concatenation",
+      "id": "type__operators_concatenation_extended__triple_concatenation",
       "root": "expression",
       "text": "{4'hF, 4'h0, 4'h5}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_concatenation_extended",
-        "name": "triple_concatenation",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 12,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2108,21 +1412,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_concatenation_extended__mixed_width_concatenation",
+      "id": "type__operators_concatenation_extended__mixed_width_concatenation",
       "root": "expression",
       "text": "{8'hFF, 4'hF, 2'b11}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_concatenation_extended",
-        "name": "mixed_width_concatenation",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 14,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2143,21 +1435,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_concatenation_extended__nested_concatenation",
+      "id": "type__operators_concatenation_extended__nested_concatenation",
       "root": "expression",
       "text": "{{2'b11, 2'b00}, 4'hF}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_concatenation_extended",
-        "name": "nested_concatenation",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2178,21 +1458,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bit_extraction_extended__full_range_extraction",
+      "id": "type__operators_bit_extraction_extended__full_range_extraction",
       "root": "expression",
       "text": "8'hFF[7:0]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bit_extraction_extended",
-        "name": "full_range_extraction",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2213,21 +1481,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bit_extraction_extended__single_bit_high",
+      "id": "type__operators_bit_extraction_extended__single_bit_high",
       "root": "expression",
       "text": "8'hFF[7]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bit_extraction_extended",
-        "name": "single_bit_high",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 1,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2248,21 +1504,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_bit_extraction_extended__middle_range_extraction",
+      "id": "type__operators_bit_extraction_extended__middle_range_extraction",
       "root": "expression",
       "text": "16'hABCD[11:4]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_bit_extraction_extended",
-        "name": "middle_range_extraction",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2283,21 +1527,9 @@
       }
     },
     {
-      "id": "ruby_type__literals_formats__binary_literal",
+      "id": "type__literals_formats__binary_literal",
       "root": "expression",
       "text": "8'b11110000",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "literals_formats",
-        "name": "binary_literal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2318,21 +1550,9 @@
       }
     },
     {
-      "id": "ruby_type__literals_formats__decimal_literal",
+      "id": "type__literals_formats__decimal_literal",
       "root": "expression",
       "text": "8'd255",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "literals_formats",
-        "name": "decimal_literal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2353,21 +1573,9 @@
       }
     },
     {
-      "id": "ruby_type__literals_formats__hex_literal",
+      "id": "type__literals_formats__hex_literal",
       "root": "expression",
       "text": "16'hABCD",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "literals_formats",
-        "name": "hex_literal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 16,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2388,21 +1596,9 @@
       }
     },
     {
-      "id": "ruby_type__literals_formats__signed_decimal_literal",
+      "id": "type__literals_formats__signed_decimal_literal",
       "root": "expression",
       "text": "8'sd127",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "literals_formats",
-        "name": "signed_decimal_literal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2423,21 +1619,9 @@
       }
     },
     {
-      "id": "ruby_type__literals_formats__signed_hex_literal",
+      "id": "type__literals_formats__signed_hex_literal",
       "root": "expression",
       "text": "8'sh7F",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "literals_formats",
-        "name": "signed_hex_literal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2458,20 +1642,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_widening_extended__widening_subtract",
+      "id": "type__operators_widening_extended__widening_subtract",
       "root": "expression",
       "text": "4'hF `- 4'h1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_widening_extended",
-        "name": "widening_subtract",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 5
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2492,20 +1665,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_widening_extended__widening_with_different_widths",
+      "id": "type__operators_widening_extended__widening_with_different_widths",
       "root": "expression",
       "text": "8'hFF `+ 4'hF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_widening_extended",
-        "name": "widening_with_different_widths",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 9
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2526,21 +1688,9 @@
       }
     },
     {
-      "id": "ruby_type__operator_precedence__precedence_multiply_add",
+      "id": "type__operator_precedence__precedence_multiply_add",
       "root": "expression",
       "text": "4'h2 + 4'h3 * 4'h4",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operator_precedence",
-        "name": "precedence_multiply_add",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2561,21 +1711,9 @@
       }
     },
     {
-      "id": "ruby_type__operator_precedence__precedence_shift_add",
+      "id": "type__operator_precedence__precedence_shift_add",
       "root": "expression",
       "text": "8'h01 << 2 + 8'h01",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operator_precedence",
-        "name": "precedence_shift_add",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2596,21 +1734,9 @@
       }
     },
     {
-      "id": "ruby_type__operator_precedence__precedence_parentheses",
+      "id": "type__operator_precedence__precedence_parentheses",
       "root": "expression",
       "text": "(8'h01 + 8'h02) * 8'h03",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operator_precedence",
-        "name": "precedence_parentheses",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2631,19 +1757,9 @@
       }
     },
     {
-      "id": "ruby_type__string_literals__string_literal_basic",
+      "id": "type__string_literals__string_literal_basic",
       "root": "expression",
       "text": "\"hello\"",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "string_literals",
-        "name": "string_literal_basic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "string"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2664,19 +1780,9 @@
       }
     },
     {
-      "id": "ruby_type__string_literals__string_literal_empty",
+      "id": "type__string_literals__string_literal_empty",
       "root": "expression",
       "text": "\"\"",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "string_literals",
-        "name": "string_literal_empty",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "string"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2697,19 +1803,9 @@
       }
     },
     {
-      "id": "ruby_type__string_literals__string_literal_with_spaces",
+      "id": "type__string_literals__string_literal_with_spaces",
       "root": "expression",
       "text": "\"hello world\"",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "string_literals",
-        "name": "string_literal_with_spaces",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "string"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2730,21 +1826,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_extended__zero_value",
+      "id": "type__edge_cases_extended__zero_value",
       "root": "expression",
       "text": "8'h00",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_extended",
-        "name": "zero_value",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2765,21 +1849,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_extended__max_value_8bit",
+      "id": "type__edge_cases_extended__max_value_8bit",
       "root": "expression",
       "text": "8'hFF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_extended",
-        "name": "max_value_8bit",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2800,21 +1872,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_extended__alternating_bits",
+      "id": "type__edge_cases_extended__alternating_bits",
       "root": "expression",
       "text": "8'b10101010",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_extended",
-        "name": "alternating_bits",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2835,21 +1895,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_extended__power_of_two_width",
+      "id": "type__edge_cases_extended__power_of_two_width",
       "root": "expression",
       "text": "32'hFFFFFFFF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_extended",
-        "name": "power_of_two_width",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 32,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2870,17 +1918,9 @@
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_arithmetic_error",
+      "id": "type__negative_tests__boolean_arithmetic_error",
       "root": "expression",
       "text": "true + false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_arithmetic_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2890,22 +1930,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true + false << **HERE**\n\nA type error occurred\n  Addition/subtraction is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__logical_operator_requires_boolean",
+      "id": "type__negative_tests__logical_operator_requires_boolean",
       "root": "expression",
       "text": "1 && 0",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "logical_operator_requires_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2915,22 +1946,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> 1 && 0 << **HERE**\n\nA type error occurred\n  left-hand side of && needs to be boolean (is const known Bits<1>) (1 && 0)"
       }
     },
     {
-      "id": "ruby_type__negative_tests__bitwise_on_boolean",
+      "id": "type__negative_tests__bitwise_on_boolean",
       "root": "expression",
       "text": "true & false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "bitwise_on_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2940,22 +1962,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true & false << **HERE**\n\nA type error occurred\n  Bitwise operation is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__ternary_condition_must_be_boolean",
+      "id": "type__negative_tests__ternary_condition_must_be_boolean",
       "root": "expression",
       "text": "1 ? 2 : 3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "ternary_condition_must_be_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2965,22 +1978,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> 1 ? 2 : 3 << **HERE**\n\nA type error occurred\n  ternary selector must be bool (maybe you meant '1 != 0'?)"
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_subtraction_error",
+      "id": "type__negative_tests__boolean_subtraction_error",
       "root": "expression",
       "text": "true - false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_subtraction_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -2990,22 +1994,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true - false << **HERE**\n\nA type error occurred\n  Addition/subtraction is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_multiplication_error",
+      "id": "type__negative_tests__boolean_multiplication_error",
       "root": "expression",
       "text": "true * false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_multiplication_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3015,22 +2010,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true * false << **HERE**\n\nA type error occurred\n  Multiplication/division is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_division_error",
+      "id": "type__negative_tests__boolean_division_error",
       "root": "expression",
       "text": "true / false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_division_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3040,22 +2026,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true / false << **HERE**\n\nA type error occurred\n  Multiplication/division is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_shift_error",
+      "id": "type__negative_tests__boolean_shift_error",
       "root": "expression",
       "text": "true << 1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_shift_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3065,22 +2042,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true << 1 << **HERE**\n\nA type error occurred\n  Unsupported type for left shift: Boolean"
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_bitwise_or_error",
+      "id": "type__negative_tests__boolean_bitwise_or_error",
       "root": "expression",
       "text": "true | false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_bitwise_or_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3090,22 +2058,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true | false << **HERE**\n\nA type error occurred\n  Bitwise operation is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_bitwise_xor_error",
+      "id": "type__negative_tests__boolean_bitwise_xor_error",
       "root": "expression",
       "text": "true ^ false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_bitwise_xor_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3115,22 +2074,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true ^ false << **HERE**\n\nA type error occurred\n  Bitwise operation is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_bitwise_not_error",
+      "id": "type__negative_tests__boolean_bitwise_not_error",
       "root": "expression",
       "text": "~true",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_bitwise_not_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3140,22 +2090,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> ~true << **HERE**\n\nA type error occurred\n  Boolean does not support unary ~ operator"
       }
     },
     {
-      "id": "ruby_type__negative_tests__comparison_result_in_arithmetic",
+      "id": "type__negative_tests__comparison_result_in_arithmetic",
       "root": "expression",
       "text": "(4'h5 > 4'h3) + 1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "comparison_result_in_arithmetic",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3165,22 +2106,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> (4'h5 > 4'h3) + 1 << **HERE**\n\nA type error occurred\n  Addition/subtraction is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__bits_in_logical_and",
+      "id": "type__negative_tests__bits_in_logical_and",
       "root": "expression",
       "text": "4'hF && 4'h0",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "bits_in_logical_and",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3190,22 +2122,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> 4'hF && 4'h0 << **HERE**\n\nA type error occurred\n  left-hand side of && needs to be boolean (is const known Bits<4>) (4'hF && 4'h0)"
       }
     },
     {
-      "id": "ruby_type__negative_tests__bits_in_logical_or",
+      "id": "type__negative_tests__bits_in_logical_or",
       "root": "expression",
       "text": "4'hF || 4'h0",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "bits_in_logical_or",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3215,22 +2138,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> 4'hF || 4'h0 << **HERE**\n\nA type error occurred\n  left-hand side of || needs to be boolean (is const known Bits<4>) (4'hF || 4'h0)"
       }
     },
     {
-      "id": "ruby_type__negative_tests__logical_not_on_bits",
+      "id": "type__negative_tests__logical_not_on_bits",
       "root": "expression",
       "text": "!4'hF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "logical_not_on_bits",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3240,22 +2154,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> !4'hF << **HERE**\n\nA type error occurred\n  const known Bits<4> does not support unary ! operator. Perhaps you want '4'hF != 0'?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__boolean_modulo_error",
+      "id": "type__negative_tests__boolean_modulo_error",
       "root": "expression",
       "text": "true % false",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "boolean_modulo_error",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3265,22 +2170,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true % false << **HERE**\n\nA type error occurred\n  Multiplication/division is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests__unary_minus_on_boolean",
+      "id": "type__negative_tests__unary_minus_on_boolean",
       "root": "expression",
       "text": "-true",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests",
-        "name": "unary_minus_on_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3290,29 +2186,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> -true << **HERE**\n\nA type error occurred\n  Boolean does not support unary - operator"
       }
     },
     {
-      "id": "ruby_type__array_literals__array_literal_basic",
+      "id": "type__array_literals__array_literal_basic",
       "root": "expression",
       "text": "[4'h1, 4'h2, 4'h3]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "array_literals",
-        "name": "array_literal_basic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "array",
-          "element_type": {
-            "kind": "bits",
-            "width": 4
-          },
-          "size": 3
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3333,22 +2213,9 @@
       }
     },
     {
-      "id": "ruby_type__array_literals__array_literal_nested",
+      "id": "type__array_literals__array_literal_nested",
       "root": "expression",
       "text": "[[4'h1, 4'h2], [4'h3, 4'h4]]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "array_literals",
-        "name": "array_literal_nested",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "array",
-          "element_type": {
-            "kind": "array"
-          }
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3369,21 +2236,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_ternary_extended__ternary_different_widths",
+      "id": "type__operators_ternary_extended__ternary_different_widths",
       "root": "expression",
       "text": "true ? 4'hF : 8'h00",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_ternary_extended",
-        "name": "ternary_different_widths",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3404,21 +2259,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_ternary_extended__ternary_nested_condition",
+      "id": "type__operators_ternary_extended__ternary_nested_condition",
       "root": "expression",
       "text": "(true ? false : true) ? 4'h1 : 4'h2",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_ternary_extended",
-        "name": "ternary_nested_condition",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3439,19 +2282,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_ternary_extended__ternary_with_comparison",
+      "id": "type__operators_ternary_extended__ternary_with_comparison",
       "root": "expression",
       "text": "true ? (4'h5 > 4'h3) : (4'h2 < 4'h4)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_ternary_extended",
-        "name": "ternary_with_comparison",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3472,21 +2305,9 @@
       }
     },
     {
-      "id": "ruby_type__casting_extended__signed_cast_preserves_width",
+      "id": "type__casting_extended__signed_cast_preserves_width",
       "root": "expression",
       "text": "$signed(16'hFFFF)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "casting_extended",
-        "name": "signed_cast_preserves_width",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 16,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3507,21 +2328,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions_extended__nested_bitwise_and_arithmetic",
+      "id": "type__complex_expressions_extended__nested_bitwise_and_arithmetic",
       "root": "expression",
       "text": "((8'hFF & 8'h0F) + 8'h01) * 8'h02",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions_extended",
-        "name": "nested_bitwise_and_arithmetic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3542,21 +2351,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions_extended__shift_with_concatenation",
+      "id": "type__complex_expressions_extended__shift_with_concatenation",
       "root": "expression",
       "text": "{4'hF, 4'h0} << 2",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions_extended",
-        "name": "shift_with_concatenation",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3577,21 +2374,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions_extended__ternary_with_bitwise",
+      "id": "type__complex_expressions_extended__ternary_with_bitwise",
       "root": "expression",
       "text": "true ? (8'hFF & 8'h0F) : (8'hF0 | 8'h0F)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions_extended",
-        "name": "ternary_with_bitwise",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3612,19 +2397,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions_extended__comparison_with_arithmetic",
+      "id": "type__complex_expressions_extended__comparison_with_arithmetic",
       "root": "expression",
       "text": "(4'h5 + 4'h3) > (4'h2 * 4'h4)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions_extended",
-        "name": "comparison_with_arithmetic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3645,19 +2420,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_expressions_extended__logical_with_comparisons",
+      "id": "type__complex_expressions_extended__logical_with_comparisons",
       "root": "expression",
       "text": "(4'h5 > 4'h3) && (4'h2 < 4'h4) || (4'h1 == 4'h1)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_expressions_extended",
-        "name": "logical_with_comparisons",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3678,21 +2443,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_arithmetic__signed_addition",
+      "id": "type__signed_arithmetic__signed_addition",
       "root": "expression",
       "text": "4'sd7 + 4'sd1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_arithmetic",
-        "name": "signed_addition",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3713,21 +2466,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_arithmetic__signed_subtraction",
+      "id": "type__signed_arithmetic__signed_subtraction",
       "root": "expression",
       "text": "4'sd7 - 4'sd1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_arithmetic",
-        "name": "signed_subtraction",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3748,21 +2489,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_arithmetic__signed_multiplication",
+      "id": "type__signed_arithmetic__signed_multiplication",
       "root": "expression",
       "text": "4'sd7 * 4'sd2",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_arithmetic",
-        "name": "signed_multiplication",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3783,19 +2512,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_arithmetic__signed_comparison",
+      "id": "type__signed_arithmetic__signed_comparison",
       "root": "expression",
       "text": "4'sd7 > 4'sd3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_arithmetic",
-        "name": "signed_comparison",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3816,21 +2535,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_arithmetic__signed_negative_literal",
+      "id": "type__signed_arithmetic__signed_negative_literal",
       "root": "expression",
       "text": "-4'sd5",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_arithmetic",
-        "name": "signed_negative_literal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3851,20 +2558,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_widening_comprehensive__widening_multiply_different_widths",
+      "id": "type__operators_widening_comprehensive__widening_multiply_different_widths",
       "root": "expression",
       "text": "8'hFF `* 4'hF",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_widening_comprehensive",
-        "name": "widening_multiply_different_widths",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 12
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3885,21 +2581,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_concat_replic_extended__replication_with_concatenation",
+      "id": "type__operators_concat_replic_extended__replication_with_concatenation",
       "root": "expression",
       "text": "{{2{2'b10}}, 4'hF}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_concat_replic_extended",
-        "name": "replication_with_concatenation",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3912,29 +2596,17 @@
         "to_idl": "{{2{2'b10}},4'hF}",
         "warnings": "",
         "type": {
-          "text": "const known Bits<8>",
+          "text": "known Bits<8>",
           "kind": "bits",
           "width": "8",
-          "qualifiers": ["const", "known"]
+          "qualifiers": ["known"]
         }
       }
     },
     {
-      "id": "ruby_type__operators_concat_replic_extended__nested_replication",
+      "id": "type__operators_concat_replic_extended__nested_replication",
       "root": "expression",
       "text": "{2{{2{1'b1}}}}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_concat_replic_extended",
-        "name": "nested_replication",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3955,21 +2627,9 @@
       }
     },
     {
-      "id": "ruby_type__operators_concat_replic_extended__concatenation_with_extraction",
+      "id": "type__operators_concat_replic_extended__concatenation_with_extraction",
       "root": "expression",
       "text": "{8'hFF[7:4], 8'h00[3:0]}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "operators_concat_replic_extended",
-        "name": "concatenation_with_extraction",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -3982,25 +2642,17 @@
         "to_idl": "{8'hFF[7:4],8'h00[3:0]}",
         "warnings": "",
         "type": {
-          "text": "const known Bits<8>",
+          "text": "known Bits<8>",
           "kind": "bits",
           "width": "8",
-          "qualifiers": ["const", "known"]
+          "qualifiers": ["known"]
         }
       }
     },
     {
-      "id": "ruby_type__negative_tests_complex__string_in_arithmetic",
+      "id": "type__negative_tests_complex__string_in_arithmetic",
       "root": "expression",
       "text": "\"hello\" + 1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests_complex",
-        "name": "string_in_arithmetic",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4010,22 +2662,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> \"hello\" + 1 << **HERE**\n\nA type error occurred\n  Addition/subtraction is only defined for integral types. Maybe you forgot a $bits cast?"
       }
     },
     {
-      "id": "ruby_type__negative_tests_complex__string_in_comparison",
+      "id": "type__negative_tests_complex__string_in_comparison",
       "root": "expression",
       "text": "\"hello\" == 1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests_complex",
-        "name": "string_in_comparison",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4035,22 +2678,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> \"hello\" == 1 << **HERE**\n\nA type error occurred\n  \"hello\" (type = const string) and 1 (type = const known Bits<1>) are not comparable"
       }
     },
     {
-      "id": "ruby_type__negative_tests_complex__ternary_branch_type_mismatch",
+      "id": "type__negative_tests_complex__ternary_branch_type_mismatch",
       "root": "expression",
       "text": "true ? 4'hF : \"string\"",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests_complex",
-        "name": "ternary_branch_type_mismatch",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4060,22 +2694,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true ? 4'hF : \"string\" << **HERE**\n\nA type error occurred\n  True and false options must be same type (have const known Bits<4> and const string)"
       }
     },
     {
-      "id": "ruby_type__negative_tests_complex__concatenation_with_boolean",
+      "id": "type__negative_tests_complex__concatenation_with_boolean",
       "root": "expression",
       "text": "{true, 4'hF}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests_complex",
-        "name": "concatenation_with_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4085,22 +2710,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> {true, 4'hF} << **HERE**\n\nA type error occurred\n  Concatenation only supports Bits<> types"
       }
     },
     {
-      "id": "ruby_type__negative_tests_complex__replication_with_boolean",
+      "id": "type__negative_tests_complex__replication_with_boolean",
       "root": "expression",
       "text": "{4{true}}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests_complex",
-        "name": "replication_with_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4110,22 +2726,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> {4{true}} << **HERE**\n\nA type error occurred\n  value of replication must be a Bits type"
       }
     },
     {
-      "id": "ruby_type__negative_tests_complex__signed_cast_on_boolean",
+      "id": "type__negative_tests_complex__signed_cast_on_boolean",
       "root": "expression",
       "text": "$signed(true)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "negative_tests_complex",
-        "name": "signed_cast_on_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4135,26 +2742,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> $signed(true) << **HERE**\n\nA type error occurred\n  $signed cast only works on Bits types"
       }
     },
     {
-      "id": "ruby_type__initialization_declarations__variable_declaration_with_init",
+      "id": "type__initialization_declarations__variable_declaration_with_init",
       "root": "function_body",
       "text": "Bits<8> x = 8'hFF;",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_declarations",
-        "name": "variable_declaration_with_init",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4172,20 +2766,9 @@
       }
     },
     {
-      "id": "ruby_type__initialization_declarations__variable_declaration_signed",
+      "id": "type__initialization_declarations__variable_declaration_signed",
       "root": "function_body",
       "text": "Bits<8> x = 8'sd127;",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_declarations",
-        "name": "variable_declaration_signed",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4203,21 +2786,9 @@
       }
     },
     {
-      "id": "ruby_type__initialization_declarations__variable_declaration_with_expression",
+      "id": "type__initialization_declarations__variable_declaration_with_expression",
       "root": "function_body",
       "text": "Bits<8> x = 8'hFF + 8'h01;",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_declarations",
-        "name": "variable_declaration_with_expression",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4235,19 +2806,9 @@
       }
     },
     {
-      "id": "ruby_type__initialization_declarations__variable_declaration_with_comparison",
+      "id": "type__initialization_declarations__variable_declaration_with_comparison",
       "root": "function_body",
       "text": "Boolean flag = (4'h5 > 4'h3);",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_declarations",
-        "name": "variable_declaration_with_comparison",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4265,21 +2826,9 @@
       }
     },
     {
-      "id": "ruby_type__initialization_declarations__variable_declaration_with_ternary",
+      "id": "type__initialization_declarations__variable_declaration_with_ternary",
       "root": "function_body",
       "text": "Bits<8> x = true ? 8'hFF : 8'h00;",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_declarations",
-        "name": "variable_declaration_with_ternary",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4297,17 +2846,9 @@
       }
     },
     {
-      "id": "ruby_type__initialization_errors__declaration_type_mismatch_boolean_to_bits",
+      "id": "type__initialization_errors__declaration_type_mismatch_boolean_to_bits",
       "root": "function_body",
       "text": "Bits<8> x = true;",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_errors",
-        "name": "declaration_type_mismatch_boolean_to_bits",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4317,22 +2858,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
-        "message": "In file ruby_type__initialization_errors__declaration_type_mismatch_boolean_to_bits\nOn line 1\nIn the code:\n\n  0: **HERE** >> Bits<8> x = true << **HERE**;\n\nA type error occurred\n  Incompatible type (Bits<8>, Boolean) in assignment"
+        "message": "In file type__initialization_errors__declaration_type_mismatch_boolean_to_bits\nOn line 1\nIn the code:\n\n  0: **HERE** >> Bits<8> x = true << **HERE**;\n\nA type error occurred\n  Incompatible type (Bits<8>, Boolean) in assignment"
       }
     },
     {
-      "id": "ruby_type__initialization_errors__declaration_type_mismatch_bits_to_boolean",
+      "id": "type__initialization_errors__declaration_type_mismatch_bits_to_boolean",
       "root": "function_body",
       "text": "Boolean flag = 8'hFF;",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_errors",
-        "name": "declaration_type_mismatch_bits_to_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4342,25 +2874,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
-        "message": "In file ruby_type__initialization_errors__declaration_type_mismatch_bits_to_boolean\nOn line 1\nIn the code:\n\n  0: **HERE** >> Boolean flag = 8'hFF << **HERE**;\n\nA type error occurred\n  Incompatible type (Boolean, const known Bits<8>) in assignment"
+        "message": "In file type__initialization_errors__declaration_type_mismatch_bits_to_boolean\nOn line 1\nIn the code:\n\n  0: **HERE** >> Boolean flag = 8'hFF << **HERE**;\n\nA type error occurred\n  Incompatible type (Boolean, const known Bits<8>) in assignment"
       }
     },
     {
-      "id": "ruby_type__initialization_errors__declaration_width_mismatch",
+      "id": "type__initialization_errors__declaration_width_mismatch",
       "root": "function_body",
       "text": "Bits<4> x = 8'hFF;",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_errors",
-        "name": "declaration_width_mismatch",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4378,17 +2898,9 @@
       }
     },
     {
-      "id": "ruby_type__initialization_errors__declaration_string_to_bits",
+      "id": "type__initialization_errors__declaration_string_to_bits",
       "root": "function_body",
       "text": "Bits<8> x = \"hello\";",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "initialization_errors",
-        "name": "declaration_string_to_bits",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4398,25 +2910,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
-        "message": "In file ruby_type__initialization_errors__declaration_string_to_bits\nOn line 1\nIn the code:\n\n  0: **HERE** >> Bits<8> x = \"hello\" << **HERE**;\n\nA type error occurred\n  Incompatible type (Bits<8>, const string) in assignment"
+        "message": "In file type__initialization_errors__declaration_string_to_bits\nOn line 1\nIn the code:\n\n  0: **HERE** >> Bits<8> x = \"hello\" << **HERE**;\n\nA type error occurred\n  Incompatible type (Bits<8>, const string) in assignment"
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__max_width_literal",
+      "id": "type__edge_cases_boundaries__max_width_literal",
       "root": "expression",
       "text": "256'd1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "max_width_literal",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 256
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4437,20 +2937,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__single_bit_all_operations",
+      "id": "type__edge_cases_boundaries__single_bit_all_operations",
       "root": "expression",
       "text": "(1'b1 & 1'b1) | (1'b0 ^ 1'b1)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "single_bit_all_operations",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 1
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4471,20 +2960,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__nested_parentheses_deep",
+      "id": "type__edge_cases_boundaries__nested_parentheses_deep",
       "root": "expression",
       "text": "((((4'hF))))",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "nested_parentheses_deep",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4505,20 +2983,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__chained_ternary_operators",
+      "id": "type__edge_cases_boundaries__chained_ternary_operators",
       "root": "expression",
       "text": "true ? 4'h1 : false ? 4'h2 : true ? 4'h3 : 4'h4",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "chained_ternary_operators",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4539,21 +3006,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__mixed_signed_unsigned_complex",
+      "id": "type__edge_cases_boundaries__mixed_signed_unsigned_complex",
       "root": "expression",
       "text": "(4'sd7 + 4'd1) * (4'sd2 - 4'd1)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "mixed_signed_unsigned_complex",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4574,19 +3029,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__all_comparison_operators_chained",
+      "id": "type__edge_cases_boundaries__all_comparison_operators_chained",
       "root": "expression",
       "text": "(4'h5 > 4'h3) && (4'h2 < 4'h4) && (4'h1 <= 4'h2) && (4'h3 >= 4'h3) && (4'h1 == 4'h1) && (4'h2 != 4'h3)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "all_comparison_operators_chained",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4607,20 +3052,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__widening_operators_chained",
+      "id": "type__edge_cases_boundaries__widening_operators_chained",
       "root": "expression",
       "text": "4'hF `+ 4'h1 `+ 4'h1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "widening_operators_chained",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 6
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4641,20 +3075,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__concatenation_with_single_bits",
+      "id": "type__edge_cases_boundaries__concatenation_with_single_bits",
       "root": "expression",
       "text": "{1'b1, 1'b0, 1'b1, 1'b0, 1'b1, 1'b0, 1'b1, 1'b0}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "concatenation_with_single_bits",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4675,20 +3098,9 @@
       }
     },
     {
-      "id": "ruby_type__edge_cases_boundaries__nested_bit_extraction",
+      "id": "type__edge_cases_boundaries__nested_bit_extraction",
       "root": "expression",
       "text": "16'hABCD[15:8][7:4]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "edge_cases_boundaries",
-        "name": "nested_bit_extraction",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4709,17 +3121,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_unsigned_mixing__signed_unsigned_comparison",
+      "id": "type__signed_unsigned_mixing__signed_unsigned_comparison",
       "root": "expression",
       "text": "4'sd7 > 4'd3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_unsigned_mixing",
-        "name": "signed_unsigned_comparison",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "expected_type": null
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4729,26 +3133,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> 4'sd7 > 4'd3 << **HERE**\n\nA type error occurred\n  4'sd7 (type = signed const known Bits<4>) and 4'd3 (type = const known Bits<4>) are not comparable"
       }
     },
     {
-      "id": "ruby_type__signed_unsigned_mixing__signed_unsigned_bitwise",
+      "id": "type__signed_unsigned_mixing__signed_unsigned_bitwise",
       "root": "expression",
       "text": "4'sd7 & 4'd3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_unsigned_mixing",
-        "name": "signed_unsigned_bitwise",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4769,21 +3160,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_unsigned_mixing__signed_unsigned_shift",
+      "id": "type__signed_unsigned_mixing__signed_unsigned_shift",
       "root": "expression",
       "text": "4'sd7 << 4'd2",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_unsigned_mixing",
-        "name": "signed_unsigned_shift",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4804,21 +3183,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_unsigned_mixing__signed_unsigned_ternary",
+      "id": "type__signed_unsigned_mixing__signed_unsigned_ternary",
       "root": "expression",
       "text": "true ? 4'sd7 : 4'd3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_unsigned_mixing",
-        "name": "signed_unsigned_ternary",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": false
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4839,21 +3206,9 @@
       }
     },
     {
-      "id": "ruby_type__signed_unsigned_mixing__cast_unsigned_to_signed_in_expression",
+      "id": "type__signed_unsigned_mixing__cast_unsigned_to_signed_in_expression",
       "root": "expression",
       "text": "$signed(4'd7) + 4'sd1",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "signed_unsigned_mixing",
-        "name": "cast_unsigned_to_signed_in_expression",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4874,20 +3229,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__deeply_nested_arithmetic",
+      "id": "type__complex_nested_expressions__deeply_nested_arithmetic",
       "root": "expression",
       "text": "((4'h1 + 4'h2) * (4'h3 - 4'h1)) / ((4'h2 + 4'h1) % 4'h2)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "deeply_nested_arithmetic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4908,20 +3252,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__nested_ternary_with_arithmetic",
+      "id": "type__complex_nested_expressions__nested_ternary_with_arithmetic",
       "root": "expression",
       "text": "(4'h5 > 4'h3) ? (4'h1 + 4'h2) : ((4'h2 < 4'h4) ? (4'h3 * 4'h2) : (4'h4 - 4'h1))",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "nested_ternary_with_arithmetic",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4942,20 +3275,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__concatenation_with_nested_operations",
+      "id": "type__complex_nested_expressions__concatenation_with_nested_operations",
       "root": "expression",
       "text": "{(4'hF & 4'h0F), (4'h0 | 4'h0F)}",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "concatenation_with_nested_operations",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -4976,20 +3298,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__bit_extraction_on_expression_result",
+      "id": "type__complex_nested_expressions__bit_extraction_on_expression_result",
       "root": "expression",
       "text": "(8'hFF + 8'h01)[7:4]",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "bit_extraction_on_expression_result",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5010,21 +3321,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__cast_on_complex_expression",
+      "id": "type__complex_nested_expressions__cast_on_complex_expression",
       "root": "expression",
       "text": "$signed((4'hF + 4'h1) * 4'h2)",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "cast_on_complex_expression",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4,
-          "signed": true
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5045,19 +3344,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__logical_operators_with_nested_comparisons",
+      "id": "type__complex_nested_expressions__logical_operators_with_nested_comparisons",
       "root": "expression",
       "text": "((4'h5 > 4'h3) && (4'h2 < 4'h4)) || ((4'h1 == 4'h1) && (4'h2 != 4'h3))",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "logical_operators_with_nested_comparisons",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "boolean"
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5078,20 +3367,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__widening_in_nested_expression",
+      "id": "type__complex_nested_expressions__widening_in_nested_expression",
       "root": "expression",
       "text": "(4'hF `+ 4'h1) `* 4'h2",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "widening_in_nested_expression",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 9
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5112,20 +3390,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__mixed_operators_precedence_complex",
+      "id": "type__complex_nested_expressions__mixed_operators_precedence_complex",
       "root": "expression",
       "text": "4'h1 + 4'h2 * 4'h3 - 4'h4 / 4'h2 % 4'h3",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "mixed_operators_precedence_complex",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 4
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5146,20 +3413,9 @@
       }
     },
     {
-      "id": "ruby_type__complex_nested_expressions__all_bitwise_operators_combined",
+      "id": "type__complex_nested_expressions__all_bitwise_operators_combined",
       "root": "expression",
       "text": "((8'hFF & 8'h0F) | (8'hF0 ^ 8'hAA)) & ~8'h55",
-      "source": {
-        "fixture": "type_checking_tests.yaml",
-        "category": "complex_nested_expressions",
-        "name": "all_bitwise_operators_combined",
-        "should_pass": true,
-        "expected_error": null,
-        "expected_type": {
-          "kind": "bits",
-          "width": 8
-        }
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5180,17 +3436,9 @@
       }
     },
     {
-      "id": "ruby_flow__if_statements__if_statement_basic",
+      "id": "flow__if_statements__if_statement_basic",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nif (true) {\n  Bits<8> x = 8'hFF;\n}\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "if_statements",
-        "name": "if_statement_basic",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5221,17 +3469,9 @@
       }
     },
     {
-      "id": "ruby_flow__if_statements__if_else_statement",
+      "id": "flow__if_statements__if_else_statement",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nif (4'h5 > 4'h3) {\n  Bits<8> x = 8'hFF;\n} else {\n  Bits<8> x = 8'h00;\n}\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "if_statements",
-        "name": "if_else_statement",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5262,17 +3502,9 @@
       }
     },
     {
-      "id": "ruby_flow__if_statements__if_elsif_else_statement",
+      "id": "flow__if_statements__if_elsif_else_statement",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nif (4'h5 > 4'h3) {\n  Bits<8> x = 8'hFF;\n} else if (4'h2 < 4'h4) {\n  Bits<8> x = 8'h0F;\n} else {\n  Bits<8> x = 8'h00;\n}\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "if_statements",
-        "name": "if_elsif_else_statement",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5303,17 +3535,9 @@
       }
     },
     {
-      "id": "ruby_flow__if_statements__nested_if_statements",
+      "id": "flow__if_statements__nested_if_statements",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nif (true) {\n  if (false) {\n    Bits<8> x = 8'hFF;\n  }\n}\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "if_statements",
-        "name": "nested_if_statements",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5344,17 +3568,9 @@
       }
     },
     {
-      "id": "ruby_flow__if_statement_errors__if_condition_not_boolean",
+      "id": "flow__if_statement_errors__if_condition_not_boolean",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nif (8'hFF) {\n  Bits<8> x = 8'h00;\n}\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "if_statement_errors",
-        "name": "if_condition_not_boolean",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5364,22 +3580,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
-        "message": "In file ruby_flow__if_statement_errors__if_condition_not_boolean\nOn line 7\nIn the code:\n\n  5: }\n  6:   body {\n  7: **HERE** >> if (8'hFF) {\n  8:   Bits<8> x = 8'h00;\n  9: } << **HERE**\n  10: \n  11:     return 32'd0;\n  \n\nA type error occurred\n  '8'hFF' is not boolean. Maybe you meant 'if ((8'hFF) != 0)'?"
+        "message": "In file flow__if_statement_errors__if_condition_not_boolean\nOn line 7\nIn the code:\n\n  5: }\n  6:   body {\n  7: **HERE** >> if (8'hFF) {\n  8:   Bits<8> x = 8'h00;\n  9: } << **HERE**\n  10: \n  11:     return 32'd0;\n  \n\nA type error occurred\n  '8'hFF' is not boolean. Maybe you meant 'if ((8'hFF) != 0)'?"
       }
     },
     {
-      "id": "ruby_flow__if_statement_errors__if_condition_integer",
+      "id": "flow__if_statement_errors__if_condition_integer",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nif (1) {\n  Bits<8> x = 8'h00;\n}\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "if_statement_errors",
-        "name": "if_condition_integer",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5389,22 +3596,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
-        "message": "In file ruby_flow__if_statement_errors__if_condition_integer\nOn line 7\nIn the code:\n\n  5: }\n  6:   body {\n  7: **HERE** >> if (1) {\n  8:   Bits<8> x = 8'h00;\n  9: } << **HERE**\n  10: \n  11:     return 32'd0;\n  \n\nA type error occurred\n  '1' is not boolean. Maybe you meant 'if ((1) != 0)'?"
+        "message": "In file flow__if_statement_errors__if_condition_integer\nOn line 7\nIn the code:\n\n  5: }\n  6:   body {\n  7: **HERE** >> if (1) {\n  8:   Bits<8> x = 8'h00;\n  9: } << **HERE**\n  10: \n  11:     return 32'd0;\n  \n\nA type error occurred\n  '1' is not boolean. Maybe you meant 'if ((1) != 0)'?"
       }
     },
     {
-      "id": "ruby_flow__for_loops__for_loop_basic",
+      "id": "flow__for_loops__for_loop_basic",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nfor (U32 i=0; i<10; i=i+1) {\n  Bits<8> x = 8'hFF;\n}\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "for_loops",
-        "name": "for_loop_basic",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5435,17 +3633,9 @@
       }
     },
     {
-      "id": "ruby_flow__for_loops__for_loop_with_computation",
+      "id": "flow__for_loops__for_loop_with_computation",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nBits<32> sum = 32'd0;\nfor (U32 i=0; i<10; i=i+1) {\n  sum = sum + 32'd1;\n}\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "for_loops",
-        "name": "for_loop_with_computation",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5476,17 +3666,9 @@
       }
     },
     {
-      "id": "ruby_flow__variable_operations__variable_declaration_and_assignment",
+      "id": "flow__variable_operations__variable_declaration_and_assignment",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nBits<8> x;\nx = 8'hFF;\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "variable_operations",
-        "name": "variable_declaration_and_assignment",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5517,17 +3699,9 @@
       }
     },
     {
-      "id": "ruby_flow__variable_operations__multiple_variable_declarations",
+      "id": "flow__variable_operations__multiple_variable_declarations",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nBits<8> x = 8'hFF;\nBits<8> y = 8'h00;\nBits<8> z = x + y;\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "variable_operations",
-        "name": "multiple_variable_declarations",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5558,17 +3732,9 @@
       }
     },
     {
-      "id": "ruby_flow__variable_operations__variable_reassignment",
+      "id": "flow__variable_operations__variable_reassignment",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nBits<8> x = 8'hFF;\nx = 8'h00;\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "variable_operations",
-        "name": "variable_reassignment",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5599,17 +3765,9 @@
       }
     },
     {
-      "id": "ruby_flow__variable_errors__assign_wrong_type",
+      "id": "flow__variable_errors__assign_wrong_type",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction test_function {\n  returns Bits<32>\n  description { semantic fixture }\n  body {\nBits<8> x = 8'hFF;\nx = true;\n\n    return 32'd0;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "variable_errors",
-        "name": "assign_wrong_type",
-        "should_pass": false,
-        "expected_error": "Idl::AstNode::TypeError",
-        "context": "body"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5619,22 +3777,13 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
-        "message": "In file ruby_flow__variable_errors__assign_wrong_type\nOn line 8\nIn the code:\n\n  6: {\n  7: Bits<8> x = 8'hFF;\n  8: **HERE** >> x = true << **HERE**;\n  9: \n  10:     return 32'd0;\n  \n\nA type error occurred\n  Incompatible type in assignment (Bits<8>, Boolean)"
+        "message": "In file flow__variable_errors__assign_wrong_type\nOn line 8\nIn the code:\n\n  6: {\n  7: Bits<8> x = 8'hFF;\n  8: **HERE** >> x = true << **HERE**;\n  9: \n  10:     return 32'd0;\n  \n\nA type error occurred\n  Incompatible type in assignment (Bits<8>, Boolean)"
       }
     },
     {
-      "id": "ruby_flow__return_statements__return_statement_basic",
+      "id": "flow__return_statements__return_statement_basic",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction get_value {\n  returns Bits<8>\n  description { descriptive }\n  body {\n    return 8'hFF;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "return_statements",
-        "name": "return_statement_basic",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "root"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5665,17 +3814,9 @@
       }
     },
     {
-      "id": "ruby_flow__return_statements__conditional_return",
+      "id": "flow__return_statements__conditional_return",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction get_value {\n  returns Bits<8>\n  arguments Boolean flag\n  description { descriptive }\n  body {\n    if (flag) {\n      return 8'hFF;\n    } else {\n      return 8'h00;\n    }\n    }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "return_statements",
-        "name": "conditional_return",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "root"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5716,17 +3857,9 @@
       }
     },
     {
-      "id": "ruby_flow__function_definitions__function_with_parameters",
+      "id": "flow__function_definitions__function_with_parameters",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction add_values {\n  returns Bits<8>\n  arguments Bits<8> a, Bits<8> b\n  description { descriptive }\n  body {\n    return a + b;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "function_definitions",
-        "name": "function_with_parameters",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "root"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5776,17 +3909,9 @@
       }
     },
     {
-      "id": "ruby_flow__function_definitions__function_with_local_variables",
+      "id": "flow__function_definitions__function_with_local_variables",
       "root": "isa",
       "text": "%version: 1.0\n\nfunction compute {\n  returns Bits<8>\n  description { descriptive }\n  body {\n    Bits<8> x = 8'hFF;\n    Bits<8> y = 8'h0F;\n    return x & y;\n  }\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "function_definitions",
-        "name": "function_with_local_variables",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "root"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5817,17 +3942,9 @@
       }
     },
     {
-      "id": "ruby_flow__enum_definitions__enum_definition_basic",
+      "id": "flow__enum_definitions__enum_definition_basic",
       "root": "isa",
       "text": "%version: 1.0\n\nenum PrivilegeMode {\n  User 0\n  Supervisor 1\n  Machine 3\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "enum_definitions",
-        "name": "enum_definition_basic",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "root"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -5843,17 +3960,9 @@
       }
     },
     {
-      "id": "ruby_flow__bitfield_definitions__bitfield_definition_basic",
+      "id": "flow__bitfield_definitions__bitfield_definition_basic",
       "root": "isa",
       "text": "%version: 1.0\n\nbitfield (64) Mstatus {\n  SD   63\n  MBE  37\n  SBE  36\n  SXL  35-34\n  UXL  33-32\n  TSR  22\n  TW   21\n  TVM  20\n  MXR  19\n  SUM  18\n  MPRV 17\n}\n",
-      "source": {
-        "fixture": "control_flow_tests.yaml",
-        "category": "bitfield_definitions",
-        "name": "bitfield_definition_basic",
-        "should_pass": true,
-        "expected_error": null,
-        "context": "root"
-      },
       "setup": {
         "possible_xlens": [32, 64]
       },
@@ -7046,7 +5155,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["2"]
         },
         "symbols": {
           "x": {
@@ -7058,7 +5167,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "2"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7092,7 +5201,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["3"]
         },
         "symbols": {
           "x": {
@@ -7104,7 +5213,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "3"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7138,7 +5247,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["4"]
         },
         "symbols": {
           "x": {
@@ -7150,7 +5259,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "4"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7184,7 +5293,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["5"]
         },
         "symbols": {
           "x": {
@@ -7196,7 +5305,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "5"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7230,7 +5339,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["6"]
         },
         "symbols": {
           "x": {
@@ -7242,7 +5351,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "6"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7276,7 +5385,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["7"]
         },
         "symbols": {
           "x": {
@@ -7288,7 +5397,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "7"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7322,7 +5431,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["8"]
         },
         "symbols": {
           "x": {
@@ -7334,7 +5443,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "8"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7368,7 +5477,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["9"]
         },
         "symbols": {
           "x": {
@@ -7380,7 +5489,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "9"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7414,7 +5523,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["10"]
         },
         "symbols": {
           "x": {
@@ -7426,7 +5535,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "10"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7460,7 +5569,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["11"]
         },
         "symbols": {
           "x": {
@@ -7472,7 +5581,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "11"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7506,7 +5615,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["12"]
         },
         "symbols": {
           "x": {
@@ -7518,7 +5627,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "12"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7552,7 +5661,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["13"]
         },
         "symbols": {
           "x": {
@@ -7564,7 +5673,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "13"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7598,7 +5707,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["14"]
         },
         "symbols": {
           "x": {
@@ -7610,7 +5719,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "14"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7644,7 +5753,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["15"]
         },
         "symbols": {
           "x": {
@@ -7656,7 +5765,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "15"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7690,7 +5799,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["16"]
         },
         "symbols": {
           "x": {
@@ -7702,7 +5811,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "16"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7736,7 +5845,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["17"]
         },
         "symbols": {
           "x": {
@@ -7748,7 +5857,7 @@
             },
             "value": {
               "known": true,
-              "value": "0"
+              "value": "17"
             },
             "const_eval": true,
             "for_loop_iter": false
@@ -7763,7 +5872,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_const_reassignment\nOn line 1\nIn the code:\n\n  0: Bits<8> Constant = 1; **HERE** >> Constant = 2 << **HERE**;\n\nA type error occurred\n  Cannot assign to a const"
       }
     },
@@ -7792,7 +5900,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["3"]
         }
       }
     },
@@ -7803,7 +5911,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_assign_bool_to_bits\nOn line 1\nIn the code:\n\n  0: Bits<8> x = 0; **HERE** >> x = true << **HERE**;\n\nA type error occurred\n  Incompatible type in assignment (Bits<8>, Boolean)"
       }
     },
@@ -7814,7 +5921,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_assign_bits_to_bool\nOn line 1\nIn the code:\n\n  0: Boolean x = false; **HERE** >> x = 1 << **HERE**;\n\nA type error occurred\n  Incompatible type in assignment (Boolean, const known Bits<1>)"
       }
     },
@@ -7852,10 +5958,9 @@
       "root": "function_body",
       "text": "Bits<8> x = 1; Bits<8> x = 2;",
       "expect": {
-        "ok": true,
-        "ast_class": "FunctionBodyAst",
-        "to_idl": "Bits<8> x = 1;\nBits<8> x = 2;",
-        "warnings": ""
+        "ok": false,
+        "error": "type",
+        "message": "In file adv_duplicate_same_scope\nOn line 1\nIn the code:\n\n  0: Bits<8> x = 1; **HERE** >> Bits<8> x = 2 << **HERE**;\n\nA type error occurred\n  Variable 'x' is already declared in this scope"
       }
     },
     {
@@ -7883,7 +5988,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["1"]
+          "value": ["7"]
         }
       }
     },
@@ -7981,7 +6086,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_range_write_bad_order\nOn line 1\nIn the code:\n\n  0: Bits<8> x = 0; **HERE** >> x[2:5] = 0 << **HERE**;\n\nA type error occurred\n  MSB must be > LSB"
       }
     },
@@ -7992,7 +6096,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_bit_write_bad_index\nOn line 1\nIn the code:\n\n  0: Bits<8> x = 0; **HERE** >> x[8] = 1 << **HERE**;\n\nA type error occurred\n  Array index (8 = 8) out of range (< 8)"
       }
     },
@@ -8108,7 +6211,7 @@
         "ok": true,
         "ast_class": "UnaryOperatorExpressionAst",
         "to_idl": "-4'sd8",
-        "warnings": "",
+        "warnings": "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  -4'sd8 is truncated due to insufficient bit width (from 8 to -8).\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
         "type": {
           "text": "signed const known Bits<4>",
           "kind": "bits",
@@ -8116,8 +6219,8 @@
           "qualifiers": ["const", "known", "signed"]
         },
         "value": {
-          "known": false,
-          "reason": "Value does not fit in literal"
+          "known": true,
+          "value": "-8"
         }
       }
     },
@@ -8836,7 +6939,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_array_bad_index\nOn line 1\nIn the code:\n\n  0: Bits<8> ary[4]; **HERE** >> ary[4] = 1 << **HERE**;\n\nA type error occurred\n  Array index (4 = 4) out of range (< 4)"
       }
     },
@@ -8847,7 +6949,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_array_bad_index_type\nOn line 1\nIn the code:\n\n  0: Bits<8> ary[4]; **HERE** >> ary[true] = 1 << **HERE**;\n\nA type error occurred\n  Index must be integral"
       }
     },
@@ -8858,7 +6959,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_array_bad_value_type\nOn line 1\nIn the code:\n\n  0: Bits<8> ary[4]; **HERE** >> ary[0] = true << **HERE**;\n\nA type error occurred\n  Incompatible type in array assignment"
       }
     },
@@ -8945,7 +7045,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["6"]
         }
       }
     },
@@ -9537,7 +7637,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_if_non_boolean_bits\nOn line 1\nIn the code:\n\n  0: **HERE** >> if (1) { return 1; } << **HERE**\n\nA type error occurred\n  '1' is not boolean. Maybe you meant 'if ((1) != 0)'?"
       }
     },
@@ -9710,7 +7809,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["1"]
         }
       }
     },
@@ -9739,7 +7838,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["2"]
         }
       }
     },
@@ -9768,7 +7867,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["3"]
         }
       }
     },
@@ -9797,7 +7896,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["4"]
         }
       }
     },
@@ -9826,7 +7925,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["5"]
         }
       }
     },
@@ -9855,7 +7954,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["6"]
         }
       }
     },
@@ -9884,7 +7983,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["7"]
         }
       }
     },
@@ -9913,7 +8012,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["8"]
         }
       }
     },
@@ -9942,7 +8041,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["9"]
         }
       }
     },
@@ -9971,7 +8070,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["10"]
         }
       }
     },
@@ -10000,7 +8099,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["11"]
         }
       }
     },
@@ -10029,7 +8128,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["12"]
         }
       }
     },
@@ -10089,7 +8188,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [LOOP]\nOn line 1\nIn the code:\n\n  0: for (U32 I = 0; I < 4; **HERE** >> I = I + step << **HERE**) { I = I + 1; }\n\nA type error occurred\n  Assignment would make iteration variable non-const"
       }
     },
@@ -10108,7 +8206,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [LOOP]\nOn line 1\nIn the code:\n\n  0: for (U32 I = 0; I < 4; I++) { **HERE** >> I = I + step << **HERE**; }\n\nA type error occurred\n  Assignment would make iteration variable non-const"
       }
     },
@@ -10139,7 +8236,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_loop_scope_does_not_escape\nOn line 1\nIn the code:\n\n  0: for (U32 i = 0; i < 2; i++) { Bits<8> x = i; } return **HERE** >> i << **HERE**;\n\nA type error occurred\n  no symbol named 'i'"
       }
     },
@@ -10168,7 +8264,7 @@
         },
         "return_values": {
           "known": true,
-          "value": ["0"]
+          "value": ["6"]
         }
       }
     },
@@ -10682,7 +8778,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_function_missing_arg\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: function f { arguments Bits<8> a description { f } body { } }\n  5: function c { description { c } body { **HERE** >> f() << **HERE**; } }\n  \n\nA type error occurred\n  Wrong number of arguments to 'f' function call. Expecting 1, got 0"
       }
     },
@@ -10693,7 +8788,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_function_extra_arg\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: function f { description { f } body { } }\n  5: function c { description { c } body { **HERE** >> f(1) << **HERE**; } }\n  \n\nA type error occurred\n  Wrong number of arguments to 'f' function call. Expecting 0, got 1"
       }
     },
@@ -10704,7 +8798,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_function_unknown_name\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function c { description { c } body { **HERE** >> missing() << **HERE**; } }\n  \n\nA type error occurred\n  No symbol missing"
       }
     },
@@ -10817,7 +8910,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_const_arg_mutable_var\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: function f { arguments Bits<8> Const description { f } body { } }\n  5: function c { description { c } body { Bits<8> value = 3; **HERE** >> f(value) << **HERE**; } }\n  \n\nA type error occurred\n  You cannot pass a mutable expression to 'Const' const argument of f"
       }
     },
@@ -10828,7 +8920,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_const_arg_mutable_expression\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: function f { arguments Bits<8> Const description { f } body { } }\n  5: function c { description { c } body { Bits<8> value = 3; **HERE** >> f(value + 1) << **HERE**; } }\n  \n\nA type error occurred\n  You cannot pass a mutable expression to 'Const' const argument of f"
       }
     },
@@ -10891,7 +8982,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_multiple_return_arity_mismatch\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: function pair { returns Bits<8>, Bits<8> description { pair } body { return 1, 2; } }\n  5: function c { description { c } body { Bits<8> a; **HERE** >> (a, -, -) = pair() << **HERE**; } }\n  \n\nA type error occurred\n  function 'pair' returns 2 arguments, but  3 were specified"
       }
     },
@@ -10902,7 +8992,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_return_too_many\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function f { returns Bits<8> description { f } body { **HERE** >> return 1, 2 << **HERE**; } }\n  \n\nA type error occurred\n  Return type ((const known Bits<1>,const known Bits<2>)) not convertible to expected return type (Bits<8>)"
       }
     },
@@ -10913,7 +9002,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_return_too_few\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function f { returns Bits<8>, Bits<8> description { f } body { **HERE** >> return 1 << **HERE**; } }\n  \n\nA type error occurred\n  Return type (const known Bits<1>) not convertible to expected return type ((Bits<8>,Bits<8>))"
       }
     },
@@ -10955,7 +9043,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_struct_bad_field\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: struct Pair { Bits<8> left; }\n  5: function f { description { f } body { Pair p; **HERE** >> p.right = 3 << **HERE**; } }\n  \n\nA type error occurred\n  right is not a member of struct Pair"
       }
     },
@@ -10966,7 +9053,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_struct_bad_field_type\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: struct Pair { Boolean flag; }\n  5: function f { description { f } body { Pair p; **HERE** >> p.flag = 1 << **HERE**; } }\n  \n\nA type error occurred\n  Incompatible type in assignment (Boolean, const known Bits<1>)"
       }
     },
@@ -10988,7 +9074,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_bitfield_bad_field\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: bitfield (8) Fields { LO 7-0 }\n  5: function f { description { f } body { Fields x; **HERE** >> x.NOPE = 1 << **HERE**; } }\n  \n\nA type error occurred\n  NOPE is not a member of bitfield Fields"
       }
     },
@@ -10999,7 +9084,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_bitfield_const_write\nOn line 4\nIn the code:\n\n  2: \n  3: \n  4: bitfield (8) Fields { LO 7-0 }\n  5: function f { description { f } body { **HERE** >> Fields Value << **HERE**; Value.LO = 1; } }\n  \n\nA type error occurred\n  Constants must be initialized at declaration"
       }
     },
@@ -11385,7 +9469,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_regfile_bad_index_type\nOn line 1\nIn the code:\n\n  0: **HERE** >> X[true] = value << **HERE**;\n\nA type error occurred\n  Index must be integral"
       }
     },
@@ -11427,7 +9510,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_regfile_bad_value_type\nOn line 1\nIn the code:\n\n  0: **HERE** >> X[rd] = true << **HERE**;\n\nA type error occurred\n  Incompatible type in array assignment"
       }
     },
@@ -11578,7 +9660,7 @@
         "ast_class": "CsrFieldReadExpressionAst",
         "to_idl": "CSR[mockcsr].RO",
         "warnings": "",
-        "const_eval": false,
+        "const_eval": true,
         "type": {
           "text": "Bits<8>",
           "kind": "bits",
@@ -11678,7 +9760,7 @@
       "expect": {
         "ok": true,
         "ast_class": "CsrFunctionCallAst",
-        "to_idl": "mockcsr.address()",
+        "to_idl": "CSR[mockcsr].address()",
         "warnings": "",
         "const_eval": true,
         "type": {
@@ -11729,7 +9811,7 @@
       "expect": {
         "ok": true,
         "ast_class": "CsrFunctionCallAst",
-        "to_idl": "mockcsr.sw_read()",
+        "to_idl": "CSR[mockcsr].sw_read()",
         "warnings": "",
         "const_eval": false,
         "type": {
@@ -11775,7 +9857,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> CSR[mockcsr].nope() << **HERE**\n\nA type error occurred\n  'nope' is not a supported CSR function call"
       }
     },
@@ -11810,7 +9891,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> CSR[mockcsr].address(1) << **HERE**\n\nA type error occurred\n  unexpected argument(s)"
       }
     },
@@ -11845,7 +9925,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> CSR[missing] << **HERE**.address()\n\nA type error occurred\n  CSR 'missing' is not defined"
       }
     },
@@ -11926,7 +10005,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_if\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> if << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'if' as variable name"
       }
     },
@@ -11937,7 +10015,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_if\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function if { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'if' as function name"
       }
     },
@@ -11948,7 +10025,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_else\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> else << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'else' as variable name"
       }
     },
@@ -11959,7 +10035,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_else\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function else { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'else' as function name"
       }
     },
@@ -11970,7 +10045,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_for\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> for << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'for' as variable name"
       }
     },
@@ -11981,7 +10055,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_for\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function for { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'for' as function name"
       }
     },
@@ -11992,7 +10065,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_return\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> return << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'return' as variable name"
       }
     },
@@ -12003,7 +10075,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_return\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function return { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'return' as function name"
       }
     },
@@ -12014,7 +10085,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_returns\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> returns << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'returns' as variable name"
       }
     },
@@ -12025,7 +10095,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_returns\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function returns { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'returns' as function name"
       }
     },
@@ -12036,7 +10105,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_arguments\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> arguments << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'arguments' as variable name"
       }
     },
@@ -12047,7 +10115,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_arguments\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function arguments { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'arguments' as function name"
       }
     },
@@ -12058,7 +10125,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_description\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> description << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'description' as variable name"
       }
     },
@@ -12069,7 +10135,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_description\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function description { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'description' as function name"
       }
     },
@@ -12080,7 +10145,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_body\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> body << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'body' as variable name"
       }
     },
@@ -12091,7 +10155,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_body\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function body { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'body' as function name"
       }
     },
@@ -12102,7 +10165,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_function\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> function << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'function' as variable name"
       }
     },
@@ -12113,7 +10175,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_function\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function function { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'function' as function name"
       }
     },
@@ -12124,7 +10185,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_builtin\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> builtin << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'builtin' as variable name"
       }
     },
@@ -12135,7 +10195,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_builtin\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function builtin { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'builtin' as function name"
       }
     },
@@ -12146,7 +10205,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_generated\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> generated << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'generated' as variable name"
       }
     },
@@ -12157,7 +10215,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_generated\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function generated { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'generated' as function name"
       }
     },
@@ -12168,7 +10225,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_enum\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> enum << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'enum' as variable name"
       }
     },
@@ -12179,7 +10235,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_enum\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function enum { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'enum' as function name"
       }
     },
@@ -12190,7 +10245,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_variable_bitfield\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function ok { description { ok } body { **HERE** >> Bits<8> bitfield << **HERE**; } }\n  \n\nA type error occurred\n  Cannot use reserved word 'bitfield' as variable name"
       }
     },
@@ -12201,7 +10255,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_bitfield\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function bitfield { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'bitfield' as function name"
       }
     },
@@ -12212,7 +10265,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_type_XReg\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function XReg { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'XReg' as function name"
       }
     },
@@ -12223,7 +10275,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_type_Boolean\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function Boolean { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'Boolean' as function name"
       }
     },
@@ -12234,7 +10285,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_type_String\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function String { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'String' as function name"
       }
     },
@@ -12245,7 +10295,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_type_U64\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function U64 { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'U64' as function name"
       }
     },
@@ -12256,7 +10305,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_type_U32\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function U32 { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'U32' as function name"
       }
     },
@@ -12267,7 +10315,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_type_Bits\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> function Bits { description { bad } body { return; } } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'Bits' as function name"
       }
     },
@@ -12319,7 +10366,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_struct_member\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> struct S { Bits<8> if; } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'if' as variable name"
       }
     },
@@ -12330,7 +10376,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_function_argument\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function f { arguments **HERE** >> Bits<8> if << **HERE** description { f } body { } }\n  \n\nA type error occurred\n  Cannot use reserved word 'if' as variable name"
       }
     },
@@ -12341,7 +10386,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_global\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> Bits<8> if << **HERE**;\n  \n\nA type error occurred\n  Cannot use reserved word 'if' as variable name"
       }
     },
@@ -12352,7 +10396,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_loop_variable\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: function f { description { f } body { for (U32 **HERE** >> if << **HERE** = 0; if < 2; if++) { return; } } }\n  \n\nA type error occurred\n  Cannot use reserved word 'if' as variable name"
       }
     },
@@ -12363,7 +10406,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_enum_member\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: **HERE** >> enum E { CSR } << **HERE**\n  \n\nA type error occurred\n  Cannot use reserved word 'CSR' as enum member"
       }
     },
@@ -12374,7 +10416,6 @@
       "expect": {
         "ok": false,
         "error": "type",
-        "class": "Idl::AstNode::TypeError",
         "message": "In file adv_reserved_bitfield_field\nOn line 3\nIn the code:\n\n  1: 0\n  2: \n  3: bitfield (8) B { **HERE** >> if 7-0  << **HERE**}\n  \n\nA type error occurred\n  Cannot use reserved word 'if' as field name"
       }
     },

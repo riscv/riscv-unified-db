@@ -1,29 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""The single adaptation layer for Python/Ruby IDL semantic observations.
+"""Shared helpers for the data-driven IDL semantic tests.
 
-Every assumption about the public API belongs here, not in test modules.
-The contract is ``doc/stage4-idl.md``:
-
-* semantic methods live on AST nodes and accept an explicit ``SymbolTable``;
-* methods are named ``type_check``, ``type``, ``value``, ``values``,
-  ``execute``, ``return_type``, ``return_value``, ``return_values`` and
-  ``const_eval``;
-* unknown values raise ``IdlValueUnknown``;
-* semantic failures raise ``IdlTypeError``/``IdlInternalError``;
-* function definitions additionally expose ``add_symbol``,
-  ``semantic_arguments`` and qualifier predicates.
-
-If the implementation chooses a different spelling for a semantic helper,
-adapt it here. Tests outside this module use only the functions exported by
-``__all__``.
+``run_semantic_case`` compiles one corpus case and returns an observation in the format of the
+``expect`` entries in ``tests/python/data/idl/statements.json``.
 """
 
 from __future__ import annotations
 
 import contextlib
-import copy
 import io
 import warnings
 from dataclasses import dataclass
@@ -45,7 +31,6 @@ from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
 from udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, Qualifier, Type, TypeKind, XregType
 
 __all__ = [
-    "RUBY_BUG_CORRECTIONS",
     "assert_case_matches",
     "compile_constraint",
     "compile_expression",
@@ -56,135 +41,6 @@ __all__ = [
     "run_semantic_case",
     "type_to_str",
 ]
-
-
-RUBY_BUG_CORRECTIONS: dict[str, dict[str, Any]] = {
-    **{
-        f"adv_loop_sum_{limit}": {
-            "expect_patch": {"return_values": {"known": True, "value": [str(limit)]}},
-            "ruby_bug": "Statement review F3: replay uses stale assignment Var bindings",
-        }
-        for limit in range(1, 13)
-    },
-    **{
-        f"adv_reassign_bits_{width}": {
-            "expect_patch": {"return_values": {"known": True, "value": [str(width)]}},
-            "symbol_value_patch": {"x": {"known": True, "value": str(width)}},
-            "ruby_bug": "Statement review F3: replay uses stale assignment Var bindings",
-        }
-        for width in range(2, 18)
-    },
-    "adv_uninitialized_then_assign": {
-        "expect_patch": {"return_values": {"known": True, "value": ["3"]}},
-        "ruby_bug": "Statement review F3: replay uses stale assignment Var bindings",
-    },
-    "adv_multi_declaration": {
-        "expect_patch": {"return_values": {"known": True, "value": ["6"]}},
-        "ruby_bug": "Statement review F3: replay uses stale assignment Var bindings",
-    },
-    "adv_nested_loops": {
-        "expect_patch": {"return_values": {"known": True, "value": ["6"]}},
-        "ruby_bug": "Statement review F3: replay uses stale assignment Var bindings",
-    },
-    "adv_conditional_assignment_true": {
-        "expect_patch": {"return_values": {"known": True, "value": ["7"]}},
-        "ruby_bug": "Statement review F3: replay uses stale assignment Var bindings",
-    },
-    "ruby_type__primitive_types_bits__bits_literal_c_style_signed": {
-        "expect_patch": {
-            "type": {
-                "text": "signed const known Bits<5>",
-                "kind": "bits",
-                "width": "5",
-                "qualifiers": ["const", "known", "signed"],
-            }
-        },
-        "ruby_bug": "Migration entry 18: decimal signed literals lose the sign bit",
-    },
-    "ruby_type__operators_concat_replic_extended__replication_with_concatenation": {
-        "expect_patch": {
-            "type": {
-                "text": "known Bits<8>",
-                "kind": "bits",
-                "width": "8",
-                "qualifiers": ["known"],
-            }
-        },
-        "ruby_bug": "Migration entry 26: concatenation incorrectly forces the const qualifier",
-    },
-    "ruby_type__operators_concat_replic_extended__concatenation_with_extraction": {
-        "expect_patch": {
-            "type": {
-                "text": "known Bits<8>",
-                "kind": "bits",
-                "width": "8",
-                "qualifiers": ["known"],
-            }
-        },
-        "ruby_bug": "Migration entry 26: concatenation incorrectly forces the const qualifier",
-    },
-    "adv_truncation_warning_unary": {
-        "expect_patch": {
-            "value": {"known": True, "value": "-8"},
-            "warnings": (
-                "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n"
-                "  -4'sd8 is truncated due to insufficient bit width (from 8 to -8).\n"
-                "  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n"
-            ),
-        },
-        "ruby_bug": "Migration entry 30: explicit-width signed literals never return negative values",
-    },
-    "adv_duplicate_same_scope": {
-        "expect": {
-            "ok": False,
-            "error": "type",
-            "class": "Idl::AstNode::TypeError",
-            "message": (
-                "In file adv_duplicate_same_scope\nOn line 1\nIn the code:\n\n"
-                "  0: Bits<8> x = 1; **HERE** >> Bits<8> x = 2 << **HERE**;\n\n"
-                "A type error occurred\n  Variable 'x' is already declared in this scope"
-            ),
-        },
-        "python_policy": "Same-scope declarations are rejected; outer-scope shadowing is legal",
-    },
-    "adv_csr_address": {
-        "expect_patch": {"to_idl": "CSR[mockcsr].address()"},
-        "ruby_bug": "Ruby drops the CSR[] wrapper in CsrFunctionCallAst#to_idl (ast.rb:9719)",
-    },
-    "adv_csr_field_ro": {
-        "expect_patch": {"const_eval": True},
-        "ruby_bug": (
-            "CsrFieldReadExpressionAst#const_eval? is `!@value.nil?`, but @value is never "
-            "assigned in the class (ast.rb ~9334), so it always reports false even for a "
-            "known RO field whose value() succeeds"
-        ),
-    },
-    "adv_csr_sw_read": {
-        "expect_patch": {"to_idl": "CSR[mockcsr].sw_read()"},
-        "ruby_bug": "Ruby drops the CSR[] wrapper in CsrFunctionCallAst#to_idl (ast.rb:9719)",
-    },
-    "post_decrement_assignment_rhs": {
-        "root": "function_body",
-        "text": "Bits<8> i = 3; Bits<8> a = 0; a = i--;",
-        "error": IdlTypeError,
-        "message": "Post-decrement is not a valid assignment right-hand side",
-        "ruby_bug": "Ruby crashes in ast.rb:2845 while lowering `a = i--;`",
-    },
-    "wrong_function_argument_type": {
-        "root": "isa",
-        "text": (
-            "%version: 1.0\n"
-            "function f { arguments Boolean a description { f } body { } }\n"
-            "function c { description { c } body { f(1); } }\n"
-        ),
-        "error": IdlTypeError,
-        "message_contains": "Wrong type for argument number 1",
-        "ruby_bug": (
-            "Ruby passes five arguments to FunctionType#argument_type at ast.rb:7874 "
-            "while formatting this diagnostic"
-        ),
-    },
-}
 
 
 @dataclass(frozen=True)
@@ -440,7 +296,7 @@ def _function_facts(function: FunctionDef, symtab: SymbolTable) -> dict[str, Any
 
 
 def run_semantic_case(case: dict[str, Any]) -> dict[str, Any]:
-    """Run one corpus case and return the Ruby-oracle-shaped observation."""
+    """Run one corpus case and return its observation."""
 
     warnings_buffer = io.StringIO()
     try:
@@ -553,36 +409,27 @@ def run_semantic_case(case: dict[str, Any]) -> dict[str, Any]:
         return {
             "ok": False,
             "error": "type",
-            "class": "Idl::AstNode::TypeError",
             "message": str(exc).strip(),
         }
     except IdlInternalError as exc:
         return {
             "ok": False,
             "error": "internal",
-            "class": "Idl::AstNode::InternalError",
             "message": str(exc).strip(),
         }
     except IdlValueUnknown as exc:
         return {
             "ok": False,
             "error": "value_unknown",
-            "class": type(exc).__name__,
             "message": str(exc).strip(),
         }
     except IdlSyntaxError as exc:
         return {
             "ok": False,
             "error": "syntax",
-            "class": "SyntaxError",
             "message": str(exc).strip(),
         }
 
 
 def assert_case_matches(case: dict[str, Any]) -> None:
-    correction = RUBY_BUG_CORRECTIONS.get(case["id"], {})
-    expected = copy.deepcopy(correction.get("expect", case["expect"]))
-    expected.update(correction.get("expect_patch", {}))
-    for name, value in correction.get("symbol_value_patch", {}).items():
-        expected["symbols"][name]["value"] = value
-    assert run_semantic_case(case) == expected
+    assert run_semantic_case(case) == case["expect"]

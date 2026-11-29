@@ -3,24 +3,7 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
-import pytest
-from idl_semantics_helpers import assert_case_matches, run_semantic_case
-
-CORPUS = json.loads((Path(__file__).parent / "data/idl/statements.json").read_text())["cases"]
-FLOW_CASES = [case for case in CORPUS if case["id"].startswith("ruby_flow__")]
-
-
-@pytest.mark.parametrize(
-    "case",
-    FLOW_CASES,
-    ids=[case["id"].removeprefix("ruby_flow__") for case in FLOW_CASES],
-)
-def test_frozen_control_flow_case(case):
-    assert "should_pass" in case["source"]
-    assert_case_matches(case)
+from idl_semantics_helpers import run_semantic_case
 
 
 def test_unknown_condition_collects_both_return_values():
