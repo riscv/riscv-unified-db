@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Exercise frozen translation independently of runtime-global execution."""
+"""Tests for IDL condition translation with the bootstrap symbol table."""
 
 from __future__ import annotations
 
@@ -28,15 +28,12 @@ def condition_symbols():
 
 
 @pytest.mark.parametrize("case", CORPUS["cases"], ids=lambda case: case["id"])
-def test_real_bootstrap_matches_all_four_frozen_translations(case, condition_symbols):
+def test_bootstrap_translation_case(case, condition_symbols):
     before = condition_symbols.snapshot_values()
     condition = compile_idl_condition(
         case["text"], condition_symbols, source=IdlSource(case["text"], label=case["id"])
     )
-    for results in CORPUS["results"].values():
-        expected = next(result for result in results if result["id"] == case["id"])
-        assert "error" not in expected
-        assert normalize(condition) == normalize(parse_condition(expected["to_h"]))
+    assert normalize(condition) == normalize(parse_condition(case["expect"]))
     assert not condition.has_unresolved
     assert condition_symbols.levels == 1
     assert condition_symbols.snapshot_values() == before

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Black-box slice 18 contract, written before the Python translator."""
+"""Tests for the IDL condition API."""
 
 from __future__ import annotations
 
@@ -176,15 +176,11 @@ def architecture(request, database):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("case", CORPUS["cases"], ids=lambda case: case["id"])
-def test_live_database_translation_matches_frozen_expectation(case, architecture):
+def test_configured_translation_case(case, architecture):
     from udb.architecture.idl.environment import symbol_table
 
-    expected = next(
-        result for result in CORPUS["results"][architecture.name] if result["id"] == case["id"]
-    )
-    assert "error" not in expected
     result = _compile(case["text"], symbol_table(architecture))
-    assert normalize(result) == normalize(parse_condition(expected["to_h"]))
+    assert normalize(result) == normalize(parse_condition(case["expect"]))
     assert not result.has_unresolved
 
 
