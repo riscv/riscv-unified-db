@@ -48,6 +48,7 @@ dev = [
     "pypdfium2>=5.13.0",
     "reuse==6.2.0",
     "ruff==0.16.9",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.hatch.build.hooks.custom]
@@ -73,6 +74,9 @@ markers = [
     "slow: expensive real-spec, renderer, compiler, or native acceptance",
     "needs_tool(name): requires an external executable",
 ]
+
+[tool.coverage.run]
+source = ["udb"]
 
 [tool.ruff.lint]
 extend-select = [

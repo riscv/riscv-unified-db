@@ -43,7 +43,13 @@ jobs:
       - uses: ./.github/actions/mise-setup
         with:
           python-version: ${{ matrix.python }}
-      - run: mise run test
+      - run: mise run test -- --cov --cov-report=xml
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          disable_search: true
+          files: coverage.xml
+          flags: python
 
   lint:
     name: Lint
@@ -95,7 +101,13 @@ jobs:
       - if: matrix.gem
         run: gem install --no-document ${{ matrix.gem }}
       - uses: ./.github/actions/mise-setup
-      - run: mise run test:slow -- ${{ matrix.args }}
+      - run: mise run test:slow -- --cov --cov-report=xml ${{ matrix.args }}
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          disable_search: true
+          files: coverage.xml
+          flags: slow
 
   native:
     name: Native (${{ matrix.task }})
