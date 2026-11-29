@@ -582,6 +582,7 @@ source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
     { name = "referencing" },
+    { name = "rich" },
     { name = "ruamel-yaml" },
     { name = "typer" },
     { name = "z3-solver" },
@@ -604,6 +605,7 @@ dev = [
 requires-dist = [
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "referencing", specifier = ">=0.37.0" },
+    { name = "rich", specifier = ">=15.0.0" },
     { name = "ruamel-yaml", specifier = ">=0.19.1" },
     { name = "typer", specifier = ">=0.20.0" },
     { name = "z3-solver", specifier = ">=4.13,<5" },
