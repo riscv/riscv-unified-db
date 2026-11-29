@@ -38,6 +38,7 @@ Issues = "https://github.com/riscv/riscv-unified-db/issues"
 
 [dependency-groups]
 dev = [
+    "hatchling>=1.27",
     "pytest==9.1.1",
     "pytest-xdist>=3.8.0",
     "pillow>=12.3.0",
