@@ -490,13 +490,10 @@ def test_snapshot_generation_does_not_reopen_source(tmp_path):
 
 
 @pytest.mark.parametrize("language,extension", [("c", "h"), ("svh", "svh")])
-def test_frozen_ruby_parameter_artifact(language, extension):
+def test_parameter_values_match_golden(golden, language, extension):
     data = json.loads((FIXTURES / "values.json").read_text())
     architecture = configured(data["params"], name=data["name"], versions=[])
-    assert (
-        generate_config_header(architecture, language).encode()
-        == (FIXTURES / f"values.{extension}").read_bytes()
-    )
+    golden(FIXTURES / f"values.{extension}", generate_config_header(architecture, language))
 
 
 def test_invalid_macros_are_explicitly_rejected():
