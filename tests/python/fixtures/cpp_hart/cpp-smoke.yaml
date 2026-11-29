@@ -1,5 +1,5 @@
 $schema: config_schema.json#
-description: Explicit RV32 I/Sm/Zicsr native source-generation oracle input.
+description: Explicit RV32 I/Sm/Zicsr configuration for C++ hart generation tests.
 implemented_extensions:
 - name: Sm
   version: 1.11.0
