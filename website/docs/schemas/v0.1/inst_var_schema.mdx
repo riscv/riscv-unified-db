@@ -26,20 +26,20 @@ Schema for instruction decode variable definitions
 
 ## Definitions
 
-<details>
-<summary><a id="fully-resolved-data"></a><strong><code>fully_resolved_data</code></strong></summary>
+<details id="fully-resolved-data">
+<summary><strong><code>fully_resolved_data</code></strong></summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
 | `location` | Location specifier for a field | ✓ |  |
 | `type` | `object` | ✓ |  |
-| `$parent_of` | `string` (pattern: `^.*/.*\.yaml#.*$`) \| Array&lt;[`ref_url`](#ref-url)&gt; |  |  |
-| `$child_of` | `string` (pattern: `^.*/.*\.yaml#.*$`) \| Array&lt;[`ref_url`](#ref-url)&gt; |  |  |
+| `$parent_of` | `string` (pattern: `^.*/.*\.yaml#.*$`) \| Array&lt;[`ref_url`](./schema_defs.mdx#ref-url)&gt; |  |  |
+| `$child_of` | `string` (pattern: `^.*/.*\.yaml#.*$`) \| Array&lt;[`ref_url`](./schema_defs.mdx#ref-url)&gt; |  |  |
 
 </details>
 
-<details>
-<summary><a id="polymorphic-data"></a><strong><code>polymorphic_data</code></strong></summary>
+<details id="polymorphic-data">
+<summary><strong><code>polymorphic_data</code></strong></summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|

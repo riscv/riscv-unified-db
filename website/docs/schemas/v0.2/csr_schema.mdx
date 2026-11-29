@@ -34,14 +34,14 @@ This schema requires **all of** the following:
 
 ## Definitions
 
-<details>
-<summary><a id="csr-field"></a><strong><code>csr_field</code></strong> — Field in a CSR register</summary>
+<details id="csr-field">
+<summary><strong><code>csr_field</code></strong> — Field in a CSR register</summary>
 
 Field in a CSR register
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
-| `description` | `string` \| Array&lt;[`conditional_text`](#conditional-text)&gt; | ✓ | Function of the field |
+| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | Function of the field |
 | `affectedBy` | One of: `string` \| Array&lt;`string`&gt; |  | Extension(s) that affect the definition of the field beyond the extension (or base) the field is originally defined in |
 | `definedBy` | A condition (YAML structure or IDL function). See the conditions reference for details. |  | Where this field is defined: indicates that the field is only present if the extension(s) are implemented. If definedBy is not given, defaults to the definedBy field of the parent CSR |
 | `alias` | One of: CSR field \| CSR field \| Array&lt;One of: CSR field \| CSR field&gt; |  | When specified, indicates that this field aliases (a portion of) another CSR field |

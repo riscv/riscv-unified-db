@@ -9,8 +9,8 @@ import re
 from typing import Any
 
 from ._examples import (
-    DETAILS,
     SUMMARY,
+    details,
     full_examples,
     property_example,
     quick_start,
@@ -206,9 +206,7 @@ class PageRenderer(TypeFormatter):
         result = "## Definitions\n\n"
         for name, definition in definitions.items():
             anchor = name.lower().replace("_", "-")
-            result += (
-                f'<details>\n<summary><a id="{anchor}"></a><strong><code>{name}</code></strong>'
-            )
+            result += f'<details id="{anchor}">\n<summary><strong><code>{name}</code></strong>'
             if "description" in definition:
                 self.consume(definition, "description")
                 result += " — " + escape_angles(definition["description"].split("\n")[0])
@@ -337,10 +335,7 @@ class PageRenderer(TypeFormatter):
                 for key in item.get("required", [])
             ),
         )
-        result = (
-            f'{DETAILS}{SUMMARY}<a id="{anchor}"></a><code>{name}</code> item schema</summary>\n\n'
-            + TABLE
-        )
+        result = f"{details(anchor)}{SUMMARY}<code>{name}</code> item schema</summary>\n\n" + TABLE
         for key, schema in item["properties"].items():
             if isinstance(schema, dict) and schema.get("type") == "null":
                 continue

@@ -104,8 +104,8 @@ This schema accepts **one of** the following variants, distinguished by the `typ
 | `arch_overlay` | `string` |  | Optional arch overlay to apply. Can be either the name of a directory under arch_overlay/ or an absolute or relative path to an overlay directory |
 | `compatible` | One of: `string` \| Array&lt;`string`&gt; |  | Declares that this configuration is compatible with one or more other configurations — meaning there exists at least one concrete hardware implementation that satisfies both this config and each listed config simultaneously. Each pointer is either the name of a config in the repository cfgs/ directory or a path to a config YAML file (absolute, or relative to this file). Compatibility is checked transitively: if config B lists config C as compatible, then this config must also be compatible with C. [↓&nbsp;example](#compatible-example) |
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="implemented-extensions-schema"></a><code>implemented_extensions</code> item schema</summary>
+<details id="implemented-extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>implemented_extensions</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -114,8 +114,8 @@ This schema accepts **one of** the following variants, distinguished by the `typ
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="implemented-extensions-example"></a><code>implemented_extensions</code> example</summary>
+<details id="implemented-extensions-example" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>implemented_extensions</code> example</summary>
 
 ```yaml
 - name: I
@@ -129,8 +129,8 @@ This schema accepts **one of** the following variants, distinguished by the `typ
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="compatible-example"></a><code>compatible</code> example</summary>
+<details id="compatible-example" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>compatible</code> example</summary>
 
 ```yaml
 profile/RVA23U64
@@ -161,8 +161,8 @@ profile/RVA23U64
 | `additional_extensions` | `boolean` |  | Whether a compliant instance may implement extensions beyond those listed in `mandatory_extensions`/`non_mandatory_extensions`. Defaults to `true` if omitted. |
 | `requirements` | A condition (YAML structure or IDL function). See the conditions reference for details. |  | Additional condition that must be satisfied for this configuration to be valid (e.g., a parameter constraint or extension dependency). |
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="mandatory-extensions-schema"></a><code>mandatory_extensions</code> item schema</summary>
+<details id="mandatory-extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>mandatory_extensions</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -171,8 +171,8 @@ profile/RVA23U64
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="non-mandatory-extensions-schema"></a><code>non_mandatory_extensions</code> item schema</summary>
+<details id="non-mandatory-extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>non_mandatory_extensions</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -181,8 +181,8 @@ profile/RVA23U64
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="prohibited-extensions-schema"></a><code>prohibited_extensions</code> item schema</summary>
+<details id="prohibited-extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>prohibited_extensions</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -191,8 +191,8 @@ profile/RVA23U64
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="compatible-example"></a><code>compatible</code> example</summary>
+<details id="compatible-example" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>compatible</code> example</summary>
 
 ```yaml
 profile/RVA23U64

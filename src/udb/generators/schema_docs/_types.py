@@ -225,7 +225,11 @@ class TypeFormatter:
     def format_ref(self, ref: str) -> str:
         if ref.startswith("#"):
             name = ref.rsplit("/", 1)[-1]
-            return f"[`{name}`](#{name.lower().replace('_', '-')})"
+            anchor = name.lower().replace("_", "-")
+            # A shared definition expanded on another page links to the shared page.
+            if name not in self.schema.get("$defs", {}) and name in self.defs:
+                return f"[`{name}`](./schema_defs.mdx#{anchor})"
+            return f"[`{name}`](#{anchor})"
         if ref.startswith(("http://", "https://")):
             return f"[`{ref}`]({ref})"
         filename, separator, fragment = ref.partition("#")

@@ -24,8 +24,8 @@ This page is generated from [`inst_schema.json`](https://github.com/riscv/riscv-
 
 ## Definitions
 
-<details>
-<summary><a id="fully-resolved-opcodes"></a><strong><code>fully_resolved_opcodes</code></strong></summary>
+<details id="fully-resolved-opcodes">
+<summary><strong><code>fully_resolved_opcodes</code></strong></summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -36,19 +36,19 @@ This page is generated from [`inst_schema.json`](https://github.com/riscv/riscv-
 
 </details>
 
-<details>
-<summary><a id="fully-resolved-variables"></a><strong><code>fully_resolved_variables</code></strong></summary>
+<details id="fully-resolved-variables">
+<summary><strong><code>fully_resolved_variables</code></strong></summary>
 
 
 </details>
 
-<details>
-<summary><a id="fully-resolved-format"></a><strong><code>fully_resolved_format</code></strong></summary>
+<details id="fully-resolved-format">
+<summary><strong><code>fully_resolved_format</code></strong></summary>
 
 </details>
 
-<details>
-<summary><a id="old-encoding"></a><strong><code>old_encoding</code></strong></summary>
+<details id="old-encoding">
+<summary><strong><code>old_encoding</code></strong></summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -58,8 +58,8 @@ This page is generated from [`inst_schema.json`](https://github.com/riscv/riscv-
 
 </details>
 
-<details>
-<summary><a id="type"></a><strong><code>type</code></strong></summary>
+<details id="type">
+<summary><strong><code>type</code></strong></summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -67,8 +67,8 @@ This page is generated from [`inst_schema.json`](https://github.com/riscv/riscv-
 
 </details>
 
-<details>
-<summary><a id="subtype"></a><strong><code>subtype</code></strong></summary>
+<details id="subtype">
+<summary><strong><code>subtype</code></strong></summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -76,13 +76,13 @@ This page is generated from [`inst_schema.json`](https://github.com/riscv/riscv-
 
 </details>
 
-<details>
-<summary><a id="variable-metadata"></a><strong><code>variable_metadata</code></strong></summary>
+<details id="variable-metadata">
+<summary><strong><code>variable_metadata</code></strong></summary>
 
 </details>
 
-<details>
-<summary><a id="field"></a><strong><code>field</code></strong> — Decode field</summary>
+<details id="field">
+<summary><strong><code>field</code></strong> — Decode field</summary>
 
 Decode field
 
@@ -99,7 +99,7 @@ Decode field
 | `kind` | `string` (const: `instruction`) | ✓ |  |
 | `name` | `string` | ✓ | Instruction mnemonic (must be lowercase) |
 | `long_name` | `string` | ✓ | One line description of the instruction |
-| `description` | `string` \| Array&lt;[`conditional_text`](#conditional-text)&gt; | ✓ | Detailed description of the instruction |
+| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | Detailed description of the instruction |
 | `definedBy` | A condition (YAML structure or IDL function). See the conditions reference for details. | ✓ | Extension(s) that defines the instruction |
 | `access` | `object` | ✓ |  |
 | `assembly` | `string` | ✓ | Assembly format of the instruction. Can use decode variables |
@@ -112,8 +112,8 @@ Decode field
 | `access_detail` | `string` |  | Extra detail about access when at least one mode is 'sometimes' |
 | `hints` | Array&lt;\{`$ref`\}&gt; [↓&nbsp;schema](#hints-schema) |  | List of HINTs that use this instruction's codepoints |
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="pseudoinstructions-schema"></a><code>pseudoinstructions</code> item schema</summary>
+<details id="pseudoinstructions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>pseudoinstructions</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -122,8 +122,8 @@ Decode field
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="hints-schema"></a><code>hints</code> item schema</summary>
+<details id="hints-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>hints</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|

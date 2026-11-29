@@ -12,11 +12,18 @@ from typing import Any
 from ruamel.yaml import YAML
 from ruamel.yaml.representer import SafeRepresenter
 
-DETAILS = (
-    "<details style={{padding: '1rem', backgroundColor: "
-    "'var(--ifm-color-emphasis-100)', borderLeft: '4px solid "
-    "var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>\n"
+STYLE = (
+    "{{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', "
+    "borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}"
 )
+
+
+def details(anchor: str | None = None) -> str:
+    """Open a styled block. The anchor is on ``<details>``, so the site records it."""
+    anchor_attribute = f' id="{anchor}"' if anchor else ""
+    return f"<details{anchor_attribute} style={STYLE}>\n"
+
+
 SUMMARY = "<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>"
 
 
@@ -104,7 +111,7 @@ def full_examples(examples: list[Any]) -> str:
     for index, example in enumerate(selected, 1):
         title = _title(example, f"Example {index}")
         text += (
-            f"{DETAILS}{SUMMARY}{title}</summary>\n\n"
+            f"{details()}{SUMMARY}{title}</summary>\n\n"
             f"```yaml\n{example_text(example)}\n```\n\n</details>\n\n"
         )
     return text
@@ -114,6 +121,6 @@ def property_example(name: str, examples: list[Any]) -> str:
     anchor = name.lower().replace("_", "-") + "-example"
     example = examples[0] if examples else None
     return (
-        f'{DETAILS}{SUMMARY}<a id="{anchor}"></a><code>{name}</code> example'
+        f"{details(anchor)}{SUMMARY}<code>{name}</code> example"
         f"</summary>\n\n```yaml\n{example_text(example)}\n```\n\n</details>\n\n"
     )

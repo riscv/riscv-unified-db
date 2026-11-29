@@ -23,6 +23,7 @@ const config: Config = {
   projectName: 'riscv-unified-db',
 
   onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
 
   markdown: {
     hooks: {

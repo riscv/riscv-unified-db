@@ -29,7 +29,7 @@ This page is generated from [`non_isa_schema.json`](https://github.com/riscv/ris
 | `$schema` | `string` (const: `non_isa_schema.json#`) | ✓ |  |
 | `kind` | `string` (const: `non-isa specification`) | ✓ |  |
 | `name` | `string` | ✓ | Name of the non-ISA specification |
-| `description` | `string` \| Array&lt;[`conditional_text`](#conditional-text)&gt; | ✓ | AsciiDoc description of the specification |
+| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | AsciiDoc description of the specification |
 | `sections` | Array&lt;object&gt; [↓&nbsp;schema](#sections-schema) | ✓ | Organized sections of the specification |
 | `long_name` | `string` |  | Human-readable name for the specification |
 | `version` | `string` (pattern: `^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$`) |  | Version of this non-ISA specification |
@@ -38,8 +38,8 @@ This page is generated from [`non_isa_schema.json`](https://github.com/riscv/ris
 | `authors` | Array&lt;\{`name`, `email`, `organization`\}&gt; [↓&nbsp;schema](#authors-schema) |  | Authors of this specification |
 | `license` | License that applies to the textual documentation for this extension |  | License under which this specification is released |
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="sections-schema"></a><code>sections</code> item schema</summary>
+<details id="sections-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>sections</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -50,8 +50,8 @@ This page is generated from [`non_isa_schema.json`](https://github.com/riscv/ris
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="references-schema"></a><code>references</code> item schema</summary>
+<details id="references-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>references</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -61,8 +61,8 @@ This page is generated from [`non_isa_schema.json`](https://github.com/riscv/ris
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="authors-schema"></a><code>authors</code> item schema</summary>
+<details id="authors-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>authors</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|

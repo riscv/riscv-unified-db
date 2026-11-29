@@ -62,7 +62,7 @@ versions:
 | `kind` | `string` (const: `extension`) | ✓ | Document type identifier - must be `extension` |
 | `name` | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) | ✓ |  |
 | `long_name` | `string` | ✓ | One-line human-readable name for the extension (e.g., `Address generation`, `Bit Manipulation`) |
-| `description` | `string` \| Array&lt;[`conditional_text`](#conditional-text)&gt; | ✓ | Full AsciiDoc documentation of the extension. May include multiple paragraphs, code examples, and cross-references. |
+| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | Full AsciiDoc documentation of the extension. May include multiple paragraphs, code examples, and cross-references. |
 | `type` | `unprivileged` \| `privileged` | ✓ | Privilege level of the extension. `unprivileged` extensions add instructions or behaviors accessible in user mode; `privileged` extensions add supervisor- or machine-mode functionality. |
 | `versions` | Array&lt;object&gt; [↓&nbsp;schema](#versions-schema) | ✓ | Ordered list of versioned releases of this extension, from oldest to newest. |
 | `rvi_jira_issue` | `string` |  | JIRA issue number tracking this extension in the RISC-V International issue tracker |
@@ -70,8 +70,8 @@ versions:
 | `doc_license` | License that applies to the textual documentation for this extension |  | License for the extension documentation |
 | `requirements` | A condition (YAML structure or IDL function). See the conditions reference for details. |  | Condition that must be true for this extension to be implementable. If the condition is false, the extension cannot be implemented. Typically used to express that one extension requires another (e.g., `D` requires `F`). |
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><a id="versions-schema"></a><code>versions</code> item schema</summary>
+<details id="versions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
+<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>versions</code> item schema</summary>
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|

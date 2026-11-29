@@ -28,7 +28,7 @@ A memory-mapped register specification
 | `kind` | `any` | ✓ | Object type |
 | `name` | `string` | ✓ | MMR name |
 | `long_name` | `string` | ✓ | One line description for the MMR |
-| `description` | `string` \| Array&lt;[`conditional_text`](#conditional-text)&gt; | ✓ | Function of the register |
+| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | Function of the register |
 | `definedBy` | A condition (YAML structure or IDL function). See the conditions reference for details. | ✓ | Extension(s) that define the MMR |
 | `physical_address` | `integer` | ✓ | Physical memory address of the register |
 | `writable` | `boolean` | ✓ | Whether or not the register can be written by software |
