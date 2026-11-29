@@ -8,7 +8,6 @@ from __future__ import annotations
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path, PurePosixPath
-from types import SimpleNamespace
 
 from ..progress import (
     ProgressCallback,
@@ -84,21 +83,24 @@ def _generic(
     options: dict[str, object],
     progress: ProgressCallback | None,
 ) -> int:
-    from ..generators.encodings.cli import render
+    from ..generators.encodings import render_encoding
 
     architecture = load_architecture(state, str(options["config"]), progress=progress)
-    internal = "go" if generator == "go-encoding" else generator
-    arch = options.get("arch") or ("64" if internal == "go" else "both")
-    args = SimpleNamespace(
-        arch={"32": "RV32", "64": "RV64", "both": "BOTH"}[str(arch)],
+    output = options.get("output")
+    arch = options.get("arch")
+    package_name = options.get("package_name") or (
+        output.stem if isinstance(output, Path) else "riscv_decode_package"
+    )
+    report_progress(progress, "generation", f"Generating {generator}", completed=0, total=1)
+    text = render_encoding(
+        architecture,
+        generator,
+        arch=None if arch is None else {"32": "RV32", "64": "RV64", "both": "BOTH"}[str(arch)],
         extensions=options.get("extension") or None,
         include_all=bool(options.get("include_all")),
         exception_records=options.get("exception_records"),
-        package_name=options.get("package_name"),
-        output=options.get("output"),
+        package_name=str(package_name),
     )
-    report_progress(progress, "generation", f"Generating {generator}", completed=0, total=1)
-    text = render(architecture, args, internal)
     report_progress(
         progress,
         "generation",

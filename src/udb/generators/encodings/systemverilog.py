@@ -72,9 +72,3 @@ def generate_sv_decode(
         lines.append(f"  localparam logic [5:0] {name.ljust(max_cause)} = 6'h{num:02x};\n")
     lines.append("\nendpackage\n")
     return "".join(lines)
-
-
-if __name__ == "__main__":
-    from .cli import main
-
-    raise SystemExit(main("sv-decode"))

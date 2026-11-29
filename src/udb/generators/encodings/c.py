@@ -116,9 +116,3 @@ def generate_c_encoding(
 #ifdef DECLARE_CAUSE
 {"".join(code_declarations)}#endif
 """
-
-
-if __name__ == "__main__":
-    from .cli import main
-
-    raise SystemExit(main("c-encoding"))

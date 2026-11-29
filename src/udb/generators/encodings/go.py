@@ -84,9 +84,3 @@ func encode(a obj.As) *inst {
         lines.append(f'{hex(address)} : "{name}",\n')
     lines.append("}\n")
     return "".join(lines)
-
-
-if __name__ == "__main__":
-    from .cli import main
-
-    raise SystemExit(main("go"))
