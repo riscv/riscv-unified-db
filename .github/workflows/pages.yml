@@ -54,17 +54,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           uv run udb generate schema-bundle -o gen/schemas
-          uv run python tools/scripts/download_schema_releases.py \
+          uv run python .github/scripts/download_schema_releases.py \
             --gen-schemas-dir gen/schemas \
             --output-dir _site/schemas
-          uv run python tools/scripts/gen_schema_index.py _site/schemas _site/schemas/index.json
+          uv run python .github/scripts/gen_schema_index.py _site/schemas _site/schemas/index.json
 
       - name: Create index
         env:
           PAGES_URL: https://riscv.github.io/riscv-unified-db
         run: >
           cp doc/udb-block.svg _site/ &&
-          uv run python tools/scripts/gen_pages_index.py
+          uv run python .github/scripts/gen_pages_index.py
 
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6

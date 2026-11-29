@@ -31,13 +31,13 @@ run = "uv run pytest -m slow"
 
 [tasks."test:java"]
 description = "Build and test the Xtext IDL language server"
-dir = "{{config_root}}/tools/eclipse/dev/org.xtext.udb.parent"
+dir = "{{config_root}}/editors/eclipse/dev/org.xtext.udb.parent"
 env = { MAVEN_OPTS = "-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityExpansionLimit=0" }
 run = "mvn -B -Dheadless=true verify"
 
 [tasks."test:vscode"]
 description = "Compile and test the IDL VS Code extension"
-dir = "{{config_root}}/tools/eclipse/udb-vscode"
+dir = "{{config_root}}/editors/eclipse/udb-vscode"
 run = ["npm ci", "npm run compile", "xvfb-run -a npm test"]
 
 # Checks
@@ -82,7 +82,7 @@ depends = [
 description = "Compare generated schemas with their published versions (needs network)"
 run = [
   "uv run udb generate schema-bundle -o gen/schemas",
-  "uv run tools/scripts/check_schema_versions.py",
+  "uv run .github/scripts/check_schema_versions.py",
 ]
 
 # Generated files
@@ -106,7 +106,7 @@ uv run udb generate profile-configs -o cfgs/profile $check
 uv run udb generate schema-docs -o doc/docs/schemas $schema_docs
 uv run udb generate config-c-header -c $header -o tests/golden/mc100-32-full-example.golden.h $check
 uv run udb generate config-sv-header -c $header -o tests/golden/mc100-32-full-example.golden.svh $check
-node tools/vscode/generate-idl-grammar.js $check
+node editors/vscode/generate-idl-grammar.js $check
 '''
 
 # Documentation

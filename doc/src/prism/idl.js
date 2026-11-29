@@ -4,7 +4,7 @@
 // Prism language definition for IDL (ISA Description Language).
 //
 // THIS IS THE CANONICAL SOURCE for IDL syntax highlighting.
-// The TextMate grammar at tools/vscode/idl/syntaxes/idl.tmLanguage.json
+// The TextMate grammar at editors/vscode/idl/syntaxes/idl.tmLanguage.json
 // is generated from this file. To regenerate it, run:
 //
 //   mise run gen:idl-grammar

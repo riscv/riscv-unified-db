@@ -80,7 +80,7 @@ Some tasks need tools that mise does not install:
   `RISCV_PREFIX` to use a different one.
 - Generated-source tests: `gcc`, `go`, and `verilator`.
 - Extension PDF tests: `asciidoctor-pdf`.
-- IDL language server (`tools/eclipse`): Java 21 and Maven.
+- IDL language server (`editors/eclipse`): Java 21 and Maven.
 
 Tests that need a missing tool are skipped.
 
@@ -95,7 +95,8 @@ Tests that need a missing tool are skipped.
 | `src/udb/`         | Python package: API, command line, IDL compiler, generators    |
 | `tests/`           | Python, native, and ISA tests                                  |
 | `doc/`             | Documentation site (Docusaurus)                                |
-| `tools/`           | Task scripts, editor support, and publishing scripts           |
+| `editors/`         | IDL editor support (VS Code, Eclipse, language server)         |
+| `mise-tasks/`      | Longer mise tasks (native builds and tests)                    |
 | `ext/`             | Git submodules (riscv-tests, LLVM, and others)                 |
 | `gen/`             | Generated output (not committed)                               |
 

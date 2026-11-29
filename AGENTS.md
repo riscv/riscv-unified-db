@@ -52,8 +52,8 @@ interpreter directly.
   - `cli/` — the `udb` command.
 - `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
   sources (`tests/isa/`).
-- `mise-tasks/` — mise file tasks (native builds and tests). `tools/eclipse/` and
-  `tools/vscode/` — IDL editor support. `tools/scripts/` — schema publishing scripts.
+- `mise-tasks/` — mise file tasks (native builds and tests). `editors/eclipse/` and
+  `editors/vscode/` — IDL editor support. `.github/scripts/` — CI scripts (Pages, schema publishing).
 - `doc/` — Docusaurus documentation site. `doc/python-api.md` — Python API guide.
 - `gen/` — generated output (not committed). `ext/` — git submodules.
 

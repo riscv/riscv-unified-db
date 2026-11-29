@@ -18,7 +18,7 @@
     "doc/node_modules/**",
     "ext/**",
     "gen/**",
-    "tools/eclipse/udb-vscode/node_modules/**"
+    "editors/eclipse/udb-vscode/node_modules/**"
   ],
   "lockFileMaintenance": {
     "enabled": true,
@@ -35,8 +35,8 @@
       "description": "Xtext version shared by the Eclipse Maven and Gradle projects",
       "customType": "regex",
       "managerFilePatterns": [
-        "/^tools/eclipse/dev/org\\.xtext\\.udb\\.parent/pom\\.xml$/",
-        "/^tools/eclipse/udb-ls/build\\.gradle$/"
+        "/^editors/eclipse/dev/org\\.xtext\\.udb\\.parent/pom\\.xml$/",
+        "/^editors/eclipse/udb-ls/build\\.gradle$/"
       ],
       "matchStrings": [
         "<xtextVersion>(?<currentValue>[^<]+)</xtextVersion>",
@@ -49,7 +49,7 @@
       "description": "Tycho version in Eclipse Maven project",
       "customType": "regex",
       "managerFilePatterns": [
-        "/^tools/eclipse/dev/org\\.xtext\\.udb\\.parent/pom\\.xml$/"
+        "/^editors/eclipse/dev/org\\.xtext\\.udb\\.parent/pom\\.xml$/"
       ],
       "matchStrings": ["<tycho-version>(?<currentValue>[^<]+)</tycho-version>"],
       "depNameTemplate": "org.eclipse.tycho:tycho-maven-plugin",

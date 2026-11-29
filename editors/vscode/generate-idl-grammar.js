@@ -2,11 +2,11 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 //
-// Generates tools/vscode/idl/syntaxes/idl.tmLanguage.json from
+// Generates editors/vscode/idl/syntaxes/idl.tmLanguage.json from
 // doc/src/prism/idl.js (the canonical IDL syntax definition).
 //
 // Usage:
-//   node tools/vscode/generate-idl-grammar.js [--check]
+//   node editors/vscode/generate-idl-grammar.js [--check]
 //   mise run gen
 
 const path = require('path');
@@ -14,7 +14,7 @@ const fs   = require('fs');
 
 const ROOT         = path.resolve(__dirname, '..', '..');
 const PRISM_SRC    = path.join(ROOT, 'doc', 'src', 'prism', 'idl.js');
-const TMLANG_OUT   = path.join(ROOT, 'tools', 'vscode', 'idl', 'syntaxes', 'idl.tmLanguage.json');
+const TMLANG_OUT   = path.join(ROOT, 'editors', 'vscode', 'idl', 'syntaxes', 'idl.tmLanguage.json');
 
 // ---------------------------------------------------------------------------
 // Load the Prism definition by executing the IIFE against a stub Prism object

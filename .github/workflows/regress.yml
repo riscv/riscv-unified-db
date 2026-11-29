@@ -181,8 +181,8 @@ jobs:
         with:
           name: vscode-test-logs
           path: |
-            tools/eclipse/udb-vscode/.vscode-test/**/*
-            tools/eclipse/udb-vscode/out/test/**/*
+            editors/eclipse/udb-vscode/.vscode-test/**/*
+            editors/eclipse/udb-vscode/out/test/**/*
 
   schema:
     name: Schema publication

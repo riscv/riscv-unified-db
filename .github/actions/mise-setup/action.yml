@@ -25,4 +25,4 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.npm
-        key: npm-${{ runner.os }}-${{ hashFiles('doc/package-lock.json', 'tools/eclipse/udb-vscode/package-lock.json') }}
+        key: npm-${{ runner.os }}-${{ hashFiles('doc/package-lock.json', 'editors/eclipse/udb-vscode/package-lock.json') }}
