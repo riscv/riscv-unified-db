@@ -12,15 +12,13 @@ from udb import (
     Database,
     DataError,
     ExtensionVersion,
-    ExtensionVersionSet,
     ObjectNotFoundError,
-    RequirementOperator,
     SchemaError,
-    SchemaStore,
     Version,
     VersionRequirement,
-    parse_version_requirements,
 )
+from udb.database.schema import SchemaStore
+from udb.versions import ExtensionVersionSet, RequirementOperator, parse_version_requirements
 
 REPO_ROOT = Path(__file__).parents[2]
 

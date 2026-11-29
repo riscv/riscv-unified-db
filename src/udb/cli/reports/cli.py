@@ -11,9 +11,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import BinaryIO
 
-from ..architecture.configuration import Configuration
-from ..database.database import Database
-from ..errors import UdbError
+from ...architecture.configuration import Configuration
+from ...database.database import Database
+from ...errors import UdbError
 from .formatting import ReportError
 from .matching import (
     InstructionMatcher,
@@ -60,7 +60,7 @@ def _options(parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m udb.reports")
+    parser = argparse.ArgumentParser(prog="python -m udb.cli.reports")
     commands = parser.add_subparsers(dest="command", required=True)
     show = commands.add_parser("show").add_subparsers(dest="subject", required=True)
     for subject in ("extension", "parameter"):

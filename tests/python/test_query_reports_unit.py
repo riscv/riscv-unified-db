@@ -6,13 +6,13 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from udb import Configuration, ResolvedDatabase
-from udb.reports import (
+from udb.cli.reports import (
     ParameterListReport,
     ReportBuilder,
     ReportError,
     catalog_names,
 )
-from udb.reports.formatting import (
+from udb.cli.reports.formatting import (
     condition_text,
     schema_text,
 )

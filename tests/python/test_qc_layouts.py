@@ -10,18 +10,18 @@ import pytest
 from layout_helpers import QC_ROOT, STANDARD_ROOT, generated_files
 from ruamel.yaml import YAML
 
-from udb.authoring import layouts
-from udb.authoring.layout_collections import (
+from udb.database.schema import SchemaStore
+from udb.errors import AuthoringError, LayoutError
+from udb.generators import layouts
+from udb.generators.layout_collections import (
     LayoutJob,
     get_layout_collection,
 )
-from udb.authoring.layouts import (
+from udb.generators.layouts import (
     generate_layouts,
     layout_plan,
     render_job,
 )
-from udb.database.schema import SchemaStore
-from udb.errors import AuthoringError, LayoutError
 
 ROOT = Path(__file__).parents[2]
 QC = get_layout_collection("qc_iu")

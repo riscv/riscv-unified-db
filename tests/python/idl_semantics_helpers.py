@@ -30,18 +30,17 @@ from dataclasses import dataclass
 from typing import Any
 
 from udb.idl import (
-    FunctionDef,
     IdlInternalError,
     IdlSyntaxError,
     IdlTypeError,
     IdlValueUnknown,
-    Isa,
     parse_constraint_body,
     parse_expression,
     parse_for_loop,
     parse_function_body,
     parse_isa,
 )
+from udb.idl.ast import FunctionDef, Isa
 from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
 from udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, Qualifier, Type, TypeKind, XregType
 

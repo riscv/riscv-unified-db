@@ -71,9 +71,12 @@ def check_api() -> None:
 
 
 def check_qc_layout(root: Path) -> None:
-    collection = udb.get_layout_collection("qc_iu")
+    from udb.generators.layout_collections import get_layout_collection
+    from udb.generators.layouts import generate_layouts
+
+    collection = get_layout_collection("qc_iu")
     representative = replace(collection, jobs=(collection.jobs[0],))
-    generated = udb.generate_layouts(root, collections=(representative,))
+    generated = generate_layouts(root, collections=(representative,))
     assert tuple(map(str, generated)) == ("spec/custom/isa/qc_iu/csr/Xqci/qc.mclicip0.yaml",)
     output = root / generated[0]
     packaged = files("udb").joinpath(

@@ -6,7 +6,7 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from udb import Configuration, ResolvedDatabase
-from udb.reports import (
+from udb.cli.reports import (
     InstructionMatcher,
     MatchingError,
     parse_encoding,

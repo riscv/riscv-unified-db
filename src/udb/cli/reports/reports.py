@@ -13,29 +13,29 @@ from typing import Any
 
 from ruamel.yaml import YAML
 
-from ..architecture.configuration import (
+from ...architecture.configuration import (
     Configuration,
     ConfigurationKind,
 )
-from ..architecture.configured import (
+from ...architecture.configured import (
     ConfiguredArchitecture,
     QueryPresence,
 )
-from ..architecture.idl.condition_binding import IdlConditionBinding
-from ..conditions.expressions import (
+from ...architecture.idl.condition_binding import IdlConditionBinding
+from ...conditions.expressions import (
     ExtensionTerm,
     all_of,
     any_of,
     implies,
     parse_condition,
 )
-from ..database.database import (
+from ...database.database import (
     Database,
     DatabaseObject,
     Extension,
 )
-from ..errors import ObjectNotFoundError
-from ..versions import parse_version_requirements
+from ...errors import ObjectNotFoundError
+from ...versions import parse_version_requirements
 from .formatting import (
     ReportError,
     ascii_table,

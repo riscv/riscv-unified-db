@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from ...authoring import layouts
 from ...database.database import (
     ResolvedDatabase,
     _freeze,
@@ -22,6 +21,7 @@ from ...errors import (
     LayoutError,
 )
 from ...source import SourceSpan
+from .. import layouts
 from .inputs import (
     CapturedFailure,
     CapturedProse,

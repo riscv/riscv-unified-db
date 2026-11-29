@@ -20,8 +20,9 @@ from ruamel.yaml.error import YAMLError
 from ..cli.output import write_generated_source
 from ..errors import UdbError
 from ..source import parse_yaml
-from . import ROOTS, parse, parse_expression, parse_instruction_operation
+from . import parse, parse_expression, parse_instruction_operation
 from .errors import IdlError, IdlInternalError
+from .parser import ROOTS
 from .source import IdlSource
 from .symbols import IdlEnvironment, SymbolTable, Var
 from .types import Type, TypeKind

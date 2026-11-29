@@ -9,17 +9,11 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from udb import (
-    Database,
-    ResolvedDatabase,
-    SchemaStore,
-    SerializationError,
-    dumps_json,
-    dumps_yaml,
-    write_config,
-    write_resolved_schemas,
-)
+from udb import Database, ResolvedDatabase
 from udb.cli import main
+from udb.database.schema import SchemaStore
+from udb.database.serialization import dumps_json, dumps_yaml, write_config, write_resolved_schemas
+from udb.errors import SerializationError
 
 REPOSITORY_ROOT = Path(__file__).parents[2]
 

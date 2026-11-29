@@ -16,7 +16,8 @@ from pathlib import Path
 import pytest
 from extension_documents_helpers import configured_prose_provider
 
-from udb import Configuration, Database, SchemaStore
+from udb import Configuration, Database
+from udb.database.schema import SchemaStore
 from udb.generators.extension_docs import (
     DocumentOptions,
     render_extension_document,

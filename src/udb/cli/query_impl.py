@@ -90,12 +90,12 @@ def run_inspect(
     progress: ProgressCallback | None = None,
     **options: object,
 ) -> int:
-    from ..reports.formatting import ReportError
-    from ..reports.matching import (
+    from .reports.formatting import ReportError
+    from .reports.matching import (
         InstructionMatcher,
         parse_encoding,
     )
-    from ..reports.reports import (
+    from .reports.reports import (
         ReportBuilder,
         render_extension,
         render_names,

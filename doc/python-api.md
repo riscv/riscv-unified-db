@@ -252,10 +252,10 @@ udb generate sv-decode --config rv64 -o riscv_decode_package.svh
 udb generate go-encoding --config _ -o inst.go
 ```
 
-The APIs are `udb.generators.c_encoding.generate_c_encoding`,
-`udb.generators.sv_decode.generate_sv_decode`, and `udb.generators.go.generate_go`. Each accepts a
+The APIs are `udb.generators.encodings.c.generate_c_encoding`,
+`udb.generators.encodings.systemverilog.generate_sv_decode`, and `udb.generators.encodings.go.generate_go`. Each accepts a
 configured architecture. The C and SystemVerilog generators get exception names from `udb.generators.prose`.
-Callers with pre-rendered rows can supply `udb.generators.encoding_inputs.ExceptionRecord` values
+Callers with pre-rendered rows can supply `udb.generators.encodings.inputs.ExceptionRecord` values
 instead. Extension selection filters by name only and projects encodings to `RV32`, `RV64`, or
 `BOTH`. It does not filter by configuration presence.
 
@@ -360,7 +360,7 @@ a source is not in the input tree, it is read from the same path in the data roo
 template and recipe-code dependencies, reject duplicate ownership and source aliases, and write only
 their own outputs.
 
-For other generators, `udb.authoring.files.GeneratedFile` describes output bytes, ownership,
+For other generators, `udb.generators.files.GeneratedFile` describes output bytes, ownership,
 dependencies, and permissions. `AuthoringPlan(outputs).apply(root, check=True)` reports drift.
 Without `check=True`, it writes the outputs. Each file replacement is atomic, but a plan is not a
 transaction across the tree. The caller controls the output tree during generation. The optional
@@ -523,7 +523,7 @@ returns the matching stderr lines. It does not read sources again or make solver
 
 ## Configured reports and instruction matching
 
-`udb.reports` gives immutable extension and parameter reports and fixed-bit instruction
+`udb.cli.reports` gives immutable extension and parameter reports and fixed-bit instruction
 matching (`InstructionMatcher`, `decode_variable`). The `udb inspect` command uses these APIs:
 
 ```shell

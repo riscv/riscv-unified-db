@@ -9,15 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from udb import (
-    Database,
-    DataReference,
-    ObjectNotFoundError,
-    ReferenceError,
-    ResolutionError,
-    SchemaError,
-    SchemaReference,
-)
+from udb import Database, ObjectNotFoundError, SchemaError
+from udb.database.references import DataReference, SchemaReference
+from udb.errors import ReferenceError, ResolutionError
 
 REPO_ROOT = Path(__file__).parents[2]
 

@@ -46,10 +46,11 @@ interpreter directly.
   - `architecture/` — configurations and configured architectures. `architecture/idl/` compiles
     the architecture's IDL.
   - `idl/` — the IDL language: parser, syntax tree, types, passes.
-  - `generators/` — output generators (C++ hart, extension documents, schema docs, headers).
-  - `reports/` — the reports that `udb query` and `udb show` print.
-  - `authoring/` — generated repository files (layout templates).
-  - `cli/` — the `udb` command.
+  - `generators/` — everything that writes files: the C++ hart, extension documents, schema
+    docs, headers, encodings, and the layout templates in `spec/`.
+  - `cli/` — the `udb` command and its text reports.
+- The public Python API is `udb.__all__` and `udb.idl.__all__` (see
+  `tests/python/test_public_api.py`). All other modules are internal.
 - `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
   sources (`tests/isa/`).
 - `mise-tasks/` — mise file tasks (native builds and tests). `editors/eclipse/` and

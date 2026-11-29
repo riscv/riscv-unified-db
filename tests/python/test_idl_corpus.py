@@ -22,7 +22,7 @@ import pytest
 from ruamel.yaml import YAML
 
 from udb import idl
-from udb.idl import IdlSyntaxError, parse
+from udb.idl import IdlSyntaxError, ast, parse
 
 SYNTAX_CORPUS_DIR = Path(__file__).with_name("data") / "idl" / "syntax"
 IDL_DATA_DIR = Path(__file__).with_name("data") / "idl"
@@ -35,9 +35,9 @@ def _dump(node: idl.Node) -> dict[str, Any]:
     ``IncludeStatementAst#to_h`` did not support includes, so the capture uses
     ``{"kind": "include", "filename": ...}``, and ``IsaAst`` is dumped via its own
     ``source_yaml``-derived source rather than ``to_h()``'s default."""
-    if isinstance(node, idl.IncludeStatement):
+    if isinstance(node, ast.IncludeStatement):
         return {"kind": "include", "filename": node.filename}
-    if isinstance(node, idl.Isa):
+    if isinstance(node, ast.Isa):
         return {
             "kind": "isa",
             "children": [_dump(child) for child in node.children],

@@ -16,10 +16,10 @@ from uuid import uuid4
 import pytest
 
 from udb import Database
-from udb.generators.c_encoding import generate_c_encoding
-from udb.generators.encoding_inputs import ExceptionRecord
-from udb.generators.go import generate_go
-from udb.generators.sv_decode import generate_sv_decode
+from udb.generators.encodings.c import generate_c_encoding
+from udb.generators.encodings.go import generate_go
+from udb.generators.encodings.inputs import ExceptionRecord
+from udb.generators.encodings.systemverilog import generate_sv_decode
 
 FIXTURES = Path(__file__).parent / "fixtures/generic_codegen"
 

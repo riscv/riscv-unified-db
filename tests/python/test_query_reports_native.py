@@ -13,15 +13,15 @@ import pytest
 from ruamel.yaml import YAML
 
 from udb import Configuration, Database
-from udb.reports import (
+from udb.cli.reports import (
     InstructionMatcher,
     ReportBuilder,
     render_extension,
     render_names,
     render_parameter,
 )
-from udb.reports.cli import main
-from udb.reports.formatting import condition_text
+from udb.cli.reports.cli import main
+from udb.cli.reports.formatting import condition_text
 
 ROOT = Path(__file__).parents[2]
 FIXTURES = Path(__file__).parent / "fixtures/query_reports"

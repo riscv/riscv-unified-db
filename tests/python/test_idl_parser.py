@@ -15,13 +15,22 @@ import dataclasses
 import pytest
 
 from udb.idl import (
+    IdlSyntaxError,
+    parse,
+    parse_constraint_body,
+    parse_expression,
+    parse_for_loop,
+    parse_function_body,
+    parse_instruction_operation,
+    parse_isa,
+)
+from udb.idl.ast import (
     ArrayLiteral,
     ArraySize,
     BinaryExpression,
     ConcatenationExpression,
     FunctionCallExpression,
     Id,
-    IdlSyntaxError,
     Isa,
     ParenExpression,
     ParseTimeDetectedTypeError,
@@ -31,13 +40,6 @@ from udb.idl import (
     UnknownLiteral,
     UserTypeName,
     from_h,
-    parse,
-    parse_constraint_body,
-    parse_expression,
-    parse_for_loop,
-    parse_function_body,
-    parse_instruction_operation,
-    parse_isa,
 )
 
 # ---------------------------------------------------------------------------

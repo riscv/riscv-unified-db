@@ -15,10 +15,14 @@ from typing import Literal
 from udb import Configuration, Database, UdbError
 from udb.cli.output import write_generated_source
 
-from .c_encoding import generate_c_encoding
-from .encoding_inputs import GO_EXTENSIONS, EncodingGeneratorError, ExceptionRecord
+from .c import generate_c_encoding
 from .go import generate_go
-from .sv_decode import generate_sv_decode
+from .inputs import (
+    GO_EXTENSIONS,
+    EncodingGeneratorError,
+    ExceptionRecord,
+)
+from .systemverilog import generate_sv_decode
 
 type GeneratorName = Literal["c-encoding", "sv-decode", "go"]
 

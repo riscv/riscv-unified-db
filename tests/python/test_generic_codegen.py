@@ -16,16 +16,16 @@ from uuid import uuid4
 import pytest
 
 from udb import Configuration, Database, ResolvedDatabase
-from udb.generators.c_encoding import generate_c_encoding
-from udb.generators.encoding_inputs import (
+from udb.generators.encodings.c import generate_c_encoding
+from udb.generators.encodings.cli import main
+from udb.generators.encodings.go import generate_go
+from udb.generators.encodings.inputs import (
     EncodingGeneratorError,
     ExceptionRecord,
     build_encoding_inputs,
     causes,
 )
-from udb.generators.generic_cli import main
-from udb.generators.go import generate_go
-from udb.generators.sv_decode import generate_sv_decode
+from udb.generators.encodings.systemverilog import generate_sv_decode
 
 FIXTURES = Path(__file__).parent / "fixtures/generic_codegen"
 MATRIX_PATH = FIXTURES / "matrix.json"

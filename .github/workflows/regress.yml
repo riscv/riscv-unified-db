@@ -83,7 +83,7 @@ jobs:
               tests/python/test_idl_environment.py tests/python/test_idl_environment_fixes.py
               tests/python/test_idl_condition_runtime.py
           - name: configured prose
-            args: tests/python/test_configured_prose_oracle.py
+            args: tests/python/test_configured_prose_real.py
           - name: layouts
             args: tests/python/test_layouts.py tests/python/test_qc_layouts.py
           - name: package

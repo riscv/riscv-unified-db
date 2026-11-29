@@ -5,7 +5,7 @@
 
 from collections.abc import Sequence
 
-from .encoding_inputs import (
+from .inputs import (
     EncodingGeneratorError,
     EncodingSource,
     ExceptionRecord,
@@ -14,9 +14,7 @@ from .encoding_inputs import (
     causes,
     identifier,
 )
-from .encoding_inputs import (
-    exception_records as resolve_exception_records,
-)
+from .inputs import exception_records as resolve_exception_records
 
 
 def generate_sv_decode(
@@ -77,6 +75,6 @@ def generate_sv_decode(
 
 
 if __name__ == "__main__":
-    from .generic_cli import main
+    from .cli import main
 
     raise SystemExit(main("sv-decode"))

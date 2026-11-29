@@ -5,7 +5,7 @@
 
 from collections.abc import Sequence
 
-from .encoding_inputs import (
+from .inputs import (
     EncodingGeneratorError,
     EncodingSource,
     ExceptionRecord,
@@ -14,9 +14,7 @@ from .encoding_inputs import (
     causes,
     identifier,
 )
-from .encoding_inputs import (
-    exception_records as resolve_exception_records,
-)
+from .inputs import exception_records as resolve_exception_records
 
 # These masks are a fixed public interface, not an instruction descriptor.
 # Variables are not extracted, so the header always exposes these common
@@ -121,6 +119,6 @@ def generate_c_encoding(
 
 
 if __name__ == "__main__":
-    from .generic_cli import main
+    from .cli import main
 
     raise SystemExit(main("c-encoding"))

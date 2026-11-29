@@ -24,14 +24,14 @@ from ruamel.yaml import YAML
 
 import udb
 from udb import Configuration, Database
-from udb.reports import (
+from udb.cli.reports import (
     InstructionMatcher,
     ReportBuilder,
     render_extension,
     render_names,
     render_parameter,
 )
-from udb.reports.cli import main
+from udb.cli.reports.cli import main
 
 
 def _forbidden(*args, **kwargs):

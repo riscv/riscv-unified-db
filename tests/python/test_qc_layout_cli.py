@@ -10,8 +10,8 @@ import pytest
 from layout_helpers import QC_ROOT, STANDARD_ROOT, generated_files
 
 from udb import cli
-from udb.authoring.layout_collections import get_layout_collection
-from udb.authoring.layouts import layout_plan
+from udb.generators.layout_collections import get_layout_collection
+from udb.generators.layouts import layout_plan
 
 ROOT = Path(__file__).parents[2]
 

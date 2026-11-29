@@ -5,11 +5,12 @@ from copy import deepcopy
 
 import pytest
 
-from udb import ReferenceError, ResolvedDatabase
+from udb import ResolvedDatabase
 from udb.architecture.instruction_fields import (
     InstructionFieldError,
     instruction_fields,
 )
+from udb.errors import ReferenceError
 from udb.generators.instruction_table import render_instruction_table
 
 

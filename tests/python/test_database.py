@@ -7,17 +7,9 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from udb import (
-    Csr,
-    Database,
-    DataError,
-    Extension,
-    Instruction,
-    ObjectNotFoundError,
-    Profile,
-    UnknownKindError,
-)
+from udb import Csr, Database, DataError, Extension, Instruction, ObjectNotFoundError, Profile
 from udb.cli import main
+from udb.errors import UnknownKindError
 
 REPO_ROOT = Path(__file__).parents[2]
 

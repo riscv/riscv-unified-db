@@ -18,14 +18,14 @@ from ..architecture.configured import (
     QueryPresence,
 )
 from ..architecture.diagnostics import format_check_diagnostics
-from ..authoring.files import (
-    AuthoringPlan,
-    GeneratedFile,
-)
 from ..database.database import ResolvedDatabase
 from ..database.serialization import dumps_yaml
 from ..errors import DataError
 from ..versions import parse_version_requirements
+from .files import (
+    AuthoringPlan,
+    GeneratedFile,
+)
 
 # REUSE-IgnoreStart
 _BANNER = """# SPDX-License-Identifier: CC0-1.0

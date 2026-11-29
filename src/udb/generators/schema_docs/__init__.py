@@ -9,12 +9,12 @@ import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from ...authoring.files import (
+from ...database.schema import SchemaStore
+from ...database.serialization import dumps_json
+from ..files import (
     AuthoringPlan,
     GeneratedFile,
 )
-from ...database.schema import SchemaStore
-from ...database.serialization import dumps_json
 from ._input import (
     ProjectionNotice,
     snapshot,

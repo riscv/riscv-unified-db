@@ -8,8 +8,6 @@ from pathlib import Path
 
 import pytest
 
-import udb
-import udb.conditions.expressions as conditions_api
 from udb.conditions.domains import ParameterDomain
 from udb.conditions.expressions import (
     FALSE,
@@ -717,55 +715,3 @@ def test_boolean_solver_helpers_raise_for_unknown_z3_fallback() -> None:
         solver_api.implies(antecedent, unresolved, context)
     with pytest.raises(solver_api.SolverUnknownError):
         solver_api.equivalent(antecedent, unresolved, context)
-
-
-def test_top_level_package_exports_condition_and_solver_api() -> None:
-    condition_exports = (
-        "FALSE",
-        "TRUE",
-        "AllOf",
-        "AnyOf",
-        "Condition",
-        "ConditionError",
-        "ConstantCondition",
-        "EvaluationContext",
-        "ExactlyOne",
-        "ExtensionTerm",
-        "FreeTerm",
-        "Implies",
-        "NoneOf",
-        "Not",
-        "ParameterOperator",
-        "ParameterTerm",
-        "TruthValue",
-        "UnresolvedConditionError",
-        "UnresolvedIdlCondition",
-        "XlenTerm",
-        "all_of",
-        "any_of",
-        "exactly_one",
-        "negate",
-        "none_of",
-        "normalize",
-        "not_",
-        "parse_condition",
-        "partial_evaluate",
-    )
-    solver_api = _solver_module()
-    solver_exports = (
-        "ConditionModel",
-        "ConditionSolver",
-        "SolverContext",
-        "SolverError",
-        "SolverStatus",
-        "SolverUnknownError",
-        "finite_check",
-        "is_satisfiable",
-    )
-
-    for name in condition_exports:
-        assert getattr(udb, name) is getattr(conditions_api, name)
-    for name in solver_exports:
-        assert getattr(udb, name) is getattr(solver_api, name)
-    for name in udb.__all__:
-        assert hasattr(udb, name)

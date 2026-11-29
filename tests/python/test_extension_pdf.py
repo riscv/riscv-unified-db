@@ -366,7 +366,8 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
     import pypdfium2
     from extension_documents_helpers import configured_prose_provider
 
-    from udb import Configuration, Database, SchemaStore
+    from udb import Configuration, Database
+    from udb.database.schema import SchemaStore
     from udb.generators.extension_docs import (
         DocumentOptions,
         generate_extension_document,

@@ -33,15 +33,15 @@ def _apply(plan, output: Path, *, check: bool) -> int:
 
 
 def _schema_bundle(state: CliState, output: Path, *, check: bool) -> int:
-    from ..authoring.files import (
-        AuthoringPlan,
-        GeneratedFile,
-    )
     from ..database.database import Database
     from ..database.schema import SchemaStore
     from ..database.serialization import (
         SCHEMAS_BASE_URL,
         dumps_json,
+    )
+    from ..generators.files import (
+        AuthoringPlan,
+        GeneratedFile,
     )
 
     schema_root = state.schema_dir or Database.bundled().schemas_root
@@ -84,7 +84,7 @@ def _generic(
     options: dict[str, object],
     progress: ProgressCallback | None,
 ) -> int:
-    from ..generators.generic_cli import render
+    from ..generators.encodings.cli import render
 
     architecture = load_architecture(state, str(options["config"]), progress=progress)
     internal = "go" if generator == "go-encoding" else generator
@@ -120,10 +120,6 @@ def _extension_document(
     options: dict[str, object],
     progress: ProgressCallback | None,
 ) -> int:
-    from ..authoring.files import (
-        AuthoringPlan,
-        GeneratedFile,
-    )
     from ..generators.extension_docs.documents import render_extension_document
     from ..generators.extension_docs.model import (
         DocumentOptions,
@@ -132,6 +128,10 @@ def _extension_document(
     )
     from ..generators.extension_docs.source_assets import source_asset_closure
     from ..generators.extension_docs.xqci import xqci_selectors
+    from ..generators.files import (
+        AuthoringPlan,
+        GeneratedFile,
+    )
 
     architecture = load_architecture(state, str(options["config"]), progress=progress)
     selectors = list(options.get("extension") or ())

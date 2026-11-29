@@ -10,9 +10,10 @@ import pytest
 from layout_helpers import STANDARD_ROOT, generated_files, layout_templates
 
 from udb import cli
-from udb.authoring import layouts
-from udb.authoring.layout_collections import LayoutCollection
-from udb.authoring.layouts import (
+from udb.errors import LayoutError
+from udb.generators import layouts
+from udb.generators.layout_collections import LayoutCollection
+from udb.generators.layouts import (
     LayoutJob,
     generate_layouts,
     iter_layout_jobs,
@@ -21,7 +22,6 @@ from udb.authoring.layouts import (
     render_job,
     render_layout,
 )
-from udb.errors import LayoutError
 
 REPOSITORY_ROOT = Path(__file__).parents[2]
 
@@ -42,7 +42,7 @@ def test_all_layouts_reproduce_every_tracked_output_byte_for_byte() -> None:
         assert output.content == (REPOSITORY_ROOT / output.path).read_bytes()
         assert output.dependencies == (
             PurePosixPath(output.owner.removeprefix("layout:")),
-            PurePosixPath("src/udb/authoring/layouts.py"),
+            PurePosixPath("src/udb/generators/layouts.py"),
         )
 
 
@@ -215,7 +215,7 @@ def test_cli_check_reports_drift_without_rewriting(
         calls.append((root, check))
         return drift
 
-    monkeypatch.setattr("udb.authoring.layouts.generate_layouts", fake_generate)
+    monkeypatch.setattr("udb.generators.layouts.generate_layouts", fake_generate)
     assert cli.main(["author", "layouts", "--root", str(tmp_path), "--check"]) == 1
     assert calls == [(tmp_path, True)]
     assert capsys.readouterr().out == "spec/std/isa/out.yaml\n"

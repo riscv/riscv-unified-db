@@ -13,7 +13,7 @@ from importlib.resources import files as package_files
 from pathlib import Path, PurePosixPath
 
 from udb.architecture.configured import ConfiguredArchitecture
-from udb.authoring.files import (
+from udb.generators.files import (
     AuthoringPlan,
     GeneratedFile,
 )
@@ -105,14 +105,14 @@ def _implementation_hashes():
 
     for subsystem in (
         "architecture",
-        "authoring",
         "conditions",
         "database",
         "generators/cpp_hart",
         "idl",
     ):
         collect(package.joinpath(subsystem), f"implementation/udb/{subsystem}/")
-    inputs["implementation/udb/versions.py"] = _hash(package.joinpath("versions.py").read_bytes())
+    for name in ("generators/files.py", "versions.py"):
+        inputs[f"implementation/udb/{name}"] = _hash(package.joinpath(name).read_bytes())
     return inputs
 
 

@@ -6,11 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database, ResolvedDatabase, parse_version_requirements
+from udb import Configuration, Database, ResolvedDatabase
 from udb.generators.profile_configs import (
     profile_configuration,
     profile_configuration_plan,
 )
+from udb.versions import parse_version_requirements
 
 ROOT = Path(__file__).parents[2]
 GOLDEN = Path(__file__).with_name("data") / "profile-configs.json"

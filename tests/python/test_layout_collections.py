@@ -9,18 +9,18 @@ from pathlib import Path, PurePosixPath
 import pytest
 from layout_helpers import QC_ROOT, STANDARD_ROOT, generated_files, layout_templates
 
-from udb.authoring.layout_collections import (
+from udb.errors import LayoutError
+from udb.generators.layout_collections import (
     LayoutCollection,
     LayoutJob,
     get_layout_collection,
     layout_collection_names,
 )
-from udb.authoring.layouts import (
+from udb.generators.layouts import (
     generate_layouts,
     iter_layout_jobs,
     layout_plan,
 )
-from udb.errors import LayoutError
 
 
 def test_registered_collections_have_exact_complete_recipe_sets() -> None:
@@ -158,7 +158,7 @@ def test_separate_source_root_cannot_be_overwritten_through_a_different_logical_
 def test_custom_collection_falls_back_to_data_root(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from udb.authoring import layouts
+    from udb.generators import layouts
 
     resources = tmp_path / "resources"
     template = resources / "input/templates/test.layout"
@@ -208,7 +208,7 @@ def test_separate_source_root_is_protected_from_output_hardlink_aliases(tmp_path
 
 
 def test_direct_job_cannot_escape_package_resources(tmp_path: Path) -> None:
-    from udb.authoring.layouts import render_job
+    from udb.generators.layouts import render_job
 
     job = LayoutJob(PurePosixPath("custom/test.layout"), PurePosixPath("out.yaml"), {})
     with pytest.raises(LayoutError, match="unsafe layout path"):

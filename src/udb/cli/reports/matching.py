@@ -10,30 +10,30 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ..architecture.configuration import (
+from ...architecture.configuration import (
     Configuration,
     ConfigurationKind,
 )
-from ..architecture.configured import (
+from ...architecture.configured import (
     ConfiguredArchitecture,
     QueryPresence,
 )
-from ..architecture.idl.condition_binding import IdlConditionBinding
-from ..architecture.instruction_fields import (
+from ...architecture.idl.condition_binding import IdlConditionBinding
+from ...architecture.instruction_fields import (
     DecodeField,
     InstructionFieldBuilder,
     InstructionFields,
 )
-from ..conditions.expressions import (
+from ...conditions.expressions import (
     XlenTerm,
     all_of,
     implies,
 )
-from ..database.database import (
+from ...database.database import (
     Database,
     DatabaseObject,
 )
-from ..errors import (
+from ...errors import (
     DataError,
     ObjectNotFoundError,
 )

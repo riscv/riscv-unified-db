@@ -8,8 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from udb import Database, SchemaError, SchemaStore
+from udb import Database, SchemaError
 from udb.cli import main
+from udb.database.schema import SchemaStore
 
 
 def write_extension(root: Path, body: str) -> None:

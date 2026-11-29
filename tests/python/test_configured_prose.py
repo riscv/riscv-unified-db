@@ -12,8 +12,8 @@ from udb import (
     Database,
     ResolvedDatabase,
 )
-from udb.authoring import layouts
 from udb.errors import DataError
+from udb.generators import layouts
 from udb.generators.prose import (
     CapturedFailure,
     CapturedProse,

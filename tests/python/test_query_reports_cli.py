@@ -9,11 +9,11 @@ from test_query_matching import small_database
 
 from udb import Configuration
 from udb.cli import main as udb_main
-from udb.reports import (
+from udb.cli.reports import (
     InstructionMatcher,
     ReportError,
 )
-from udb.reports.cli import (
+from udb.cli.reports.cli import (
     build_parser,
     load_architecture,
     main,
@@ -26,7 +26,7 @@ ROOT = Path(__file__).parents[2]
 
 def test_main_parsing_dispatch_output_file_and_semantics(monkeypatch, capsys, tmp_path):
     arch = small_database().configure(Configuration.builtin("_"))
-    monkeypatch.setattr("udb.reports.cli.load_architecture", lambda args: arch)
+    monkeypatch.setattr("udb.cli.reports.cli.load_architecture", lambda args: arch)
     assert main(["disasm", "1", "--width", "16"]) == 0
     assert capsys.readouterr().out == InstructionMatcher(arch).match(1, width=16).render()
     assert main(["show", "parameter", "missing"]) == 0
@@ -159,7 +159,7 @@ def test_writer_short_writes_utf8_and_no_progress():
 
 def test_output_errors_return_one_without_replacement(monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(
-        "udb.reports.cli.load_architecture",
+        "udb.cli.reports.cli.load_architecture",
         lambda args: small_database().configure(Configuration.builtin("_")),
     )
     assert main(["list", "extensions", "-o", str(tmp_path / "missing/child")]) == 1
@@ -175,10 +175,10 @@ def test_broken_pipe_is_reported_as_output_error(monkeypatch, capsys):
         buffer = Broken()
 
     monkeypatch.setattr(
-        "udb.reports.cli.load_architecture",
+        "udb.cli.reports.cli.load_architecture",
         lambda args: small_database().configure(Configuration.builtin("_")),
     )
     with monkeypatch.context() as context:
-        context.setattr("udb.reports.cli.sys.stdout", Stdout())
+        context.setattr("udb.cli.reports.cli.sys.stdout", Stdout())
         assert main(["list", "extensions"]) == 1
     assert capsys.readouterr().err == "closed report consumer\n"

@@ -18,8 +18,8 @@ def run_author(
     check: bool,
     progress: ProgressCallback | None = None,
 ) -> int:
-    from ..authoring.layout_collections import get_layout_collection
-    from ..authoring.layouts import generate_layouts
+    from ..generators.layout_collections import get_layout_collection
+    from ..generators.layouts import generate_layouts
 
     names = collections or ["standard"]
     selected = tuple(get_layout_collection("qc_iu" if name == "qc-iu" else name) for name in names)

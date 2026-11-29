@@ -9,11 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from udb import Configuration, Database, SchemaStore
+from udb import Configuration, Database
 from udb.conditions.expressions import (
     ParameterOperator,
     ParameterTerm,
 )
+from udb.database.schema import SchemaStore
 from udb.generators.extension_docs import ExtensionDocumentError
 from udb.generators.extension_docs.compat import (
     build_parser,
