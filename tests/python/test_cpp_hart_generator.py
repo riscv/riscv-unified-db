@@ -12,7 +12,7 @@ import pytest
 from udb import Configuration, Database
 from udb.architecture.idl.csrs import _CsrFieldAdapter
 from udb.cli.common import CliError
-from udb.cli.generate_impl import _configuration_overlays
+from udb.cli.generate import _configuration_overlays
 from udb.generators.cpp_hart import (
     CONFIG_ARTIFACTS,
     SHARED_ARTIFACTS,
@@ -320,7 +320,7 @@ def test_configuration_overlays_apply_only_to_declaring_configuration(tmp_path):
 
 def test_unified_cli_delegates_cpp_hart_arguments(tmp_path, monkeypatch):
     import udb.cli
-    from udb.cli import generate_impl as generation_impl
+    from udb.cli import generate
 
     calls = []
 
@@ -328,7 +328,7 @@ def test_unified_cli_delegates_cpp_hart_arguments(tmp_path, monkeypatch):
         calls.append((state, generator, progress, options))
         return 7
 
-    monkeypatch.setattr(generation_impl, "run_generation", run_generation)
+    monkeypatch.setattr(generate, "run_generation", run_generation)
     output = tmp_path / "generated"
     overlay = tmp_path / "overlay"
     result = udb.cli.main(

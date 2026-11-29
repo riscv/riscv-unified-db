@@ -11,6 +11,7 @@ from typing import Annotated
 
 import typer
 
+from ..progress import ProgressCallback
 from .common import (
     CliState,
     reject_database_options,
@@ -49,7 +50,7 @@ def author_layouts(
 
     def action(progress):
         reject_database_options(state, "author layouts")
-        return __import__("udb.cli.author_impl", fromlist=["run_author"]).run_author(
+        return run_author(
             root,
             source_root=source_root,
             collections=[item.value for item in collection or ()],
@@ -58,3 +59,29 @@ def author_layouts(
         )
 
     run_action(context, action)
+
+
+def run_author(
+    root: Path,
+    *,
+    source_root: Path | None,
+    collections: list[str],
+    check: bool,
+    progress: ProgressCallback | None = None,
+) -> int:
+    from ..generators.layout_collections import get_layout_collection
+    from ..generators.layouts import generate_layouts
+
+    names = collections or ["standard"]
+    selected = tuple(get_layout_collection("qc_iu" if name == "qc-iu" else name) for name in names)
+    drift = generate_layouts(
+        root,
+        source_root=source_root,
+        collections=selected,
+        check=check,
+        progress=progress,
+    )
+    if check:
+        for path in drift:
+            print(path)
+    return 1 if check and drift else 0

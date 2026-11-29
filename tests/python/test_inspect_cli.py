@@ -26,7 +26,7 @@ def invoke(*arguments: str):
 def small_architecture(monkeypatch):
     architecture = small_database().configure(Configuration.builtin("_"))
     monkeypatch.setattr(
-        "udb.cli.query_impl.load_architecture", lambda state, config, progress=None: architecture
+        "udb.cli.query.load_architecture", lambda state, config, progress=None: architecture
     )
     return architecture
 

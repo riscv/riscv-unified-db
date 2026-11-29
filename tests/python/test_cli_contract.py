@@ -153,7 +153,7 @@ def test_expected_negative_and_internal_exit_mapping(monkeypatch: pytest.MonkeyP
         del args, kwargs
         raise RuntimeError("broken invariant")
 
-    monkeypatch.setattr("udb.cli.query_impl.run_list", fail)
+    monkeypatch.setattr("udb.cli.query.run_list", fail)
     normal = RUNNER.invoke(app, ["list", "extension"])
     debug = RUNNER.invoke(app, ["--debug", "list", "extension"])
 
