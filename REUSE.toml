@@ -107,7 +107,7 @@ SPDX-FileCopyrightText = "Copyright (c) Jordan Carlin"
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
-path = ["tests/python/data/idl/**"]
+path = ["tests/python/data/idl/**", "tests/python/data/configured_prose/**"]
 SPDX-FileCopyrightText = "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>"
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 

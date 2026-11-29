@@ -1,0 +1,12 @@
+$schema: config_schema.json#
+kind: architecture configuration
+type: fully configured
+description: Configured-prose test variant
+implemented_extensions:
+  - name: Sm
+    version: = 1.13
+  - name: I
+    version: = 2.1
+params:
+  MXLEN: 64
+name: full64
