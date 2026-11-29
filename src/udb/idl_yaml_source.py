@@ -3,23 +3,18 @@
 
 """Map an IDL field embedded in a YAML document to an :class:`~udb.idl.source.IdlSource`.
 
-Port of ``Udb::YamlResolver#track_source_locations_helper`` /
-``#build_line_file_offsets`` (``udb/yaml/yaml_resolver.rb``), adapted to read
-from the Stage 2c :class:`~udb.source.SourceSpan` (``udb/source.py``) instead
-of re-walking raw ``Psych`` parse events.
+Source locations come from the :class:`~udb.source.SourceSpan` of the field.
 
-Ruby allows two YAML scalar styles for a nonempty field whose key ends in ``)``
+Two YAML scalar styles are allowed for a nonempty field whose key ends in ``)``
 (e.g. ``operation()``, ``sw_read()``): a single-line **plain** scalar, or a
 **literal** block scalar (``|``). Any other style (folded ``>``, single- or
-double-quoted) is rejected with a clear error at resolve time -- see
-``track_source_locations_helper``'s ``raise "ERROR: Unsupported YAML
-style..."``. Empty values are allowed in every style, including the quoted empty
-operations of Zcmop instructions. This module preserves both rules.
+double-quoted) is rejected with a clear error. Empty values are allowed in
+every style, including the quoted empty operations of Zcmop instructions.
 
 ``starting_line`` maps source lines, ``line_file_offsets`` maps character
 offsets, and ``line_start_columns`` restores stripped indentation for original
-YAML diagnostic columns. Unlike Ruby's snippet-relative columns, diagnostics
-identify the enclosing file position required by the Stage 4 source contract.
+YAML diagnostic columns. Diagnostics identify the position in the enclosing
+file, not in the snippet.
 """
 
 from __future__ import annotations
@@ -32,7 +27,7 @@ __all__ = ["UnsupportedYamlIdlStyle", "idl_field_source"]
 
 
 class UnsupportedYamlIdlStyle(IdlInternalError):
-    """A YAML IDL field uses a scalar style Ruby's resolver rejects (folded/quoted)."""
+    """A YAML IDL field uses an unsupported scalar style (folded/quoted)."""
 
 
 def _line_starts(document_text: str) -> list[int]:
@@ -50,12 +45,10 @@ def _line_offset(starts: list[int], line_index: int) -> int:
 def _build_line_file_offsets(
     document_text: str, idl_string: str, first_line_file_offset: int
 ) -> tuple[int, ...]:
-    """Port of ``YamlResolver#build_line_file_offsets``.
+    """Return the file offset of each line of *idl_string*.
 
-    Deviation: Ruby operates on raw file *bytes* to avoid UTF-8 char/byte
-    mismatches; this operates on Python ``str`` character indices instead.
-    IDL source text is ASCII-only in every real file (as documented by
-    ``udb.idl.source`` itself), so the two coincide exactly in practice.
+    Offsets are ``str`` character indices, not byte offsets. IDL source text
+    is ASCII-only (see ``udb.idl.source``), so the two are the same.
     """
     size = len(document_text)
 

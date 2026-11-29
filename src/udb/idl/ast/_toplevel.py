@@ -31,10 +31,7 @@ from ._leaves import StringLiteral
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ConstraintBody(Node):
-    """A ``constraint_body`` root's statement list (``ImplicationStatement``/``ForLoop`` mix).
-
-    Ruby's ``ConstraintBodyAst``.
-    """
+    """A ``constraint_body`` root's statement list (``ImplicationStatement``/``ForLoop`` mix)."""
 
     kind: ClassVar[str] = "constraint_body"
 
@@ -68,7 +65,7 @@ class ConstraintBody(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Fetch(Node):
-    """A top-level ``fetch { ... }`` block; Ruby's ``FetchAst``."""
+    """A top-level ``fetch { ... }`` block."""
 
     kind: ClassVar[str] = "fetch_decl"
 
@@ -124,21 +121,14 @@ class Fetch(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IncludeStatement(Node):
-    """An ``include "filename"`` statement; Ruby's ``IncludeStatementAst``.
+    """An ``include "filename"`` statement.
 
     The single child is a full :class:`StringLiteral` (the grammar's
     ``include_statement`` rule reuses the ``string`` sub-rule).
 
-    Ruby's own ``IncludeStatementAst#to_h`` unconditionally raises
-    (``"unreachable"``), and ``IsaAst#to_h``/``IsaAst.from_h`` have no
-    special-casing or dispatch branch for an ``include`` child at all --
-    calling ``to_h`` on any real Ruby ``IsaAst`` containing an ``include``
-    statement crashes, and there is no ``from_h`` support for it either.
-    Python instead defines a real, bare ``{"kind": "include", "filename":
-    ...}`` form (:meth:`to_h` is overridden to omit the usual ``"source"``
-    key entirely, matching what independent black-box test fixtures expect),
-    with :meth:`from_h` reconstructing a synthetic source on read since there
-    is no Ruby contract to mirror.
+    The serialized form is a bare ``{"kind": "include", "filename": ...}``.
+    :meth:`to_h` omits the usual ``"source"`` key, and :meth:`from_h` makes a
+    synthetic source on read.
     """
 
     kind: ClassVar[str] = "include"
@@ -183,8 +173,7 @@ class IncludeStatement(Node):
 class Isa(Node):
     """The top-level ``isa`` root: a whole IDL file's list of definitions.
 
-    Ruby's ``IsaAst``. Whitespace-only definitions are dropped by
-    ``IsaSyntaxNode#to_ast`` before construction, so ``children`` here is
+    Whitespace-only definitions are dropped before construction, so ``children`` here is
     already just the real top-level definitions.
     """
 
@@ -315,14 +304,9 @@ class Isa(Node):
 class ParseTimeDetectedTypeError(Node):
     """A parse-time-detected ``$``-builtin misuse (bad arg count/type, unknown builtin).
 
-    Ruby's ``ParseTimeDetectedTypeError`` (note: unlike every other node
-    class, this one keeps its un-suffixed Ruby name verbatim, since Ruby's
-    class is *not* named ``ParseTimeDetectedTypeErrorAst``). Produced by
-    lowering in place of e.g. ``WidthReveal``/``EnumSize``/etc. when a
-    ``$``-builtin call has the wrong argument count or an invalid argument
-    type. Ruby has no ``self.from_h`` entry for this kind at all (it is
-    simply absent from the master dispatch table); Python adds one for
-    completeness.
+    Produced by lowering in place of e.g. ``WidthReveal``/``EnumSize``/etc.
+    when a ``$``-builtin call has the wrong argument count or an invalid
+    argument type.
     """
 
     kind: ClassVar[str] = "ParseTimeDetectedTypeError"

@@ -4,75 +4,39 @@
 """Adapter: build an ``udb.idl`` :class:`~udb.idl.symbols.IdlEnvironment` from a
 :class:`~udb.architecture.ConfiguredArchitecture`.
 
-Per ``doc/stage4-idl.md``, ``udb.idl`` is not allowed to import ``udb.architecture``:
-the architecture reaches the IDL compiler through an explicit protocol
-(:class:`~udb.idl.symbols.IdlEnvironment`). This module is the "Stage 4
-integration" adapter that builds that protocol value, and lives *outside*
-``udb.idl`` for exactly that reason.
+``udb.idl`` does not import ``udb.architecture``. The architecture reaches the
+IDL compiler through an explicit value (:class:`~udb.idl.symbols.IdlEnvironment`).
+This module builds that value, so it lives outside ``udb.idl``.
 
-Ruby -> Python mapping
------------------------
+Notes
+-----
 
-======================================  =========================================
-Ruby (``udb/cfg_arch.rb``)              Python (this module)
-======================================  =========================================
-``ConfiguredArchitecture#create_symtab`` ``idl_environment()`` / ``symbol_table()``
-``ConfiguredArchitecture#symtab_callbacks`` ``_builtin_funcs()``
-``ConfiguredArchitecture#symtab_enums``  ``_builtin_enums()``
-``ConfiguredArchitecture#mxlen``          ``cfg_arch.configuration.mxlen`` (reused as-is)
-``ConfiguredArchitecture#possible_xlens`` ``possible_xlens()``
-``ConfiguredArchitecture#multi_xlen?``    ``multi_xlen()``
-``ConfiguredArchitecture#multi_xlen_in_mode?`` ``_multi_xlen_in_mode()``
-``ConfiguredArchitecture#ext?``           ``_ext_literal()``
-``ConfiguredArchitecture#prohibited_ext?`` ``_ext_prohibited()``
-``Udb::Parameter#idl_type``               ``_ParameterAdapter.idl_type``
-``Udb::Schema``                           ``_SchemaAdapter``
-``Udb::Csr``                              ``_CsrAdapter`` (see deviations below)
-``Udb::RegisterFile``                     ``_RegisterFileAdapter``
-======================================  =========================================
-
-Deviations / explicit extension points (not silently wrong)
--------------------------------------------------------------
-
-1. **Genuine globals and includes.** Runtime and register-width bootstrap tables
+1. **Globals and includes.** Runtime and register-width bootstrap tables
    load captured ``isa/globals.isa`` and included sources through
    :mod:`udb.idl_global_environment`, then delegate registration to the ordinary
    compiler. Missing/cyclic sources and compiler errors are explicit. No repository
    paths are reopened and no bundled files replace custom sources. An optional
    post-registration hook remains available for additional caller bindings.
 
-2. **Register-file max widths.** Ruby's ``create_symtab`` computes
-   ``register_file_max_widths`` by parsing ``register_length()``, *compiling*
-   it against a throwaway bootstrap symbol table, and calling ``max_value`` on
-   the resulting AST. This module ports that for real:
-   :func:`_register_file_max_widths` builds an analogous bootstrap
-   ``SymbolTable`` (:func:`_bootstrap_builtin_funcs` -- a tri-state
-   ``implemented?``/``implemented_version?`` that matches Ruby's
-   ``fully_configured?``-before-``constructing_symtab?`` branch order
-   exactly, *not* an unconditional "explore both branches"), parses each
-   register file's body with the real parser, and evaluates it with
-   :mod:`udb.idl.value_bounds` (a new, standalone port of Ruby's
-   ``AstNode#max_value``/``#min_value``, kept outside ``udb.idl.ast`` itself).
+2. **Register-file max widths.** :func:`_register_file_max_widths` builds a
+   bootstrap ``SymbolTable`` with the callbacks from
+   :func:`_bootstrap_builtin_funcs`. It parses each register file's
+   ``register_length()`` body, type-checks it, and evaluates its maximum with
+   :mod:`udb.idl.value_bounds`.
    Generated predicates use ordinary registered function symbols and native
-   function-call semantics. No untyped predicate-evaluation bridge remains.
+   function-call semantics.
    Unsupported expressions and unknown maxima raise rather than guessing;
    callers may also pass an explicit ``register_file_max_widths`` override to
-   :func:`idl_environment`. Verified against the three register files that
-   exist in ``spec/std/isa/register_file`` today (``X``: ``MXLEN``; ``F``:
-   nested ``implemented?`` ternaries; ``V``: a parameter reference, ``VLEN``)
-   across ``_``, ``rv32``, ``rv64``, and ``qc_iu``.
+   :func:`idl_environment`.
 
 3. **CSR descriptors** live in :mod:`udb.idl_csr_environment`. Parent and own
    conditions govern field existence; structural base restrictions use an
    unpinned solver with database invariants, never the configured machine width.
-   Lengths and static field values follow Ruby. Dynamic ``type()`` and
+   Dynamic ``type()`` and
    ``reset_value()`` bodies use :mod:`udb.idl_architecture` and ordinary evaluation;
    unresolved values and missing source/type prerequisites remain explicit.
 
-4. ``implemented_csr`` **callback: Ruby bug, not mirrored.** See the
-   module-level docstring of :func:`_implemented_csr_callback`.
-
-5. **Symbolic IDL requirements.** Architecture construction compiles parameter,
+4. **Symbolic IDL requirements.** Architecture construction compiles parameter,
    extension-version and configuration requirements before solver encoding.
    Extension callbacks therefore see cross-parameter invariants such as
    ``MXLEN == 32 -> !$array_includes?(SXLEN, 64);`` and prove the corresponding
@@ -128,7 +92,7 @@ _MODE_PARAM = {"S": "SXLEN", "U": "UXLEN", "VS": "VSXLEN", "VU": "VUXLEN"}
 
 
 class _SchemaAdapter:
-    """Structural port of ``Udb::Schema`` (``udb/schema.rb``). Implements ``SchemaLike``."""
+    """Parameter schema adapter. Implements ``SchemaLike``."""
 
     __slots__ = ("_schema",)
 
@@ -179,7 +143,7 @@ _UNSET = object()
 
 
 class _ParameterAdapter:
-    """Structural port of ``Udb::Parameter``/``Udb::ParameterWithValue``. Implements ``RuntimeParamLike``."""
+    """Parameter adapter, with or without a value. Implements ``RuntimeParamLike``."""
 
     __slots__ = ("_record", "_value")
 
@@ -209,17 +173,15 @@ class _ParameterAdapter:
 
     @property
     def idl_type(self) -> Type:
-        # Mirrors `Parameter#idl_type = schema.to_idl_type.make_const.freeze`.
         return self.schema.to_idl_type.make_const()
 
 
 def _all_params(cfg_arch: ConfiguredArchitecture) -> list[_ParameterAdapter]:
-    """Port of ``create_symtab``'s ``all_params``: every DB param, with or without a config value.
+    """Every database parameter, with or without a config value.
 
     Unlike ``ConfiguredArchitecture.parameters_without_values``/``out_of_scope_parameters``
-    (which filter by solver-derived presence), Ruby's ``all_params`` does *no* such
-    filtering -- it is every parameter in the database, partitioned only by whether the
-    configuration happens to declare a value for it. This mirrors that exactly.
+    (which filter by solver-derived presence), this does not filter. Parameters with a
+    config value come first.
     """
     config_params = cfg_arch.configuration.params
     records = cfg_arch.database.objects("parameter")
@@ -249,10 +211,10 @@ def _param_var(param: _ParameterAdapter) -> Var:
 
 
 def _builtin_enums(database: ResolvedDatabase) -> tuple[EnumDef, ...]:
-    """Port of ``symtab_enums``: ``ExtensionName``, ``ExceptionCode``, ``InterruptCode``.
+    """Builtin enums ``ExtensionName``, ``ExceptionCode``, and ``InterruptCode``.
 
     All three are built from the *entire* unfiltered database (not just what's
-    possible/mandatory under this configuration), exactly like Ruby.
+    possible/mandatory under this configuration).
     """
     extensions = database.extensions
     extension_name = EnumDef(
@@ -294,14 +256,10 @@ def _selection_matches(
     ``"<= 1.9.1"``, matching how real IDL calls ``implemented_version?()`` --
     see e.g. ``spec/std/isa/isa/interrupts.idl``) -- not a bare version.
 
-    Faithful, literal (non-solver) port of the version-matching half of
-    Ruby's ``ext?``: when *version* is given, Ruby checks that *every*
-    version satisfying the selection's own requirement also satisfies the
-    query (``e.satisfying_versions.all? { requirement.satisfied_by?(it) }``
-    for partial configs; an exact ``=`` pin for full configs, which reduces
-    to the same check since a pinned selection's own "satisfying versions"
-    is always exactly that one version). Reusing the extension's real
-    version set keeps this exact rather than approximate.
+    This is a literal (non-solver) check. When *version* is given, *every*
+    extension version that satisfies the selection's own requirements must
+    also satisfy the query. For a full config, the selection pins one
+    version, so this checks that version.
     """
     if selection.name != name:
         return False
@@ -318,7 +276,7 @@ def _selection_matches(
 
 
 def _ext_literal(cfg_arch: ConfiguredArchitecture, name: str, version: str | None = None) -> bool:
-    """Port of ``ConfiguredArchitecture#ext?``: a literal (non-solver) closed-world lookup."""
+    """Whether the config selects extension *name* (at *version*): a literal (non-solver) closed-world lookup."""
     config = cfg_arch.configuration
     if config.kind is ConfigurationKind.FULL:
         return any(_selection_matches(cfg_arch, sel, name, version) for sel in config.extensions)
@@ -370,36 +328,12 @@ def _presence_value(presence: Any) -> bool | None:
 
 
 def _implemented_csr_callback(cfg_arch: ConfiguredArchitecture) -> Callable[[int], bool | None]:
-    """Port of ``symtab_callbacks``'s ``implemented_csr:`` -- with a confirmed Ruby bug fixed.
+    """The ``implemented_csr?`` callback.
 
-    Ruby's version (``cfg_arch.rb``, ``symtab_callbacks``)::
-
-        implemented_csr: (
-          Idl::SymbolTable.make_implemented_csr_callback do |csr_addr|
-            if fully_configured?
-              if implemented_csrs.any? { |c| c.address == csr_addr }
-                true
-              end
-            else
-              if not_prohibited_csrs.none? { |c| c.address == csr_addr }
-                false
-              end
-            end
-          end
-        )
-
-    Both branches are missing an ``else``: for a *fully configured* arch this
-    can only ever return ``true`` or ``nil`` (never ``false``, even though a
-    closed-world config should be able to say "definitely not implemented");
-    for a *partially configured* arch it can only ever return ``false`` or
-    ``nil`` (never ``true``, even though ``csrs_that_must_be_implemented``
-    exists and mirrors the ``implemented``/``implemented_version`` pattern
-    used everywhere else in this same method). This is not mirrored: Python
-    uses ``ConfiguredArchitecture.object_presence`` (already solver-backed,
-    and exactly what ``defined_by_condition.satisfied_by_cfg_arch?``/
-    ``satisfiable_by_cfg_arch?`` compute in Ruby) symmetrically for both
-    config kinds, so both ``true`` and ``false`` are reachable whenever the
-    presence is actually decidable.
+    Returns ``False`` for an address with no CSR. Otherwise it uses the
+    solver-backed presence of the CSRs' ``definedBy`` conditions for all
+    config kinds, so it returns ``True`` or ``False`` when presence is
+    decidable and ``None`` when it is not.
     """
     csrs_by_address: dict[int, list[DatabaseObject]] = {}
     for record in cfg_arch.database.objects("csr"):
@@ -442,7 +376,7 @@ def _param_size(cfg_arch: ConfiguredArchitecture, name: str) -> int:
 
 
 def _multi_xlen_in_mode(cfg_arch: ConfiguredArchitecture, mode: str) -> bool:
-    """Port of ``ConfiguredArchitecture#multi_xlen_in_mode?``."""
+    """Whether *mode* can have more than one XLEN under the config."""
     config = cfg_arch.configuration
     mxlen = config.mxlen
     if mxlen == 32:
@@ -467,8 +401,7 @@ def _multi_xlen_in_mode(cfg_arch: ConfiguredArchitecture, mode: str) -> bool:
         return _param_size(cfg_arch, param) > 1
 
     # U, VS, VU: the prohibited-extension check happens *before* the
-    # unconfigured check (matches Ruby's ordering exactly; the asymmetry
-    # with the "S" branch above is in Ruby too, not a porting mistake).
+    # unconfigured check. The order is different from the "S" branch above.
     if _ext_prohibited(cfg_arch, extension):
         return False
     if config.kind is ConfigurationKind.UNCONFIGURED:
@@ -483,14 +416,14 @@ def _multi_xlen_in_mode(cfg_arch: ConfiguredArchitecture, mode: str) -> bool:
 
 
 def multi_xlen(cfg_arch: ConfiguredArchitecture) -> bool:
-    """Port of ``ConfiguredArchitecture#multi_xlen?``."""
+    """Whether any mode can have more than one XLEN under the config."""
     if cfg_arch.configuration.mxlen is None:
         return True
     return any(_multi_xlen_in_mode(cfg_arch, mode) for mode in _MODES)
 
 
 def possible_xlens(cfg_arch: ConfiguredArchitecture) -> tuple[int, ...]:
-    """Port of ``ConfiguredArchitecture#possible_xlens``."""
+    """Possible XLEN values under the config."""
     if multi_xlen(cfg_arch):
         return (32, 64)
     mxlen = cfg_arch.configuration.mxlen
@@ -504,7 +437,7 @@ def possible_xlens(cfg_arch: ConfiguredArchitecture) -> tuple[int, ...]:
 
 
 class _RegisterFileAdapter:
-    """Structural port of ``Udb::RegisterFile``. Implements ``RegisterFileLike``."""
+    """Register file adapter. Implements ``RegisterFileLike``."""
 
     __slots__ = ("_record",)
 
@@ -525,24 +458,17 @@ class _RegisterFileAdapter:
 
 
 def _bootstrap_builtin_funcs(cfg_arch: ConfiguredArchitecture) -> BuiltinFunctionCallbacks:
-    """``implemented?``/``implemented_version?`` as ``create_symtab``'s *bootstrap* symtab
-    sees them while computing ``register_file_max_widths`` -- a **different** tri-state
-    than the real, steady-state :func:`_builtin_funcs` used everywhere else.
+    """``implemented?``/``implemented_version?`` for the bootstrap symtab that
+    computes ``register_file_max_widths``. This tri-state is **different** from
+    :func:`_builtin_funcs`.
 
-    Ruby's ``symtab_callbacks`` (cfg_arch.rb ~502-544) branches on
-    ``fully_configured?`` *before* ever consulting ``constructing_symtab?``: for a fully
-    configured arch, ``implemented?()`` is exactly as deterministic during bootstrap as
-    at steady state (``ext?(ext_name)``, no ``nil``). Only for a *partially configured or
-    unconfigured* arch does ``constructing_symtab?`` force ``nil`` (unknown) -- and only
-    when ``ext?`` is already ``false`` (``elsif constructing_symtab?`` comes *after* the
-    ``if ext?(ext_name) then true`` check, and *before* ``prohibited_ext?`` would
-    otherwise be consulted). This is why, e.g., a fully configured arch's register file
-    can have a *smaller* max width than a partially configured one's: bootstrap forces
-    the "explore both ternary branches" worst case only for the latter.
+    For a fully configured arch, the callbacks return the literal lookup (no ``None``).
+    For other configs, they return ``True`` when the literal lookup is true, and
+    ``None`` (unknown) otherwise. Thus a fully configured arch's register file can have
+    a *smaller* max width than a partially configured one's: only the latter explores
+    both ternary branches.
 
-    ``implemented_csr?`` needs no bootstrap variant: Ruby's callback for it never checks
-    ``constructing_symtab?`` at all, so :func:`_implemented_csr_callback` (steady state)
-    is reused unchanged.
+    ``implemented_csr?`` uses :func:`_implemented_csr_callback` unchanged.
     """
 
     def implemented(name: str) -> bool | None:
@@ -564,7 +490,7 @@ def _bootstrap_builtin_funcs(cfg_arch: ConfiguredArchitecture) -> BuiltinFunctio
 
 def _register_length_expression(rf: _RegisterFileAdapter) -> Any:
     """Parse ``rf``'s ``register_length()`` IDL function body (real parser) and return
-    its single ``return`` expression. Mirrors the shape ``create_symtab`` compiles.
+    its single ``return`` expression.
     """
     body = parse_function_body(rf.register_length)
     if len(body.stmts) != 1 or not isinstance(body.stmts[0], ReturnStatement):
@@ -577,8 +503,8 @@ def _register_length_expression(rf: _RegisterFileAdapter) -> Any:
 
 
 def _register_file_max_width(rf: _RegisterFileAdapter, bootstrap_symtab: SymbolTable) -> int:
-    """Port of ``create_symtab``'s per-register-file ``rf_max_widths`` computation:
-    parse the real ``register_length()`` body, type-check it, and take
+    """Compute the max width of one register file:
+    parse the ``register_length()`` body, type-check it, and take
     :func:`value_bounds.max_value` against a *bootstrap* symbol table (see
     :func:`_bootstrap_builtin_funcs`).
 
@@ -605,7 +531,7 @@ def _register_file_max_widths(
     mxlen: int | None,
     overrides: Mapping[str, int] | None,
 ) -> dict[str, int]:
-    """Port of ``create_symtab``'s ``rf_max_widths`` local (cfg_arch.rb ~615-638): builds
+    """Compute max widths for all register files. Builds
     a throwaway bootstrap ``SymbolTable`` (params, mxlen, enums, and the bootstrap-tri-state
     builtin callbacks from :func:`_bootstrap_builtin_funcs` -- *not* the real environment's),
     then compiles and evaluates each register file's ``register_length()`` against it.
@@ -654,9 +580,6 @@ def idl_environment(
     register_file_max_widths: Mapping[str, int] | None = None,
 ) -> IdlEnvironment:
     """Build an :class:`~udb.idl.symbols.IdlEnvironment` for *cfg_arch*.
-
-    Port of ``ConfiguredArchitecture#create_symtab``. See the module
-    docstring for what is deliberately left as an extension point.
 
     Args:
         cfg_arch: The configured architecture to build an environment for.

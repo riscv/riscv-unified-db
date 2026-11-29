@@ -202,8 +202,8 @@ class _ExpressionRules:
         self, pos: int, end: int, antecedent: Any, consequent: Any
     ) -> tuple[Any, int]:
         # A missing antecedent becomes a synthetic zero-width `TrueExpression`
-        # located at the very start of the whole `implication_expression` match
-        # (Ruby: `interval.first...interval.first`), not wherever the antecedent
+        # located at the very start of the whole `implication_expression` match,
+        # not wherever the antecedent
         # would otherwise have started.
         if antecedent is None:
             antecedent = ast.TrueExpression(source=self.source, start=pos, end=pos)
@@ -770,7 +770,7 @@ class _ExpressionRules:
         # `$enum_size`/`$enum_element_size`/`$enum_to_a`/`$enum` all normalize
         # a bare identifier argument (matched as plain `id`, since `enum_ref`
         # requires a `::member` suffix) into a `UserTypeName` node at
-        # construction time (see e.g. `EnumSizeAst#initialize` in ast.rb).
+        # construction time.
         if validations:
             arg0 = args[0]
             if isinstance(arg0, ast.Id):

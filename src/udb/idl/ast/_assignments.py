@@ -39,7 +39,7 @@ def invalidate_binding(target: Node, symtab: SymbolTable) -> None:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PcAssignment(Node):
-    """``$pc = value``; Ruby's ``PcAssignmentAst``."""
+    """``$pc = value``."""
 
     kind: ClassVar[str] = "pc_assignment"
 
@@ -80,7 +80,7 @@ class PcAssignment(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class VariableAssignment(Node):
-    """``var = value``; Ruby's ``VariableAssignmentAst``."""
+    """``var = value``."""
 
     kind: ClassVar[str] = "var_assignment"
 
@@ -155,7 +155,7 @@ class VariableAssignment(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AryElementAssignment(Node):
-    """``lhs[index] = value``; Ruby's ``AryElementAssignmentAst``."""
+    """``lhs[index] = value``."""
 
     kind: ClassVar[str] = "array_element_assignment"
 
@@ -267,7 +267,7 @@ class AryElementAssignment(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AryRangeAssignment(Node):
-    """``variable[msb:lsb] = write_value``; Ruby's ``AryRangeAssignmentAst``."""
+    """``variable[msb:lsb] = write_value``."""
 
     kind: ClassVar[str] = "array_range_assignment"
 
@@ -377,7 +377,7 @@ class AryRangeAssignment(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FieldAssignment(Node):
-    """``id.field_name = value``; Ruby's ``FieldAssignmentAst``."""
+    """``id.field_name = value``."""
 
     kind: ClassVar[str] = "field_assignment"
 
@@ -488,7 +488,7 @@ class FieldAssignment(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CsrFieldAssignment(Node):
-    """``CSR[name].field = write_value``; Ruby's ``CsrFieldAssignmentAst``."""
+    """``CSR[name].field = write_value``."""
 
     kind: ClassVar[str] = "csr_field_assignment"
 
@@ -543,7 +543,7 @@ class CsrFieldAssignment(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MultiVariableAssignment(Node):
-    """``(v1, v2, ...) = function_call()``; Ruby's ``MultiVariableAssignmentAst``."""
+    """``(v1, v2, ...) = function_call()``."""
 
     kind: ClassVar[str] = "multi_var_assignment"
 

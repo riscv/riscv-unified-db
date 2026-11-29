@@ -29,7 +29,7 @@ from ._leaves import UnknownLiteral
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ArrayLiteral(Node):
-    """An array literal (``[a, b, c]``); Ruby's ``ArrayLiteralAst``."""
+    """An array literal (``[a, b, c]``)."""
 
     kind: ClassVar[str] = "array_literal"
 
@@ -69,7 +69,7 @@ class ArrayLiteral(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ConcatenationExpression(Node):
-    """A bit concatenation expression (``{a, b, c}``); Ruby's ``ConcatenationExpressionAst``."""
+    """A bit concatenation expression (``{a, b, c}``)."""
 
     kind: ClassVar[str] = "concat_expr"
 
@@ -112,11 +112,6 @@ class ConcatenationExpression(Node):
                 total_width += e_type.width
             all_known_values = all_known_values and e_type.is_known
 
-        # NOTE: Ruby's equivalent `is_const` local is a confirmed-bug dead
-        # variable (always `true`, never updated from each `e_type.const?`
-        # -- see doc/python-migration-bugfixes.md), so the Ruby oracle always
-        # reports concatenation as `const` even when a constituent is not.
-        # Python computes it correctly here.
         is_const = all(exp.type(symtab).is_const for exp in self.children)
         qualifiers: list[Qualifier] = [Qualifier.CONST] if is_const else []
 
@@ -141,7 +136,7 @@ class ConcatenationExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReplicationExpression(Node):
-    """A bit replication expression (``{n{v}}``); Ruby's ``ReplicationExpressionAst``."""
+    """A bit replication expression (``{n{v}}``)."""
 
     kind: ClassVar[str] = "repl_expr"
 
@@ -201,7 +196,7 @@ class ReplicationExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PostIncrementExpression(Node):
-    """A post-increment expression (``x++``); Ruby's ``PostIncrementExpressionAst``."""
+    """A post-increment expression (``x++``)."""
 
     kind: ClassVar[str] = "post_increment_expr"
 
@@ -260,7 +255,7 @@ class PostIncrementExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PostDecrementExpression(Node):
-    """A post-decrement expression (``x--``); Ruby's ``PostDecrementExpressionAst``."""
+    """A post-decrement expression (``x--``)."""
 
     kind: ClassVar[str] = "post_decrement_expr"
 
@@ -317,7 +312,7 @@ class PostDecrementExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FieldAccessExpression(Node):
-    """A struct/bitfield field access (``obj.field``); Ruby's ``FieldAccessExpressionAst``."""
+    """A struct/bitfield field access (``obj.field``)."""
 
     kind: ClassVar[str] = "field_access_expr"
 
@@ -390,7 +385,7 @@ class FieldAccessExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AryElementAccess(Node):
-    """An array/register-file element access (``var[index]``); Ruby's ``AryElementAccessAst``."""
+    """An array/register-file element access (``var[index]``)."""
 
     kind: ClassVar[str] = "array_access"
 
@@ -463,15 +458,7 @@ class AryElementAccess(Node):
         if var_type.kind == TypeKind.ARRAY:
             return var_type.sub_type
         if var_type.is_integral:
-            # Ruby's ``AryElementAccessAst#type`` branches on ``var_type.known?`` between its
-            # own ``Bits1Type`` (qualifiers ``[:known]``, defined inside ``class AstNode``) and
-            # ``PossiblyUnknownBits1Type`` (no qualifiers). But a bare constant reference from
-            # a *sibling* AstNode subclass resolves lexically to the top-level ``Idl`` module's
-            # own (unqualified, no-``:known``) ``Bits1Type`` from type.rb, which shadows
-            # ``AstNode::Bits1Type`` for every subclass -- confirmed empirically via the oracle
-            # ((8'hff)[0]).type is "Bits<1>", never "known Bits<1>". Both of Ruby's branches
-            # are therefore structurally identical in practice; mirror that by always returning
-            # the unqualified type.
+            # A bit select is always an unqualified Bits<1>, even on a known value.
             return POSSIBLY_UNKNOWN_BITS1_TYPE
         self.internal_error("Bad ary element access")
 
@@ -479,7 +466,7 @@ class AryElementAccess(Node):
         var_val = self.var.value(symtab)
         if self.var.type(symtab).is_integral:
             index = self.index.value(symtab)
-            # Ruby's Integer#[] reads a negative bit index as 0.
+            # A negative bit index reads as 0.
             return 0 if index < 0 else (var_val >> index) & 1
 
         if self._is_register_file_array(self.var.type(symtab)):
@@ -499,7 +486,7 @@ class AryElementAccess(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AryRangeAccess(Node):
-    """An array bit-range access (``var[msb:lsb]``); Ruby's ``AryRangeAccessAst``."""
+    """An array bit-range access (``var[msb:lsb]``)."""
 
     kind: ClassVar[str] = "array_range_access"
 
@@ -586,7 +573,7 @@ class AryRangeAccess(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FunctionCallExpression(Node):
-    """A function call expression; Ruby's ``FunctionCallExpressionAst``."""
+    """A function call expression."""
 
     kind: ClassVar[str] = "funcall_expr"
 

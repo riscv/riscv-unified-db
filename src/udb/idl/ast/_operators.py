@@ -35,11 +35,10 @@ from ._leaves import UnknownLiteral
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BinaryExpression(Node):
-    """A binary operator expression; Ruby's ``BinaryExpressionAst``.
+    """A binary operator expression.
 
     ``children = (lhs, rhs)``. Left-associative chains of the same precedence
-    level are folded left-to-right by the parser (mirroring
-    ``BinaryExpressionRightSyntaxNode#to_ast``), so this node is never
+    level are folded left-to-right by the parser, so this node is never
     n-ary -- only ever exactly two operands.
     """
 
@@ -206,9 +205,8 @@ class BinaryExpression(Node):
         )
 
     def const_eval(self, symtab: SymbolTable) -> bool:
-        # Ruby's comment: can't check for short-circuit here unless we also
-        # evaluate values during the const_eval pass; conservatively assume
-        # no short-circuiting.
+        # Short-circuit needs values, which const_eval does not compute.
+        # Assume no short-circuit.
         return self.lhs.const_eval(symtab) and self.rhs.const_eval(symtab)
 
     def type_check(self, symtab: SymbolTable, *, strict: bool = False) -> None:
@@ -315,9 +313,8 @@ class BinaryExpression(Node):
         try:
             return self._value(symtab)
         except TypeError:
-            # Ruby crashes on most operators with a partially-unknown (``x``-bit)
-            # operand (a confirmed Ruby bug; see doc/python-migration-bugfixes.md).
-            # The result is not knowable at compile time.
+            # An operand with unknown (``x``) bits makes the result unknown
+            # at compile time.
             if any(
                 isinstance(_try_value(side, symtab), UnknownLiteral)
                 for side in (self.lhs, self.rhs)
@@ -349,8 +346,7 @@ class BinaryExpression(Node):
             if op == "||" and lhs_value is True:
                 return True
             # Otherwise lhs_value is True (for "&&") or False (for "||"), so the
-            # result is exactly rhs's value; mirrors Ruby's
-            # ``lhs_value && rhs.value(symtab)`` / ``lhs_value || rhs.value(symtab)``.
+            # result is exactly rhs's value.
             return self.rhs.value(symtab)
 
         if op in ("==", "!="):
@@ -437,10 +433,8 @@ class BinaryExpression(Node):
             v = lhs_val * rhs_val
         elif op == "/":
             if rhs_val == 0:
-                # Ruby crashes here with an uncaught ZeroDivisionError (a
-                # confirmed Ruby bug; see doc/python-migration-bugfixes.md).
-                # A zero divisor genuinely makes the compile-time value
-                # unknowable, so this is a value error, not a crash.
+                # A zero divisor makes the compile-time value unknown, so
+                # this is a value error, not a crash.
                 self.value_error("Division by zero")
             v = lhs_val // rhs_val
         elif op == "%":
@@ -470,7 +464,7 @@ class BinaryExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class UnaryOperatorExpression(Node):
-    """A unary operator expression (``~``, ``!``, ``-``); Ruby's ``UnaryOperatorExpressionAst``."""
+    """A unary operator expression (``~``, ``!``, ``-``)."""
 
     kind: ClassVar[str] = "unary_operator_expr"
 
@@ -558,10 +552,7 @@ class UnaryOperatorExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TernaryOperatorExpression(Node):
-    """A ``condition ? true_expression : false_expression`` expression.
-
-    Ruby's ``TernaryOperatorExpressionAst``.
-    """
+    """A ``condition ? true_expression : false_expression`` expression."""
 
     kind: ClassVar[str] = "ternary_operator_expr"
 
@@ -578,8 +569,7 @@ class TernaryOperatorExpression(Node):
         return self.children[2]
 
     def to_idl(self) -> str:
-        # Ruby's `TernaryOperatorExpressionAst#to_idl` does *not* wrap
-        # itself in parens (unlike `BinaryExpressionAst#to_idl`).
+        # Unlike `BinaryExpression.to_idl`, do not wrap in parens.
         return f"{self.condition.to_idl()} ? {self.true_expression.to_idl()} : {self.false_expression.to_idl()}"
 
     def _to_h_fields(self) -> dict[str, Any]:
@@ -715,7 +705,7 @@ class TernaryOperatorExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ParenExpression(Node):
-    """A parenthesized expression; Ruby's ``ParenExpressionAst``."""
+    """A parenthesized expression."""
 
     kind: ClassVar[str] = "paren_expr"
 

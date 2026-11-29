@@ -613,8 +613,7 @@ class _DefinitionRules:
         """One iteration of ``isa``'s ``definitions:(... / space+)*`` repetition.
 
         Returns ``(None, end)`` for the whitespace-only fallback alternative
-        (dropped from the final children list, mirroring
-        ``IsaSyntaxNode#to_ast``'s ``reject { |e| e.elements.all?(&:space?) }``),
+        (dropped from the final children list),
         or ``None`` outright if nothing at all (not even whitespace) matched.
         """
         for rule in (

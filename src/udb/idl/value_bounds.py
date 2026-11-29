@@ -1,32 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Port of Ruby's ``AstNode#max_value``/``#min_value`` (``idlc/lib/idlc/ast.rb``).
+"""Compile-time maximum and minimum values of IDL expressions.
 
-Ruby -> Python mapping
------------------------
+:func:`max_value`/:func:`min_value` have a generic fallback and dispatch on
+``Id``, ``ParenExpression``, ``TernaryOperatorExpression``, and
+``BinaryExpression``.
 
-===================================================  ===============================
-Ruby (``ast.rb``)                                    Python (this module)
-===================================================  ===============================
-``Rvalue#max_value``/``#min_value`` (generic default) :func:`max_value`/:func:`min_value` (unregistered fallback)
-``IdAst#max_value``/``#min_value``                    ``Id`` dispatch
-``ParenExpressionAst#max_value``/``#min_value``       ``ParenExpression`` dispatch
-``TernaryOperatorExpressionAst#max_value``/``#min_value``  ``TernaryOperatorExpression`` dispatch
-``BinaryExpressionAst#max_value``/``#min_value``      ``BinaryExpression`` dispatch
-===================================================  ===============================
+Sentinel: functions return an ``int``, or the string ``"unknown"`` (the same
+convention as ``udb.idl.types.WIDTH_UNKNOWN``).
 
-Sentinel: functions return an ``int``, or the string ``"unknown"`` (matching
-this codebase's existing convention, e.g. ``udb.idl.types.WIDTH_UNKNOWN``,
-rather than inventing a new sentinel type for Ruby's ``:unknown`` symbol).
-
-This module deliberately lives *outside* ``udb.idl.ast`` (a new, standalone
-module) rather than adding ``max_value``/``min_value`` methods to the AST
-node classes themselves: another agent is concurrently editing
-``udb.idl.ast`` on a separate slice, and adding methods there risks a merge
-conflict. Dispatch is by node *type*, via :func:`functools.singledispatch`,
-so this module only needs read access to the (frozen, ``slots=True``) node
-classes already exported from ``udb.idl.ast``.
+Dispatch is by node *type*, via :func:`functools.singledispatch`, so this
+module only needs read access to the (frozen, ``slots=True``) node classes
+exported from ``udb.idl.ast``.
 
 Function calls use the ordinary compiler's registered signatures and value semantics;
 this module does not duplicate generated callback dispatch.
@@ -50,7 +36,6 @@ from .symbols import SymbolTable
 __all__ = ["UNKNOWN", "Unknown", "max_value", "min_value"]
 
 #: Sentinel returned when a bound cannot be determined at compile time.
-#: Matches Ruby's ``:unknown`` symbol and this codebase's ``"unknown"`` string convention.
 UNKNOWN: Final = "unknown"
 
 Unknown = Literal["unknown"]
@@ -66,36 +51,33 @@ def _try_value(node: Node, symtab: SymbolTable) -> Any | None:
 
 @singledispatch
 def max_value(node: Node, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``Rvalue#max_value`` (the generic default, used by every AST node
-    that doesn't override it in Ruby): the compile-time value if known, else
-    :data:`UNKNOWN`.
-    """
+    """Generic default: the compile-time value if known, else :data:`UNKNOWN`."""
     value = _try_value(node, symtab)
     return UNKNOWN if value is None else value
 
 
 @singledispatch
 def min_value(node: Node, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``Rvalue#min_value`` (see :func:`max_value`)."""
+    """Generic default (see :func:`max_value`)."""
     value = _try_value(node, symtab)
     return UNKNOWN if value is None else value
 
 
 @max_value.register
 def _max_value_paren(node: ParenExpression, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``ParenExpressionAst#max_value``."""
+    """Max value of the inner expression."""
     return max_value(node.expression, symtab)
 
 
 @min_value.register
 def _min_value_paren(node: ParenExpression, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``ParenExpressionAst#min_value``."""
+    """Min value of the inner expression."""
     return min_value(node.expression, symtab)
 
 
 @max_value.register
 def _max_value_id(node: Id, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``IdAst#max_value``: known value, else the referenced param's ``schema.max_val``."""
+    """Known value, else the referenced param's ``schema.max_val``."""
     value = _try_value(node, symtab)
     if value is not None:
         return value
@@ -109,7 +91,7 @@ def _max_value_id(node: Id, symtab: SymbolTable) -> int | Unknown:
 
 @min_value.register
 def _min_value_id(node: Id, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``IdAst#min_value``: known value, else the referenced param's ``schema.min_val``."""
+    """Known value, else the referenced param's ``schema.min_val``."""
     value = _try_value(node, symtab)
     if value is not None:
         return value
@@ -123,7 +105,7 @@ def _min_value_id(node: Id, symtab: SymbolTable) -> int | Unknown:
 
 @max_value.register
 def _max_value_ternary(node: TernaryOperatorExpression, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``TernaryOperatorExpressionAst#max_value``: follow the decided branch
+    """Follow the decided branch
     if the condition is compile-time-known, else the max of *both* branches.
     """
     cond = _try_value(node.condition, symtab)
@@ -138,7 +120,7 @@ def _max_value_ternary(node: TernaryOperatorExpression, symtab: SymbolTable) -> 
 
 @min_value.register
 def _min_value_ternary(node: TernaryOperatorExpression, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``TernaryOperatorExpressionAst#min_value``: follow the decided branch
+    """Follow the decided branch
     if the condition is compile-time-known, else the min of *both* branches.
     """
     cond = _try_value(node.condition, symtab)
@@ -155,7 +137,7 @@ _ARITH_OPS: Final = frozenset({"+", "`+", "-", "`-", "*", "`*"})
 
 
 def _bits_needed(value: int, signed: bool) -> int:
-    """Port of ``BinaryExpressionAst#bits_needed``."""
+    """Number of bits needed to hold ``value``."""
     if signed:
         return value.bit_length() + 1
     if value < 0:
@@ -165,7 +147,7 @@ def _bits_needed(value: int, signed: bool) -> int:
 
 def _binary_operand_bounds(node: Node, symtab: SymbolTable) -> tuple[int | Unknown, int | Unknown]:
     """``(max_value, min_value)`` of one operand, preferring its exact compile-time
-    value (Ruby: ``value_try { lhs.value(symtab) }`` / ``value_else { lhs.max_value(symtab) }``).
+    value.
     """
     value = _try_value(node, symtab)
     if value is not None:
@@ -183,7 +165,6 @@ def _truncate_or_unknown(
     """Shared truncation-check tail of ``+``/``-``/``*`` (non-widening variants):
     if the result's width is known, truncate (with a warning) when it overflows;
     otherwise fall back to "does it fit in either operand's own width?"
-    (Ruby: ``lhs.type(symtab).width``/``rhs.type(symtab).width``).
     """
     bits_needed = _bits_needed(result, signed)
     if isinstance(width, int):
@@ -217,7 +198,7 @@ def _binary_bound(
     include_cross_products: bool = False,
 ) -> int | Unknown:
     """Shared body of :func:`_max_value_binary`/:func:`_min_value_binary`: both
-    follow the exact same op-dispatch/truncation shape in Ruby, differing only
+    use the same op-dispatch/truncation shape, differing only
     in which operand bound (max vs. min) feeds each operator and how ``*``
     breaks ties between the two candidate products.
     """
@@ -268,10 +249,8 @@ def _binary_bound(
 
 @max_value.register
 def _max_value_binary(node: BinaryExpression, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``BinaryExpressionAst#max_value``. Only ``+``/``` + ```/``-``/``` - ```/``*``/``` * ```
-    are handled (matching Ruby, which raises ``"TODO: #{op}"`` -- an
-    unconditional internal error, not a graceful "unknown" -- for every
-    other operator); any other operator raises :class:`IdlInternalError`.
+    """Only ``+``/``` + ```/``-``/``` - ```/``*``/``` * ``` are handled. Any other
+    operator raises :class:`IdlInternalError`, not a graceful "unknown".
     """
     lhs_max, lhs_min = _binary_operand_bounds(node.lhs, symtab)
     rhs_max, rhs_min = _binary_operand_bounds(node.rhs, symtab)
@@ -311,9 +290,7 @@ def _max_value_binary(node: BinaryExpression, symtab: SymbolTable) -> int | Unkn
 
 @min_value.register
 def _min_value_binary(node: BinaryExpression, symtab: SymbolTable) -> int | Unknown:
-    """Port of ``BinaryExpressionAst#min_value``: mirrors :func:`_max_value_binary`
-    with min/max operand roles swapped per Ruby's own implementation.
-    """
+    """Same as :func:`_max_value_binary` with min/max operand roles swapped."""
     lhs_max, lhs_min = _binary_operand_bounds(node.lhs, symtab)
     rhs_max, rhs_min = _binary_operand_bounds(node.rhs, symtab)
     if node.op in ("+", "`+"):

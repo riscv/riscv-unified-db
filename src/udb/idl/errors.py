@@ -59,12 +59,12 @@ class IdlSemanticError(IdlError):
     """Base class for errors raised while type-checking or evaluating IDL.
 
     Attributes:
-        reason: Human-readable, short description of the failure (Ruby's
-            ``reason``/``what`` argument to ``type_error``/``internal_error``).
+        reason: Human-readable, short description of the failure (the
+            argument to ``type_error``/``internal_error``).
         node: The offending AST node, when known.
         message: The full exception message. For errors raised through
             :meth:`~udb.idl.ast.Node.type_error`/``internal_error`` this is
-            the Ruby-style formatted message (file/line, and for type errors
+            the formatted message (file/line, and for type errors
             a "HERE >> ... << HERE" source excerpt); otherwise it defaults to
             ``reason``.
     """
@@ -79,17 +79,16 @@ class IdlSemanticError(IdlError):
 
 
 class IdlTypeError(IdlSemanticError):
-    """A type error was found while type-checking IDL (Ruby ``AstNode::TypeError``)."""
+    """A type error was found while type-checking IDL."""
 
 
 class IdlInternalError(IdlSemanticError):
-    """An internal compiler invariant was violated (Ruby ``AstNode::InternalError``)."""
+    """An internal compiler invariant was violated."""
 
 
 class IdlValueUnknown(IdlSemanticError):
     """The compile-time value of an IDL expression is not known.
 
-    Replaces Ruby's ``throw(:value_error)`` / ``AstNode.value_try`` /
-    ``AstNode.value_else`` control flow; callers use ``try``/``except
-    IdlValueUnknown`` instead of process-wide error state.
+    Callers use ``try``/``except IdlValueUnknown`` instead of process-wide
+    error state.
     """

@@ -1,171 +1,35 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Python port of the IDL symbol table (Ruby ``idlc/lib/idlc/symbol_table.rb``).
+"""IDL symbol table.
 
-Like ``types.py``, this module has no dependency on ``udb.idl.parser``/
-``udb.idl.ast`` or on ``udb.architecture``. Ruby's ``SymbolTable#initialize``
-reaches directly into an ``Architecture``/``Udb::Cfg`` (for params, CSRs,
-register files, builtin enums/functions, and ``possible_xlens``); here that
-is replaced by an explicit :class:`IdlEnvironment` value that the caller
-(the architecture-integration slice) builds and passes in.
+This module does not import ``udb.idl.parser``, ``udb.idl.ast``, or
+``udb.architecture``. The caller supplies architecture data (params, CSRs,
+register files, builtin enums and functions, and possible XLENs) through an
+:class:`IdlEnvironment` value.
 
-Ruby -> Python surface mapping
--------------------------------
+Behavior notes
+--------------
 
-======================================  =========================================
-Ruby (``symbol_table.rb``)              Python (this module)
-======================================  =========================================
-``Idl::Var``                            ``Var``
-``Var#const_incompatible!``             ``Var.const_incompatible()``
-``Var#const_eval?``                     ``Var.const_eval`` (property)
-``Var#for_loop_iter?``                  ``Var.for_loop_iter`` (field)
-``Var#clone``                           ``Var.clone()``
-``Var#const?``                          ``Var.is_const`` (property)
-``Var#decode_var?``                     ``Var.decode_var`` (field)
-``Var#param?``                          ``Var.param`` (field)
-``Var#value=``                          ``Var.value = ...`` (still mutable, see below)
-``Idl::SymbolTable::EnumDef``           ``EnumDef``
-``Idl::SymbolTable::DuplicateSymError`` ``DuplicateSymbolError``
-``Idl::SymbolTable::BuiltinFunctionCallbacks``  ``BuiltinFunctionCallbacks``
-``Idl::SymbolTable::PossibleXlensCallbackType``  ``PossibleXlensCallback``
-``Idl::SymbolTable::Implemented*CallbackType``  ``Implemented*Callback``
-``Idl::RuntimeParam`` (interface)       ``RuntimeParamLike`` (``Protocol``)
-``Idl::Schema`` (interface)             ``SchemaLike`` (``Protocol``)
-(register file YAML object)             ``RegisterFileLike`` (``Protocol``)
-(architecture/config wiring)             ``IdlEnvironment`` (new; see below)
-``SymbolTable#initialize``              ``SymbolTable.__init__`` (takes an ``IdlEnvironment``)
-``SymbolTable#push``                    ``SymbolTable.push()``
-``SymbolTable#pop``                     ``SymbolTable.pop()``
-``SymbolTable#callstack``               ``SymbolTable.callstack`` (property)
-``SymbolTable#key?``                    ``SymbolTable.has_key()`` / ``name in symtab``
-``SymbolTable#keys_pretty``             ``SymbolTable.keys_pretty()``
-``SymbolTable#get``                     ``SymbolTable.get()``
-``SymbolTable#get_from``                ``SymbolTable.get_from()``
-``SymbolTable#get_global``              ``SymbolTable.get_global()``
-``SymbolTable#find_all``                ``SymbolTable.find_all()``
-``SymbolTable#add``                     ``SymbolTable.add()``
-``SymbolTable#add!``                    ``SymbolTable.add_unique()``
-``SymbolTable#del``                     ``SymbolTable.delete()``
-``SymbolTable#add_above!``              ``SymbolTable.add_above_unique()``
-``SymbolTable#add_at!``                 ``SymbolTable.add_at_unique()``
-``SymbolTable#levels``                  ``SymbolTable.levels`` (property)
-``SymbolTable#at_global_scope?``        ``SymbolTable.at_global_scope`` (property)
-``SymbolTable#snapshot_values``         ``SymbolTable.snapshot_values()``
-``SymbolTable#restore_values``          ``SymbolTable.restore_values()``
-``SymbolTable#global_clone``            ``SymbolTable.global_clone()`` (no pool; always fresh)
-``SymbolTable#deep_clone``              ``SymbolTable.deep_clone()``
-``SymbolTable#release``                 ``SymbolTable.release()`` (documented no-op)
-``SymbolTable#in_use?``                 *not ported* (clone-pool bookkeeping; see below)
-``SymbolTable#deep_freeze``             *not ported* (clone-pool bookkeeping; see below)
-``SymbolTable#csr?``                    ``SymbolTable.csr_exists()``
-``SymbolTable#csr_hash``                ``SymbolTable.csr_hash`` (property, read-only mapping)
-``SymbolTable#csr``                     ``SymbolTable.csr()``
-``SymbolTable#param``                   ``SymbolTable.param()``
-``SymbolTable#params_hash``             ``SymbolTable.params_hash`` (property)
-``SymbolTable#possible_xlens``          ``SymbolTable.possible_xlens`` (property)
-``SymbolTable#multi_xlen?``             ``SymbolTable.multi_xlen`` (property)
-``SymbolTable#eval_register_length_idl``  ``IdlEnvironment.eval_register_length`` (injected callable)
-======================================  =========================================
+1. ``global_clone()`` and ``deep_clone()`` always return a new, independent
+   ``SymbolTable``. Clones copy every scope, every mutable ``Var``, nested
+   value containers, memo state, and cached parameter mappings. Immutable
+   types, source objects, architecture metadata, and callbacks stay shared.
+   ``FunctionType`` signatures bind to the global context of the clone.
+   ``release()`` does nothing.
 
-Deviations from Ruby (semantics)
----------------------------------
+2. ``Var`` is mutable, because the compile-time evaluator models assignment
+   with ``var.value = new_value``. ``Var.type`` is an immutable
+   :class:`~udb.idl.types.Type`, so it is safe to share.
 
-1. **No clone pool, no semaphore, no ``deep_freeze``.** Ruby's
-   ``global_clone`` hands out pre-allocated ``SymbolTable`` copies from
-   ``@global_clone_pool`` (growing it 5-at-a-time via
-   ``SymbolTable.allocate`` + ``instance_variable_set``), guarded by a
-   ``Concurrent::Semaphore`` per clone and a ``Thread::Mutex`` on
-   ``release``; ``deep_freeze`` is what originally seeds that pool. Per
-   ``doc/stage4-idl.md``, none of that is ported: ``global_clone()`` always
-   returns a brand-new, independent ``SymbolTable`` with copied global
-   bindings and mutable values (see point 3).
-   ``release()`` is kept only as a documented no-op for call-site API
-   parity (a caller that used to write ``symtab.release`` after finishing
-   with a clone can still call it; it does nothing because there is no pool
-   to return the clone to, and Python's GC reclaims it once unreferenced).
-   ``in_use?``/``deep_freeze`` are not ported at all — there is no
-   equivalent state to query.
+3. ``Var`` uses identity-based ``__eq__`` and ``__hash__``.
+   ``snapshot_values()`` and ``restore_values()`` use a list of
+   ``(Var, value)`` pairs, so two vars with equal fields cannot collide.
 
-2. **Independent memoization.** Both cloning methods copy their memo
-   state and cached parameter mappings. Immutable architecture metadata
-   and callback hooks remain shared; warming or mutating a table's caches
-   does not change another table.
-
-3. **Independent mutable scopes.** The Stage 4 contract deliberately does
-   not reproduce Ruby's shared global dict or shallow binding aliases.
-   Clones copy every scope, mutable ``Var`` and nested value container,
-   including globals. Immutable types and source objects remain shared.
-   ``FunctionType`` signatures retain their AST but bind to the cloned
-   global context, so function evaluation sees that table's globals.
-
-4. **``Var`` stays mutable.** Unlike ``Type``, ``Var`` is not made
-   immutable: IDL's compile-time evaluator needs ``var.value = new_value``
-   to model assignment (mirroring Ruby's ``Var#value=``). ``Var.type`` is
-   safe to share freely since :class:`~udb.idl.types.Type` is itself
-   immutable, so (unlike Ruby, which calls ``@type.freeze`` defensively in
-   ``Var#initialize``) there is nothing to freeze here.
-
-5. **``Var`` does not override ``__eq__``/``__hash__``.** Ruby's ``Var#hash``
-   is ``[@name, @type, @value, @decode_var, @function_name, @param].hash``
-   — a *structural* hash that ignores object identity. Ruby's
-   ``SymbolTable#snapshot_values`` builds a plain ``Hash`` keyed by ``Var``
-   objects using that structural hash/``eql?``; two distinct ``Var``
-   instances that happen to have the same name/type/value/decode_var/
-   function_name/param at snapshot time would collide as the *same* hash
-   key, silently dropping one of them from the snapshot (and then
-   ``restore_values`` would restore the wrong instance's value, or fail to
-   restore one of the two vars). We did not confirm this is reachable in
-   practice — scope dicts normally hold at most one ``Var`` per name so
-   colliding entries would need different names but identical
-   type/value/decode_var/function_name/param, and to be looked up together
-   via the *same* snapshot — but it is a latent hazard we chose not to
-   reproduce. Python's ``Var`` uses default identity-based ``__eq__``/
-   ``__hash__`` (no override), and ``snapshot_values()``/``restore_values()``
-   here use a ``list[tuple[Var, object]]`` (not a dict keyed by ``Var``) so
-   there is no possibility of key collision regardless.
-
-6. **``Var#to_cxx``, ``SymbolTable#print``, ``SymbolTable#inspect`` are not
-   ported.** These are backend/debugging conveniences (a C++ codegen hook
-   and two pretty-printers) with no semantic content; a later slice can add
-   them trivially against whatever repr conventions it wants if needed.
-
-7. **The ``@global`` dead code in ``Var#const_eval?`` is not ported.**
-   Ruby's ``const_eval?`` branches on ``@global``, an instance variable
-   that ``Var#initialize`` *never sets* (there is no ``global:`` keyword
-   argument) — so ``@global`` is always ``nil``/falsy and the ``if @global``
-   branch (``@name[0].upcase == @name[0]``) is unreachable dead code. Only
-   the reachable ``else`` branch (return ``@const_compatible``) is ported,
-   as ``Var.const_eval``.
-
-8. **The architecture/config environment is an explicit, injected value.**
-   Ruby's ``SymbolTable#initialize`` takes loose keyword arguments
-   (``mxlen:``, ``possible_xlens_cb:``, ``csrs:``, ``params:``,
-   ``register_files:``, ``register_file_max_widths:``, ...) built ad hoc by
-   whatever caller constructs the table (normally ``Architecture``/
-   ``Udb::Cfg``). Here they are bundled into one :class:`IdlEnvironment`
-   value (a frozen dataclass) so ``SymbolTable.__init__`` has a single,
-   explicit, structurally-typed argument and this module never imports
-   ``udb.architecture``.
-
-9. **``eval_register_length_idl`` becomes an injectable callable, not a
-   private method that "compiles" a literal string with regexes.** Ruby's
-   version is not real IDL compilation — it strips ``return``/``;`` and
-   pattern-matches an integer literal or the identifier ``MXLEN`` (falling
-   back to the raw expression string for anything else — e.g. a parameter
-   name). We port the exact same regex heuristic as the *default* value of
-   ``IdlEnvironment.eval_register_length`` (see ``_default_eval_register_length``)
-   so behavior matches out of the box, but callers (in particular the
-   architecture-integration slice, once real IDL evaluation exists) can
-   supply a different callable — e.g. one that actually compiles and
-   evaluates the register-length IDL expression against a parameter table —
-   without this module needing to change.
-
-Ruby oddities noted but not treated as bugs
---------------------------------------------
-
-- See deviation 5 (``Var`` structural hash collision hazard in
-  ``snapshot_values``) above.
+4. The default ``IdlEnvironment.eval_register_length`` does not compile IDL.
+   It removes ``return`` and ``;``, then matches an integer literal or
+   ``MXLEN``. For other text, it returns the expression string. Callers can
+   supply a different callable.
 """
 
 from __future__ import annotations
@@ -207,15 +71,12 @@ __all__ = [
 
 
 class DuplicateSymbolError(IdlError):
-    """Raised by ``add_unique``/``add_above_unique``/``add_at_unique`` on a name collision.
-
-    Mirrors ``Idl::SymbolTable::DuplicateSymError``.
-    """
+    """Raised by ``add_unique``/``add_above_unique``/``add_at_unique`` on a name collision."""
 
 
 @runtime_checkable
 class SchemaLike(Protocol):
-    """Structural counterpart of Ruby's ``Idl::Schema`` interface module."""
+    """Parameter schema interface used by the symbol table."""
 
     @property
     def max_val_known(self) -> bool: ...
@@ -231,7 +92,7 @@ class SchemaLike(Protocol):
 
 @runtime_checkable
 class RuntimeParamLike(Protocol):
-    """Structural counterpart of Ruby's ``Idl::RuntimeParam`` interface module."""
+    """Parameter interface used by the symbol table."""
 
     @property
     def name(self) -> str: ...
@@ -249,11 +110,10 @@ class RuntimeParamLike(Protocol):
 
 @runtime_checkable
 class RegisterFileLike(Protocol):
-    """Structural counterpart of the register-file YAML object Ruby's ``SymbolTable#initialize`` reads.
+    """Register file interface used by the symbol table.
 
-    Ruby reads ``rf.name``, ``rf.register_length`` (an IDL function-body
-    string like ``"return 64;"``), and ``rf.registers.count`` (the number
-    of registers in the file, i.e. the array width).
+    The table reads ``rf.name``, ``rf.register_length`` (an IDL function-body
+    string like ``"return 64;"``), and ``len(rf.registers)`` (the array width).
     """
 
     @property
@@ -265,12 +125,10 @@ class RegisterFileLike(Protocol):
 
 
 class Var:
-    """A compile-time variable binding (``Idl::Var``).
+    """A compile-time variable binding.
 
-    Unlike :class:`~udb.idl.types.Type`, ``Var`` is intentionally mutable:
-    ``value`` may be reassigned to model IDL compile-time assignment. See
-    the module docstring (deviations 4-5) for what was *not* ported
-    (``to_cxx``, structural ``__eq__``/``__hash__``).
+    Unlike :class:`~udb.idl.types.Type`, ``Var`` is mutable: ``value`` may be
+    reassigned to model IDL compile-time assignment.
     """
 
     __slots__ = (
@@ -307,48 +165,40 @@ class Var:
         self._const_compatible = True  # until otherwise known
 
     def const_incompatible(self) -> None:
-        """Mark this ``Var`` as no longer usable in a ``const`` context. Mirrors ``const_incompatible!``."""
+        """Mark this ``Var`` as no longer usable in a ``const`` context."""
         self._const_compatible = False
 
     @property
     def const_eval(self) -> bool:
-        """Whether this ``Var``'s current value may be used in a ``const`` expression.
-
-        Mirrors ``Var#const_eval?``. See module docstring deviation 7 for
-        the Ruby dead-code branch (``@global``) intentionally not ported.
-        """
+        """Whether this ``Var``'s current value may be used in a ``const`` expression."""
         return self._const_compatible
 
     @property
     def is_const(self) -> bool:
-        """Mirrors ``Var#const?``."""
+        """Whether the type of this ``Var`` is ``const``."""
         return self.type.is_const
 
     @property
     def decode_var_(self) -> bool:
-        """Mirrors ``Var#decode_var?``. Prefer the ``decode_var`` field directly; kept for parity."""
+        """Alias of the ``decode_var`` field."""
         return self.decode_var
 
     @property
     def param_(self) -> bool:
-        """Mirrors ``Var#param?``. Prefer the ``param`` field directly; kept for parity."""
+        """Alias of the ``param`` field."""
         return self.param
 
     @property
     def for_loop_iter_(self) -> bool:
-        """Mirrors ``Var#for_loop_iter?``. Prefer the ``for_loop_iter`` field directly; kept for parity."""
+        """Alias of the ``for_loop_iter`` field."""
         return self.for_loop_iter
 
     def clone(self) -> Var:
-        """Return an independent copy of this ``Var``. Mirrors ``Var#clone``.
+        """Return an independent copy of this ``Var``.
 
-        Deviation: since :class:`~udb.idl.types.Type` is immutable in this
-        port, ``self.type`` needs no cloning (Ruby calls ``type.clone`` to
-        avoid aliasing a *mutable* ``Type``; that concern doesn't apply
-        here). ``self.value`` is shallow-copied with :func:`copy.copy` when
-        not ``None``, matching Ruby's ``value&.clone``. Like Ruby,
-        ``for_loop_iter`` is intentionally *not* propagated to the clone
-        (Ruby's ``Var#clone`` doesn't pass ``for_loop_iter:`` either).
+        ``self.type`` is immutable, so the copy shares it. ``self.value`` is
+        shallow-copied with :func:`copy.copy` when not ``None``.
+        ``for_loop_iter`` is not copied to the clone.
         """
         return Var(
             self.name,
@@ -369,10 +219,7 @@ class Var:
 
 @dataclass(frozen=True, slots=True)
 class EnumDef:
-    """A builtin enum definition to seed into a :class:`SymbolTable`'s global scope.
-
-    Mirrors ``Idl::SymbolTable::EnumDef``.
-    """
+    """A builtin enum definition to seed into a :class:`SymbolTable`'s global scope."""
 
     name: str
     element_values: tuple[int, ...]
@@ -385,45 +232,37 @@ class EnumDef:
             raise IdlInternalError("element_values and element_names are not the same size")
 
 
-#: Mirrors ``Idl::SymbolTable::PossibleXlensCallbackType``.
 PossibleXlensCallback = Callable[[], Sequence[int]]
 
-#: Mirrors ``Idl::SymbolTable::ImplementedCallbackType``.
 ImplementedCallback = Callable[[str], bool | None]
 
-#: Mirrors ``Idl::SymbolTable::ImplementedVersionCallbackType``.
 ImplementedVersionCallback = Callable[[str, str], bool | None]
 
-#: Mirrors ``Idl::SymbolTable::ImplementedCsrCallbackType``.
 ImplementedCsrCallback = Callable[[int], bool | None]
 
 
 @dataclass(frozen=True, slots=True)
 class BuiltinFunctionCallbacks:
-    """Bundles the three "is this implemented" callbacks builtin IDL functions use.
-
-    Mirrors ``Idl::SymbolTable::BuiltinFunctionCallbacks``.
-    """
+    """Bundles the three "is this implemented" callbacks builtin IDL functions use."""
 
     implemented: ImplementedCallback
     implemented_version: ImplementedVersionCallback
     implemented_csr: ImplementedCsrCallback
 
 
-#: Matches Ruby's ``eval_register_length_idl`` literal-integer case.
+#: Matches an integer-literal register length.
 _LITERAL_WIDTH_RE = re.compile(r"\A\d+\Z")
-#: Matches Ruby's ``eval_register_length_idl`` ``MXLEN``-reference case.
+#: Matches an ``MXLEN`` register length.
 _MXLEN_WIDTH_RE = re.compile(r"\AMXLEN\Z")
 
 
 def _default_eval_register_length(idl_body: str, mxlen: int | None) -> int | str:
     """Default ``IdlEnvironment.eval_register_length``: a literal/``MXLEN`` regex heuristic.
 
-    Port of ``SymbolTable#eval_register_length_idl``. Not real IDL
-    compilation — see module docstring deviation 9. Strips a leading
-    ``return`` and trailing ``;`` then recognizes a bare integer literal or
-    the identifier ``MXLEN``; anything else (e.g. a parameter name) is
-    returned unevaluated as a string, matching Ruby exactly.
+    This does not compile IDL. It strips a leading ``return`` and trailing
+    ``;``, then recognizes a bare integer literal or the identifier
+    ``MXLEN``. Any other text (e.g. a parameter name) is returned
+    unevaluated as a string.
     """
     expr = idl_body.strip()
     expr = re.sub(r"\Areturn\s+", "", expr)
@@ -440,12 +279,9 @@ def _default_eval_register_length(idl_body: str, mxlen: int | None) -> int | str
 class IdlEnvironment:
     """The architecture/config context a :class:`SymbolTable` is built from.
 
-    Bundles everything Ruby's ``SymbolTable#initialize`` reached into an
-    ``Architecture``/``Udb::Cfg`` for (params, CSRs, register files,
-    builtin globals/enums/functions, ``mxlen``, ``possible_xlens``). See
-    module docstring deviation 8. All fields are optional/defaulted so a
-    minimal environment (e.g. for unit tests) can be built with no
-    arguments.
+    Holds the params, CSRs, register files, builtin globals, enums, and
+    functions, ``mxlen``, and ``possible_xlens``. All fields have defaults,
+    so a minimal environment (e.g. for unit tests) needs no arguments.
     """
 
     mxlen: int | None = None
@@ -469,7 +305,7 @@ class IdlEnvironment:
 
 
 class _Memo:
-    """Mutable memoization cache for ``possible_xlens``/``params_hash``. Mirrors ``MemoizedState``."""
+    """Mutable memoization cache for ``possible_xlens``/``params_hash``."""
 
     __slots__ = ("params_hash", "possible_xlens")
 
@@ -482,7 +318,7 @@ class _Memo:
         self.params_hash = params_hash
 
     def copy(self) -> _Memo:
-        """A new ``_Memo`` with the same current values (Ruby's ``@memo.dup``)."""
+        """A new ``_Memo`` with the same current values."""
         return _Memo(
             self.possible_xlens, None if self.params_hash is None else dict(self.params_hash)
         )
@@ -722,9 +558,7 @@ class _GlobalScope:
 class SymbolTable:
     """A scoped symbol table holding known symbols at a point during IDL compilation.
 
-    Mirrors ``Idl::SymbolTable``. See the module docstring for the full
-    Ruby -> Python mapping and documented deviations (no clone pool/
-    semaphore; architecture context is an injected :class:`IdlEnvironment`).
+    The architecture context comes from an :class:`IdlEnvironment`.
     """
 
     def __init__(self, environment: IdlEnvironment | None = None) -> None:
@@ -796,7 +630,7 @@ class SymbolTable:
 
     @property
     def possible_xlens(self) -> tuple[int, ...]:
-        """Mirrors ``SymbolTable#possible_xlens``."""
+        """Possible XLEN values, from the environment callback."""
         if self._memo.possible_xlens is None:
             if self._env.possible_xlens_cb is None:
                 raise IdlInternalError(
@@ -808,47 +642,47 @@ class SymbolTable:
 
     @property
     def multi_xlen(self) -> bool:
-        """Mirrors ``SymbolTable#multi_xlen?``."""
+        """Whether more than one XLEN is possible."""
         return len(self.possible_xlens) > 1
 
     # -- CSRs --------------------------------------------------------------
 
     def csr_exists(self, csr_name: str) -> bool:
-        """Mirrors ``SymbolTable#csr?``."""
+        """Whether a CSR named ``csr_name`` exists."""
         return csr_name in self._csr_hash
 
     @property
     def csr_hash(self) -> dict[str, CsrLike]:
-        """Mirrors ``SymbolTable#csr_hash``. Returns the live mapping (Ruby exposes it directly too)."""
+        """The live mapping of CSR names to CSRs."""
         return self._csr_hash
 
     def csr(self, csr_name: str) -> CsrLike | None:
-        """Mirrors ``SymbolTable#csr``."""
+        """The CSR named ``csr_name``, or ``None``."""
         return self._csr_hash.get(csr_name)
 
     # -- params --------------------------------------------------------------
 
     @property
     def params_hash(self) -> dict[str, RuntimeParamLike]:
-        """Mirrors ``SymbolTable#params_hash``."""
+        """Mapping of parameter names to parameters."""
         if self._memo.params_hash is None:
             self._memo.params_hash = {p.name: p for p in self._env.params}
         return self._memo.params_hash
 
     def param(self, param_name: str) -> RuntimeParamLike | None:
-        """Mirrors ``SymbolTable#param``."""
+        """The parameter named ``param_name``, or ``None``."""
         return self.params_hash.get(param_name)
 
     # -- scope stack -------------------------------------------------------
 
     def push(self, ast: object | None = None) -> SymbolTable:
-        """Push a new (empty) scope. Mirrors ``SymbolTable#push``."""
+        """Push a new (empty) scope."""
         self._scopes.append({})
         self._callstack.append(ast)
         return self
 
     def pop(self) -> None:
-        """Pop the innermost scope. Mirrors ``SymbolTable#pop``."""
+        """Pop the innermost scope."""
         if len(self._scopes) == 1:
             raise IdlInternalError("popping the symbol table would remove global scope")
         self._scopes.pop()
@@ -856,7 +690,7 @@ class SymbolTable:
 
     @property
     def callstack(self) -> str:
-        """Mirrors ``SymbolTable#callstack``.
+        """The call stack as a diagnostic string.
 
         Renders each pushed scope's associated AST node as
         ``{input_file}:{lineno}`` (or ``""`` for ``None``, e.g. the
@@ -877,29 +711,29 @@ class SymbolTable:
 
     @property
     def levels(self) -> int:
-        """Mirrors ``SymbolTable#levels``."""
+        """Number of scopes, including the global scope."""
         return len(self._scopes)
 
     @property
     def at_global_scope(self) -> bool:
-        """Mirrors ``SymbolTable#at_global_scope?``."""
+        """Whether only the global scope is present."""
         return len(self._scopes) == 1
 
     # -- lookup --------------------------------------------------------------
 
     def has_key(self, name: str) -> bool:
-        """Mirrors ``SymbolTable#key?``."""
+        """Whether ``name`` is defined at any scope."""
         return any(name in scope for scope in self._scopes)
 
     def __contains__(self, name: str) -> bool:
         return self.has_key(name)
 
     def keys_pretty(self) -> list[list[str]]:
-        """Mirrors ``SymbolTable#keys_pretty``."""
+        """Symbol names for each scope, outermost first."""
         return [list(scope.keys()) for scope in self._scopes]
 
     def get(self, name: str) -> object | None:
-        """Mirrors ``SymbolTable#get``: search scope-by-scope, innermost first."""
+        """Look up ``name`` scope by scope, innermost first."""
         for scope in reversed(self._scopes):
             value = scope.get(name)
             if value is not None:
@@ -907,7 +741,7 @@ class SymbolTable:
         return None
 
     def get_from(self, name: str, level: int) -> object | None:
-        """Mirrors ``SymbolTable#get_from``."""
+        """Look up ``name`` in scopes below ``level``, innermost first."""
         if level <= 0:
             raise IdlInternalError("level must be positive")
         if level >= self.levels:
@@ -918,13 +752,16 @@ class SymbolTable:
         return None
 
     def get_global(self, name: str) -> object | None:
-        """Mirrors ``SymbolTable#get_global``."""
+        """Look up ``name`` in the global scope."""
         return self.get_from(name, 1)
 
     def find_all(
         self, predicate: Callable[[object], bool], *, single_scope: bool = False
     ) -> list[object]:
-        """Mirrors ``SymbolTable#find_all``."""
+        """Values that satisfy ``predicate``, innermost scope first.
+
+        With ``single_scope``, stop after the first scope that has a match.
+        """
         matches: list[object] = []
         for scope in reversed(self._scopes):
             for value in scope.values():
@@ -937,7 +774,7 @@ class SymbolTable:
     # -- mutation --------------------------------------------------------------
 
     def add(self, name: str, value: object) -> None:
-        """Add (or overwrite) a symbol at the innermost scope. Mirrors ``SymbolTable#add``."""
+        """Add (or overwrite) a symbol at the innermost scope."""
         self._scopes[-1][name] = value
 
     def defined_in_current_scope(self, name: str) -> bool:
@@ -945,25 +782,19 @@ class SymbolTable:
         return name in self._scopes[-1]
 
     def add_unique(self, name: str, value: object) -> None:
-        """Like :meth:`add`, but raises if ``name`` is already defined at any scope.
-
-        Mirrors ``SymbolTable#add!``.
-        """
+        """Like :meth:`add`, but raises if ``name`` is already defined at any scope."""
         if any(name in scope for scope in self._scopes):
             raise DuplicateSymbolError(f"Symbol {name} already defined as {self.get(name)}")
         self._scopes[-1][name] = value
 
     def delete(self, name: str) -> None:
-        """Delete a symbol from the innermost scope. Mirrors ``SymbolTable#del``."""
+        """Delete a symbol from the innermost scope."""
         if name not in self._scopes[-1]:
             raise IdlInternalError(f"No symbol {name} at outer scope")
         del self._scopes[-1][name]
 
     def add_above_unique(self, name: str, value: object) -> None:
-        """Add to the scope above the innermost one, unique across all scopes but the innermost.
-
-        Mirrors ``SymbolTable#add_above!``.
-        """
+        """Add to the scope above the innermost one, unique across all scopes but the innermost."""
         if len(self._scopes) <= 1:
             raise IdlInternalError("There is only one scope")
         if any(name in scope for scope in self._scopes[:-1]):
@@ -971,7 +802,7 @@ class SymbolTable:
         self._scopes[-2][name] = value
 
     def add_at_unique(self, level: int, name: str, value: object) -> None:
-        """Add at a specific scope level, unique across scopes below it. Mirrors ``SymbolTable#add_at!``."""
+        """Add at a specific scope level, unique across scopes below it."""
         if level >= len(self._scopes):
             raise IdlInternalError(f"Level {level} is too large {len(self._scopes)}")
         if any(name in scope for scope in self._scopes[:level]):
@@ -983,10 +814,8 @@ class SymbolTable:
     def snapshot_values(self) -> list[tuple[Var, object]]:
         """Capture the current value of every ``Var`` in non-global scopes.
 
-        Mirrors ``SymbolTable#snapshot_values``. Deviation: returns a
-        ``list[tuple[Var, object]]`` rather than a ``Hash``/``dict`` keyed
-        by ``Var`` -- see module docstring deviation 5 (avoids a structural-
-        hash-collision hazard present in the Ruby original).
+        Returns a list of pairs, not a dict keyed by ``Var``, so equal vars
+        cannot collide.
         """
         snapshot: list[tuple[Var, object]] = []
         for scope in self._scopes[1:]:
@@ -1061,13 +890,13 @@ class SymbolTable:
         self._scopes[0].freeze()  # type: ignore[attr-defined]
 
     def release(self) -> None:
-        """No-op. Mirrors ``SymbolTable#release``; see module docstring deviation 1."""
+        """Do nothing. Clones need no release."""
 
     def deep_clone(self, *, clone_values: bool = True) -> SymbolTable:
         """Return independent scopes, bindings and nested values.
 
-        ``clone_values`` is retained for API compatibility. Mutable values
-        are always isolated, including when a legacy caller passes ``False``.
+        ``clone_values`` has no effect. Mutable values are always isolated,
+        also when the caller passes ``False``.
         """
         return self._clone_scopes(self._scopes, self._callstack)
 

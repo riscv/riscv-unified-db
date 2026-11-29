@@ -18,9 +18,7 @@ from ..types import (
 )
 
 #: Sentinel used as a ``return_value``/``return_values`` element for a ``void``-returning
-#: function, matching Ruby's ``:void`` symbol. The oracle encodes Ruby symbols with
-#: ``Symbol#to_s`` (``:void`` -> ``"void"``), and Python's own ``_encode`` passes strings
-#: through unchanged, so this plain string round-trips identically to Ruby's output.
+#: function.
 VOID_RETURN = "void"
 
 
@@ -28,9 +26,9 @@ VOID_RETURN = "void"
 class Node:
     """Base class for every IDL syntax tree node.
 
-    Mirrors Ruby's ``Idl::AstNode``: an immutable node with a source
-    reference, a half-open ``(start, end)`` interval into that source's text,
-    a tuple of child nodes, and a parent link (set once, at construction).
+    An immutable node with a source reference, a half-open ``(start, end)``
+    interval into that source's text, a tuple of child nodes, and a parent
+    link (set once, at construction).
     """
 
     kind: ClassVar[str] = ""
@@ -48,7 +46,7 @@ class Node:
 
     @property
     def text(self) -> str:
-        """The exact source text spanned by this node (Ruby's ``text_value``)."""
+        """The exact source text spanned by this node."""
         return self.source.text[self.start : self.end]
 
     @property
@@ -66,7 +64,7 @@ class Node:
         return {}
 
     def to_h(self) -> dict[str, Any]:
-        """Dict serialization matching Ruby's ``AstNode#to_h`` exactly."""
+        """Dict serialization of this node."""
         result: dict[str, Any] = {"kind": self.kind}
         result.update(self._to_h_fields())
         result["source"] = self.source.source_dict(self.start, self.end)
@@ -79,18 +77,14 @@ class Node:
         return f"{type(self).__name__}({self.text!r})"
 
     # -- semantic error/diagnostic helpers -----------------------------------
-    # Ports of ``Idl::AstNode#lines_around``/``#type_error``/``#internal_error``/
-    # ``#truncation_warn`` (``ast.rb`` ~lines 335-478). ``value_error`` replaces
-    # Ruby's global ``throw(:value_error)`` with :class:`IdlValueUnknown` (see
-    # ``doc/stage4-idl.md`` "Semantics").
 
     @property
     def input_file(self) -> str:
-        """Mirrors ``AstNode#input_file`` (here, always the tree's source label)."""
+        """The source label of this tree."""
         return self.source.label
 
     def find_ancestor(self, klass: type[Node]) -> Node | None:
-        """The nearest ancestor that is an instance of *klass*. Mirrors ``AstNode#find_ancestor``."""
+        """The nearest ancestor that is an instance of *klass*."""
         node = self.parent
         while node is not None:
             if isinstance(node, klass):
@@ -99,7 +93,7 @@ class Node:
         return None
 
     def _lines_around(self) -> tuple[str, tuple[int, int], tuple[int, int]]:
-        """Port of ``AstNode#lines_around``: +-2/+3 lines of context around this node's span."""
+        """The +-2/+3 lines of context around this node's span."""
         text = self.source.text
         interval_min = self.start
         interval_max = self.end - 1 if self.end > self.start else self.start
@@ -130,7 +124,7 @@ class Node:
         return lines, problem_interval, lines_interval
 
     def _format_type_error(self, reason: str) -> str:
-        """Port of ``AstNode#type_error``'s message formatting (always the non-tty branch)."""
+        """Format a type error message (non-tty form)."""
         lines, (pmin, pmax), (li_min, _li_max) = self._lines_around()
         marked = (
             f"{lines[:pmin]}**HERE** >> {lines[pmin : pmax + 1]} << **HERE**{lines[pmax + 1 :]}"
@@ -154,20 +148,20 @@ class Node:
         )
 
     def type_error(self, reason: str) -> NoReturn:
-        """Raise :class:`IdlTypeError`. Mirrors ``AstNode#type_error``."""
+        """Raise :class:`IdlTypeError`."""
         raise IdlTypeError(reason, self, message=self._format_type_error(reason))
 
     def internal_error(self, reason: str) -> NoReturn:
-        """Raise :class:`IdlInternalError`. Mirrors ``AstNode#internal_error``."""
+        """Raise :class:`IdlInternalError`."""
         message = f"In file {self.input_file}\nOn line {self.lineno}\n  An internal error occurred\n  {reason}\n"
         raise IdlInternalError(reason, self, message=message)
 
     def value_error(self, reason: str) -> NoReturn:
-        """Raise :class:`IdlValueUnknown`. Replaces Ruby's ``throw(:value_error)``."""
+        """Raise :class:`IdlValueUnknown`."""
         raise IdlValueUnknown(reason, self)
 
     def truncation_warn(self, reason: str) -> None:
-        """Warn that a value was truncated. Mirrors ``AstNode#truncation_warn``."""
+        """Warn that a value was truncated."""
         message = (
             f"In file {self.input_file}\n"
             f"On line {self.lineno}\n"
@@ -191,18 +185,11 @@ class Node:
         self.internal_error(f"value: not yet supported: {type(self).__name__}")
 
     def const_eval(self, symtab: SymbolTable) -> bool:
-        """Whether this node's value is guaranteed knowable at compile time given const args.
-
-        Mirrors Ruby's ``AstNode#const_eval?``, which is abstract on every
-        concrete node (``ast.rb`` ~line 217).
-        """
+        """Whether this node's value is guaranteed knowable at compile time given const args."""
         self.internal_error(f"const_eval: not yet supported: {type(self).__name__}")
 
     def execute(self, symtab: SymbolTable) -> Any:
-        """Execute this node for its side effects (assignment, mutation, ...).
-
-        Mirrors Ruby's ``Executable#execute``.
-        """
+        """Execute this node for its side effects (assignment, mutation, ...)."""
         self.internal_error(f"execute: not yet supported: {type(self).__name__}")
 
     def nullify_assignments(self, symtab: SymbolTable) -> None:
@@ -210,47 +197,38 @@ class Node:
         self.internal_error(f"nullify_assignments: not supported: {type(self).__name__}")
 
     def add_symbol(self, symtab: SymbolTable) -> None:
-        """Register this declaration's symbol(s) into *symtab*. Mirrors ``Declaration#add_symbol``."""
+        """Register this declaration's symbol(s) into *symtab*."""
         self.internal_error(f"add_symbol: not yet supported: {type(self).__name__}")
 
     def return_type(self, symtab: SymbolTable) -> Type:
-        """The type of value this node (a statement/body) may return. Mirrors ``Returns#return_type``."""
+        """The type of value this node (a statement/body) may return."""
         self.internal_error(f"return_type: not yet supported: {type(self).__name__}")
 
     def return_value(self, symtab: SymbolTable) -> Any:
-        """The single known return value reachable from this node, or ``None`` if none is definite.
-
-        Mirrors ``Returns#return_value``.
-        """
+        """The single known return value reachable from this node, or ``None`` if none is definite."""
         self.internal_error(f"return_value: not yet supported: {type(self).__name__}")
 
     def return_values(self, symtab: SymbolTable) -> list[Any]:
-        """Every possible return value reachable from this node. Mirrors ``Returns#return_values``."""
+        """Every possible return value reachable from this node."""
         self.internal_error(f"return_values: not yet supported: {type(self).__name__}")
 
     @property
     def is_declaration(self) -> bool:
-        """Whether this node is a ``Declaration`` (has ``add_symbol``). Mirrors ``AstNode#declaration?``."""
+        """Whether this node is a ``Declaration`` (has ``add_symbol``)."""
         return False
 
     @property
     def is_executable(self) -> bool:
-        """Whether this node is ``Executable`` (has ``execute``). Mirrors ``AstNode#executable?``."""
+        """Whether this node is ``Executable`` (has ``execute``)."""
         return False
 
     @property
     def is_returning(self) -> bool:
-        """Whether this node is a ``Returns`` (has ``return_type``/``return_value``/``return_values``).
-
-        Ruby checks this with ``s.is_a?(Returns)`` (e.g. in
-        ``FunctionBodyAst#return_type``); there is no ``AstNode#returns?``
-        predicate in Ruby, so this is a Python-only addition serving the
-        same purpose.
-        """
+        """Whether this node is a ``Returns`` (has ``return_type``/``return_value``/``return_values``)."""
         return False
 
     def expected_return_type(self, symtab: SymbolTable) -> Type:
-        """The return type expected by the enclosing function. Mirrors ``Returns#expected_return_type``.
+        """The return type expected by the enclosing function.
 
         Walks up to the nearest enclosing ``FunctionDef`` and asks for its
         return type; if there is none (e.g. an isolated ``function_body``
@@ -275,7 +253,7 @@ class Node:
             local.release()
 
     def values(self, symtab: SymbolTable) -> list[Any]:
-        """The complete list of possible compile-time values. Mirrors ``Rvalue#values``.
+        """The complete list of possible compile-time values.
 
         The default (used by every node except :class:`TernaryOperatorExpression`)
         is a single-entry list holding :meth:`value`.
@@ -284,7 +262,7 @@ class Node:
 
     @staticmethod
     def truncate(value: int, width: int, signed: bool) -> int:
-        """Mask *value* to *width* bits, sign-extending if *signed*. Mirrors ``Rvalue#truncate``."""
+        """Mask *value* to *width* bits, sign-extending if *signed*."""
         if width <= 0:
             return 0
         if isinstance(value, int):
@@ -330,7 +308,7 @@ def _idl_join(nodes: tuple[Node, ...], sep: str = ", ") -> str:
 
 
 def _try_value(node: Node, symtab: SymbolTable) -> Any | None:
-    """Evaluate ``node.value(symtab)``, or ``None`` if unknown. Mirrors Ruby's ``value_try``.
+    """Evaluate ``node.value(symtab)``, or ``None`` if unknown.
 
     None of the value domains used by this slice (``bool``, ``int``, ``str``,
     ``list``, ``UnknownLiteral``) are ever the Python object ``None``, so
@@ -343,17 +321,17 @@ def _try_value(node: Node, symtab: SymbolTable) -> Any | None:
 
 
 def _ruby_shl(value: Any, amount: int) -> Any:
-    """``value << amount`` with Ruby's rule that a negative count shifts right."""
+    """``value << amount`` where a negative count shifts right."""
     return value << amount if amount >= 0 else value >> -amount
 
 
 def _ruby_shr(value: Any, amount: int) -> Any:
-    """``value >> amount`` with Ruby's rule that a negative count shifts left."""
+    """``value >> amount`` where a negative count shifts left."""
     return value >> amount if amount >= 0 else value << -amount
 
 
 def _values_disjoint(a: Iterable[Any], b: Iterable[Any]) -> bool:
-    """Whether no value in *a* equals any value in *b*. Mirrors Ruby's ``Array#intersection.empty?``.
+    """Whether no value in *a* equals any value in *b*.
 
     Compares with ``==`` rather than relying on hashing, since ``UnknownLiteral``
     values may appear in either list.
@@ -365,8 +343,7 @@ def _values_disjoint(a: Iterable[Any], b: Iterable[Any]) -> bool:
 def extract_base_var_name(node: Node) -> str | None:
     """The name of the root variable a (possibly nested) lvalue ultimately writes to.
 
-    Mirrors ``AstNode.extract_base_var_name`` (``ast.rb`` ~line 400):
-    recurses through array-element/array-range accesses down to the base
+    Recurses through array-element/array-range accesses down to the base
     ``Id``. Dispatches on ``node.kind`` (rather than ``isinstance``) to avoid
     an import cycle with ``_leaves``/``_aggregates``.
     """
@@ -380,7 +357,7 @@ def extract_base_var_name(node: Node) -> str | None:
 def write_back_nested(target: Node, new_value: Any, symtab: SymbolTable) -> None:
     """Write *new_value* back through a (possibly nested) lvalue *target*.
 
-    Mirrors ``AstNode.write_back_nested`` (``ast.rb`` ~line 430): the base
+    The base
     case assigns directly to the named ``Var``; array-element/array-range
     accesses read their parent container/integer, splice in the new value,
     and recurse one level up.
@@ -405,8 +382,7 @@ def write_back_nested(target: Node, new_value: Any, symtab: SymbolTable) -> None
     raise IdlInternalError(f"Unexpected lvalue node kind {target.kind!r}")
 
 
-#: Reserved words that cannot be used as identifiers/type names. Mirrors Ruby's
-#: ``Idl::ReservedWords::RESERVED`` (``ast.rb`` ~lines 38-49).
+#: Reserved words that cannot be used as identifiers/type names.
 RESERVED_WORDS = frozenset(
     (
         "if",

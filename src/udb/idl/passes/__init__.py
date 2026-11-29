@@ -11,7 +11,7 @@ consumer-supplied C++ names and implementation guards.
 
 AsciiDoc functions emit source only, entirely in Python. Rendering is an
 external consumer step using an already installed Asciidoctor/official PDF
-renderer; no renderer or Ruby-backed IDL pass is bundled here.
+renderer; no renderer is bundled here.
 """
 
 from .adoc import to_adoc, to_option_adoc

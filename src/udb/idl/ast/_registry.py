@@ -181,8 +181,7 @@ _KIND_TO_CLASS: dict[str, type[Node]] = {
 def from_h(data: Mapping[str, Any], sources: Mapping[str, str]) -> Node:
     """Reconstruct a node tree from ``to_h`` output.
 
-    Mirrors Ruby's ``Idl::AstNode.from_h(yaml, source_mapper)`` dispatch,
-    including its two kind-sharing special cases:
+    Two kinds are shared by two classes each:
 
     * ``"stmt"`` reconstructs a :class:`ReturnStatement` if the nested
       ``"expr"``'s own kind is ``"return_expr"``, else a :class:`Statement`.
@@ -190,8 +189,7 @@ def from_h(data: Mapping[str, Any], sources: Mapping[str, str]) -> Node:
       under the same condition, else a :class:`ConditionalStatement`.
 
     Args:
-        data: A ``to_h``-shaped dict (as produced by :meth:`Node.to_h`, or by
-            the Ruby oracle).
+        data: A ``to_h``-shaped dict (as produced by :meth:`Node.to_h`).
         sources: Maps each ``source["file"]`` label appearing in *data* to
             the full text it should be sliced from (a node's ``(begin, end)``
             interval indexes into this text).

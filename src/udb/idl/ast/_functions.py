@@ -19,7 +19,7 @@ from ._statements import _uniq
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FunctionDef(Node):
-    """A function definition; Ruby's ``FunctionDefAst``."""
+    """A function definition."""
 
     kind: ClassVar[str] = "function_decl"
 
@@ -196,7 +196,7 @@ class FunctionDef(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FunctionBody(Node):
-    """A function/instruction-operation body (a statement list); Ruby's ``FunctionBodyAst``.
+    """A function/instruction-operation body (a statement list).
 
     Both the ``function_body`` and ``instruction_operation`` roots lower to
     this node.

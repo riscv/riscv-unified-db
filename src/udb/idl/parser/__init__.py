@@ -3,17 +3,15 @@
 
 r"""Hand-written packrat PEG parser for IDL.
 
-This module is a pure-Python port of the Treetop grammar
-``tools/ruby-gems/idlc/lib/idlc/idl.treetop``. Every rule in that grammar has
-a corresponding ``_r_<rule_name>`` method on the parser class (split across this package's grammar-area modules), tried in
-exactly the same alternative order, with exactly the same repetition and
-lookahead (``&``/``!``) semantics. Results are memoized by ``(rule, position)``
+Every grammar rule has a corresponding ``_r_<rule_name>`` method on the
+parser class (split across this package's grammar-area modules). Each method
+tries its alternatives in order, with PEG repetition and lookahead
+(``&``/``!``) semantics. Results are memoized by ``(rule, position)``
 (packrat parsing) so the whole grammar runs in linear time in the size of the
 input.
 
 Lowering (building :mod:`udb.idl.ast` nodes from a successful parse) happens
-inline in each ``_r_*`` method, mirroring the corresponding ``SyntaxNode#to_ast``
-method in ``tools/ruby-gems/idlc/lib/idlc/ast.rb``.
+inline in each ``_r_*`` method.
 
 Grammar summary
 ----------------
@@ -22,8 +20,7 @@ Whitespace and comments
     Whitespace is *only* the literal characters ``' '`` (space) and ``'\n'``
     (newline) -- no tab, no carriage return. A comment starts with ``#`` and
     extends to (and consumes) the next ``'\n'``; a ``#`` with no following
-    ``'\n'`` before the end of input does **not** count as whitespace at all
-    (this is a faithfully-reproduced Treetop grammar quirk).
+    ``'\n'`` before the end of input does **not** count as whitespace at all.
 
 Numeric literals (``int``)
     Fourteen alternative forms, tried in this order:
@@ -66,9 +63,8 @@ Identifiers
       ``[A-Z][A-Za-z0-9_]*``.
 
 Reserved words
-    See ``ReservedWords`` in ``ast.rb``. The grammar does not reject them;
-    rejecting reserved binding names is a semantic check (Stage 4 slice 15
-    in ``doc/stage4-idl.md``).
+    The grammar does not reject them; rejecting reserved binding names is a
+    semantic check.
 
 Expression precedence (loosest to tightest)
     ``ternary_expression`` (``a ? b : c``, both branches always parsed as

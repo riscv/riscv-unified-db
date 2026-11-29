@@ -3,15 +3,12 @@
 
 """IDL (ISA Description Language) parsing, typing and statement execution.
 
-This subpackage is a Python port of the syntactic layer of Ruby's IDL
-compiler (``tools/ruby-gems/idlc``): a hand-written packrat PEG parser
-(:mod:`udb.idl.parser`) that mirrors ``idlc/lib/idlc/idl.treetop`` rule for
-rule, and a syntax tree (:mod:`udb.idl.ast`) that mirrors every
-``Idl::*Ast`` class's ``to_h``/``to_idl``/``from_h``.
+This subpackage contains a hand-written packrat PEG parser
+(:mod:`udb.idl.parser`) and a syntax tree (:mod:`udb.idl.ast`) with
+``to_h``/``to_idl``/``from_h`` serialization.
 
 Syntax nodes provide type checking, constant evaluation and statement execution
-against an explicit symbol table. Architecture-bound compilation and whole-tree
-passes are added in subsequent migration slices.
+against an explicit symbol table.
 """
 
 from __future__ import annotations

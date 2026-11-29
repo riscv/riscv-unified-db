@@ -19,7 +19,7 @@ from ._effects import invalidate_expressions, invalidate_statements
 
 
 def _uniq(values: list[Any]) -> list[Any]:
-    """Order-preserving de-duplication; mirrors Ruby's ``Array#uniq``.
+    """Order-preserving de-duplication.
 
     A plain equality scan (not a ``set``) since return-value lists may contain
     unhashable elements (nested lists from multi-value returns).
@@ -33,7 +33,7 @@ def _uniq(values: list[Any]) -> list[Any]:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Statement(Node):
-    """An unconditional statement (``action;``); Ruby's ``StatementAst``.
+    """An unconditional statement (``action;``).
 
     Shares ``kind = "stmt"`` with :class:`ReturnStatement`; the module-level
     :func:`from_h` disambiguates by inspecting the nested ``"expr"``'s kind.
@@ -79,7 +79,7 @@ class Statement(Node):
 class ConditionalStatement(Node):
     """A conditionally-executed statement (``action if (condition);``).
 
-    Ruby's ``ConditionalStatementAst``; shares ``kind = "conditional_stmt"``
+    Shares ``kind = "conditional_stmt"``
     with :class:`ConditionalReturnStatement`, disambiguated the same way as
     :class:`Statement`/:class:`ReturnStatement`.
     """
@@ -138,7 +138,7 @@ class ConditionalStatement(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReturnExpression(Node):
-    """The (possibly multi-valued) expression list of a ``return``; Ruby's ``ReturnExpressionAst``."""
+    """The (possibly multi-valued) expression list of a ``return``."""
 
     kind: ClassVar[str] = "return_expr"
 
@@ -225,7 +225,7 @@ class ReturnExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReturnStatement(Node):
-    """A ``return ...;`` statement; Ruby's ``ReturnStatementAst``.
+    """A ``return ...;`` statement.
 
     Shares ``kind = "stmt"`` with :class:`Statement`.
     """
@@ -287,7 +287,7 @@ class ReturnStatement(Node):
 class ConditionalReturnStatement(Node):
     """A conditionally-executed ``return`` (``return ... if (condition);``).
 
-    Ruby's ``ConditionalReturnStatementAst``; shares ``kind = "conditional_stmt"``
+    Shares ``kind = "conditional_stmt"``
     with :class:`ConditionalStatement`.
     """
 
@@ -353,15 +353,7 @@ class ConditionalReturnStatement(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ImplicationStatement(Node):
-    """A top-level implication statement inside a ``constraint_body``.
-
-    Ruby's ``ImplicationStatementAst``. Note: Ruby's own ``from_h`` for this
-    class checks for ``kind == "implication_expr"``, but real ``to_h`` output
-    always has ``kind == "implication_stmt"`` -- so Ruby's ``from_h`` can
-    never actually succeed on real output (it always raises immediately).
-    Python's :meth:`from_h` is not buggy: it correctly reconstructs this node
-    from ``kind == "implication_stmt"``.
-    """
+    """A top-level implication statement inside a ``constraint_body``."""
 
     kind: ClassVar[str] = "implication_stmt"
 
@@ -396,8 +388,7 @@ class ImplicationStatement(Node):
 class IfBody(Node):
     """The statement list of an ``if``/``else if``/``else`` block body.
 
-    Ruby's ``IfBodyAst``. When empty, this is always a synthetic zero-width
-    node (Ruby forces ``super("", 0...0, [])`` in that case), matching the
+    When empty, this is always a synthetic zero-width node, matching the
     convention used by :class:`Noop`.
     """
 
@@ -520,7 +511,7 @@ class IfBody(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ElseIf(Node):
-    """An ``else if (condition) { body }`` clause; Ruby's ``ElseIfAst``."""
+    """An ``else if (condition) { body }`` clause."""
 
     kind: ClassVar[str] = "else_if_stmt"
 
@@ -602,7 +593,7 @@ class ElseIf(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class If(Node):
-    """An ``if``/``else if``/``else`` statement; Ruby's ``IfAst``."""
+    """An ``if``/``else if``/``else`` statement."""
 
     kind: ClassVar[str] = "if_stmt"
 
@@ -680,7 +671,7 @@ class If(Node):
     def taken_body(self, symtab: SymbolTable) -> IfBody | None:
         """The statically-known taken branch's body, or ``None`` for an empty final else.
 
-        Mirrors ``IfAst#taken_body``; raises :class:`IdlValueUnknown` if the taken
+        Raises :class:`IdlValueUnknown` if the taken
         path isn't known at compile time.
         """
         if self.if_cond.value(symtab):
@@ -815,7 +806,7 @@ class If(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ForLoop(Node):
-    """A ``for (init; condition; update) { stmts }`` loop; Ruby's ``ForLoopAst``."""
+    """A ``for (init; condition; update) { stmts }`` loop."""
 
     kind: ClassVar[str] = "for_loop_stmt"
 

@@ -26,7 +26,7 @@ from ._leaves import EnumRef, UserTypeName
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class WidthReveal(Node):
-    """``$width(expr)``; Ruby's ``WidthRevealAst``."""
+    """``$width(expr)``."""
 
     kind: ClassVar[str] = "bits_width_cast"
 
@@ -71,7 +71,7 @@ class WidthReveal(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class SignCast(Node):
-    """``$signed(expr)``; Ruby's ``SignCastAst``."""
+    """``$signed(expr)``."""
 
     kind: ClassVar[str] = "sign_cast"
 
@@ -116,7 +116,7 @@ class SignCast(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BitsCast(Node):
-    """``$bits(expr)``; Ruby's ``BitsCastAst``."""
+    """``$bits(expr)``."""
 
     kind: ClassVar[str] = "bits_cast"
 
@@ -173,7 +173,7 @@ class BitsCast(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ArraySize(Node):
-    """``$array_size(array)``; Ruby's ``ArraySizeAst``."""
+    """``$array_size(array)``."""
 
     kind: ClassVar[str] = "array_size_funcall"
 
@@ -223,7 +223,7 @@ class ArraySize(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnumSize(Node):
-    """``$enum_size(EnumClass)``; Ruby's ``EnumSizeAst``."""
+    """``$enum_size(EnumClass)``."""
 
     kind: ClassVar[str] = "enum_size_funcall"
 
@@ -264,7 +264,7 @@ class EnumSize(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnumElementSize(Node):
-    """``$enum_element_size(EnumClass)``; Ruby's ``EnumElementSizeAst``."""
+    """``$enum_element_size(EnumClass)``."""
 
     kind: ClassVar[str] = "enum_element_size_funcall"
 
@@ -303,7 +303,7 @@ class EnumElementSize(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnumArrayCast(Node):
-    """``$enum_to_a(EnumClass)``; Ruby's ``EnumArrayCastAst``."""
+    """``$enum_to_a(EnumClass)``."""
 
     kind: ClassVar[str] = "enum_to_array_cast"
 
@@ -350,7 +350,7 @@ class EnumArrayCast(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnumCast(Node):
-    """``$enum(EnumClass, expr)``; Ruby's ``EnumCastAst``."""
+    """``$enum(EnumClass, expr)``."""
 
     kind: ClassVar[str] = "bits_to_enum_cast"
 
@@ -409,7 +409,7 @@ class EnumCast(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ArrayIncludes(Node):
-    """``$array_includes?(array, expr)``; Ruby's ``ArrayIncludesAst``."""
+    """``$array_includes?(array, expr)``."""
 
     kind: ClassVar[str] = "array_includes_funcall"
 
@@ -422,7 +422,6 @@ class ArrayIncludes(Node):
         return self.children[1]
 
     def to_idl(self) -> str:
-        # Ruby emits ``$array_size`` here (python-migration-bugfixes.md entry 19).
         return f"$array_includes?({self.array.to_idl()}, {self.expression.to_idl()})"
 
     def _to_h_fields(self) -> dict[str, Any]:
@@ -466,7 +465,7 @@ class ArrayIncludes(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ImplicationExpression(Node):
-    """``antecedent -> consequent``; Ruby's ``ImplicationExpressionAst``."""
+    """``antecedent -> consequent``."""
 
     kind: ClassVar[str] = "implication_expr"
 
@@ -506,7 +505,7 @@ class ImplicationExpression(Node):
     def satisfied(self, symtab: SymbolTable) -> bool:
         """Whether this implication holds given *symtab*'s current values.
 
-        Mirrors ``ImplicationExpressionAst#satisfied?``: vacuously true when
+        Vacuously true when
         the antecedent is false, otherwise the consequent's value.
         """
         if self.antecedent.value(symtab) is False:

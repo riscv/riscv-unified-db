@@ -42,10 +42,8 @@ def _unwrap_array_decl_type(
 class VariableDeclaration(Node):
     """A variable declaration without initialization (``type name;`` or ``type name[size];``).
 
-    Ruby's ``VariableDeclarationAst``. ``global_scope`` mirrors Ruby's
-    ``@global`` ivar (set post-construction by ``make_global`` there); since
-    Python nodes are immutable, :class:`Global` passes ``global_scope=True``
-    explicitly when it builds its own wrapper node instead (see ``Global``).
+    Nodes are immutable, so :class:`Global` sets ``global_scope=True`` on a
+    copy of this node (see ``Global``).
     """
 
     kind: ClassVar[str] = "var_decl"
@@ -162,8 +160,7 @@ class VariableDeclaration(Node):
 class VariableDeclarationWithInitialization(Node):
     """A variable declaration with initialization (``type name = rhs;``).
 
-    Ruby's ``VariableDeclarationWithInitializationAst``. Note the array-size
-    child, when present, is the *last* child here (unlike plain
+    The array-size child, when present, is the *last* child here (unlike plain
     :class:`VariableDeclaration`, where it is the third).
     """
 
@@ -355,10 +352,8 @@ class VariableDeclarationWithInitialization(Node):
 class MultiVariableDeclaration(Node):
     """``type name1, name2, ...;`` (declaring several variables of one type at once).
 
-    Ruby's ``MultiVariableDeclarationAst``. ``global_scope`` mirrors the
-    Ruby ``@global`` ivar / ``make_global``, but no Ruby construction site
-    ever calls ``make_global`` on this class (dead code there too), so it
-    always stays ``False`` in practice; kept for structural parity.
+    ``global_scope`` is always ``False`` in practice: no construction site
+    sets it.
     """
 
     kind: ClassVar[str] = "multi_var_decl"
@@ -422,7 +417,7 @@ class MultiVariableDeclaration(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Global(Node):
-    """A ``global`` (file-scope) variable declaration; Ruby's ``GlobalAst``."""
+    """A ``global`` (file-scope) variable declaration."""
 
     kind: ClassVar[str] = "global_var_decl"
 
@@ -430,10 +425,8 @@ class Global(Node):
     def declaration(self) -> VariableDeclaration:
         """The wrapped declaration, forced into global scope.
 
-        Ruby mutates the child in place via ``make_global``; since our AST is
-        immutable, we cache a ``global_scope=True`` copy here instead
-        (``AstNode#initialize`` calls ``make_global`` exactly once at
-        construction time, so a single cached copy is equivalent).
+        The AST is immutable, so this caches a ``global_scope=True`` copy of
+        the child.
         """
         cached = self._cache.get("_global_decl")
         if cached is None:
@@ -481,10 +474,7 @@ class Global(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class GlobalWithInitialization(Node):
-    """A ``global`` (file-scope) variable declaration with initialization.
-
-    Ruby's ``GlobalWithInitializationAst``.
-    """
+    """A ``global`` (file-scope) variable declaration with initialization."""
 
     kind: ClassVar[str] = "global_var_decl_with_init"
 
@@ -555,12 +545,11 @@ class GlobalWithInitialization(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnumDefinition(Node):
-    """An ``enum`` definition; Ruby's ``EnumDefinitionAst``.
+    """An ``enum`` definition.
 
-    ``element_values[i]`` is ``None`` for auto-numbered members (Ruby assigns
-    ``next_auto_value`` to those at construction time; :meth:`to_idl` mirrors
-    that auto-numbering for round-trip purposes, but this is not part of
-    ``to_h``, which just serializes each member's raw AST node or ``None``).
+    ``element_values[i]`` is ``None`` for auto-numbered members.
+    :meth:`enum_type` and :meth:`to_idl` assign the auto numbers; ``to_h``
+    serializes each member's raw AST node or ``None``.
     """
 
     kind: ClassVar[str] = "enum_decl"
@@ -583,9 +572,8 @@ class EnumDefinition(Node):
     def enum_type(self, symtab: SymbolTable) -> Any:
         """Build (and cache) the ``EnumerationType`` for this definition.
 
-        Ruby computes this once, at ``initialize`` time, from the literal
-        AST values directly (no ``symtab`` needed); we memoize it lazily
-        via ``self._cache`` since our nodes are frozen.
+        Computed from the literal AST values (no ``symtab`` needed) and
+        memoized in ``self._cache``, since nodes are frozen.
         """
         cached = self._cache.get("_enum_type")
         if cached is None:
@@ -671,7 +659,7 @@ class EnumDefinition(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BuiltinEnumDefinition(Node):
-    """A ``builtin enum`` definition; Ruby's ``BuiltinEnumDefinitionAst``."""
+    """A ``builtin enum`` definition."""
 
     kind: ClassVar[str] = "builtin_enum_decl"
 
@@ -722,10 +710,7 @@ class BuiltinEnumDefinition(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BitfieldFieldDefinition(Node):
-    """One ``name msb[-lsb]`` field of a ``bitfield`` definition.
-
-    Ruby's ``BitfieldFieldDefinitionAst``.
-    """
+    """One ``name msb[-lsb]`` field of a ``bitfield`` definition."""
 
     kind: ClassVar[str] = "bitfield_field_decl"
 
@@ -786,7 +771,7 @@ class BitfieldFieldDefinition(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BitfieldDefinition(Node):
-    """A ``bitfield`` definition; Ruby's ``BitfieldDefinitionAst``."""
+    """A ``bitfield`` definition."""
 
     kind: ClassVar[str] = "bitfield_decl"
 
@@ -886,11 +871,10 @@ class BitfieldDefinition(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StructDefinition(Node):
-    """A ``struct`` definition; Ruby's ``StructDefinitionAst``.
+    """A ``struct`` definition.
 
     Unlike every other definition node, ``name`` and each member's name are
-    bare Python strings, not child nodes (mirroring Ruby, where they are
-    plain ``String`` attributes, not part of ``children``).
+    bare Python strings, not child nodes.
     """
 
     kind: ClassVar[str] = "struct_decl"

@@ -66,14 +66,12 @@ class _LexicalRules:
         return result
 
     def _match_string_len(self, pos: int) -> int | None:
-        """Mirror the `string` rule's `'"' (!'"' .)* '"'` structure directly.
+        """Match the `string` rule's `'"' (!'"' .)* '"'` structure directly.
 
-        A plain one-shot regex match (as previously used) fails at `pos` for
-        an unterminated string, losing Ruby's real failure position: Treetop
-        would greedily consume every non-`"` character via the `(!'"' .)*`
-        repetition and only then fail expecting the closing quote, at the
-        position just past the last consumed character (EOF, for an
-        unterminated string).
+        For an unterminated string, the `(!'"' .)*` repetition consumes every
+        non-`"` character, then fails expecting the closing quote at the
+        position just past the last consumed character (EOF). A one-shot
+        regex match would report the failure at `pos` instead.
         """
         text = self.text
         n = len(text)

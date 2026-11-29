@@ -3,101 +3,9 @@
 
 """The IDL syntax tree: node classes, ``to_h``/``to_idl`` serialization, and ``from_h``.
 
-This module is a line-for-line port of the *syntactic* portion of Ruby's
-``Idl::AstNode`` hierarchy (``tools/ruby-gems/idlc/lib/idlc/ast.rb``): every
-class that can appear in a parsed IDL syntax tree, its ``to_h`` (dict
-serialization matching the Ruby oracle byte-for-byte), its ``self.from_h``
-counterpart, and ``to_idl`` (re-emit as IDL source, used for round-trip
-testing). Semantic methods (``type_check``, ``type``, ``value``, ``execute``,
-``prune``, ``gen_adoc``, ...) are out of scope for this slice; they are added
-to these same classes in later migration slices.
-
-Ruby class name -> Python class name
--------------------------------------
-Every node class below corresponds to a Ruby ``*Ast`` class of the same name
-with the ``Ast`` suffix dropped (there is no ambiguity: none of these base
-names collide with an unrelated Python builtin or with each other)::
-
-    Id                              <- IdAst
-    IntLiteral                      <- IntLiteralAst
-    StringLiteral                   <- StringLiteralAst
-    TrueExpression                  <- TrueExpressionAst
-    FalseExpression                 <- FalseExpressionAst
-    Comment                         <- CommentAst
-    BuiltinVariable                 <- BuiltinVariableAst
-    UserTypeName                    <- UserTypeNameAst
-    BuiltinTypeName                 <- BuiltinTypeNameAst
-    DontCareReturn                  <- DontCareReturnAst
-    DontCareLvalue                  <- DontCareLvalueAst
-    EnumRef                         <- EnumRefAst
-    Noop                            <- NoopAst
-    BinaryExpression                <- BinaryExpressionAst
-    UnaryOperatorExpression         <- UnaryOperatorExpressionAst
-    TernaryOperatorExpression       <- TernaryOperatorExpressionAst
-    ParenExpression                 <- ParenExpressionAst
-    ArrayLiteral                    <- ArrayLiteralAst
-    ConcatenationExpression         <- ConcatenationExpressionAst
-    ReplicationExpression           <- ReplicationExpressionAst
-    PostIncrementExpression         <- PostIncrementExpressionAst
-    PostDecrementExpression         <- PostDecrementExpressionAst
-    FieldAccessExpression           <- FieldAccessExpressionAst
-    AryElementAccess                <- AryElementAccessAst
-    AryRangeAccess                  <- AryRangeAccessAst
-    FunctionCallExpression          <- FunctionCallExpressionAst
-    CsrFieldReadExpression          <- CsrFieldReadExpressionAst
-    CsrReadExpression               <- CsrReadExpressionAst
-    CsrSoftwareWrite                <- CsrSoftwareWriteAst
-    CsrFunctionCall                 <- CsrFunctionCallAst
-    CsrWrite                        <- CsrWriteAst
-    WidthReveal                     <- WidthRevealAst
-    SignCast                        <- SignCastAst
-    BitsCast                        <- BitsCastAst
-    ArraySize                       <- ArraySizeAst
-    EnumSize                        <- EnumSizeAst
-    EnumElementSize                 <- EnumElementSizeAst
-    EnumCast                        <- EnumCastAst
-    EnumArrayCast                   <- EnumArrayCastAst
-    ArrayIncludes                   <- ArrayIncludesAst
-    ImplicationExpression           <- ImplicationExpressionAst
-    Statement                       <- StatementAst
-    ReturnStatement                 <- ReturnStatementAst
-    ConditionalStatement            <- ConditionalStatementAst
-    ConditionalReturnStatement      <- ConditionalReturnStatementAst
-    ReturnExpression                <- ReturnExpressionAst
-    ImplicationStatement            <- ImplicationStatementAst
-    ForLoop                         <- ForLoopAst
-    IfBody                          <- IfBodyAst
-    ElseIf                          <- ElseIfAst
-    If                              <- IfAst
-    PcAssignment                    <- PcAssignmentAst
-    VariableAssignment              <- VariableAssignmentAst
-    AryElementAssignment            <- AryElementAssignmentAst
-    AryRangeAssignment              <- AryRangeAssignmentAst
-    FieldAssignment                 <- FieldAssignmentAst
-    CsrFieldAssignment              <- CsrFieldAssignmentAst
-    MultiVariableAssignment         <- MultiVariableAssignmentAst
-    VariableDeclaration             <- VariableDeclarationAst
-    VariableDeclarationWithInitialization <- VariableDeclarationWithInitializationAst
-    MultiVariableDeclaration        <- MultiVariableDeclarationAst
-    Global                          <- GlobalAst
-    GlobalWithInitialization        <- GlobalWithInitializationAst
-    FunctionDef                     <- FunctionDefAst
-    EnumDefinition                  <- EnumDefinitionAst
-    BuiltinEnumDefinition           <- BuiltinEnumDefinitionAst
-    BitfieldFieldDefinition         <- BitfieldFieldDefinitionAst
-    BitfieldDefinition              <- BitfieldDefinitionAst
-    StructDefinition                <- StructDefinitionAst
-    FunctionBody                    <- FunctionBodyAst
-    ConstraintBody                  <- ConstraintBodyAst
-    Fetch                           <- FetchAst
-    IncludeStatement                <- IncludeStatementAst
-    Isa                             <- IsaAst
-    ParseTimeDetectedTypeError      <- ParseTimeDetectedTypeError (unchanged)
-
-``BuiltinTypeName`` is the Python stand-in for Ruby's ``TypeNameAst`` Sorbet
-type alias (``T.any(UserTypeNameAst, BuiltinTypeNameAst)``); there is no
-runtime Ruby class for it, so there is no Python one either -- code that needs
-"either kind of type name" should annotate with ``UserTypeName | BuiltinTypeName``.
+Every class that can appear in a parsed IDL syntax tree is defined here, with
+``to_h`` (dict serialization), its ``from_h`` counterpart, and ``to_idl``
+(re-emit as IDL source, used for round-trip testing).
 
 Design notes
 ------------
@@ -113,24 +21,18 @@ Design notes
   defaults to that slice. A handful of leaf classes (:class:`Id`,
   :class:`IntLiteral`, :class:`StringLiteral`, :class:`Comment`,
   :class:`UserTypeName`, :class:`BuiltinVariable`) store an explicit string
-  field and override ``text`` to return it instead, mirroring the same
-  classes overriding Ruby's ``text_value``.
-* Two kind strings are shared by two Python classes each, exactly as in Ruby:
+  field and override ``text`` to return it instead.
+* Two kind strings are shared by two Python classes each:
   ``"stmt"`` (:class:`Statement` / :class:`ReturnStatement`) and
   ``"conditional_stmt"`` (:class:`ConditionalStatement` /
   :class:`ConditionalReturnStatement`); the module-level :func:`from_h`
   disambiguates by inspecting the nested ``"expr"``'s own kind
-  (``"return_expr"`` selects the *Return* variant), exactly like Ruby's
-  ``AstNode.from_h``. Likewise ``"builtin_type"``/``"bits_type"`` both
-  reconstruct a :class:`BuiltinTypeName`.
-* Ruby's ``IncludeStatementAst#to_h`` unconditionally raises (``"unreachable"``);
-  this is why the oracle (``tests/python/ruby_idl_oracle.rb``) special-cases
-  both ``IncludeStatementAst`` and ``IsaAst`` (whose ``to_h`` would otherwise
-  recurse into that raise) rather than calling ``to_h`` on the whole tree.
-  Python's :meth:`IncludeStatement.to_h` deliberately does *not* raise --
-  it returns ``{"kind": "include", "filename": ...}`` directly, matching what
-  the oracle itself substitutes, so :meth:`Isa.to_h` needs no special-casing
-  here.
+  (``"return_expr"`` selects the *Return* variant). Likewise
+  ``"builtin_type"``/``"bits_type"`` both reconstruct a :class:`BuiltinTypeName`.
+* Code that needs "either kind of type name" should annotate with
+  ``UserTypeName | BuiltinTypeName``.
+* :meth:`IncludeStatement.to_h` returns ``{"kind": "include", "filename": ...}``,
+  so :meth:`Isa.to_h` needs no special-casing.
 """
 
 from __future__ import annotations

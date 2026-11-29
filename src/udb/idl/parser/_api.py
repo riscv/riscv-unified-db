@@ -19,7 +19,7 @@ from ._expressions import _ExpressionRules
 from ._lexical import _LexicalRules
 from ._statements import _StatementRules
 
-#: Entry points exposed by :func:`parse`, matching ``tools/ruby-gems/idlc/lib/idlc.rb``.
+#: Entry points exposed by :func:`parse`.
 ROOTS: tuple[str, ...] = (
     "isa",
     "function_body",
@@ -31,7 +31,7 @@ ROOTS: tuple[str, ...] = (
 
 
 class _Parser(_DefinitionRules, _StatementRules, _ExpressionRules, _LexicalRules, _ParserBase):
-    """The complete IDL grammar: one ``_r_<rule>`` method per ``idl.treetop`` rule."""
+    """The complete IDL grammar: one ``_r_<rule>`` method per grammar rule."""
 
     __slots__ = ()
 
@@ -114,11 +114,8 @@ def parse(
 ) -> ast.Node:
     """Parse ``text`` starting at grammar rule ``root``, returning the resulting AST node.
 
-    Mirrors ``Idl::Compiler#compile_*`` (``tools/ruby-gems/idlc/lib/idlc.rb``):
-    the whole of ``text`` must be consumed (trailing, non-whitespace input
-    after a structurally-complete match is a syntax error, matching
-    Treetop's top-level ``parse`` requiring the root rule to consume all
-    input), and a failure anywhere raises :class:`~udb.idl.errors.IdlSyntaxError`
+    The whole of ``text`` must be consumed (trailing, non-whitespace input
+    after a structurally-complete match is a syntax error), and a failure anywhere raises :class:`~udb.idl.errors.IdlSyntaxError`
     describing the *furthest* position any alternative got to, with the set
     of terminals that would have allowed parsing to continue from there.
 
@@ -166,9 +163,7 @@ def parse(
     if result is None:
         raise parser.furthest_failure_error()
     node, end = result
-    # Mirror Treetop's real `consume_all_input` semantics exactly (see
-    # `treetop/runtime/compiled_parser.rb`): the parse only succeeds if the
-    # root rule's own match consumed the *entire* input; there is no special
+    # The parse only succeeds if the root rule's own match consumed the *entire* input; there is no special
     # leniency for trailing whitespace at this outer level. Whichever
     # trailing whitespace a given root tolerates (e.g. `isa`, `function_body`)
     # is intentionally consumed by that rule's own grammar production, not by

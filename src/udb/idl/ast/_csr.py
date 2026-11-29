@@ -18,7 +18,7 @@ from ._leaves import IntLiteral
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CsrReadExpression(Node):
-    """A ``CSR[name]`` read expression; Ruby's ``CsrReadExpressionAst``."""
+    """A ``CSR[name]`` read expression."""
 
     kind: ClassVar[str] = "csr_read_expr"
 
@@ -71,7 +71,7 @@ class CsrReadExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CsrWrite(Node):
-    """A ``CSR[name_or_address_expr]`` write-target expression; Ruby's ``CsrWriteAst``."""
+    """A ``CSR[name_or_address_expr]`` write-target expression."""
 
     kind: ClassVar[str] = "csr_access_expr"
 
@@ -128,7 +128,7 @@ class CsrWrite(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CsrFieldReadExpression(Node):
-    """A ``CSR[name].field`` read expression; Ruby's ``CsrFieldReadExpressionAst``."""
+    """A ``CSR[name].field`` read expression."""
 
     kind: ClassVar[str] = "csr_field_read_expr"
 
@@ -225,7 +225,7 @@ class CsrFieldReadExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CsrSoftwareWrite(Node):
-    """A ``CSR[name].sw_write(value)`` expression; Ruby's ``CsrSoftwareWriteAst``."""
+    """A ``CSR[name].sw_write(value)`` expression."""
 
     kind: ClassVar[str] = "csr_sw_write_expr"
 
@@ -273,7 +273,7 @@ class CsrSoftwareWrite(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CsrFunctionCall(Node):
-    """A ``CSR[name].function(args)`` expression; Ruby's ``CsrFunctionCallAst``."""
+    """A ``CSR[name].function(args)`` expression."""
 
     kind: ClassVar[str] = "csr_funcall_expr"
 

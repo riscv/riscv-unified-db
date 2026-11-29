@@ -29,7 +29,7 @@ from ._base import RESERVED_WORDS, Node, _check_kind, _source_and_span, from_h
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Id(Node):
-    """An identifier reference (``kind = "id"``); Ruby's ``IdAst``."""
+    """An identifier reference (``kind = "id"``)."""
 
     kind: ClassVar[str] = "id"
 
@@ -95,19 +95,13 @@ class Id(Node):
 class UnknownLiteral:
     """A value with some bits known and others left as Verilog ``x``/``X`` ("unknown") bits.
 
-    Mirrors Ruby's plain (non-``AstNode``) ``Idl::UnknownLiteral`` helper class,
-    which :class:`IntLiteral` uses as its ``unsigned_value``/``value`` when the
+    A plain helper class (not a :class:`Node`), which :class:`IntLiteral` uses as its ``unsigned_value``/``value`` when the
     literal's digit text contains ``x``/``X`` (e.g. ``4'b10x1``).
 
     This case is never exercised by real IDL source in the database (verified
     against the full corpus). ``IntLiteral.to_h()`` serializes it as its
-    ``str()`` form (``__str__`` mirrors Ruby's ``UnknownLiteral#to_s``
-    exactly), matching what the Ruby oracle's ``JSON.generate`` actually
-    produces: ``UnknownLiteral`` defines no ``to_json`` of its own, so Ruby's
-    ``json`` stdlib falls back to its default ``Object#to_json``, which calls
-    ``#to_s``. ``from_h`` does not support reconstructing this value (see
-    :meth:`IntLiteral.from_h`), since the string form is lossy for round-trip
-    purposes and Ruby has no matching ``from_h`` support for it either.
+    ``str()`` form. ``from_h`` does not support reconstructing this value (see
+    :meth:`IntLiteral.from_h`), since the string form is lossy.
     """
 
     known_value: int
@@ -130,7 +124,7 @@ class UnknownLiteral:
         return f"{n}'b{''.join(reversed(chars))}"
 
     def is_zero(self) -> bool:
-        """Mirrors Ruby's ``UnknownLiteral#zero?`` (always ``False``)."""
+        """Always ``False``."""
         return False
 
     def __and__(self, other: int | UnknownLiteral) -> int | UnknownLiteral:
@@ -199,12 +193,12 @@ _RADIX_TO_VERILOG = {2: "b", 8: "o", 10: "d", 16: "h"}
 
 
 def _ruby_str_to_i(text: str, base: int) -> int:
-    """Mirror Ruby's tolerant ``String#to_i(base)``: empty text parses as ``0``."""
+    """Parse *text* in *base*; empty text parses as ``0``."""
     return int(text, base) if text else 0
 
 
 def _int_to_s(value: int, radix: int) -> str:
-    """Mirror Ruby's ``Integer#to_s(radix)`` (lowercase digits, no prefix)."""
+    """Format *value* in *radix* (lowercase digits, no prefix)."""
     if radix == 2:
         return format(value, "b")
     if radix == 8:
@@ -216,7 +210,7 @@ def _int_to_s(value: int, radix: int) -> str:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class IntLiteral(Node):
-    """An integer literal (``kind = "bits_literal"``); Ruby's ``IntLiteralAst``.
+    """An integer literal (``kind = "bits_literal"``).
 
     Supports all three literal forms from the grammar: Verilog-style
     (``[width]'[s][bodh]digits``, digits may contain ``x``/``X`` unknown
@@ -296,8 +290,7 @@ class IntLiteral(Node):
     def width(self) -> int | str:
         """The literal's bit width, or the sentinel ``"unknown"``.
 
-        Mirrors ``IntLiteralAst#width(nil)`` (called with no symbol table, as
-        ``to_h`` does): a Verilog-style literal with no explicit width and no
+        This form takes no symbol table (as ``to_h`` uses it): a Verilog-style literal with no explicit width and no
         symbol table has unknown width; the other two forms always have a
         computed width.
         """
@@ -309,22 +302,14 @@ class IntLiteral(Node):
             return int(w)
         value = self.unsigned_value()
         bit_length = value.bit_length()
-        # Ruby's basic-decimal branch reads the wrong capture group and drops
-        # the sign bit for literals such as ``63s`` (python-migration-bugfixes.md
-        # entry 18). Python gives every signed form the extra bit.
+        # Every signed form gets an extra bit for the sign (e.g. ``63s``).
         computed = bit_length + 1 if self.signed() else bit_length
         return 1 if computed == 0 else computed
 
     def _to_h_fields(self) -> dict[str, Any]:
         w = self.width()
         value = self.unsigned_value()
-        # Ruby's ``to_h`` embeds whatever ``value(symtab)`` returns directly
-        # in the Hash; when that is an ``UnknownLiteral`` (an x/X don't-care
-        # bits literal), the *oracle's* ``JSON.generate`` call serializes it
-        # via Ruby's default ``Object#to_json`` fallback, which stringifies
-        # via ``#to_s`` (``UnknownLiteral`` defines no ``to_json`` of its
-        # own). Mirror that exact string form here rather than embedding the
-        # object, matching the oracle's real JSON output byte for byte.
+        # Serialize an ``UnknownLiteral`` (x/X don't-care bits) as its string form.
         if isinstance(value, UnknownLiteral):
             value = str(value)
         return {
@@ -335,13 +320,12 @@ class IntLiteral(Node):
         }
 
     def _width_for(self, symtab: SymbolTable | None) -> int | object:
-        """Ruby's ``IntLiteralAst#width(symtab)``: the symtab-aware bit width.
+        """The symtab-aware bit width.
 
         Distinct from the no-argument :meth:`width` (used by ``to_h``): this
         falls back to :data:`~udb.idl.types.WIDTH_UNKNOWN` when there is no
         explicit width and no known ``symtab.mxlen`` (``width()`` falls back
-        to the string ``"unknown"`` for the same case; both are ports of two
-        separately-written, intentionally-not-unified Ruby code paths).
+        to the string ``"unknown"`` for the same case).
         """
         cached = self._cache.get("_width_symtab")
         if cached is not None:
@@ -389,9 +373,7 @@ class IntLiteral(Node):
             if width != WIDTH_UNKNOWN and not (isinstance(width, int) and width > 0):
                 self.type_error(f"integer width must be positive (is {width})")
             qualifiers = [Qualifier.SIGNED, Qualifier.CONST] if signed else [Qualifier.CONST]
-            # Ruby only checks lowercase ``x`` here (a confirmed bug, see
-            # doc/python-migration-bugfixes.md); Python checks both cases,
-            # matching ``unsigned_value``'s own case-insensitive handling.
+            # Check both ``x`` and ``X``, as ``unsigned_value`` does.
             if "x" not in value_text.lower():
                 qualifiers.append(Qualifier.KNOWN)
             if width == WIDTH_UNKNOWN:
@@ -421,11 +403,8 @@ class IntLiteral(Node):
         signed = self.signed()
         width = self._width_for(symtab)
         if width == WIDTH_UNKNOWN:
-            # Ruby crashes here (``NoMethodError: undefined method '>'``) if
-            # ``uv`` is an ``UnknownLiteral`` -- an unsized literal with x/X
-            # bits (confirmed Ruby bug; see doc/python-migration-bugfixes.md).
-            # Comparing against ``bit_length()`` gives an identical result
-            # for plain integers and also works for ``UnknownLiteral``.
+            # ``bit_length()`` works for both plain integers and
+            # ``UnknownLiteral`` (an unsized literal with x/X bits).
             bit_length = uv.bit_length()
             if signed:
                 if bit_length > 31:
@@ -441,16 +420,9 @@ class IntLiteral(Node):
             if uv.bit_length() > width:
                 self.value_error("Value does not fit in literal")
             if signed and isinstance(uv, int) and ((uv >> (width - 1)) & 1) == 1:
-                # Ruby also checks ``unsigned_value.bit_length > (width - 1)``
-                # here, but that is *always* true whenever the sign bit is
-                # set (given the ``bit_length <= width`` guard just above),
-                # so Ruby's ``value()`` never actually returns a negative
-                # value for an explicit-width signed literal -- a confirmed
-                # Ruby bug; Python computes the correct negative value.
                 v = -(2**width - uv)
             elif signed and isinstance(uv, UnknownLiteral):
-                # Ruby crashes here too (``>>`` undefined on ``UnknownLiteral``);
-                # the sign bit genuinely can't be determined in general.
+                # The sign bit is not known in general.
                 self.value_error("Value is not fully known")
             else:
                 v = uv
@@ -472,10 +444,9 @@ class IntLiteral(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StringLiteral(Node):
-    """A string literal (``kind = "string_literal"``); Ruby's ``StringLiteralAst``.
+    """A string literal (``kind = "string_literal"``).
 
-    ``raw_text`` includes the surrounding quotes (matching Ruby's
-    ``text_value``); ``to_h``'s ``"text"`` strips them.
+    ``raw_text`` includes the surrounding quotes; ``to_h``'s ``"text"`` strips them.
     """
 
     kind: ClassVar[str] = "string_literal"
@@ -522,7 +493,7 @@ class StringLiteral(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TrueExpression(Node):
-    """The ``true`` literal; Ruby's ``TrueExpressionAst``."""
+    """The ``true`` literal."""
 
     kind: ClassVar[str] = "true"
 
@@ -552,7 +523,7 @@ class TrueExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FalseExpression(Node):
-    """The ``false`` literal; Ruby's ``FalseExpressionAst``."""
+    """The ``false`` literal."""
 
     kind: ClassVar[str] = "false"
 
@@ -582,15 +553,11 @@ class FalseExpression(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Comment(Node):
-    """A ``#``-to-end-of-line comment; Ruby's ``CommentAst``.
+    """A ``#``-to-end-of-line comment.
 
     Comments are absorbed by the grammar's ``space`` rule and never produced
     as real nodes by the parser, so this class exists only for structural
-    completeness (matching Ruby, where it likewise is unreachable from a real
-    parse but still defined). Note Ruby's ``CommentAst.from_h`` itself has a
-    latent bug -- it reads ``yaml.fetch("content")`` but ``to_h`` only emits
-    key ``"text"`` -- which is why it is unreachable in practice; Python's
-    :meth:`from_h` reads the correct key.
+    completeness. :meth:`from_h` reads the ``"text"`` key that ``to_h`` emits.
     """
 
     kind: ClassVar[str] = "comment"
@@ -620,10 +587,7 @@ class Comment(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BuiltinVariable(Node):
-    """A ``$``-prefixed builtin variable reference (e.g. ``$pc``, ``$encoding``).
-
-    Ruby's ``BuiltinVariableAst``.
-    """
+    """A ``$``-prefixed builtin variable reference (e.g. ``$pc``, ``$encoding``)."""
 
     kind: ClassVar[str] = "builtin_var_expr"
 
@@ -676,7 +640,7 @@ class BuiltinVariable(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class UserTypeName(Node):
-    """A user-defined type name reference (enum/bitfield/struct name); Ruby's ``UserTypeNameAst``."""
+    """A user-defined type name reference (enum/bitfield/struct name)."""
 
     kind: ClassVar[str] = "user_type_reference"
 
@@ -723,13 +687,11 @@ _BUILTIN_TYPE_NAMES = ("XReg", "Bits", "Boolean", "String", "U32", "U64")
 class BuiltinTypeName(Node):
     """A builtin type name (``XReg``, ``Bits<...>``, ``Boolean``, ``String``, ``U32``, ``U64``).
 
-    Ruby's ``BuiltinTypeNameAst``. ``kind`` is ``"bits_type"`` for ``Bits<...>``
+    ``kind`` is ``"bits_type"`` for ``Bits<...>``
     (whose single child is the width expression) and ``"builtin_type"`` for
     every other builtin type name (no children).
 
-    This is also the Python stand-in for Ruby's ``TypeNameAst`` Sorbet type
-    alias (``T.any(UserTypeNameAst, BuiltinTypeNameAst)``): code needing
-    "either kind of type name" should annotate with ``UserTypeName | BuiltinTypeName``.
+    Code needing "either kind of type name" should annotate with ``UserTypeName | BuiltinTypeName``.
     """
 
     kind: ClassVar[str] = "builtin_type"
@@ -775,13 +737,6 @@ class BuiltinTypeName(Node):
         raise ValueError(f"Bad YAML: expected kind 'bits_type' or 'builtin_type', got {kind!r}")
 
     def const_eval(self, symtab: SymbolTable) -> bool:
-        # Ruby's `const_eval?` compares `@type_name == "bits"` (lowercase), but
-        # `@type_name` is always the grammar-cased "Bits"/"XReg"/etc., so that
-        # comparison is always false and Ruby always returns `True` here, even
-        # for `Bits<...>` with a non-const width expression. Unreachable in
-        # the frozen corpus (no call site actually invokes this), so this
-        # implements the evidently-intended behavior instead of the dead
-        # comparison.
         if self.type_name == "Bits":
             assert self.bits_expression is not None
             return self.bits_expression.const_eval(symtab)
@@ -832,7 +787,7 @@ class BuiltinTypeName(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DontCareReturn(Node):
-    """The ``-`` "don't care" return-value placeholder; Ruby's ``DontCareReturnAst``."""
+    """The ``-`` "don't care" return-value placeholder."""
 
     kind: ClassVar[str] = "dont_care"
 
@@ -870,7 +825,7 @@ class DontCareReturn(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DontCareLvalue(Node):
-    """The ``-`` "don't care" assignment-target placeholder; Ruby's ``DontCareLvalueAst``."""
+    """The ``-`` "don't care" assignment-target placeholder."""
 
     kind: ClassVar[str] = "dont_care_lval"
 
@@ -898,7 +853,7 @@ class DontCareLvalue(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnumRef(Node):
-    """An ``EnumClass::member`` reference; Ruby's ``EnumRefAst``."""
+    """An ``EnumClass::member`` reference."""
 
     kind: ClassVar[str] = "enum_reference_expr"
 
@@ -959,11 +914,11 @@ class EnumRef(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Noop(Node):
-    """A synthetic empty expression; Ruby's ``NoopAst``.
+    """A synthetic empty expression.
 
     Never produced by parsing real source (it is a synthetic placeholder used
     internally by lowering); ``from_h`` ignores everything but the kind and
-    always returns a fresh synthetic instance, matching Ruby.
+    always returns a fresh synthetic instance.
     """
 
     kind: ClassVar[str] = "noop_expr"

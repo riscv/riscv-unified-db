@@ -32,7 +32,7 @@ _UPPER_ID_RE = re.compile(r"[A-Z][A-Za-z0-9_]*")
 _ALNUM_ASCII = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
 
 # Binary operators per precedence level (loosest p9 .. tightest p0), tried in
-# the exact order given in idl.treetop. `forbidden_next` implements the two
+# the order given in the grammar. `forbidden_next` implements the two
 # rules with a negative lookahead against a doubled character (`&` must not
 # be followed by another `&`, ditto `|`, so they aren't confused with `&&`/`||`).
 _P_OPERATORS: dict[int, tuple[tuple[str, str | None], ...]] = {
@@ -50,8 +50,7 @@ _P_OPERATORS: dict[int, tuple[tuple[str, str | None], ...]] = {
 _P3_TEMPLATE_OPERATORS: tuple[tuple[str, str | None], ...] = (("<=", None), ("<", None))
 
 #: ``$``-builtin dispatch table: ``dollar_name -> (ast_class, expected_arg_count, arg_validations)``.
-#: ``arg_validations`` maps a 0-based argument index to ``(allowed_classes, description)``,
-#: mirroring ``DollarFunctionCallSyntaxNode#to_ast``'s ``builtin_call_ast``/``enum_type_name_validation``.
+#: ``arg_validations`` maps a 0-based argument index to ``(allowed_classes, description)``.
 _ENUM_TYPE_NAME_VALIDATION: dict[int, tuple[tuple[type, ...], str]] = {
     0: ((ast.Id, ast.UserTypeName), "an identifier or user type name")
 }
@@ -69,11 +68,10 @@ _DOLLAR_BUILTINS: dict[str, tuple[type, int, dict[int, tuple[tuple[type, ...], s
 
 
 def _ruby_class_name(node: Any) -> str:
-    """Mirror Ruby's ``arg_ast.class.name.split("::").last`` for error messages.
+    """Return the AST class name used in error messages.
 
-    Every Ruby AST class name ends in ``Ast`` except ``ParseTimeDetectedTypeError``,
-    which keeps its bare name; Python drops the ``Ast`` suffix from class names,
-    so it must be added back here (except for that one class).
+    The name is the Python class name plus ``Ast``, except for
+    ``ParseTimeDetectedTypeError``, which keeps its bare name.
     """
     name = type(node).__name__
     if name == "ParseTimeDetectedTypeError":
@@ -91,7 +89,7 @@ _HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
 class _ParserBase:
     """Packrat PEG parser state for a single input text.
 
-    Every grammar rule in ``idl.treetop`` has a corresponding ``_r_<name>``
+    Every grammar rule has a corresponding ``_r_<name>``
     method here. Each such method takes a starting position and returns
     either ``None`` (the rule failed to match at that position) or a
     ``(value, end)`` tuple holding the value it produced (an AST node, a
@@ -156,9 +154,8 @@ class _ParserBase:
                 if nl == -1:
                     # A comment with no trailing newline is *not* whitespace at
                     # all (the grammar's `comment` rule requires the "\n"), so
-                    # stop without consuming the '#'. Treetop's comment rule
-                    # still scans to EOF looking for the "\n", so record the
-                    # failure there to match its error position.
+                    # stop without consuming the '#'. Record the failure at
+                    # EOF, where the comment rule stops looking for the "\n".
                     self._fail(n, repr("\n"))
                     break
                 pos = nl + 1

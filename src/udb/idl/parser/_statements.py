@@ -522,9 +522,8 @@ class _StatementRules:
                 vals.append(nxt)
             node = ast.ReturnExpression(source=self.source, start=pos, end=p, children=tuple(vals))
             if missing_first_at is not None and vals:
-                # The grammar admits `return , x`, but Ruby's lowering crashes on
-                # it (see doc/python-migration-bugfixes.md). Reject it, but only
-                # if this node survives into the final tree.
+                # The grammar admits `return , x`, but it has no valid meaning.
+                # Reject it, but only if this node survives into the final tree.
                 self._invalid_nodes[id(node)] = (
                     missing_first_at,
                     "return value list is missing its first value",

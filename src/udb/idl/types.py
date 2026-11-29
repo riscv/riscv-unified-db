@@ -1,208 +1,65 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Python port of the IDL semantic type system (Ruby ``idlc/lib/idlc/type.rb``).
+"""IDL semantic type system.
 
-This module has no dependency on ``udb.idl.parser``/``udb.idl.ast`` (still
-being written on ``migration/python-13-idl-syntax``) or on ``udb.architecture``.
-Anywhere the Ruby implementation reached into an AST node or an architecture
-object, this module instead declares a small ``typing.Protocol`` describing
-exactly the members used, so the real classes (``FunctionDefAst``, ``Csr``,
-``CsrField``, ...) can satisfy the protocol structurally once they exist.
+This module has no dependency on ``udb.idl.parser``/``udb.idl.ast`` or on
+``udb.architecture``. Where a type needs an AST node or an architecture
+object, this module declares a small ``typing.Protocol`` with only the
+members it uses. The real classes (``FunctionDefAst``, ``Csr``,
+``CsrField``, ...) satisfy the protocol structurally.
 
-Ruby -> Python surface mapping
--------------------------------
+Design notes
+------------
 
-======================================  =========================================
-Ruby (``type.rb``)                     Python (this module)
-======================================  =========================================
-``Idl::Type::KINDS``                    ``TypeKind`` (``StrEnum``)
-``Idl::Type::QUALIFIERS``               ``Qualifier`` (``StrEnum``)
-``Type#kind``                           ``Type.kind``
-``Type#qualifiers``                     ``Type.qualifiers`` (``tuple[Qualifier, ...]``)
-``Type#width``                          ``Type.width`` (raises if unset, like ``T.must``)
-``Type#width_ast``                      ``Type.width_ast``
-``Type#max_width``                      ``Type.max_width``
-``Type#sub_type``                       ``Type.sub_type`` (raises if unset)
-``Type#tuple_types``                    ``Type.tuple_types`` (raises if unset)
-``Type#enum_class``                     ``Type.enum_class`` (raises if unset)
-``Type#integral?``                      ``Type.is_integral``
-``Type#runtime?``                       ``Type.is_runtime``
-``Type#ary?``                           ``Type.is_array``
-``Type#const?`` / ``#mutable?``         ``Type.is_const`` / ``Type.is_mutable``
-``Type#signed?``                        ``Type.is_signed``
-``Type#global?``                        ``Type.is_global``
-``Type#known?``                         ``Type.is_known``
-``Type#default``                        ``Type.default()``
-``Type#name``                           ``Type.name`` (property; dispatches on ``kind``)
-``Type#to_s`` / ``#fully_qualified_name``  ``Type.__str__`` / ``Type.fully_qualified_name()``
-``Type#to_idl``                         ``Type.to_idl()``
-``Type#comparable_to?``                 ``Type.comparable_to()``
-``Type#equal_to?``                      ``Type.equal_to()``
-``Type#convertable_to?``                ``Type.convertable_to()``
-``Type#ary_type``                       ``Type.ary_type()``
-``Type#qualify``                        ``Type.qualify()`` (returns a new ``Type``)
-``Type#make_const!`` / ``#make_const``  ``Type.make_const()`` (returns a new ``Type``)
-``Type#make_signed``                    ``Type.make_signed()`` (returns a new ``Type``)
-``Type#make_global``                    ``Type.make_global()`` (returns a new ``Type``)
-``Type#make_known``                     ``Type.make_known()`` (returns a new ``Type``)
-``Type.unsigned_bits_needed``           ``_unsigned_bits_needed()`` (module-private)
-``Type.from_json_schema_scalar_type``   ``_from_json_schema_scalar_type()`` (module-private)
-``Type.merge_json_schema_scalar_types`` ``_merge_json_schema_scalar_types()`` (module-private)
-``Type.from_json_schema_array_type``    ``_from_json_schema_array_type()`` (module-private)
-``Type.from_json_schema``               ``Type.from_json_schema()`` (classmethod)
-``StructType``                          ``StructType``
-``EnumerationType``                     ``EnumerationType``
-``BitfieldType``                        ``BitfieldType``
-``CsrType``                             ``CsrType``
-``FunctionType``                        ``FunctionType``
-``RegFileElementType`` / ``XregType``   ``RegFileElementType`` / ``XregType``
-``Bits1Type``, ``Bits32Type``, ...      ``BITS1_TYPE``, ``BITS32_TYPE``, ... (module constants)
-======================================  =========================================
+1. **Value semantics, not mutation.** Every ``Type`` is immutable (a custom
+   ``__setattr__`` raises after construction). ``qualify``, ``make_const``,
+   ``make_signed``, ``make_global``, and ``make_known`` each return a **new**
+   ``Type`` with the qualifier added, built with a private ``_replace()``
+   helper (``copy.copy`` + ``__setstate__``, which bypasses the guard).
+   Because types are immutable, there is no ``clone()`` method and it is
+   always safe to share a ``Type`` instance.
 
-Deviations from Ruby (semantics)
----------------------------------
-
-1. **Value semantics, not mutation.** Ruby's ``Type`` is a plain mutable
-   object; ``qualify``, ``make_const!``, ``make_signed``, ``make_global``,
-   and ``make_known`` mutate ``@qualifiers`` in place and return ``self``.
-   Here every ``Type`` is immutable (custom ``__setattr__`` raises after
-   construction) and each of those methods returns a **new** ``Type`` with
-   the qualifier added, built via a private ``_replace()`` helper
-   (``copy.copy`` + ``__setstate__``, bypassing the frozen guard). Ruby's
-   ``make_const`` (clone-then-mutate, non-bang) and ``make_const!``
-   (mutate-in-place) collapse to the single method ``make_const()`` since
-   there is no meaningful difference once values are immutable. Ruby's
-   ``Type#clone`` (and the ``StructType``/``EnumerationType``/
-   ``BitfieldType``/``FunctionType`` overrides of it) exist only to avoid
-   aliasing a mutable ``Type``; because ``Type`` is frozen here, no
-   ``clone()`` method is ported — sharing a ``Type`` instance is always
-   safe.
-
-   **Ruby call sites that relied on the clone-then-mutate/aliasing pattern**
-   (for the AST slice to review when porting these nodes):
-
-   - ``ast.rb:3602`` — ``type_name.type(symtab).clone.make_global`` (global
-     variable declaration type). Becomes
-     ``type_name.type(symtab).make_global()``.
-   - ``ast.rb:3902-3910`` (``VariableDeclarationWithInitializationAst#lhs_type``) —
-     ``decl_type = type_name.type(symtab).clone`` followed by a loop
-     ``qualifiers.each { |q| decl_type.qualify(q) }`` that mutates
-     ``decl_type`` in place once per qualifier. Becomes
-     ``decl_type = type_name.type(symtab)`` then
-     ``for q in qualifiers: decl_type = decl_type.qualify(q)``.
-   - ``ast.rb:3936`` / ``ast.rb:3942`` / ``ast.rb:3945`` — each passes
-     ``decl_type.clone`` into a new ``Var`` so that later qualifying one
-     sibling declaration's type (``Bits<32> a, b;``) can't leak into
-     another ``Var``'s type. Becomes passing ``decl_type`` directly.
-   - ``ast.rb:4370`` — ``expression.type(symtab).clone.make_signed`` (signed
-     cast). Becomes ``expression.type(symtab).make_signed()``.
-   - ``ast.rb:6449`` — ``t.make_const!`` (ternary result forced const when
-     both branches are const). Becomes ``t = t.make_const()``.
-
-   ``ast.rb:1232`` and ``ast.rb:1309`` also call ``.make_global`` but on an
-   *AST node* (``VarDeclarationAst#make_global``, a different, unrelated
-   method that just sets an ``@global`` flag on the node itself, not on a
-   ``Type``); they are not part of this list.
-
-2. **``Type.name`` field vs. the ``name`` dispatch method.** Ruby's
-   ``Type#name`` is a *method* that dispatches on ``kind`` (for ``:bits`` it
-   computes ``"Bits<#{width}>"``; for ``:enum``/``:bitfield``/``:function``
-   it reads the ``@name`` ivar; for ``:csr``/``:enum_ref`` it delegates).
-   Because a Python ``@property`` and a same-named constructor field can't
-   coexist cleanly, the raw stored value is the private field ``raw_name``
-   and ``name`` is a read-only ``@property`` performing the same dispatch.
-   Likewise ``width``, ``sub_type``, ``tuple_types``, and ``enum_class`` are
-   private fields (``_width``, ``_sub_type``, ``_tuple_types``,
-   ``_enum_class``) exposed by "must be set" properties, mirroring Ruby's
-   ``T.must(@width)`` etc.
+2. **``Type.name`` is a property.** ``name`` dispatches on ``kind`` (for
+   ``bits`` it computes ``"Bits<N>"``; for ``enum``/``bitfield``/``function``
+   it reads the stored name; for ``csr``/``enum_ref`` it delegates). The
+   stored value is the private field ``raw_name``. Likewise ``width``,
+   ``sub_type``, ``tuple_types``, and ``enum_class`` are private fields
+   (``_width``, ``_sub_type``, ``_tuple_types``, ``_enum_class``) exposed by
+   properties that raise if the value is not set.
 
 3. **Hand-written immutable classes, not ``@dataclass``.** Most of this
    codebase uses ``@dataclass(frozen=True, slots=True)`` (see
    ``udb/domains.py``). ``Type`` and its subclasses are hand-written classes
    with ``__slots__`` instead, because: (a) each subclass has its own
-   positional constructor mirroring Ruby's ``initialize`` exactly (e.g.
-   ``EnumerationType(type_name, element_names, element_values, *,
-   builtin=False)``), which does not map onto dataclass field
-   *inheritance* without kw-only contortions; and (b)
-   ``EnumerationType.ref_type`` is `self`-referential (``ref_type =
-   Type(ENUM_REF, enum_class=self)``), which would make a naively
-   dataclass-derived structural ``__hash__``/``__eq__`` recurse forever.
-   Every subclass still has no public mutator and enforces immutability via
-   a shared ``__setattr__`` override.
+   positional constructor (e.g. ``EnumerationType(type_name, element_names,
+   element_values, *, builtin=False)``), which does not map onto dataclass
+   field inheritance without kw-only contortions; and (b)
+   ``EnumerationType.ref_type`` is self-referential (``ref_type =
+   Type(ENUM_REF, enum_class=self)``), which would make a dataclass-derived
+   structural ``__hash__``/``__eq__`` recurse forever. No subclass has a
+   public mutator. A shared ``__setattr__`` override enforces immutability.
 
-4. **Equality is two separate, intentional things.** Ruby's ``Type#==`` is a
-   narrow, partial implementation: it switches on *``other.kind``* (not
-   ``self.kind``!) and only implements ``:bits``/``:enum_ref``, raising for
-   every other kind (see ``BUGS`` below). Python's ``__eq__``/``__hash__``
-   are a faithful, deliberately-narrow port of that same partial ``==``
-   (including its "switch on the other operand's kind" quirk and its raise
-   for anything else), used for e.g. ``assert type_a == type_b`` in tests
-   that only ever compare ``:bits``/``:enum_ref`` types (mirroring the
-   actual Ruby test suite). ``equal_to()`` is the separate, complete port of
-   Ruby's ``equal_to?`` (qualifier-blind structural equality), used
-   wherever code needs to compare types of any kind. Do not rely on ``==``
-   for kinds other than ``bits``/``enum_ref``; use ``equal_to()``.
+4. **Equality is two separate things.** ``__eq__``/``__hash__`` are
+   deliberately narrow: ``__eq__`` switches on the *other* operand's kind and
+   only supports ``bits``/``enum_ref``. It raises for all other kinds.
+   ``equal_to()`` is the complete, qualifier-blind structural equality. Use
+   it to compare types of any kind. Do not rely on ``==`` for kinds other
+   than ``bits``/``enum_ref``.
 
-5. **``Type.from_typename`` is not ported.** It is dead code in Ruby (never
-   called anywhere in ``idlc`` or by any other gem), takes a ``cfg_arch``
-   (an ``Architecture``), and its regex (``/Bits<((?:0x)?[0-9a-fA-F]+)>/``
-   with ``$1.to_i``) mis-parses a hex width like ``"Bits<0x20>"`` as ``0``
-   (Ruby's ``String#to_i`` stops at the first non-digit, so ``"0x20".to_i``
-   is ``0``, not 32). Porting an unused, architecture-coupled, buggy method
-   would add an unwanted ``udb.architecture`` dependency edge for no
-   benefit; if a later slice needs it, port it fresh against whatever
-   ``cfg_arch``-like protocol that slice defines.
+5. **Bare-kind arguments.** ``equal_to()``, ``comparable_to()``, and
+   ``convertable_to()`` accept a bare ``TypeKind``. They convert it with the
+   module-level ``_type_from_kind()`` helper. That helper builds a
+   placeholder ``Type``, and uses ``width=WIDTH_UNKNOWN`` for ``BITS``. Every
+   branch that inspects a bare ``bits`` kind reads only ``rhs.kind``, never
+   the placeholder width.
 
-Confirmed Ruby bugs found while porting (kept correct in Python; see
-``tests/python/test_idl_types.py`` for regression tests and
-``tests/python/ruby_idl_type_oracle.rb`` for the reproductions)
-----------------------------------------------------------------
+6. **CSR comparison.** ``comparable_to()`` compares two different CSR types
+   by ``csr.max_length``, because the ``Csr`` interface has no ``width``.
 
-- **B1**: ``Type#equal_to?`` and ``Type#convertable_to?`` coerce a ``Symbol``
-  argument via ``TYPE_FROM_KIND[type]``, a hash pre-built for only
-  ``:boolean``/``:void``/``:dontcare``. Calling either method with any other
-  kind symbol (e.g. ``some_type.convertable_to?(:bits)``) looks up ``nil``
-  and then crashes with ``NoMethodError: undefined method 'kind' for nil``.
-  ``comparable_to?`` coerces differently (``type = Type.new(type)``, not the
-  frozen hash) but is *not* actually safer in practice: ``Type.new(:bits)``
-  (no ``width:``) itself raises ``"Bits type must have width"`` in Ruby's own
-  constructor (confirmed live), and worse, ``comparable_to?``'s own ``:enum``
-  branch (``type.rb`` ~line 222, ``return type.convertable_to?(:bits)``)
-  *always* calls ``convertable_to?`` with the bare symbol ``:bits``
-  internally -- so **every** call to ``some_enum_type.comparable_to?(x)``
-  crashes via the ``TYPE_FROM_KIND`` path today, for *any* ``x``, confirmed
-  live: ``enum_type.comparable_to?(bits_type)`` raises the same
-  ``NoMethodError: undefined method 'kind' for nil`` as the symbol-argument
-  case. This is the most directly reachable manifestation of B1: any
-  real-world `EnumerationType#comparable_to?` call is broken in Ruby today.
-  Python's ``equal_to()``/``comparable_to()``/``convertable_to()`` all
-  coerce a bare ``TypeKind`` via the module-level ``_type_from_kind()``
-  helper, which builds a real placeholder ``Type`` for kinds the
-  constructor can build without extra data, and special-cases ``BITS``
-  with ``width=WIDTH_UNKNOWN`` (a legal placeholder -- every dispatch
-  branch that inspects a bare ``:bits`` kind only reads ``rhs.kind``, never
-  the placeholder's width), so the internal ``ENUM`` branch of
-  ``comparable_to()`` (and any direct caller) works correctly instead of
-  crashing.
-- **B2**: ``Type#comparable_to?``'s ``:csr`` branch calls
-  ``type.csr.width``, but the ``Csr`` interface
-  (``idlc/lib/idlc/interfaces.rb``) has no ``width`` method (only
-  ``max_length``/``length(base)``). Comparing two *different-named* CSR
-  types raises ``NoMethodError: undefined method 'width'``. Python's
-  ``comparable_to()`` uses ``other.csr.max_length`` (matching the working
-  ``:csr`` branch of ``convertable_to?``, which uses the CSR type's own
-  ``width``).
-- **B3**: ``Type#default`` for ``:array`` uses Ruby's ``Array.new(width,
-  sub_type.default)``, which fills every slot with the *same* default
-  object when ``sub_type.default`` returns a mutable value (e.g. a
-  ``StructType``'s ``Hash`` default). Mutating one array element's default
-  then mutates every element. Python's ``default()`` calls
-  ``sub_type.default()`` once per element, producing independent values.
-
-None of these are exercised by ``tools/ruby-gems/idlc/test/test_ast_type.rb``
-or ``test_type_to_idl.rb`` (the ported test files), so nothing in the
-existing Ruby suite currently depends on the buggy behavior.
+7. **Array defaults.** ``default()`` for an array calls
+   ``sub_type.default()`` once per element, so the elements are independent
+   values.
 """
 
 from __future__ import annotations
@@ -255,9 +112,9 @@ __all__ = [
     "XregType",
 ]
 
-#: Sentinel used where Ruby stores the symbol ``:unknown`` as a ``Type``'s width
+#: Sentinel width for a ``Type`` whose width is not known at compile time
 #: (e.g. a dynamically-sized CSR or register). A plain string, not a dedicated
-#: sentinel object, so it round-trips trivially through JSON/YAML in later slices.
+#: sentinel object, so it round-trips through JSON/YAML.
 WIDTH_UNKNOWN: Final = "unknown"
 
 #: A ``Type``'s width: either a compile-time-known bit count, or ``WIDTH_UNKNOWN``.
@@ -265,7 +122,7 @@ Width = int | Literal["unknown"]
 
 
 class TypeKind(StrEnum):
-    """Kinds of IDL type, mirroring ``Idl::Type::KINDS``."""
+    """Kinds of IDL type."""
 
     VOID = "void"
     BOOLEAN = "boolean"
@@ -283,7 +140,7 @@ class TypeKind(StrEnum):
 
 
 class Qualifier(StrEnum):
-    """Type qualifiers, mirroring ``Idl::Type::QUALIFIERS``."""
+    """Type qualifiers."""
 
     CONST = "const"
     SIGNED = "signed"
@@ -295,30 +152,17 @@ class Qualifier(StrEnum):
 class WidthExpression(Protocol):
     """A parsed IDL expression whose value determines an unknown-width ``Type``'s width.
 
-    Corresponds to the ``AstNode`` stored in Ruby's ``width_ast`` (set, for
-    example, at ``ast.rb:7218``: ``Type.new(:bits, width: :unknown,
-    width_ast: bits_expression)``). Nothing in ``Type`` calls a method on
-    this value; it is carried only so a later (expression/statement) slice
-    can evaluate it. No members are required yet, but the protocol exists so
-    call sites can be typed precisely once the AST slice lands.
+    Nothing in ``Type`` calls a method on this value. ``Type`` only carries
+    it so that callers can evaluate it. No members are required.
     """
 
 
 @runtime_checkable
 class CsrFieldLike(Protocol):
-    """Structural counterpart of Ruby's ``Idl::CsrField`` interface module.
+    """Structural interface of a CSR field.
 
-    Pre-existing defect fix (slice 15): this protocol previously declared
-    ``defined_in_all_bases``/``defined_in_base32``/``defined_in_base64``/
-    ``base64_only``/``base32_only``/``exists``/``reset_value`` as *methods*
-    and named the field-type accessor ``field_type``. The slice 15 test
-    adapter's mock CSR field (and the actual AST call sites, mirroring
-    Ruby's ``CsrField`` which exposes ``defined_in_all_bases?`` etc. as
-    predicate methods but ``reset_value``/``exists?`` are plain attribute-
-    like reads in context) uses properties for the boolean predicates and
-    ``reset_value``, and names the type accessor ``type`` (matching Ruby's
-    ``CsrField#type(effective_xlen)``, called as ``field_def(symtab).type(xlen)``
-    in ``ast.rb``). Updated to match.
+    The boolean predicates, ``exists``, and ``reset_value`` are properties.
+    ``type(base)`` returns the field type for a base.
     """
 
     @property
@@ -344,7 +188,7 @@ class CsrFieldLike(Protocol):
 
 @runtime_checkable
 class CsrLike(Protocol):
-    """Structural counterpart of Ruby's ``Idl::Csr`` interface module."""
+    """Structural interface of a CSR."""
 
     @property
     def name(self) -> str: ...
@@ -362,7 +206,7 @@ class CsrLike(Protocol):
 
 @runtime_checkable
 class SymbolTableLike(Protocol):
-    """Minimal structural counterpart of ``Idl::SymbolTable`` that ``FunctionType`` needs.
+    """Minimal structural symbol table interface that ``FunctionType`` needs.
 
     Kept here (rather than importing ``udb.idl.symbols``) so ``types.py``
     has no dependency direction on ``symbols.py``; ``symbols.SymbolTable``
@@ -405,11 +249,10 @@ class FunctionBodyLike(Protocol):
 
 @runtime_checkable
 class FunctionDefinitionLike(Protocol):
-    """Structural counterpart of ``Idl::FunctionDefAst`` (only what ``FunctionType`` needs).
+    """Structural interface of a function definition (only what ``FunctionType`` needs).
 
-    ``builtin``/``generated``/``external`` are properties here (not methods,
-    unlike Ruby's ``FunctionDefAst#builtin?`` predicate methods), matching
-    ``FunctionDef``'s existing properties in ``ast/_functions.py`` and
+    ``builtin``/``generated``/``external`` are properties, matching
+    ``FunctionDef``'s properties in ``ast/_functions.py`` and
     the semantic test adapter, which reads them without calling them.
     """
 
@@ -444,28 +287,14 @@ def _type_from_kind(kind: TypeKind) -> Type:
     """Build a placeholder ``Type`` from a bare ``TypeKind``.
 
     Used by :meth:`Type.equal_to`, :meth:`Type.comparable_to`, and
-    :meth:`Type.convertable_to` to coerce a bare-kind argument (Ruby's
-    ``:boolean``/``:bits``-as-symbol calling convention) into a real
-    ``Type`` instance. This is deviation (B1) from ``type.rb``: Ruby's
-    ``equal_to?``/``convertable_to?`` look the symbol up in the frozen
-    ``TYPE_FROM_KIND`` hash (which only contains ``:boolean``, ``:void``,
-    ``:dontcare``) and silently get ``nil`` for any other kind, crashing
-    later with ``NoMethodError: undefined method 'kind' for nil``. Worse,
-    ``comparable_to?``'s own ``:enum`` branch (type.rb ~line 222) always
-    calls ``type.convertable_to?(:bits)`` internally -- so *every* call to
-    ``comparable_to?`` on an enum type crashes in Ruby today, regardless of
-    what is passed in, confirmed live (see stage4 report).
-
-    Python fixes this by constructing a real placeholder ``Type`` for any
-    kind the constructor can build without further data (``BOOLEAN``,
-    ``VOID``, ``DONTCARE``, ``STRING``, ``ENUM_REF``, ``STRUCT``,
-    ``BITFIELD``), and by special-casing ``BITS`` with ``width=WIDTH_UNKNOWN``
-    (a legal placeholder width) since every branch that dispatches on a
-    bare ``:bits`` kind only inspects ``rhs.kind`` and never the placeholder's
-    width. Kinds that Ruby's own constructor could never build from a bare
-    kind either (``ENUM``, ``ARRAY``, ``TUPLE``, ``CSR``, ``FUNCTION``) still
-    raise here, but as a clear :class:`IdlInternalError` instead of Ruby's
-    obscure ``NoMethodError``.
+    :meth:`Type.convertable_to` to convert a bare-kind argument into a real
+    ``Type`` instance. This works for any kind the constructor can build
+    without further data (``BOOLEAN``, ``VOID``, ``DONTCARE``, ``STRING``,
+    ``ENUM_REF``, ``STRUCT``, ``BITFIELD``). ``BITS`` gets
+    ``width=WIDTH_UNKNOWN`` (a legal placeholder width), because every branch
+    that dispatches on a bare ``bits`` kind only reads ``rhs.kind``. Other
+    kinds (``ENUM``, ``ARRAY``, ``TUPLE``, ``CSR``, ``FUNCTION``) raise
+    :class:`IdlInternalError`.
     """
     if kind is TypeKind.BITS:
         return Type(TypeKind.BITS, width=WIDTH_UNKNOWN)
@@ -475,8 +304,7 @@ def _type_from_kind(kind: TypeKind) -> Type:
 class Type:
     """An IDL type. Immutable: there are no public mutators.
 
-    See the module docstring for the full Ruby -> Python mapping and the
-    list of documented deviations.
+    See the module docstring for design notes.
     """
 
     __slots__ = (
@@ -573,7 +401,7 @@ class Type:
             object.__setattr__(new, key, value)
         return new
 
-    # -- "must be set" accessors (mirror Ruby's T.must(@ivar)) -------------
+    # -- "must be set" accessors ---------------------------------------------
 
     @property
     def width(self) -> Width:
@@ -603,13 +431,13 @@ class Type:
 
     @property
     def is_integral(self) -> bool:
-        """True for any type generally treated as a scalar integer (``Type#integral?``)."""
+        """True for any type generally treated as a scalar integer."""
 
         return self.kind is TypeKind.BITS
 
     @property
     def is_runtime(self) -> bool:
-        """True if this type's value can only be known at runtime (``Type#runtime?``)."""
+        """True if this type's value can only be known at runtime."""
 
         if self.kind is TypeKind.ARRAY:
             return self.sub_type.is_runtime
@@ -642,11 +470,10 @@ class Type:
     # -- default value --------------------------------------------------
 
     def default(self) -> object:
-        """The default (zero) value of this type (``Type#default``).
+        """The default (zero) value of this type.
 
-        See deviation B3 in the module docstring: unlike Ruby, an array's
-        default is built with one independent call to ``sub_type.default()``
-        per element rather than one shared, aliased default object.
+        An array default calls ``sub_type.default()`` once per element, so
+        the elements are independent values.
         """
 
         match self.kind:
@@ -672,7 +499,7 @@ class Type:
 
     @property
     def name(self) -> str:
-        """Dispatching name accessor (``Type#name``, see deviation 2 above)."""
+        """Dispatching name accessor (see design note 2 above)."""
 
         match self.kind:
             case TypeKind.BITS:
@@ -691,7 +518,7 @@ class Type:
                 raise IdlInternalError(str(self.kind))
 
     def to_idl(self) -> str:
-        """Render valid IDL source for this type (``Type#to_idl``)."""
+        """Render valid IDL source for this type."""
 
         match self.kind:
             case TypeKind.BITS:
@@ -731,7 +558,7 @@ class Type:
             case TypeKind.STRING:
                 body = "string"
             case TypeKind.STRUCT:
-                # Only valid for a `StructType` instance, matching Ruby's `T.cast(self, StructType)`.
+                # Only valid for a `StructType` instance.
                 body = f"struct {self.type_name}"  # type: ignore[attr-defined]
             case TypeKind.FUNCTION:
                 body = f"function {self.name}"
@@ -740,14 +567,14 @@ class Type:
         return prefix + body
 
     def fully_qualified_name(self) -> str:
-        """Alias of ``__str__`` (``Type#fully_qualified_name``)."""
+        """Alias of ``__str__``."""
 
         return str(self)
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} {self}>"
 
-    # -- equality (see deviation 4 above) ------------------------------------
+    # -- equality (see design note 4 above) ----------------------------------
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Type):
@@ -759,16 +586,11 @@ class Type:
         raise IdlInternalError(f"TODO: Type == for {other.kind}")
 
     def __hash__(self) -> int:
-        # Deliberately identity-based, mirroring Ruby's default `Object#hash`
-        # (`Type` does not override `#hash`, only `#==`).
+        # Deliberately identity-based.
         return object.__hash__(self)
 
     def equal_to(self, other: Type | TypeKind) -> bool:
-        """True if identical to ``other``, excluding qualifiers (``Type#equal_to?``).
-
-        Note the ``:array``/``:struct`` branches complete gaps Ruby's
-        version raised on for the same reasons as ``comparable_to``.
-        """
+        """True if identical to ``other``, excluding qualifiers."""
 
         rhs = _type_from_kind(other) if isinstance(other, TypeKind) else other
         match self.kind:
@@ -790,7 +612,7 @@ class Type:
                 raise IdlInternalError(f"unimplemented type {self.kind!r}")
 
     def comparable_to(self, other: Type | TypeKind) -> bool:
-        """True if ``other`` can be compared (``>=``, ``<``, ...) to ``self`` (``Type#comparable_to?``)."""
+        """True if ``other`` can be compared (``>=``, ``<``, ...) to ``self``."""
 
         rhs = _type_from_kind(other) if isinstance(other, TypeKind) else other
         match self.kind:
@@ -807,9 +629,7 @@ class Type:
             case TypeKind.FUNCTION:
                 return False
             case TypeKind.CSR:
-                # See deviation B2: Ruby calls `type.csr.width`, which does not exist on
-                # `Csr`; we use `max_length`, matching the intent (and `convertable_to`'s
-                # working `:csr` branch, which compares against `self.width`).
+                # `Csr` has no `width`; use `max_length`.
                 if rhs.kind is TypeKind.CSR:
                     return rhs.csr.name == self.csr.name or rhs.convertable_to(  # type: ignore[attr-defined]
                         Type(TypeKind.BITS, width=rhs.csr.max_length)  # type: ignore[attr-defined]
@@ -821,7 +641,7 @@ class Type:
                 raise IdlInternalError(f"unimplemented {self.kind!r}")
 
     def convertable_to(self, other: Type | TypeKind) -> bool:
-        """True if ``self`` can be converted to ``other`` (``Type#convertable_to?``)."""
+        """True if ``self`` can be converted to ``other``."""
 
         rhs = _type_from_kind(other) if isinstance(other, TypeKind) else other
         match self.kind:
@@ -879,14 +699,14 @@ class Type:
                 raise IdlInternalError(f"unimplemented type {self.kind!r}")
 
     def ary_type(self) -> Type:
-        """Given an N-dimensional array type, return the primitive element type (``Type#ary_type``)."""
+        """Given an N-dimensional array type, return the primitive element type."""
 
         current: Type = self
         while current.sub_type.kind is TypeKind.ARRAY:
             current = current.sub_type
         return current.sub_type
 
-    # -- qualifier mutators (value-returning; see deviation 1 above) --------
+    # -- qualifier mutators (value-returning; see design note 1 above) ------
 
     def qualify(self, qualifier: Qualifier) -> Type:
         if qualifier in self.qualifiers:
@@ -1050,7 +870,7 @@ def _from_json_schema_array_type(schema: Mapping[str, Any]) -> Type:
 
 
 class StructType(Type):
-    """A structure type (``Idl::StructType``)."""
+    """A structure type."""
 
     __slots__ = ("member_names", "member_types", "type_name")
 
@@ -1090,7 +910,7 @@ class StructType(Type):
 
 
 class EnumerationType(Type):
-    """An enumeration class type (``Idl::EnumerationType``)."""
+    """An enumeration class type."""
 
     __slots__ = ("_builtin", "element_names", "element_values", "ref_type")
 
@@ -1133,7 +953,7 @@ class EnumerationType(Type):
 
 
 class BitfieldType(Type):
-    """A bitfield type (``Idl::BitfieldType``)."""
+    """A bitfield type."""
 
     __slots__ = ("_field_names", "_field_ranges")
 
@@ -1167,7 +987,7 @@ class BitfieldType(Type):
 
 
 class CsrType(Type):
-    """A CSR register type (``Idl::CsrType``)."""
+    """A CSR register type."""
 
     __slots__ = ()
 
@@ -1190,13 +1010,12 @@ class CsrType(Type):
 
 
 class FunctionType(Type):
-    """A function type (``Idl::FunctionType``).
+    """A function type.
 
     Behavioral methods (``return_type``, ``return_value``, ``argument_type``,
     ``argument_name``, ``apply_arguments``, ``argument_values``) need a live
     ``SymbolTableLike`` and evaluate AST argument nodes, so they raise
-    ``IdlValueUnknown`` where Ruby used ``AstNode.value_try``/``value_else``
-    (``throw``/``catch(:value_error)``); see ``errors.py``.
+    ``IdlValueUnknown`` when a value is not known; see ``errors.py``.
     """
 
     __slots__ = ("_symtab", "func_def_ast")
@@ -1248,7 +1067,7 @@ class FunctionType(Type):
         """Bind each argument as a ``Var`` in ``symtab``; return the argument values.
 
         A missing (compile-time-unknown) value is recorded as the string
-        ``"unknown"``, matching Ruby's ``:unknown`` symbol placeholder.
+        ``"unknown"``.
         """
 
         return [
@@ -1428,9 +1247,8 @@ _FUNCTION_TYPE_SLOTS = tuple(
 class RegFileElementType(Type):
     """The type of one element in a named register file (e.g. ``F``, ``V``, ``X``).
 
-    Extra Ruby class not explicitly requested by the slice plan, but needed
-    so ``symbols.SymbolTable`` can construct the register-file element and
-    array globals exactly like Ruby's ``SymbolTable#initialize`` does.
+    ``symbols.SymbolTable`` uses it to construct the register-file element
+    and array globals.
     """
 
     __slots__ = ("register_file_name",)
@@ -1458,21 +1276,13 @@ class XregType(RegFileElementType):
         super().__init__("X", xlen, max_width=64)
 
 
-# Pre-defined common types (``type.rb``'s `Bits1Type`, `Bits32Type`, ...).
-#
-# Ruby's ``ast.rb`` also defines same-named constants nested inside ``class AstNode`` with a
-# ``:known`` qualifier (``AstNode::Bits1Type``, etc.), but a bare reference to e.g. ``Bits1Type``
-# from any *sibling* ``AstNode`` subclass resolves lexically to the top-level ``Idl`` module's
-# unqualified constant here, never to ``AstNode``'s shadowed one (Ruby's lexical constant lookup
-# checks enclosing modules before the ancestor chain). The ``AstNode``-nested, ``:known``-tagged
-# versions are therefore unreachable dead code in every real call site; these constants mirror
-# the one that is actually observable (confirmed via the oracle: e.g. ``(8'hff)[0]``'s type is
-# ``"Bits<1>"``, never ``"known Bits<1>"``).
+# Pre-defined common types. These are unqualified: e.g. ``(8'hff)[0]``'s type is
+# ``"Bits<1>"``, not ``"known Bits<1>"``.
 BITS1_TYPE = Type(TypeKind.BITS, width=1)
 BITS32_TYPE = Type(TypeKind.BITS, width=32)
 BITS64_TYPE = Type(TypeKind.BITS, width=64)
-#: Ruby's ``PossiblyUnknownBits1Type``: structurally identical to ``BITS1_TYPE`` (both are an
-#: unqualified 1-bit type), kept as a distinct name only to mirror Ruby's separate constant.
+#: Structurally identical to ``BITS1_TYPE`` (an unqualified 1-bit type). The separate name
+#: shows intent at call sites.
 POSSIBLY_UNKNOWN_BITS1_TYPE = Type(TypeKind.BITS, width=1)
 BITS_UNKNOWN_TYPE = Type(TypeKind.BITS, width=WIDTH_UNKNOWN)
 CONST_BITS_UNKNOWN_TYPE = Type(TypeKind.BITS, width=WIDTH_UNKNOWN, qualifiers=(Qualifier.CONST,))

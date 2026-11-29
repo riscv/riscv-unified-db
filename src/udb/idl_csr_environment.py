@@ -67,7 +67,7 @@ class _StructuralBases:
                     parameter_domains=arch.parameter_domains,
                 )
             )
-            # Stage 3 exposes the database invariants separately from config pins.
+            # Add database invariants, but not config pins.
             for invariant, label in arch._architecture_constraints():
                 self._solver.add(invariant, label)
         rv32 = self._solver.check((condition, XlenTerm(32)))
