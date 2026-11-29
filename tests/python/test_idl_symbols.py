@@ -1,15 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Tests for ``udb.idl.symbols`` (port of ``idlc/lib/idlc/symbol_table.rb``).
-
-There is no dedicated Ruby test file for ``symbol_table.rb`` (it is only
-exercised indirectly, via IDL parsing, in the Ruby suite), so these tests
-are written directly against the documented Ruby semantics in
-``symbol_table.rb`` and the deviations recorded in the ``udb.idl.symbols``
-module docstring, rather than being a line-by-line port of an existing
-Ruby test file.
-"""
+"""Tests for ``udb.idl.symbols``."""
 
 from __future__ import annotations
 
@@ -370,7 +362,7 @@ def test_snapshot_and_restore_values_round_trip() -> None:
 def test_snapshot_values_excludes_global_scope() -> None:
     symtab = SymbolTable()
     # "true"/"false" are global-scope Vars; snapshot_values only walks
-    # non-global scopes (Ruby: `@scopes[1..]`).
+    # non-global scopes.
     assert symtab.snapshot_values() == []
     symtab.push()
     symtab.add("x", Var("x", BITS8, 1))

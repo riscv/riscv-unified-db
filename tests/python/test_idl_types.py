@@ -1,20 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Tests for ``udb.idl.types`` (the Python port of ``idlc/lib/idlc/type.rb``).
+"""Tests for ``udb.idl.types``.
 
 Includes:
 
-- retained non-parsing assertions from the retired IDL implementation;
-- property-style coverage of the immutability/value-semantics deviation
-  (qualifier mutators return a *new* ``Type``; ``_replace``/``copy.copy``
-  independence; ``EnumerationType.ref_type`` self-reference survives a
-  copy);
-- regression tests for the three confirmed legacy bugs (B1/B2/B3), see the
-  ``udb.idl.types`` module docstring; and
+- immutability and value semantics (qualifier mutators return a *new* ``Type``;
+  ``_replace``/``copy.copy`` independence; ``EnumerationType.ref_type`` self-reference
+  survives a copy);
+- regression tests for type-kind arguments, CSR comparisons, and array defaults; and
 - general coverage of ``to_s``/``to_idl``/``comparable_to``/``equal_to``/
-  ``convertable_to``/``default``/JSON-schema conversion across
-  representative kinds.
+  ``convertable_to``/``default``/JSON-schema conversion across representative kinds.
 """
 
 from __future__ import annotations
@@ -41,7 +37,7 @@ from udb.idl.types import (
 
 
 class _FakeCsr:
-    """Minimal stand-in for the ``CsrLike`` protocol, matching the Ruby oracle's ``FakeCsr``."""
+    """Minimal stand-in for the ``CsrLike`` protocol."""
 
     def __init__(self, name: str, max_length: int) -> None:
         self._name = name
@@ -169,47 +165,46 @@ def test_enumeration_type_ref_type_is_self_referential_and_survives_replace() ->
     qualified = enum_type.make_const()
     assert qualified is not enum_type
     # The copied EnumerationType keeps its *original* ref_type (pointing back
-    # at the pre-qualification object), matching Ruby's shallow `clone`-like
-    # copy semantics: qualifying only ever changes `qualifiers`.
+    # at the pre-qualification object): qualifying only changes `qualifiers`.
     assert qualified.ref_type is enum_type.ref_type
 
 
 # ---------------------------------------------------------------------------
-# Confirmed Ruby bug regressions (see module docstring in udb/idl/types.py)
+# Regressions
 # ---------------------------------------------------------------------------
 
 
-def test_b1_equal_to_accepts_any_type_kind_symbol() -> None:
-    """B1: Ruby crashes calling equal_to?(:bits); Python must not."""
+def test_equal_to_accepts_any_type_kind_symbol() -> None:
+    """``equal_to`` accepts a bare type kind."""
     t = Type(TypeKind.BITS, width=8)
     assert t.equal_to(TypeKind.BITS) is False  # rhs has no width -> not equal, but no crash
     assert t.equal_to(TypeKind.BOOLEAN) is False
 
 
-def test_b1_convertable_to_accepts_any_type_kind_symbol() -> None:
-    """B1: Ruby crashes calling convertable_to?(:bits); Python must not."""
+def test_convertable_to_accepts_any_type_kind_symbol() -> None:
+    """``convertable_to`` accepts a bare type kind."""
     t = Type(TypeKind.BITS, width=8)
     assert t.convertable_to(TypeKind.BITS) is True
     assert t.convertable_to(TypeKind.STRING) is False
 
 
-def test_b2_comparable_to_csr_with_different_names_does_not_crash() -> None:
-    """B2: Ruby's comparable_to? :csr branch calls a nonexistent Csr#width."""
+def test_comparable_to_csr_with_different_names_does_not_crash() -> None:
+    """Two CSR types with different names can be compared."""
     lhs = CsrType(_FakeCsr("mstatus", 64))
     rhs = CsrType(_FakeCsr("mtvec", 64))
     # Should not raise, and (both being 64-bit CSRs) should be comparable.
     assert lhs.comparable_to(rhs) is True
 
 
-def test_b2_comparable_to_csr_with_bits_operand_does_not_crash() -> None:
-    """B2: the corrected branch must not read ``csr`` from a non-CSR operand."""
+def test_comparable_to_csr_with_bits_operand_does_not_crash() -> None:
+    """The CSR branch does not read ``csr`` from a non-CSR operand."""
     csr = CsrType(_FakeCsr("mstatus", 64))
     assert csr.comparable_to(Type(TypeKind.BITS, width=64)) is True
     assert csr.comparable_to(Type(TypeKind.STRING)) is False
 
 
-def test_b3_array_default_elements_are_independent() -> None:
-    """B3: Ruby's Array#default aliases the same sub_type default across all elements."""
+def test_array_default_elements_are_independent() -> None:
+    """Each array element gets its own default value."""
     struct_type = StructType("Point", (Type(TypeKind.BITS, width=8),), ("x",))
     array_type = Type(TypeKind.ARRAY, width=2, sub_type=struct_type)
     default = array_type.default()
@@ -332,9 +327,7 @@ def test_qualifiers_render_before_type_body() -> None:
     ("lhs", "rhs", "expected"),
     [
         (Type(TypeKind.BITS, width=8), Type(TypeKind.BITS, width=16), True),
-        # Ruby's `convertable_to?`'s `:bits` branch ignores signedness entirely
-        # (only `kind == :bits || kind == :bitfield` is checked), confirmed live
-        # against Ruby -- this is True, not False.
+        # Conversion to Bits ignores signedness.
         (Type(TypeKind.BITS, width=8), Type(TypeKind.BITS, width=16).make_signed(), True),
         (Type(TypeKind.BITS, width=8), BOOL_TYPE, False),
         (BOOL_TYPE, BOOL_TYPE, True),
@@ -386,12 +379,7 @@ def test_equal_to_array_recurses_into_sub_type() -> None:
 
 
 def test_comparable_to_enum_requires_convertable_bits() -> None:
-    """B1 (direct manifestation): comparable_to()'s ENUM branch internally calls
-    ``rhs.convertable_to(TypeKind.BITS)`` -- confirmed live that Ruby's
-    ``comparable_to?`` crashes here for *any* rhs (not just a bare symbol
-    argument), so this exercises the exact reachable Ruby bug, not just the
-    symbol-coercion API surface (see test_b1_* above and the module docstring).
-    """
+    """The ENUM branch of ``comparable_to`` calls ``rhs.convertable_to(TypeKind.BITS)``."""
     enum_type = EnumerationType("Color", ("RED", "GREEN"), (0, 1))
     assert enum_type.comparable_to(Type(TypeKind.BITS, width=8)) is True
     assert enum_type.comparable_to(BOOL_TYPE) is False
@@ -436,7 +424,6 @@ def test_dunder_eq_matches_bits_width_only() -> None:
 
 
 def test_dunder_eq_raises_for_unimplemented_kinds() -> None:
-    # Faithful, narrow port of Ruby's Type#== (see module docstring deviation 4).
     with pytest.raises(IdlInternalError):
         _ = Type(TypeKind.BITS, width=8) == BOOL_TYPE
 

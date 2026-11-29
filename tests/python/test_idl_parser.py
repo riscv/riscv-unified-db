@@ -3,9 +3,7 @@
 
 """Unit tests for :mod:`udb.idl.parser` and :mod:`udb.idl.ast`.
 
-These tests are independent of the Ruby oracle; see ``test_idl_parity.py``
-for the differential comparison against the live Ruby implementation and
-``data/idl/syntax/*.yaml`` for a small checked-in corpus generated from it.
+``data/idl/syntax/*.yaml`` holds a small corpus of parse expectations.
 """
 
 from __future__ import annotations
@@ -52,7 +50,6 @@ from udb.idl.ast import (
     [
         ("0", 1, 0, False, 10),
         ("5", 3, 5, False, 10),
-        # Ruby reports 3 here (python-migration-bugfixes.md entry 18).
         ("5s", 4, 5, True, 10),
         ("32's5", 32, 5, True, 10),
         ("0x1f", 5, 31, False, 16),
@@ -90,10 +87,7 @@ def test_unknown_bits_literal_produces_known_and_unknown_masks() -> None:
     h = node.to_h()
     assert h["kind"] == "bits_literal"
     # 1x0x: known bits are 1 and 0 at positions 3 and 1 (0-based from MSB);
-    # x positions are unknown. `to_h`'s "value" is the Ruby-`to_s`-matching
-    # string form (`"<n>'b<bits>"`), matching what the Ruby oracle's
-    # `JSON.generate` actually produces for a non-JSON-native `UnknownLiteral`
-    # (Ruby's `json` stdlib falls back to `#to_s` via `Object#to_json`).
+    # x positions are unknown. `to_h`'s "value" is the string form (`"<n>'b<bits>"`).
     assert h["value"] == str(UnknownLiteral(known_value=0b1000, unknown_mask=0b0101))
     assert h["value"] == "4'b1x0x"
 
@@ -152,7 +146,7 @@ def test_precedence_ladder_p9_down_to_p0(text: str, top_op: str) -> None:
 def test_ternary_expression() -> None:
     node = parse_expression("1 == 1 ? 2 : 3")
     assert isinstance(node, TernaryOperatorExpression)
-    # `BinaryExpressionAst#to_idl` always parenthesizes (Ruby: `"(#{lhs} #{op} #{rhs})"`).
+    # `BinaryExpression.to_idl` always adds parentheses.
     assert node.condition.to_idl() == "(1 == 1)"
     assert node.true_expression.to_idl() == "2"
     assert node.false_expression.to_idl() == "3"
@@ -196,8 +190,7 @@ def test_template_safe_right_operand_is_not_template_safe() -> None:
     # (non-template-safe) `p3_binary_expression`, so once a `p4` operator
     # (e.g. `==`) is seen, the right operand can itself greedily continue
     # past a bare `>` -- even one that was meant to close the `Bits<...>`.
-    # This is a real quirk in the upstream Treetop grammar (confirmed against
-    # the Ruby oracle): `Bits<1 == (2 > 1)> x = 5;` is *not* parseable,
+    # This is a known grammar quirk: `Bits<1 == (2 > 1)> x = 5;` is *not* parseable,
     # because the right operand of `==` greedily consumes `(2 > 1) > x` as
     # `((2 > 1) > x)`, leaving no `>` to close the `Bits<...>`.
     with pytest.raises(IdlSyntaxError) as excinfo:
@@ -269,8 +262,7 @@ def test_parent_links_ignore_discarded_speculative_parses() -> None:
 
 
 def test_return_list_without_first_value_is_rejected() -> None:
-    # The grammar admits this, but Ruby's lowering crashes on it; see
-    # doc/python-migration-bugfixes.md.
+    # The grammar admits this, but lowering rejects it.
     with pytest.raises(IdlSyntaxError, match="missing its first value") as exc:
         parse_function_body("return,1;")
     assert exc.value.offset == 6
@@ -458,8 +450,7 @@ def _strip_source(value: object) -> object:
 
 # Cases whose `to_idl()` output re-parses to a *structurally identical* tree
 # (ignoring source offsets, which naturally shift with `to_idl()`'s spacing).
-# Ruby's `BinaryExpressionAst#to_idl` unconditionally parenthesizes
-# (`"(#{lhs} #{op} #{rhs})"`), so any case containing a bare (unparenthesized
+# `BinaryExpression.to_idl` always adds parentheses, so any case containing a bare (unparenthesized
 # in the source) `BinaryExpression` anywhere in the tree gains one extra
 # `ParenExpression` wrapper at that spot once round-tripped through
 # `to_idl()` -- semantically equivalent, but not structurally identical. Such

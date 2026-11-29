@@ -144,7 +144,7 @@ def _bootstrap_symtab(
 
 
 def test_value_bounds_ternary_unknown_condition_explores_both_branches() -> None:
-    # Ruby: `flag ? 64 : 32` where `flag` is an unvalued Boolean Var -> max=64, min=32.
+    # `flag ? 64 : 32` where `flag` is an unvalued Boolean Var -> max=64, min=32.
     flag = Var("flag", BOOL_TYPE)
     symtab = _bootstrap_symtab(global_vars=(flag,))
     expr = parse_expression("flag ? 64 : 32")
@@ -190,7 +190,7 @@ def test_value_bounds_id_falls_back_to_param_schema() -> None:
     assert value_bounds.min_value(expr, symtab) == 128
 
 
-def test_value_bounds_binary_expression_arithmetic_truncates_like_ruby() -> None:
+def test_value_bounds_binary_expression_arithmetic_truncates() -> None:
     # Non-widening `+` truncates to the narrower literal-inferred width (IDL semantics,
     # not a bug): `2` and `3` each need 2 bits, so `2 + 3 == 5` truncates to 1.
     symtab = _bootstrap_symtab()
@@ -478,10 +478,8 @@ def test_selection_matches_requires_requirement_string_not_bare_version() -> Non
     cfg_arch = _FakeCfgArch({"S": _FakeExtension(["1.9.1", "1.10.0", "1.11.0"])})
     selection = _FakeSelection("S", [VersionRequirement.parse("= 1.9.1")])
 
-    # Bare "1.9.1" is not a valid requirement string (Ruby raises
-    # `ArgumentError: Bad requirement string`); confirm Python's port also
-    # requires requirement syntax by checking `VersionRequirement.parse`
-    # itself accepts the requirement form used by real IDL
+    # Bare "1.9.1" is not a valid requirement string. Check that `VersionRequirement.parse`
+    # accepts the requirement form used by real IDL
     # (`implemented_version?(ExtensionName::S, "<= 1.9.1")`).
     assert _selection_matches(cfg_arch, selection, "S", "<= 1.9.1")
     assert not _selection_matches(cfg_arch, selection, "S", ">= 2.0.0")
