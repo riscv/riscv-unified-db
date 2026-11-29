@@ -14,7 +14,7 @@ encodings, and a C++ instruction-set simulator.
 > is a work in progress and can be incorrect. Instruction encodings are checked against LLVM.
 
 - [Documentation site (preview)](https://riscv.github.io/riscv-unified-db/docs-preview/)
-- [Generated **unofficial** RISC-V specifications](https://riscv.github.io/riscv-unified-db/index.html)
+- [Published artifacts: resolved data, JSON schemas, and the documentation site](https://riscv.github.io/riscv-unified-db/index.html)
 - [Python API](https://github.com/riscv/riscv-unified-db/blob/main/doc/docs/tools/python-api.md)
 - [Contribution guide](https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md)
 - [Code of conduct](https://github.com/riscv/riscv-unified-db/blob/main/CODE_OF_CONDUCT.md)
