@@ -20,6 +20,7 @@ from .errors import DataError
 from .serialization import dumps_yaml
 from .versions import parse_version_requirements
 
+# REUSE-IgnoreStart
 _BANNER = """# SPDX-License-Identifier: CC0-1.0
 
 # AUTO-GENERATED FILE. DO NOT EDIT
@@ -27,6 +28,7 @@ _BANNER = """# SPDX-License-Identifier: CC0-1.0
 # The data comes from the resolved UDB profile definitions.
 
 """
+# REUSE-IgnoreEnd
 
 
 def _check(architecture: ConfiguredArchitecture, source: str) -> None:
@@ -193,7 +195,9 @@ def profile_configuration_plan(
                 owner=f"profile:{name}",
                 dependencies=(PurePosixPath(profile.path),),
                 overwrite_prefixes=(
+                    # REUSE-IgnoreStart
                     b"# SPDX-License-Identifier: CC0-1.0\n\n# AUTO-GENERATED FILE. DO NOT EDIT\n",
+                    # REUSE-IgnoreEnd
                 ),
             )
         )

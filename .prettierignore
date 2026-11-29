@@ -1,7 +1,5 @@
 gen
-.home
 node_modules
-.asciidoctor
 .git
 .github
 .vscode

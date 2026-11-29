@@ -1,38 +1,28 @@
-.python
-.antora
-.home
-.yardoc
-.stamps
-.venv
-.asciidoctor
-.cache
-.vscode/*
-!.vscode/launch.json
-!.vscode/extensions.json
-.container-type
-.toolchain-local
-diag-ditaa-*
-arch/manual/isa/**/riscv-isa-manual
+# Generated output
 gen
-node_modules
-doc/.docusaurus
-doc/build
-# doc/package-lock.json is intentionally absent — the root package-lock.json is the lockfile
 _site
-images
-!src/udb/extension_docs/assets/images/
+doc/build
+doc/.docusaurus
+reuse_bom.txt
+dist
+
+# Dependencies and caches
+.venv
+node_modules
 __pycache__/
 *.pyc
 .pytest_cache/
-*.bak
-*.log
-coverage
-.project
-.docker-home
+.ruff_cache/
 
-# emacs backup files
+# Editors
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
+.project
 *~
 
-.wip
-
+# Local files
+*.bak
+*.log
 .tmp
+.wip
