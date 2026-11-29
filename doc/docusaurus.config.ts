@@ -41,7 +41,6 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           editUrl: 'https://github.com/riscv/riscv-unified-db/tree/main/doc/',
-          exclude: ['planning/**'],
           showLastUpdateTime: true,
         },
         blog: false,

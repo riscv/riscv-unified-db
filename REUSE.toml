@@ -28,7 +28,7 @@ path = [
     "cfgs/**",
     "doc/data-templates.adoc",
     "doc/riscv-opcodes-migration.adoc",
-    "README.adoc",
+    "README.md",
     "src/udb/cpp_hart/runtime/**",
     "spec/schemas/**"
 ]
@@ -38,12 +38,18 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
+[[annotations]]
+path = ["CONTRIBUTING.md"]
+SPDX-FileCopyrightText = [
+    "2017-2025 Contributors to the RISCV ISA Manual <https://github.com/riscv/riscv-isa-manual>",
+    "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.",
+]
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
 # readme files
 [[annotations]]
 path = [
     "CODE_OF_CONDUCT.adoc",
-    "CONTRIBUTING.adoc",
-    "doc/idl.adoc",
     "doc/schemas.adoc",
     "doc/prose-schema.adoc"
 ]

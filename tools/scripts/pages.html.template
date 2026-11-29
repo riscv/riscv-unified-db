@@ -59,18 +59,9 @@
 
       <div class="row">
         <div class="col">
-          <h3>UDB Gem Documentation</h3>
-          <ul>
-            <li><a href="@@PAGES_URL@@/htmls/udb_api_doc/index.html"><code>udb</code> Ruby API</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col">
           <h3>IDL Documentation</h3>
           <ul>
-            <li><a href="@@PAGES_URL@@/idl.html">IDL language documentation</a></li>
+            <li><a href="@@PAGES_URL@@/docs-preview/docs/idl/">IDL language documentation</a></li>
           </ul>
         </div>
       </div>

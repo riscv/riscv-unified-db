@@ -78,7 +78,7 @@ version should be released.  Follow these steps:
 
 . Update the `$id` field in the changed schema file to the new version string
   (e.g. `v0.2`). Other schemas that did not change keep their current `$id`.
-. Run `./do gen:schemas` to generate the resolved schema files in
+. Run `uv run udb generate schema-bundle -o gen/schemas` to generate the resolved schema files in
   `gen/schemas/<schema_name>/<version>/`.
 . The CI `schema-release` workflow will automatically publish the new version
   as a GitHub release under the tag `schemas/<schema_name>/<version>` when the

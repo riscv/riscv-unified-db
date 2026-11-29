@@ -8,37 +8,31 @@ status: in-progress
 This documentation is under construction.
 :::
 
-UDB has two supported command surfaces:
+UDB has two command surfaces:
 
-- the installed `udb` command for database and artifact operations;
-- `mise run <task>` for work that is specific to a repository checkout.
+- the `udb` command, for database and artifact operations;
+- `mise run <task>`, for development work in a repository checkout.
 
 ## Tool Organization
 
-The Python package under `src/udb/` owns database loading and resolution,
-configured architectures, IDL compilation, validation, authoring, and retained
-generators. These capabilities are available through the installed `udb`
-command and Python API. They work from an installed wheel unless a command
-explicitly requires caller-supplied checkout data.
+The Python package in `src/udb/` loads and resolves the database, configures architectures,
+compiles IDL, validates data, and generates artifacts. The `udb` command and the Python API
+give access to these functions. An installed package includes the database, so most commands
+do not need a checkout.
 
-Repository setup, checks, tests, native builds, documentation, fixture refreshes,
-and releases are mise tasks. Run `mise tasks` for the authoritative task list.
-Their reusable implementations live under `tools/dev/`.
+Setup, checks, tests, native builds, and documentation builds are mise tasks. Run `mise tasks`
+to list them. Short tasks are in `mise.toml`. Longer tasks are shell scripts in `tools/tasks/`.
 
 ## Command-Line Tools
 
-- **`uv run udb --help`** — use the installed command from a checkout without
-  activating an environment
-- **`udb list` / `udb show` / `udb inspect`** — query UDB data and configured
-  architecture state
+- **`uv run udb --help`** — run the `udb` command from a checkout
+- **`udb list` / `udb show` / `udb inspect`** — query UDB data and configured architectures
 - **`udb validate`** — validate data, configurations, encodings, CSRs, and IDL
 - **`udb idl`** — parse, evaluate, and type-check IDL
-- **`udb generate`** — produce retained source and documentation artifacts
-- **`udb author`** — update maintained source data such as layout-derived YAML
-- **`udb render`** — invoke an explicit external renderer for generated source
-- **`mise tasks`** — list repository development tasks
-- **`mise run <task>`** — run a repository development task
+- **`udb generate`** — generate source and documentation artifacts
+- **`udb author`** — regenerate data files from `.layout` templates
+- **`udb render`** — render generated AsciiDoc with an external renderer
+- **`mise tasks`** — list the development tasks
+- **`mise run <task>`** — run a development task
 
-Run `--help` at any command level for current options. The repository's
-[migration command map](https://github.com/riscv/riscv-unified-db/blob/main/doc/python-migration-command-map.md)
-records the replacement for common retired commands.
+Use `--help` at any command level to see the options.

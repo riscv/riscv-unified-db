@@ -74,14 +74,17 @@ architecture validation:
 uv run udb validate idl --config rv64
 ```
 
-Repository developers can run the equivalent maintained check through mise:
+In a checkout, the same check is a mise task:
 
 ```bash
-mise run check:idl -- --config rv64
+mise run check:idl -c rv64
 ```
 
-The repository also splits full real-database coverage into bounded slow lanes;
-run `mise tasks` to see the current `test:slow:idl*` tasks.
+The slow tests type-check every IDL body for each standard configuration:
+
+```bash
+mise run test:slow -- tests/python/test_idl_architecture_real.py --config rv64
+```
 
 ## Compilation model
 
