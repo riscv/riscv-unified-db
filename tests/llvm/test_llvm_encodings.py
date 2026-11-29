@@ -6,7 +6,7 @@ import json
 import os
 
 import pytest
-from parsing import (
+from llvm_parsing import (
     compare_yaml_json_encoding,
     get_json_path,
     get_yaml_directory,
@@ -23,16 +23,9 @@ def load_test_data():
     """Load test data once and cache it."""
     global _yaml_instructions, _json_data, _repo_dir
     if _yaml_instructions is None:
-        # Load YAML instructions
-        _repo_dir = get_yaml_directory()
-        if not os.path.exists(_repo_dir):
-            pytest.skip(f"Repository directory not found at {_repo_dir}")
-        _yaml_instructions = get_yaml_instructions(_repo_dir)
-
-        # Load JSON data
         json_file = get_json_path()
-        if not os.path.exists(json_file):
-            pytest.skip(f"JSON file not found at {json_file}")
+        _repo_dir = get_yaml_directory()
+        _yaml_instructions = get_yaml_instructions(_repo_dir)
         with open(json_file) as f:
             _json_data = json.load(f)
 
@@ -179,9 +172,3 @@ class TestInstructionEncoding:
             for diff in differences:
                 error_msg += f"  - {diff}\n"
             pytest.fail(error_msg)
-
-
-def pytest_configure(config):
-    """Configure the test session."""
-    print(f"\nUsing JSON file: {get_json_path()}")
-    print(f"Using YAML directory: {get_yaml_directory()}\n")

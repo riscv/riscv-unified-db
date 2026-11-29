@@ -21,9 +21,9 @@ default: all
 # Build rules
 #--------------------------------------------------------------------
 
-RISCV_PREFIX ?= riscv$(XLEN)-unknown-elf-
+RISCV_PREFIX ?= riscv64-unknown-elf-
 RISCV_GCC ?= $(RISCV_PREFIX)gcc
-RISCV_GCC_OPTS ?= -static -mcmodel=medany -fvisibility=hidden -nostdlib -nostartfiles -I/usr/include/newlib
+RISCV_GCC_OPTS ?= -static -mcmodel=medany -fvisibility=hidden -nostdlib -nostartfiles
 RISCV_OBJDUMP ?= $(RISCV_PREFIX)objdump --disassemble-all --disassemble-zeroes --section=.text --section=.text.startup --section=.text.init --section=.data
 
 ifeq ($(BUILD_TYPE),Debug)
@@ -74,18 +74,7 @@ junk += $(tests) $(tests_dump)
 #------------------------------------------------------------
 # Default
 
-all: $(tests_dump) riscv_tests
-
-#------------------------------------------------------------
-# riscv-tests targets
-riscv_tests:
-	$(MAKE) -C $(riscv_tests_dir)/isa XLEN=$(XLEN) RISCV_PREFIX=$(RISCV_PREFIX) RISCV_GCC=$(RISCV_GCC) RISCV_GCC_OPTS='$(RISCV_GCC_OPTS)'
-
-#------------------------------------------------------------
-# Clean up
+all: $(tests_dump)
 
 clean:
-	@if [ -f "$(riscv_tests_dir)/isa/Makefile" ] && command -v "$(RISCV_GCC)" > /dev/null 2>&1; then \
-		$(MAKE) -C $(riscv_tests_dir)/isa XLEN=$(XLEN) clean; \
-	fi
 	rm -rf $(junk)

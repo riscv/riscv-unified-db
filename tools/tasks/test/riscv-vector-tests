@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+#MISE description="Run the vector tests in tests/isa on the generated ISS"
+#USAGE flag "--xlen <xlen>" help="Architecture width" default="64" {
+#USAGE   choices "32" "64"
+#USAGE }
+set -euo pipefail
+
+prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
+config="rv${usage_xlen}"
+root=$PWD
+build="$root/gen/riscv-vector-tests/$config"
+tests=(vsetivli vsetvl vsetvli_rs1_eq_zero vsetvli_vl_lt_vlmax vle8 vmv_v_i vadd.vv)
+
+mise run build:hart -c "$config" iss
+iss="$root/gen/cpp-hart/${config}-RelWithDebInfo/build/iss"
+
+git submodule update --init --recursive ext/riscv-tests
+mkdir -p "$build"
+make -C "$build" -f "$root/tests/isa/Makefile" -j"$(nproc)" \
+  src_dir="$root/tests/isa" riscv_tests_dir="$root/ext/riscv-tests" \
+  XLEN="$usage_xlen" RISCV_PREFIX="$prefix" "${config}uv"
+
+for test in "${tests[@]}"; do
+  "$iss" -m "$config" -c "cfgs/${config}.yaml" "$build/${config}uv-p-${test}"
+done

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+#MISE description="Compare instruction encodings with LLVM (builds llvm-tblgen)"
+set -euo pipefail
+
+llvm=ext/llvm-project
+git submodule update --init --depth=1 "$llvm"
+cmake -S "$llvm/llvm" -B gen/llvm -DCMAKE_BUILD_TYPE=Release
+cmake --build gen/llvm --parallel --target llvm-tblgen
+gen/llvm/bin/llvm-tblgen -I "$llvm/llvm/include" -I "$llvm/llvm/lib/Target/RISCV" \
+  "$llvm/llvm/lib/Target/RISCV/RISCV.td" --dump-json -o gen/llvm/riscv.json
+uv run pytest -n 0 tests/llvm

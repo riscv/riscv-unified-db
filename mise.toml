@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# Developer tools and tasks. Run `mise tasks` to list the tasks.
+
+[tools]
+uv = "0.12.19"
+prek = "0.5.3"
+node = "24.18.0"
+cmake = "4.4.3"
+
+[task_config]
+includes = ["tools/tasks"]
+
+[tasks.setup]
+description = "Install Python dependencies and the pre-commit hooks"
+run = ["uv sync", "prek install"]
+
+[tasks.clean]
+description = "Remove generated output"
+run = "rm -rf gen"
+
+# Tests
+
+[tasks.test]
+description = "Run the default Python tests"
+run = "uv run pytest"
+
+[tasks."test:slow"]
+description = "Run the slow Python tests (pass pytest paths or options after --)"
+run = "uv run pytest -m slow"
+
+[tasks."test:java"]
+description = "Build and test the Xtext IDL language server"
+dir = "{{config_root}}/tools/eclipse/dev/org.xtext.udb.parent"
+env = { MAVEN_OPTS = "-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityExpansionLimit=0" }
+run = "mvn -B -Dheadless=true verify"
+
+[tasks."test:vscode"]
+description = "Compile and test the IDL VS Code extension"
+dir = "{{config_root}}/tools/eclipse/udb-vscode"
+run = ["npm ci", "npm run compile", "xvfb-run -a npm test"]
+
+# Checks
+
+[tasks.lint]
+description = "Run every pre-commit hook on all files"
+run = "prek run --all-files"
+
+[tasks."check:data"]
+description = "Validate all database documents against their schemas"
+run = "uv run udb validate data"
+
+[tasks."check:encodings"]
+description = "Check instruction encoding conflicts"
+run = "uv run udb validate encodings"
+
+[tasks."check:csrs"]
+description = "Check CSR address and indirect-key conflicts"
+run = "uv run udb validate csrs"
+
+[tasks."check:idl"]
+description = "Type-check IDL for one configuration"
+usage = 'flag "-c --config <config>" help="Configuration name or path" default="_"'
+run = 'uv run udb validate idl -c "${usage_config}"'
+
+[tasks."check:generated"]
+description = "Check committed generated files for drift"
+run = "mise run gen --check"
+
+[tasks.check]
+description = "Run lint and all database checks"
+depends = [
+  "lint",
+  "check:data",
+  "check:encodings",
+  "check:csrs",
+  "check:idl",
+  "check:generated",
+]
+
+[tasks."check:schema-versions"]
+description = "Compare generated schemas with their published versions (needs network)"
+run = [
+  "uv run udb generate schema-bundle -o gen/schemas",
+  "uv run tools/scripts/check_schema_versions.py",
+]
+
+# Generated files
+
+[tasks.gen]
+description = "Regenerate committed generated files (use --check to report drift)"
+usage = 'flag "--check" help="Report drift without writing"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${usage_check:-false}" = true ]; then
+  check=--check
+  schema_docs=--check
+else
+  check=
+  schema_docs=--replace-current
+fi
+header=cfgs/mc100-32-full-example.yaml
+uv run udb author layouts $check
+uv run udb generate profile-configs -o cfgs/profile $check
+uv run udb generate schema-docs -o doc/docs/schemas $schema_docs
+uv run udb generate config-c-header -c $header -o tests/golden/mc100-32-full-example.golden.h $check
+uv run udb generate config-sv-header -c $header -o tests/golden/mc100-32-full-example.golden.svh $check
+node tools/node/idl-grammar-gen/index.js $check
+'''
+
+# Documentation
+
+[tasks."docs:build"]
+description = "Build the documentation site into doc/build"
+dir = "{{config_root}}/doc"
+run = ["npm ci", "npm run build"]
+
+[tasks."docs:serve"]
+description = "Serve the documentation site with live reload"
+dir = "{{config_root}}/doc"
+run = ["npm ci", "npm start"]

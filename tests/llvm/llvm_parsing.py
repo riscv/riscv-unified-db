@@ -23,34 +23,19 @@ def safe_get(data, key, default=""):
     return default
 
 
+ROOT = Path(__file__).resolve().parents[2]
+LLVM_JSON = ROOT / "gen/llvm/riscv.json"
+
+
 def get_json_path():
-    """
-    Resolves the path to riscv.json in the repository.
-    Returns the Path object if file exists, otherwise skips the test.
-    """
-    # Print current working directory and script location for debugging
-    cwd = Path.cwd()
-    script_dir = Path(__file__).parent.resolve()
-    print(f"Current working directory: {cwd}")
-    print(f"Script directory: {script_dir}")
-
-    # Try to find the repository root
-    repo_root = os.environ.get("GITHUB_WORKSPACE", cwd)
-    repo_root = Path(repo_root)
-
-    llvm_json_path = repo_root / "ext" / "llvm-project" / "riscv.json"
-    print(f"Looking for riscv.json at: {llvm_json_path}")
-
-    if not llvm_json_path.is_file():
-        print(f"\nNo 'riscv.json' found at {llvm_json_path}.")
-        print("Tests will be skipped.\n")
-        pytest.skip("riscv.json does not exist in the repository at the expected path.")
-
-    return llvm_json_path
+    """Return the llvm-tblgen JSON dump. Skip the tests if it does not exist."""
+    if not LLVM_JSON.is_file():
+        pytest.skip(f"{LLVM_JSON} does not exist; run `mise run test:llvm`")
+    return LLVM_JSON
 
 
 def get_yaml_directory():
-    return "spec/std/isa/inst"
+    return str(ROOT / "spec/std/isa/inst")
 
 
 def load_inherited_variable(var_path, repo_dir):
