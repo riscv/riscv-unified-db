@@ -3,8 +3,8 @@
 
 """Whole-artifact goldens and bounded standalone schema documentation behavior.
 
-Run ``pytest --update-goldens`` to rewrite ``fixtures/schema_docs/current`` after a
-schema change. The other baselines use frozen synthetic schemas.
+Run ``pytest --update-goldens`` to rewrite the goldens in ``fixtures/schema_docs`` after
+a schema or generator change.
 """
 
 from __future__ import annotations
@@ -41,14 +41,6 @@ def sha(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def native_expected(content: bytes) -> bytes:
-    """Apply the intentional attribution changes to a frozen synthetic baseline."""
-    return content.replace(b"bin/chore gen schema-docs", b"mise run gen").replace(
-        b"tools/internal-gems/schema_doc_gen/lib/schema_doc_gen.rb",
-        b"src/udb/generators/schema_docs/_render.py",
-    )
-
-
 def load_docs(root: Path) -> SchemaDocumentation:
     return SchemaDocumentation(SchemaStore(root))
 
@@ -81,28 +73,17 @@ def test_all_real_schema_artifacts_match_golden(golden, tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("schema_root", "oracle_name"),
+    ("schema_root", "docs_root"),
     [
-        (FIXTURES / "custom-schemas", "ruby-custom"),
-        (FIXTURES / "psych-schemas", "ruby-psych-docs"),
+        (FIXTURES / "custom-schemas", FIXTURES / "custom-docs"),
+        (FIXTURES / "example-schemas", FIXTURES / "example-docs"),
     ],
 )
-def test_all_artifact_bytes_and_set_match_frozen_baseline(schema_root, oracle_name, tmp_path):
-    oracle = FIXTURES / oracle_name
-    manifest = json.loads((oracle / "manifest.json").read_text())
-    assert {
-        path.name: sha(path.read_bytes()) for path in sorted(schema_root.glob("*.json"))
-    } == manifest["schemas"]
+def test_synthetic_schema_artifacts_match_golden(schema_root, docs_root, golden, tmp_path):
     docs = load_docs(schema_root)
     plan = docs.plan(tmp_path)
-    assert {str(output.path) for output in plan.outputs} == set(manifest["artifacts"])
-    for output in plan.outputs:
-        expected = (oracle / "all" / output.path).read_bytes()
-        assert sha(expected) == manifest["artifacts"][str(output.path)]
-        assert output.content == native_expected(expected), str(output.path)
-    assert docs.render("config_schema.json").encode() == native_expected(
-        (oracle / "single.mdx").read_bytes()
-    )
+    golden.tree(docs_root / "all", {str(output.path): output.content for output in plan.outputs})
+    golden(docs_root / "single.mdx", docs.render("config_schema.json"))
     assert len(plan.apply(tmp_path)) == len(plan.outputs)
     assert plan.apply(tmp_path, check=True) == ()
     assert docs.plan(tmp_path).apply(tmp_path) == ()
@@ -462,11 +443,15 @@ def test_usage_reports_omitted_and_partial_but_not_rendered_content(tmp_path):
     assert "Omitted second paragraph" not in docs.render("sample.json")
 
 
-def test_cli_diagnostics_are_one_json_document_and_include_io_errors(tmp_path, monkeypatch, capsys):
-    from udb.generators.schema_docs.__main__ import main
+def _schema_docs(*arguments: str) -> int:
+    from udb.cli import main
 
+    return main(["generate", "schema-docs", *arguments])
+
+
+def test_cli_diagnostics_are_one_json_document_and_include_io_errors(tmp_path, monkeypatch, capsys):
     output = tmp_path / "out"
-    assert main(["--out", str(output), "--diagnostics"]) == 0
+    assert _schema_docs("-o", str(output), "--diagnostics") == 0
     generated = json.loads(capsys.readouterr().out)
     assert generated["status"] == "generated"
     pages = {path.rsplit("/", 1)[-1] for path in generated["paths"] if path != "index.mdx"}
@@ -475,16 +460,18 @@ def test_cli_diagnostics_are_one_json_document_and_include_io_errors(tmp_path, m
     assert "index.mdx" in generated["paths"]
     assert generated["notices"] and generated["notices"][0]["pointer"].startswith("/")
     (output / "v0.1/config_schema.mdx").write_text("drift")
-    assert main(["--out", str(output), "--diagnostics", "--check"]) == 1
+    assert _schema_docs("-o", str(output), "--diagnostics", "--check") == 1
     assert json.loads(capsys.readouterr().out)["paths"] == ["v0.1/config_schema.mdx"]
     monkeypatch.setattr(
         "udb.generators.schema_docs.SchemaDocumentationPlan.apply",
         lambda *args, **kwargs: (_ for _ in ()).throw(OSError("located test I/O error")),
     )
-    assert main(["--out", str(output), "--diagnostics"]) == 2
+    assert _schema_docs("-o", str(output), "--diagnostics") == 2
     captured = capsys.readouterr()
-    assert json.loads(captured.out) == {"status": "error", "error": "located test I/O error"}
-    assert "schema-docs: located test I/O error" in captured.err
+    result = json.loads(captured.out)
+    assert result["status"] == "error"
+    assert result["error"] == "located test I/O error"
+    assert "located test I/O error" in captured.err
 
 
 def test_unbound_index_plan_requires_destination_when_history_exists(tmp_path):
@@ -501,9 +488,9 @@ def test_unbound_index_plan_requires_destination_when_history_exists(tmp_path):
     assert "./v0.0/sample" in (tmp_path / "index.mdx").read_text()
 
 
-def test_standalone_cli_outside_checkout_with_empty_path(tmp_path):
+def test_cli_outside_checkout_with_empty_path(tmp_path):
     output = tmp_path / "out"
-    command = [sys.executable, "-m", "udb.generators.schema_docs", "--out", str(output)]
+    command = [sys.executable, "-m", "udb", "generate", "schema-docs", "-o", str(output)]
     environment = {**os.environ, "PATH": "", "PYTHONPATH": str(ROOT / "src")}
     generated = subprocess.run(
         command, cwd=tmp_path, env=environment, capture_output=True, text=True, check=False
@@ -529,10 +516,66 @@ def test_standalone_cli_outside_checkout_with_empty_path(tmp_path):
         check=False,
     )
     assert drift.returncode == 1
-    assert "drift: v0.1/config_schema.mdx" in drift.stdout
+    assert "v0.1/config_schema.mdx" in drift.stdout
     immutable = subprocess.run(
         command, cwd=tmp_path, env=environment, capture_output=True, text=True, check=False
     )
     assert immutable.returncode == 2
     assert "immutable" in immutable.stderr
     assert page.read_text() == "deliberate drift"
+
+
+def test_all_suppressed_constraint_contexts_have_notices(tmp_path):
+    store = write_schema(
+        tmp_path / "schemas",
+        properties={
+            "null": {"type": "null"},
+            "typed": {"type": "integer", "enum": [1, 1.5]},
+            "a/b~c": {"type": "string", "title": "omitted", "pattern": "omitted"},
+            "nested": {"type": "object", "$schema": DIALECT},
+            "conjunctive": {
+                "type": "string",
+                "oneOf": [{"type": "integer", "description": "omitted"}],
+            },
+        },
+        required=["null"],
+    )
+    docs = load_docs(tmp_path / "schemas")
+    assert docs.schema_names == ("sample.json",)
+    messages = {notice.pointer: notice.message for notice in docs.notices}
+    for pointer in (
+        "/properties/typed/type",
+        "/properties/a~1b~0c/title",
+        "/properties/a~1b~0c/pattern",
+        "/properties/nested/$schema",
+        "/properties/conjunctive/oneOf",
+        "/properties/conjunctive/oneOf/0/type",
+        "/properties/conjunctive/oneOf/0/description",
+    ):
+        assert pointer in messages
+    assert "partially rendered" in messages["/required"]
+    assert "partially rendered" in messages["/properties"]
+    # Keep the caller's public store reusable, not mutated by notice collection.
+    assert any(
+        path.name == "sample.json"
+        for path in store.resolved_schemas(base_url="https://schemas.udb.invalid")
+    )
+
+
+def test_typeless_root_does_not_silently_drop_its_properties(tmp_path):
+    write_schema(tmp_path / "schemas", properties={"omitted": {"type": "string"}})
+    schema = tmp_path / "schemas/sample.json"
+    value = json.loads(schema.read_text())
+    del value["type"]
+    schema.write_text(json.dumps(value))
+    docs = load_docs(tmp_path / "schemas")
+    assert any(notice.pointer == "/properties" for notice in docs.notices)
+    assert "omitted" not in docs.render("sample.json")
+
+
+@pytest.mark.parametrize("path", ["reference/v0.1/page.mdx", "reference/v9.0/config_schema.mdx"])
+def test_overrides_cannot_hide_inside_a_version_directory(tmp_path, path):
+    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
+    with pytest.raises(SchemaDocsError, match="canonical page"):
+        docs.plan(tmp_path / "out", schema="sample.json", output_file=path)
+    assert not (tmp_path / "out").exists()

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 import pytest
-from test_schema_docs import ROOT, native_expected
+from test_schema_docs import ROOT
 
 from udb import cli
 
@@ -39,9 +39,9 @@ def test_schema_cli_uses_custom_schemas_without_loading_isa(
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "generated"
     assert result["paths"] == ["reference/config.mdx"]
-    assert (tmp_path / "reference/config.mdx").read_bytes() == native_expected(
-        (FIXTURES / "ruby-custom/single.mdx").read_bytes()
-    )
+    assert (tmp_path / "reference/config.mdx").read_bytes() == (
+        FIXTURES / "custom-docs/single.mdx"
+    ).read_bytes()
     assert cli.main([*args, "--check"]) == 0
     assert json.loads(capsys.readouterr().out)["status"] == "unchanged"
     assert not (tmp_path / "index.mdx").exists()
