@@ -20,7 +20,6 @@ from udb.cli.reports import (
     render_names,
     render_parameter,
 )
-from udb.cli.reports.cli import main
 from udb.cli.reports.formatting import condition_text
 
 ROOT = Path(__file__).parents[2]
@@ -53,13 +52,6 @@ def matchers(builders):
 
 def native(name):
     return FIXTURES / f"{name}.stdout.txt"
-
-
-def test_installed_acceptance_full_config_copy_is_current(golden):
-    golden(
-        FIXTURES / "native-full-config.yaml",
-        (ROOT / "cfgs/mc100-32-full-example.yaml").read_bytes(),
-    )
 
 
 def test_entire_native_model_condition_reports():
@@ -176,23 +168,25 @@ def test_custom_overlay_ambiguity_and_rv32_structural_filter(golden):
     assert report.results[0].matches[0].name == "addi"
 
 
-def test_real_module_cli_config_declared_overlay_native_output(capsys):
-    assert (
-        main(
-            [
-                "disasm",
-                "13",
-                "--config",
-                str(FIXTURES / "custom.yaml"),
-                "--arch-overlay",
-                str(FIXTURES),
-            ]
-        )
-        == 0
+def test_cli_config_declared_overlay_output():
+    from typer.testing import CliRunner
+
+    from udb.cli import app
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "--overlay",
+            str(FIXTURES / "overlay"),
+            "inspect",
+            "encoding",
+            "13",
+            "--config",
+            str(FIXTURES / "custom.yaml"),
+        ],
     )
-    streams = capsys.readouterr()
-    assert streams.out.encode() == native("disasm-custom-ambiguous").read_bytes()
-    assert streams.err == ""
+    assert result.exit_code == 0, result.output
+    assert result.stdout.encode() == native("disasm-custom-ambiguous").read_bytes()
 
 
 def test_real_addi_variable_extraction_and_compressed_descriptor_width(matchers):

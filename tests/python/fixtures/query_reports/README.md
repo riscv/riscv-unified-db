@@ -6,9 +6,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
 # Query/report goldens
 
 The `*.stdout.txt` files are reviewed goldens for reports made from the real
-repository data. `native-full-config.yaml` is a copy of
-`cfgs/mc100-32-full-example.yaml` for `query_reports_installed_acceptance.py`.
-After a data change, run:
+repository data. After a data change, run:
 
 ```bash
 uv run pytest --update-goldens tests/python/test_query_reports_native.py
