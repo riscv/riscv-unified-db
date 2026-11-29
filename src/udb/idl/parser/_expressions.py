@@ -13,7 +13,7 @@ from ._base import (
     _DOLLAR_FUNC_NAME_RE,
     _P3_TEMPLATE_OPERATORS,
     _P_OPERATORS,
-    _ruby_class_name,
+    _node_error_name,
 )
 
 
@@ -764,7 +764,7 @@ class _ExpressionRules:
                     end=end,
                     reason=(
                         f"{dollar_name} expects argument {arg_index + 1} to be {description}; "
-                        f"{_ruby_class_name(args[arg_index])} given"
+                        f"{_node_error_name(args[arg_index])} given"
                     ),
                 )
         # `$enum_size`/`$enum_element_size`/`$enum_to_a`/`$enum` all normalize

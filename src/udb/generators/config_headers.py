@@ -109,7 +109,7 @@ def generate_config_header(architecture: ConfiguredArchitecture, language: Heade
     emit(guard)
     section("Implemented extensions")
     # Selection requirements normalize version spelling; use the preserved
-    # declaration to retain Ruby's explicitly supplied component precision.
+    # declaration to keep the version precision that the configuration gives.
     extensions = configuration.to_dict()["implemented_extensions"]
     for selection in sorted(extensions, key=lambda item: item["name"].upper()):
         name = selection["name"]

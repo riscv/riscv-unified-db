@@ -320,12 +320,12 @@ def _try_value(node: Node, symtab: SymbolTable) -> Any | None:
         return None
 
 
-def _ruby_shl(value: Any, amount: int) -> Any:
+def _shift_left(value: Any, amount: int) -> Any:
     """``value << amount`` where a negative count shifts right."""
     return value << amount if amount >= 0 else value >> -amount
 
 
-def _ruby_shr(value: Any, amount: int) -> Any:
+def _shift_right(value: Any, amount: int) -> Any:
     """``value >> amount`` where a negative count shifts left."""
     return value >> amount if amount >= 0 else value << -amount
 

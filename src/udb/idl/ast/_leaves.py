@@ -192,7 +192,7 @@ _DECIMAL_INT_RE = re.compile(r"^([0-9]*)(s?)$")
 _RADIX_TO_VERILOG = {2: "b", 8: "o", 10: "d", 16: "h"}
 
 
-def _ruby_str_to_i(text: str, base: int) -> int:
+def _parse_int(text: str, base: int) -> int:
     """Parse *text* in *base*; empty text parses as ``0``."""
     return int(text, base) if text else 0
 
@@ -271,21 +271,21 @@ class IntLiteral(Node):
             value_text = m.group(6)
             base = {"b": 2, "o": 8, "d": 10, "h": 16}[radix_id]
             if "x" not in value_text and "X" not in value_text:
-                return _ruby_str_to_i(value_text, base)
+                return _parse_int(value_text, base)
             if radix_id == "d":
                 raise ValueError("impossible: decimal literal cannot have unknown bits")
             zero_pattern = {"b": "1", "o": "[0-7]", "h": "[0-9a-fA-F]"}[radix_id]
             fill = {"b": "1", "o": "7", "h": "f"}[radix_id]
-            known_value = _ruby_str_to_i(re.sub("[xX]", "0", value_text), base)
-            unknown_mask = _ruby_str_to_i(
+            known_value = _parse_int(re.sub("[xX]", "0", value_text), base)
+            unknown_mask = _parse_int(
                 re.sub("[xX]", fill, re.sub(zero_pattern, "0", value_text)), base
             )
             return UnknownLiteral(known_value=known_value, unknown_mask=unknown_mask)
         if style == "cpp":
             radix_id = m.group(1) or "o"
             base = {"b": 2, "o": 8, "d": 10, "x": 16}[radix_id]
-            return _ruby_str_to_i(m.group(2), base)
-        return _ruby_str_to_i(m.group(1), 10)
+            return _parse_int(m.group(2), base)
+        return _parse_int(m.group(1), 10)
 
     def width(self) -> int | str:
         """The literal's bit width, or the sentinel ``"unknown"``.

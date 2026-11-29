@@ -23,8 +23,8 @@ from ..types import (
 from ._base import (
     Node,
     _check_kind,
-    _ruby_shl,
-    _ruby_shr,
+    _shift_left,
+    _shift_right,
     _source_and_span,
     _try_value,
     _values_disjoint,
@@ -329,13 +329,13 @@ class BinaryExpression(Node):
             lhs_width = self.lhs.type(symtab).width
             if (lhs_value & (1 << (lhs_width - 1))) == 0:
                 shamt = self.rhs.value(symtab)
-                return lhs_value if shamt == 0 else _ruby_shr(lhs_value, shamt)
+                return lhs_value if shamt == 0 else _shift_right(lhs_value, shamt)
             shift_amount = self.rhs.value(symtab)
             if shift_amount == 0:
                 return lhs_value
-            shifted_value = _ruby_shr(lhs_value, shift_amount)
+            shifted_value = _shift_right(lhs_value, shift_amount)
             mask_len = min(lhs_width, shift_amount)
-            mask = (_ruby_shl(1, mask_len) - 1) << max(lhs_width - shift_amount, 0)
+            mask = (_shift_left(1, mask_len) - 1) << max(lhs_width - shift_amount, 0)
             return shifted_value | mask
 
         if op in ("&&", "||"):
@@ -444,9 +444,9 @@ class BinaryExpression(Node):
         elif op == "^":
             v = lhs_val ^ rhs_val
         elif op == ">>":
-            v = _ruby_shr(lhs_val, rhs_val)
+            v = _shift_right(lhs_val, rhs_val)
         elif op in ("<<", "`<<"):
-            v = _ruby_shl(lhs_val, rhs_val)
+            v = _shift_left(lhs_val, rhs_val)
         else:
             self.internal_error(f"Unhandled binary op {op!r}")
 

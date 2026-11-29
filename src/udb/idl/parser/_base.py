@@ -67,7 +67,7 @@ _DOLLAR_BUILTINS: dict[str, tuple[type, int, dict[int, tuple[tuple[type, ...], s
 }
 
 
-def _ruby_class_name(node: Any) -> str:
+def _node_error_name(node: Any) -> str:
     """Return the AST class name used in error messages.
 
     The name is the Python class name plus ``Ast``, except for

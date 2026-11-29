@@ -180,7 +180,7 @@ from ._leaves import (
     _int_to_s as _int_to_s,
 )
 from ._leaves import (
-    _ruby_str_to_i as _ruby_str_to_i,
+    _parse_int as _parse_int,
 )
 from ._operators import (
     BinaryExpression,
