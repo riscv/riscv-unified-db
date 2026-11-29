@@ -29,7 +29,7 @@ UDB is a relational database, but it doesn't use SQL like most. Rather, UDB stor
   📄 A.yaml              →    📋 Row (record)
 ```
 
-The YAML files follow a [strict data schema](/docs/schemas/overview) defined using [JSON Schema](https://json-schema.org/).
+The YAML files follow a [strict data schema](/docs/schemas) defined using [JSON Schema](https://json-schema.org/).
 
 ## Configuration
 
@@ -45,7 +45,7 @@ UDB contains the **entire** RISC-V specification — all ISAs, all extensions, a
 
 UDB tools can then generate artifacts tailored to your exact configuration — headers with only your CSRs, documentation for only your instructions, validators that check only your requirements.
 
-See the [Configuration documentation](/docs/configuration/overview) to learn how to define and use configurations.
+See the [Configuration documentation](/docs/concepts/configurations/overview) to learn how to define and use configurations.
 
 ## Customization
 
@@ -60,7 +60,7 @@ The RISC-V specification is designed for customization — vendors can add custo
 
 Your overlay sits alongside the standard UDB data, and when tools process your configuration, they automatically merge your customizations with the base spec. The result: all your tooling — generators, validators, documentation — works with your complete, customized specification as a unified whole.
 
-See the [Data Customization documentation](/docs/configuration/customization) to learn how overlays work and how data resolution merges standard and custom data.
+See the [Data Format documentation](/docs/data#overlays-and-resolution) to learn how overlays work and how data resolution merges standard and custom data.
 
 ## Working with UDB Data
 
@@ -108,7 +108,7 @@ Instead, UDB is designed as **input to tools** that transform, serve, or integra
 
 UDB aims to serve many audiences — chip designers, compiler writers, educators, spec authors — each with different workflows. Rather than forcing everyone through a single interface, UDB provides building blocks you can compose or extend to fit your needs.
 
-See the [Tools documentation](/docs/tools/overview) to explore what's available and [Generators documentation](/docs/generators/overview) for artifact generation specifically.
+See the [Tools documentation](/docs/tools/overview) to explore what's available and [Generators documentation](/docs/tools/generators) for artifact generation specifically.
 
 ## Learn More
 
@@ -117,5 +117,5 @@ Ready to dive deeper? Choose your path:
 - **[Getting Started for Users](/docs/getting-started/users)** — Query the database and generate artifacts
 - **[Getting Started for Spec Writers](/docs/getting-started/spec-writers)** — Contribute specification data
 - **[Getting Started for Developers](/docs/getting-started/developers)** — Build custom generators and extend UDB
-- **[Tools & Generators](/docs/generators/overview)** — Explore what UDB can generate
+- **[Tools & Generators](/docs/tools/overview)** — Explore what UDB can generate
 - **[Browse the Generated Spec](https://riscv.github.io/riscv-unified-db/)** — See UDB's output in action

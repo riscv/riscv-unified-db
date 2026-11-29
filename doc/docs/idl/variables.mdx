@@ -112,7 +112,7 @@ The `$` prefix is reserved for compiler builtins — user-defined names may not 
 
 IDL evaluation happens in two phases:
 
-**Compile time** — when `idlc` processes the source. At this phase:
+**Compile time** — when the [IDL compiler](./idlc.md) processes the source. At this phase:
 - Configuration parameters (e.g., `MXLEN`, `PHYS_ADDR_WIDTH`) are substituted with their values
 - All constant expressions are evaluated
 - Types are fully resolved, including the `N` in every `Bits<N>`

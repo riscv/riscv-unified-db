@@ -11,7 +11,7 @@ This documentation is partially complete. Some sections may be missing or outdat
 
 A **configuration** is a YAML file that describes a RISC-V system or family of systems by specifying which extensions are implemented, what their parameter values are, and how implementation-defined behavior is resolved. Configurations control how UDB generates artifacts — from fully general tools to highly specialized ISS code — and also provide a **standard machine-readable format** for precisely describing RISC-V implementations (used, for example, in RISC-V certification applications).
 
-Configurations are also where **spec overlays** are enabled, allowing vendor-specific customizations to be applied on top of the standard specification data (see [The Data Pipeline](../data-pipeline/overview.md)).
+Configurations are also where **spec overlays** are enabled, allowing vendor-specific customizations to be applied on top of the standard specification data (see [Overlays and resolution](/docs/data#overlays-and-resolution)).
 
 :::tip Schema Reference
 For the complete technical schema definition including all fields and validation rules, see the [Configuration Schema Reference](/docs/schemas/v0.1/config_schema).
@@ -103,14 +103,24 @@ params:  # Omit for unconfigured
   PARAM_NAME: value
 
 # Optional: spec overlay directory
-arch_overlay: path/to/overlay  # See Config File Format and Data Pipeline
+arch_overlay: path/to/overlay  # see Overlays and resolution in Data Format
 ```
 
 :::note
 `arch_overlay` is the current name for the spec overlay feature. This will be renamed to `spec_overlay` in a future version for clarity.
 :::
 
-See Config File Format for the complete reference.
+See the [Configuration Schema Reference](/docs/schemas/v0.1/config_schema) for the complete reference.
+
+## Validate a Configuration
+
+To check that a configuration is satisfiable and complete, run:
+
+```bash
+uv run udb validate cfg -c rv64
+```
+
+Give a configuration name from `cfgs/` or the path of a configuration file.
 
 ## What's Next
 
@@ -120,4 +130,3 @@ More detailed documentation on configurations is coming soon, including:
 - Partial Configurations — Specifying requirements without full detail
 - Unconfigured — The `_` config and when to use it
 - Config File Format — Complete YAML reference
-- Validating Configs — Checking compliance and catching errors

@@ -5,6 +5,8 @@ import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
+const baseUrl = process.env.DOCUSAURUS_BASE_URL ?? '/riscv-unified-db/docs-preview/';
+
 const config: Config = {
   title: 'UDB — RISC-V Unified Database',
   tagline: 'The single source of truth for the RISC-V specification',
@@ -15,17 +17,16 @@ const config: Config = {
   },
 
   url: process.env.DOCUSAURUS_URL ?? 'https://riscv.github.io',
-  baseUrl: process.env.DOCUSAURUS_BASE_URL ?? '/riscv-unified-db/docs-preview/',
+  baseUrl,
 
   organizationName: 'riscv',
   projectName: 'riscv-unified-db',
 
-  // TODO: change back to 'throw' once content pages exist (Phase 13+)
-  onBrokenLinks: 'warn',
+  onBrokenLinks: 'throw',
 
   markdown: {
     hooks: {
-      onBrokenMarkdownLinks: 'warn',
+      onBrokenMarkdownLinks: 'throw',
     },
   },
 
@@ -54,7 +55,7 @@ const config: Config = {
   themeConfig: {
     announcementBar: {
       id: 'under_construction',
-      content: '🚧 This documentation site is under active construction. See <a href="docs/intro/doc-status">Documentation Status</a> for details.',
+      content: `🚧 This documentation site is under active construction. See <a href="${baseUrl}docs/intro/doc-status">Documentation Status</a> for details.`,
       backgroundColor: '#ffa500',
       textColor: '#000000',
       isCloseable: true,
@@ -84,10 +85,11 @@ const config: Config = {
           position: 'left',
           items: [
             {label: 'Introduction', to: '/docs/intro/what-is-udb'},
-            {label: 'Schema Reference', to: '/docs/schemas'},
             {label: 'Configurations', to: '/docs/concepts/configurations/overview'},
+            {label: 'Data Format', to: '/docs/data'},
             {label: 'Tools', to: '/docs/tools/overview'},
-            {label: 'Generators', to: '/docs/generators/overview'},
+            {label: 'Generators', to: '/docs/tools/generators'},
+            {label: 'Schema Reference', to: '/docs/schemas'},
           ],
         },
         {
@@ -96,13 +98,13 @@ const config: Config = {
           position: 'left',
         },
         {
-          label: 'API Reference',
-          to: '/api',
+          label: 'Python API',
+          to: '/docs/tools/python-api',
           position: 'left',
         },
         {
           label: 'Contributing',
-          to: '/docs/contributing',
+          href: 'https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md',
           position: 'left',
         },
         {
@@ -125,7 +127,10 @@ const config: Config = {
           items: [
             {label: 'Getting Started', to: '/docs/getting-started/users'},
             {label: 'IDL Language', to: '/docs/idl/overview'},
-            {label: 'Contributing', to: '/docs/contributing'},
+            {
+              label: 'Contributing',
+              href: 'https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md',
+            },
           ],
         },
         {

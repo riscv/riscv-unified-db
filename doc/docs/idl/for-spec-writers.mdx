@@ -9,7 +9,7 @@ This guide is for contributors who are **writing** IDL — adding new instructio
 
 Each instruction definition in the database contains an `operation()` block written in IDL. That block is the authoritative behavioral description of what the instruction does. Similarly, CSR definitions contain `sw_read()` and `sw_write()` callbacks for fields whose behavior is non-trivial.
 
-IDL source files use the `.idl` extension and live alongside the YAML/ADOC definition files. The `idlc` compiler processes them to type-check, validate, and generate backend artifacts.
+Shared IDL functions and globals are in `spec/std/isa/isa/` (`.idl` and `.isa` files). The [IDL compiler](./idlc.md) in the `udb` package type-checks this code and the IDL in the YAML files, and gives it to the generators.
 
 ## Anatomy of an `operation()` body
 

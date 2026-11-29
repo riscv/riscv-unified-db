@@ -17,36 +17,38 @@ title: Documentation Status
 
 ## Introduction
 
-| Section       | Status      | Notes                          |
-| ------------- | ----------- | ------------------------------ |
-| What is UDB?  | ✅ Complete | Core overview complete         |
-| Current State | 📋 Planned  | Maturity and use case coverage |
+| Section      | Status      | Notes                  |
+| ------------ | ----------- | ---------------------- |
+| What is UDB? | ✅ Complete | Core overview complete |
 
 ## Getting Started
 
-| Section                   | Status     | Notes                                  |
-| ------------------------- | ---------- | -------------------------------------- |
-| For Users                 | 📋 Planned | Installed `udb` command and Python API |
-| For Specification Writers | 📋 Planned | Adding extensions, instructions, CSRs  |
-| For Developers            | 📋 Planned | Contributing code, writing generators  |
-| FAQ / How-Do-I            | 📋 Planned | Common questions and solutions         |
+| Section                   | Status         | Notes                                 |
+| ------------------------- | -------------- | ------------------------------------- |
+| For Users                 | 🚧 In Progress | Install, query, and generate          |
+| For Specification Writers | 🚧 In Progress | Change data and check it              |
+| For Developers            | 🚧 In Progress | Set up a checkout and run tasks       |
+| FAQ / How-Do-I            | 📋 Planned     | Common questions and solutions        |
 
 ## Concepts
 
-| Section           | Status         | Notes                                  |
-| ----------------- | -------------- | -------------------------------------- |
-| Configurations    | 🚧 In Progress | Overview exists, details pending       |
-| Data Pipeline     | 📋 Planned     | Overlay merge, resolution, inheritance |
-| Conditions System | 📋 Planned     | How conditions work in the database    |
+| Section        | Status         | Notes                            |
+| -------------- | -------------- | -------------------------------- |
+| Configurations | 🚧 In Progress | Overview exists, details pending |
 
-## The Database (spec/)
+## Data Format
 
-| Section          | Status         | Notes                               |
-| ---------------- | -------------- | ----------------------------------- |
-| Overview         | 📋 Planned     | Database structure and organization |
-| Table Reference  | 📋 Planned     | Documentation for each table        |
-| Custom Overlays  | 📋 Planned     | How to customize the database       |
-| Schema Reference | 🚧 In Progress | Auto-generated from JSON Schema     |
+| Section             | Status         | Notes                                     |
+| ------------------- | -------------- | ----------------------------------------- |
+| Overview            | 🚧 In Progress | Layout, overlays, resolution, validation  |
+| Data File Templates | ✅ Complete    | Extensions, instructions, CSRs, and more  |
+| Conditions          | ✅ Complete    | YAML and IDL conditions                   |
+| Versions            | ✅ Complete    | Version strings and compatibility         |
+| Descriptions        | ✅ Complete    | Prose and configuration-dependent text    |
+| IDL in YAML         | ✅ Complete    | YAML styles for IDL fields                |
+| Schema Versions     | ✅ Complete    | Schema versioning and release             |
+| Schema Reference    | 🚧 In Progress | Generated from the JSON schemas           |
+| Custom Overlays     | 📋 Planned     | How to customize the database in detail   |
 
 ## IDL Language
 
@@ -70,48 +72,22 @@ title: Documentation Status
 | Common Misunderstandings | ✅ Complete    | FAQ and gotchas                            |
 | Quick Reference          | ✅ Complete    | Cheat sheet                                |
 | Standard Library         | ✅ Complete    | Standard library functions                 |
-| idlc Compiler            | 🚧 In Progress | Compiler tool documentation                |
+| IDL Compiler             | 🚧 In Progress | Compiler tool documentation                |
 
 ## Tools
 
-| Section       | Status         | Notes                                                                  |
-| ------------- | -------------- | ---------------------------------------------------------------------- |
-| Overview      | 📋 Planned     | Tool ecosystem overview                                                |
-| `udb` command | 🚧 In Progress | Installed query, validation, IDL, generation, authoring, and rendering |
-| mise tasks    | 🚧 In Progress | Repository setup, generation, validation, testing, and maintenance     |
-
-## Generators
-
-| Section       | Status     | Notes                     |
-| ------------- | ---------- | ------------------------- |
-| Overview      | 📋 Planned | What generators produce   |
-| C++ ISS       | 📋 Planned | Instruction Set Simulator |
-| C Header      | 📋 Planned | Encoding headers          |
-| Go            | 📋 Planned | Go definitions            |
-| SystemVerilog | 📋 Planned | Decode packages           |
+| Section    | Status         | Notes                                                                  |
+| ---------- | -------------- | ---------------------------------------------------------------------- |
+| Overview   | 🚧 In Progress | `udb` command and mise tasks                                           |
+| Generators | 🚧 In Progress | List of generators; a page for each generator is planned               |
+| Python API | 🚧 In Progress | The API is being redesigned                                            |
 
 ## Contributing
 
-| Section                | Status     | Notes                  |
-| ---------------------- | ---------- | ---------------------- |
-| Code Contributions     | 📋 Planned | How to contribute code |
-| Data Contributions     | 📋 Planned | Adding spec data       |
-| Commit Conventions     | 📋 Planned | Commit message format  |
-| Code Review            | 📋 Planned | Review process         |
-| Docs Site Architecture | 📋 Planned | How this site is built |
+The contribution guide is
+[CONTRIBUTING.md](https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md) in the
+repository.
 
 ---
-
-## Timeline
-
-This documentation is being written incrementally as the site is built. The IDL language documentation is mostly complete (converted from existing AsciiDoc sources), while other sections are being written from scratch.
-
-**Priority order:**
-
-1. Introduction and Getting Started (enabling new users)
-2. Concepts (understanding the architecture)
-3. Tools and Generators (practical usage)
-4. Database reference (for advanced users)
-5. Contributing guides (for contributors)
 
 Check back regularly for updates, or [watch the repository](https://github.com/riscv/riscv-unified-db) to be notified of new documentation.

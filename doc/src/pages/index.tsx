@@ -92,7 +92,7 @@ const features: FeatureCard[] = [
   {
     icon: '📝',
     title: 'Contribute data',
-    description: 'Add new extensions, instructions, or CSRs to the database using our structured IDL format.',
+    description: 'Add new extensions, instructions, or CSRs to the database with structured YAML and IDL.',
     link: '/docs/getting-started/spec-writers',
   },
   {
@@ -143,17 +143,17 @@ const generators: Generator[] = [
   {
     name: 'C Headers',
     description: 'Instruction encoding and CSR definitions',
-    link: '/docs/generators/c-header',
+    link: '/docs/tools/generators',
   },
   {
     name: 'SystemVerilog',
     description: 'Decode packages for RTL design',
-    link: '/docs/generators/sverilog',
+    link: '/docs/tools/generators',
   },
   {
     name: 'Documentation',
     description: 'Extension documentation and PDF generation',
-    link: '/docs/generators/overview',
+    link: '/docs/tools/generators',
   },
 ];
 
@@ -181,9 +181,10 @@ function GeneratorShowcase(): ReactNode {
 
 const quickLinks = [
   {label: 'IDL Language Reference', to: '/docs/idl/overview'},
-  {label: 'Schema Reference', to: '/docs/schemas/overview'},
-  {label: 'Configuration Format', to: '/docs/configuration/overview'},
-  {label: 'FAQ / How-Do-I', to: '/docs/getting-started/developers/faq'},
+  {label: 'Data Format', to: '/docs/data'},
+  {label: 'Schema Reference', to: '/docs/schemas'},
+  {label: 'Configurations', to: '/docs/concepts/configurations/overview'},
+  {label: 'Python API', to: '/docs/tools/python-api'},
   {label: 'GitHub Issues', href: 'https://github.com/riscv/riscv-unified-db/issues'},
 ];
 
