@@ -57,13 +57,13 @@ LEAF_HELP = (
 )
 
 
-def test_root_help_is_rich_grouped_and_has_completion() -> None:
+def test_root_help_lists_commands_and_has_completion() -> None:
     result = RUNNER.invoke(app, ["--help"])
 
     assert result.exit_code == 0
     assert "Explore, validate, and generate artifacts" in result.stdout
-    for group in ("Architecture", "Validation", "IDL", "Generation", "Authoring", "Rendering"):
-        assert group in result.stdout
+    for command in ("list", "show", "inspect", "validate", "idl", "generate", "author", "render"):
+        assert re.search(rf"│ {command}\b", result.stdout)
     assert "--install-completion" in result.stdout
     assert "--show-completion" in result.stdout
     assert "Examples:" in result.stdout

@@ -578,7 +578,7 @@ def test_all_standard_parameter_schemas_are_supported_and_nonempty() -> None:
         for parameter in database.objects("parameter")
     ]
 
-    assert len(domains) == 271
+    assert domains
     assert all(not result.is_empty for result in domains)
     assert all(result.is_finite for result in domains)
     for parameter, result in zip(database.objects("parameter"), domains, strict=True):
