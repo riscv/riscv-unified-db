@@ -69,30 +69,30 @@ jobs:
       matrix:
         include:
           - name: IDL _
-            args: tests/python/test_idl_architecture_real.py --config _
+            args: tests/python/architecture/test_idl_architecture_real.py --config _
           - name: IDL rv32
-            args: tests/python/test_idl_architecture_real.py --config rv32
+            args: tests/python/architecture/test_idl_architecture_real.py --config rv32
           - name: IDL rv64
-            args: tests/python/test_idl_architecture_real.py --config rv64
+            args: tests/python/architecture/test_idl_architecture_real.py --config rv64
           - name: IDL qc_iu
-            args: tests/python/test_idl_architecture_real.py --config qc_iu
+            args: tests/python/architecture/test_idl_architecture_real.py --config qc_iu
           - name: IDL passes and conditions
-            args: tests/python/test_idl_passes_real.py tests/python/test_idl_conditions.py
+            args: tests/python/idl/test_passes_real.py tests/python/idl/test_conditions.py
           - name: IDL environment
             args: >-
-              tests/python/test_idl_environment.py tests/python/test_idl_environment_fixes.py
-              tests/python/test_idl_condition_runtime.py
+              tests/python/architecture/test_idl_environment.py tests/python/architecture/test_idl_environment_fixes.py
+              tests/python/idl/test_condition_runtime.py
           - name: configured prose
-            args: tests/python/test_configured_prose_real.py
+            args: tests/python/generators/test_prose_real.py
           - name: layouts
-            args: tests/python/test_layouts.py tests/python/test_qc_layouts.py
+            args: tests/python/generators/test_layouts.py tests/python/generators/test_qc_layouts.py
           - name: package
             args: tests/package
           - name: generated sources
-            args: tests/python/test_config_headers.py tests/python/test_generic_codegen_consumers.py
+            args: tests/python/generators/test_config_headers.py tests/python/generators/test_encodings_consumers.py
             apt: gcc golang-go verilator
           - name: extension PDF
-            args: tests/python/test_extension_pdf.py
+            args: tests/python/generators/test_extension_pdf.py
             gem: asciidoctor-pdf:2.3.19
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

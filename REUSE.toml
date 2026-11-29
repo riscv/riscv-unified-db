@@ -1,7 +1,7 @@
 version = 1
 
 [[annotations]]
-path = ["tests/python/fixtures/schema_docs/**"]
+path = ["tests/python/generators/data/schema_docs/**"]
 SPDX-FileCopyrightText = [
     "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.",
     "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>",
@@ -9,7 +9,7 @@ SPDX-FileCopyrightText = [
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
-path = ["tests/python/fixtures/cpp_hart/**"]
+path = ["tests/python/generators/data/cpp_hart/**"]
 SPDX-FileCopyrightText = "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>"
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
@@ -123,12 +123,12 @@ SPDX-FileCopyrightText = "Copyright (c) Jordan Carlin"
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
-path = ["tests/python/data/idl/**", "tests/python/data/configured_prose/**"]
+path = ["tests/python/idl/data/**", "tests/python/generators/data/prose/**"]
 SPDX-FileCopyrightText = "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>"
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
-path = ["tests/python/fixtures/extension_docs/**"]
+path = ["tests/python/generators/data/extension_docs/**"]
 precedence = "override"
 SPDX-FileCopyrightText = [
     "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.",
@@ -210,3 +210,8 @@ path = ["src/udb/generators/extension_docs/assets/manifest.json", "src/udb/gener
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>"
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
+[[annotations]]
+path = ["tests/python/generators/data/config_headers/mc100-32-full-example.golden.*"]
+SPDX-FileCopyrightText = "NONE"
+SPDX-License-Identifier = "CC0-1.0"

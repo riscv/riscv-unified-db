@@ -83,7 +83,7 @@ mise run check:idl -c rv64
 The slow tests type-check every IDL body for each standard configuration:
 
 ```bash
-mise run test:slow -- tests/python/test_idl_architecture_real.py --config rv64
+mise run test:slow -- tests/python/architecture/test_idl_architecture_real.py --config rv64
 ```
 
 ## Compilation model

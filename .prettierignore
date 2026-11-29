@@ -5,19 +5,19 @@ node_modules
 .vscode
 ext
 # Preserve the Python generator's byte-for-byte canonical corpus serialization.
-tests/python/data/idl/passes.json
-tests/python/data/idl/passes-real
+tests/python/idl/data/passes.json
+tests/python/idl/data/passes-real
 # Preserve the profile configuration golden written by pytest --update-goldens.
-tests/python/data/profile-configs.json
+tests/python/generators/data/profile-configs.json
 # Preserve native schema-documentation captures and their hashed input schemas.
-tests/python/fixtures/schema_docs
+tests/python/generators/data/schema_docs
 # Preserve native query/report bytes and exact hashed config inputs.
-tests/python/fixtures/query_reports
+tests/python/cli/data/query_reports
 # Preserve native generic-generator source and artifact captures byte-for-byte.
-tests/python/fixtures/generic_codegen
+tests/python/generators/data/encodings
 # Preserve native extension-document captures and packaged renderer resources byte-for-byte.
-tests/python/fixtures/extension_docs
+tests/python/generators/data/extension_docs
 src/udb/generators/extension_docs/assets
 src/udb/generators/extension_docs/templates
 # Preserve C++ source probes and byte-for-byte native oracle inputs.
-tests/python/fixtures/cpp_hart
+tests/python/generators/data/cpp_hart

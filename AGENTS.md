@@ -52,7 +52,8 @@ interpreter directly.
 - The public Python API is `udb.__all__` and `udb.idl.__all__` (see
   `tests/python/test_public_api.py`). All other modules are internal.
 - `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
-  sources (`tests/isa/`).
+  sources (`tests/isa/`). `tests/python/` has one directory for each package area. Each area
+  keeps its test data and goldens in its own `data/` directory.
 - `mise-tasks/` — mise file tasks (native builds and tests). `editors/eclipse/` and
   `editors/vscode/` — IDL editor support. `.github/scripts/` — CI scripts (Pages, schema publishing).
 - `website/` — Docusaurus documentation site. `website/docs/tools/python-api.md` — Python API guide.

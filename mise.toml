@@ -104,8 +104,8 @@ header=cfgs/mc100-32-full-example.yaml
 uv run udb author layouts $check
 uv run udb generate profile-configs -o cfgs/profile $check
 uv run udb generate schema-docs -o website/docs/schemas $schema_docs
-uv run udb generate config-c-header -c $header -o tests/golden/mc100-32-full-example.golden.h $check
-uv run udb generate config-sv-header -c $header -o tests/golden/mc100-32-full-example.golden.svh $check
+uv run udb generate config-c-header -c $header -o tests/python/generators/data/config_headers/mc100-32-full-example.golden.h $check
+uv run udb generate config-sv-header -c $header -o tests/python/generators/data/config_headers/mc100-32-full-example.golden.svh $check
 node editors/vscode/generate-idl-grammar.js $check
 '''
 

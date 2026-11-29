@@ -18,7 +18,7 @@ from udb.database.schema import SchemaStore
 
 ROOT = Path(__file__).parents[1]
 
-IDL_CONFIG_TEST = "tests/python/test_idl_architecture_real.py"
+IDL_CONFIG_TEST = "tests/python/architecture/test_idl_architecture_real.py"
 IDL_CONFIGURATIONS = ("_", "rv32", "rv64", "qc_iu")
 
 
