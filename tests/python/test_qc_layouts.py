@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from layout_helpers import QC_ROOT, STANDARD_ROOT, generated_files
 from ruamel.yaml import YAML
 
 from udb.authoring import layouts
@@ -149,10 +150,11 @@ def test_partial_qc_sources_do_not_mix_with_bundled_resources(tmp_path: Path) ->
 @pytest.mark.slow
 def test_qc_and_standard_collections_preserve_all_standard_bytes() -> None:
     plan = layout_plan(ROOT, collections=(get_layout_collection("standard"), QC))
-    assert len(plan.outputs) == 588
-    assert len(set(plan.owned_paths)) == 588
-    standard = [output for output in plan.outputs if output.path.is_relative_to("spec/std/isa")]
-    assert len(standard) == 532
+    expected = generated_files(STANDARD_ROOT) | generated_files(QC_ROOT)
+    assert {output.path for output in plan.outputs} == expected
+    assert sorted(plan.owned_paths) == sorted(expected)
+    standard = [output for output in plan.outputs if output.path.is_relative_to(STANDARD_ROOT)]
+    assert {output.path for output in standard} == generated_files(STANDARD_ROOT)
     assert all(output.content == (ROOT / output.path).read_bytes() for output in standard)
 
 

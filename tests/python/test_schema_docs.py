@@ -467,7 +467,10 @@ def test_cli_diagnostics_are_one_json_document_and_include_io_errors(tmp_path, m
     assert main(["--out", str(output), "--diagnostics"]) == 0
     generated = json.loads(capsys.readouterr().out)
     assert generated["status"] == "generated"
-    assert len(generated["paths"]) == 28
+    pages = {path.rsplit("/", 1)[-1] for path in generated["paths"] if path != "index.mdx"}
+    schemas = SchemaDocumentation().schema_names
+    assert pages - {"_category_.json"} == {name.removesuffix(".json") + ".mdx" for name in schemas}
+    assert "index.mdx" in generated["paths"]
     assert generated["notices"] and generated["notices"][0]["pointer"].startswith("/")
     (output / "v0.1/config_schema.mdx").write_text("drift")
     assert main(["--out", str(output), "--diagnostics", "--check"]) == 1

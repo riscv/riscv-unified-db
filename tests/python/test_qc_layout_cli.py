@@ -7,6 +7,7 @@ import hashlib
 from pathlib import Path
 
 import pytest
+from layout_helpers import QC_ROOT, STANDARD_ROOT, generated_files
 
 from udb import cli
 from udb.authoring.layout_collections import get_layout_collection
@@ -35,7 +36,7 @@ def test_cli_qc_generation_reads_independent_explicit_source_tree(
         str(ROOT),
     ]
     assert cli.main(arguments) == 0
-    assert len(tuple(output.rglob("*.yaml"))) == 56
+    assert len(tuple(output.rglob("*.yaml"))) == len(generated_files(QC_ROOT))
     assert cli.main([*arguments, "--check"]) == 0
     assert capsys.readouterr().out == ""
     for item in source_plan.outputs:
@@ -68,8 +69,8 @@ def test_cli_both_collections_check_reports_exact_drift_without_writes(
         == 1
     )
     lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == len(set(lines)) == 588
-    assert sum(line.startswith("spec/custom/isa/qc_iu/") for line in lines) == 56
+    expected = generated_files(STANDARD_ROOT) | generated_files(QC_ROOT)
+    assert sorted(lines) == sorted(path.as_posix() for path in expected)
     assert not tuple(tmp_path.rglob("*.yaml"))
 
 

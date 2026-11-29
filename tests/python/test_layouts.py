@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path, PurePosixPath
 
 import pytest
+from layout_helpers import STANDARD_ROOT, generated_files, layout_templates
 
 from udb import cli
 from udb.authoring import layouts
@@ -30,11 +31,12 @@ def test_all_layouts_reproduce_every_tracked_output_byte_for_byte() -> None:
     jobs = iter_layout_jobs(REPOSITORY_ROOT)
     plan = layout_plan(REPOSITORY_ROOT)
 
-    assert len(jobs) == 532
-    assert len(plan.outputs) == 532
-    assert len(plan.owned_paths) == 532
-    assert len(set(plan.owned_paths)) == 532
-    assert len(layout_sources(REPOSITORY_ROOT)) == 31
+    expected = generated_files(STANDARD_ROOT)
+    assert {job.target for job in jobs} == expected
+    assert len(jobs) == len(expected)
+    assert {output.path for output in plan.outputs} == expected
+    assert sorted(plan.owned_paths) == sorted(expected)
+    assert set(layout_sources(REPOSITORY_ROOT)) == layout_templates(STANDARD_ROOT)
     assert generate_layouts(REPOSITORY_ROOT, check=True) == ()
     for output in plan.outputs:
         assert output.content == (REPOSITORY_ROOT / output.path).read_bytes()
@@ -45,8 +47,9 @@ def test_all_layouts_reproduce_every_tracked_output_byte_for_byte() -> None:
 
 
 def test_editable_install_can_generate_from_bundled_layout_resources(tmp_path: Path) -> None:
-    assert len(generate_layouts(tmp_path)) == 532
-    assert len(tuple(tmp_path.rglob("*.yaml"))) == 532
+    expected = len(generated_files(STANDARD_ROOT))
+    assert len(generate_layouts(tmp_path)) == expected
+    assert len(tuple(tmp_path.rglob("*.yaml"))) == expected
     assert generate_layouts(tmp_path, check=True) == ()
 
 

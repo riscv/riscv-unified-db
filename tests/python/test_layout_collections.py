@@ -7,6 +7,7 @@ from dataclasses import FrozenInstanceError
 from pathlib import Path, PurePosixPath
 
 import pytest
+from layout_helpers import QC_ROOT, STANDARD_ROOT, generated_files, layout_templates
 
 from udb.authoring.layout_collections import (
     LayoutCollection,
@@ -26,11 +27,16 @@ def test_registered_collections_have_exact_complete_recipe_sets() -> None:
     assert layout_collection_names() == ("standard", "qc_iu")
     standard = get_layout_collection("standard")
     qc = get_layout_collection("qc_iu")
-    assert len(standard.jobs) == 532
-    assert len(qc.jobs) == 56
-    assert len({job.source for job in qc.jobs}) == 5
-    assert len({job.target for job in qc.jobs}) == 56
-    assert len(iter_layout_jobs(Path("."), collections=(standard, qc))) == 588
+    standard_outputs = generated_files(STANDARD_ROOT)
+    qc_outputs = generated_files(QC_ROOT)
+    assert {STANDARD_ROOT / job.target for job in standard.jobs} == standard_outputs
+    assert len(standard.jobs) == len(standard_outputs)
+    assert {QC_ROOT / job.source for job in qc.jobs} == layout_templates(QC_ROOT)
+    assert {QC_ROOT / job.target for job in qc.jobs} == qc_outputs
+    assert len(qc.jobs) == len(qc_outputs)
+    assert len(iter_layout_jobs(Path("."), collections=(standard, qc))) == len(
+        standard_outputs | qc_outputs
+    )
     with pytest.raises(LayoutError, match="unknown layout collection"):
         get_layout_collection("missing")
 
