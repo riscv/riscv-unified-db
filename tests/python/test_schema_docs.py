@@ -150,7 +150,7 @@ def test_api_uses_instance_snapshot_without_mutating_store(tmp_path):
 def test_history_index_category_and_old_pages_are_preserved(tmp_path):
     docs = load_docs(ROOT / "spec/schemas")
     output = tmp_path / "history"
-    shutil.copytree(ROOT / "doc/docs/schemas", output)
+    shutil.copytree(ROOT / "website/docs/schemas", output)
     current_pages = {output.path for output in docs.plan().outputs}
     old_bytes = {
         path.relative_to(output): path.read_bytes()
@@ -161,7 +161,9 @@ def test_history_index_category_and_old_pages_are_preserved(tmp_path):
     drift = plan.apply(output, check=True)
     assert drift == ()
     plan.apply(output)
-    assert (output / "index.mdx").read_bytes() == (ROOT / "doc/docs/schemas/index.mdx").read_bytes()
+    assert (output / "index.mdx").read_bytes() == (
+        ROOT / "website/docs/schemas/index.mdx"
+    ).read_bytes()
     for relative, expected in old_bytes.items():
         assert (output / relative).read_bytes() == expected
     assert json.loads((output / "v0.4/_category_.json").read_text())["position"] == 1

@@ -53,41 +53,41 @@ SPDX-FileCopyrightText = "2017-2025 Contributors to the RISCV ISA Manual <https:
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
-path = ["doc/static/img/udb*.svg"]
+path = ["website/static/img/udb*.svg"]
 SPDX-FileCopyrightText = "Copyright (c) Derek Hower, Paul Clarke"
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
-path = ["doc/static/img/idl*.svg"]
+path = ["website/static/img/idl*.svg"]
 SPDX-FileCopyrightText = "Copyright (c) Derek Hower"
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
 path = [
-  "doc/**/*.json",
-  "doc/**/*.mdx",
-  "doc/**/*.md"
+  "website/**/*.json",
+  "website/**/*.mdx",
+  "website/**/*.md"
 ]
 SPDX-FileCopyrightText = "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries."
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
-path = ["doc/docs/tools/python-api.md"]
+path = ["website/docs/tools/python-api.md"]
 SPDX-FileCopyrightText = "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>"
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 # Site pages converted from older documents
 [[annotations]]
 path = [
-  "doc/docs/data/conditions.md",
-  "doc/docs/data/idl-in-yaml.md",
-  "doc/docs/data/versioning.md"
+  "website/docs/data/conditions.md",
+  "website/docs/data/idl-in-yaml.md",
+  "website/docs/data/versioning.md"
 ]
 SPDX-FileCopyrightText = "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries."
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
-path = ["doc/docs/data/prose.md"]
+path = ["website/docs/data/prose.md"]
 SPDX-FileCopyrightText = [
     "2017-2025 Contributors to the RISCV ISA Manual <https://github.com/riscv/riscv-isa-manual>",
     "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.",
@@ -96,8 +96,8 @@ SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
 path = [
-  "doc/docs/data/schema-versions.md",
-  "doc/docs/data/templates.md"
+  "website/docs/data/schema-versions.md",
+  "website/docs/data/templates.md"
 ]
 SPDX-FileCopyrightText = [
     "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.",

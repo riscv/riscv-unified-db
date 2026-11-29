@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 //
 // Generates editors/vscode/idl/syntaxes/idl.tmLanguage.json from
-// doc/src/prism/idl.js (the canonical IDL syntax definition).
+// website/src/prism/idl.js (the canonical IDL syntax definition).
 //
 // Usage:
 //   node editors/vscode/generate-idl-grammar.js [--check]
@@ -13,7 +13,7 @@ const path = require('path');
 const fs   = require('fs');
 
 const ROOT         = path.resolve(__dirname, '..', '..');
-const PRISM_SRC    = path.join(ROOT, 'doc', 'src', 'prism', 'idl.js');
+const PRISM_SRC    = path.join(ROOT, 'website', 'src', 'prism', 'idl.js');
 const TMLANG_OUT   = path.join(ROOT, 'editors', 'vscode', 'idl', 'syntaxes', 'idl.tmLanguage.json');
 
 // ---------------------------------------------------------------------------
@@ -168,7 +168,7 @@ const tmLanguage = {
   name: 'IDL',
   scopeName: 'source.idl',
   // AUTO-GENERATED — do not edit by hand.
-  // Edit doc/src/prism/idl.js and run: mise run gen:idl-grammar
+  // Edit website/src/prism/idl.js and run: mise run gen
   patterns,
   repository,
 };

@@ -1,8 +1,8 @@
 # Generated output
 gen
 _site
-doc/build
-doc/.docusaurus
+website/build
+website/.docusaurus
 reuse_bom.txt
 dist
 

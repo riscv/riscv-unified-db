@@ -28,6 +28,6 @@ export default function prismIncludeLanguages(PrismObject) {
     }
   });
 
-  // Load IDL language definition (canonical source: doc/src/prism/idl.js)
+  // Load IDL language definition (canonical source: website/src/prism/idl.js)
   require('@site/src/prism/idl')(PrismObject);
 }

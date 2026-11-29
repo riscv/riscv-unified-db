@@ -11,7 +11,7 @@ Run these tasks from the repository root:
 
 ```bash
 mise run docs:serve   # serve the site with live reload
-mise run docs:build   # build the static site into doc/build
+mise run docs:build   # build the static site into website/build
 ```
 
 Both tasks install the Node.js dependencies with `npm ci` first.

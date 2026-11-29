@@ -103,7 +103,7 @@ fi
 header=cfgs/mc100-32-full-example.yaml
 uv run udb author layouts $check
 uv run udb generate profile-configs -o cfgs/profile $check
-uv run udb generate schema-docs -o doc/docs/schemas $schema_docs
+uv run udb generate schema-docs -o website/docs/schemas $schema_docs
 uv run udb generate config-c-header -c $header -o tests/golden/mc100-32-full-example.golden.h $check
 uv run udb generate config-sv-header -c $header -o tests/golden/mc100-32-full-example.golden.svh $check
 node editors/vscode/generate-idl-grammar.js $check
@@ -112,11 +112,11 @@ node editors/vscode/generate-idl-grammar.js $check
 # Documentation
 
 [tasks."docs:build"]
-description = "Build the documentation site into doc/build"
-dir = "{{config_root}}/doc"
+description = "Build the documentation site into website/build"
+dir = "{{config_root}}/website"
 run = ["npm ci", "npm run build"]
 
 [tasks."docs:serve"]
 description = "Serve the documentation site with live reload"
-dir = "{{config_root}}/doc"
+dir = "{{config_root}}/website"
 run = ["npm ci", "npm start"]

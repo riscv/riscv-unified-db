@@ -63,7 +63,7 @@ jobs:
         env:
           PAGES_URL: https://riscv.github.io/riscv-unified-db
         run: >
-          cp doc/udb-block.svg _site/ &&
+          cp website/static/img/udb-block.svg _site/ &&
           uv run python .github/scripts/gen_pages_index.py
 
       - name: Setup Pages

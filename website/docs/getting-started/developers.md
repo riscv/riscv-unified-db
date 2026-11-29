@@ -44,7 +44,7 @@ Run `mise tasks` to see all tasks. These are the most common:
 | `src/udb/`           | Python package: database API, command line, IDL compiler          |
 | `src/udb/generators/` | Generators                                                       |
 | `tests/`             | Python, native, and ISA tests                                     |
-| `doc/`               | This documentation site                                           |
+| `website/`               | This documentation site                                           |
 | `editors/`           | IDL editor support (VS Code, Eclipse, language server)            |
 | `mise-tasks/`        | Longer mise tasks (native builds and tests)                       |
 

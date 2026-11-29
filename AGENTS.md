@@ -55,7 +55,7 @@ interpreter directly.
   sources (`tests/isa/`).
 - `mise-tasks/` — mise file tasks (native builds and tests). `editors/eclipse/` and
   `editors/vscode/` — IDL editor support. `.github/scripts/` — CI scripts (Pages, schema publishing).
-- `doc/` — Docusaurus documentation site. `doc/docs/tools/python-api.md` — Python API guide.
+- `website/` — Docusaurus documentation site. `website/docs/tools/python-api.md` — Python API guide.
 - `gen/` — generated output (not committed). `ext/` — git submodules.
 
 ## Data model
@@ -80,7 +80,7 @@ Edit the template and run `mise run gen`. Generated files have a header that nam
 
 IDL is a C/Verilog-like language that describes instruction and CSR behavior. It appears in YAML
 fields whose names end in `()`, mainly `operation()`. The compiler is in `src/udb/idl/`. The
-language documentation is in `doc/docs/idl/`.
+language documentation is in `website/docs/idl/`.
 
 ## Tests
 

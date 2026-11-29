@@ -668,7 +668,7 @@ including implementation guards, hint order, and variable exclusions.
 `to_adoc` and `to_option_adoc` generate AsciiDoc source. Rendering is a separate step that uses the
 official external Asciidoctor or asciidoctor-pdf. No renderer is bundled.
 
-The IDL syntax-highlighting definition is `doc/src/prism/idl.js`, registered with the Prism
+The IDL syntax-highlighting definition is `website/src/prism/idl.js`, registered with the Prism
 renderer of the documentation site. A generated TextMate grammar supports the VS Code extension.
 These definitions are separate from the Python compiler and add no dependency to the installed
 package.

@@ -95,7 +95,7 @@ Tests that need a missing tool are skipped.
 | `cfgs/`            | Architecture configurations                                    |
 | `src/udb/`         | Python package: API, command line, IDL compiler, generators    |
 | `tests/`           | Python, native, and ISA tests                                  |
-| `doc/`             | Documentation site (Docusaurus)                                |
+| `website/`             | Documentation site (Docusaurus)                                |
 | `editors/`         | IDL editor support (VS Code, Eclipse, language server)         |
 | `mise-tasks/`      | Longer mise tasks (native builds and tests)                    |
 | `ext/`             | Git submodules (riscv-tests, LLVM, and others)                 |

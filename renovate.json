@@ -15,7 +15,7 @@
     "minimumReleaseAge": "4 hours"
   },
   "ignorePaths": [
-    "doc/node_modules/**",
+    "website/node_modules/**",
     "ext/**",
     "gen/**",
     "editors/eclipse/udb-vscode/node_modules/**"
