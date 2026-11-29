@@ -11,8 +11,7 @@ encodings, and a C++ instruction-set simulator.
 
 > [!WARNING]
 > This project is under rapid development. Schemas and APIs change frequently. The data in `spec/`
-> is a work in progress and can be incorrect. Instruction encodings are checked against
-> riscv-opcodes, and instruction names and assembly formats are checked against LLVM.
+> is a work in progress and can be incorrect. Instruction encodings are checked against LLVM.
 
 - [Documentation site (preview)](https://riscv.github.io/riscv-unified-db/docs-preview/)
 - [Generated **unofficial** RISC-V specifications](https://riscv.github.io/riscv-unified-db/index.html)
@@ -96,7 +95,7 @@ Tests that need a missing tool are skipped.
 | `tests/`           | Python, native, and ISA tests                                  |
 | `doc/`             | Documentation site (Docusaurus)                                |
 | `tools/`           | Task scripts, editor support, and publishing scripts           |
-| `ext/`             | Git submodules (riscv-opcodes, riscv-tests, LLVM, and others)  |
+| `ext/`             | Git submodules (riscv-tests, LLVM, and others)                 |
 | `gen/`             | Generated output (not committed)                               |
 
 All data files are YAML. Each file has a `$schema`, a `kind`, and a `name`. Some data files are
