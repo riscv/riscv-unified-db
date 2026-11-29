@@ -26,8 +26,6 @@ SPDX-License-Identifier = "BSD-3-Clause-Clear"
 path = [
     ".**",
     "cfgs/**",
-    "doc/data-templates.adoc",
-    "doc/riscv-opcodes-migration.adoc",
     "README.md",
     "src/udb/generators/cpp_hart/runtime/**",
     "spec/schemas/**"
@@ -49,9 +47,7 @@ SPDX-License-Identifier = "BSD-3-Clause-Clear"
 # readme files
 [[annotations]]
 path = [
-    "CODE_OF_CONDUCT.adoc",
-    "doc/schemas.adoc",
-    "doc/prose-schema.adoc"
+    "CODE_OF_CONDUCT.adoc"
 ]
 SPDX-FileCopyrightText = "2017-2025 Contributors to the RISCV ISA Manual <https://github.com/riscv/riscv-isa-manual>"
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
@@ -73,6 +69,35 @@ path = [
   "doc/**/*.md"
 ]
 SPDX-FileCopyrightText = "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries."
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
+# Site pages converted from older documents
+[[annotations]]
+path = [
+  "doc/docs/data/conditions.md",
+  "doc/docs/data/idl-in-yaml.md",
+  "doc/docs/data/versioning.md"
+]
+SPDX-FileCopyrightText = "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries."
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["doc/docs/data/prose.md"]
+SPDX-FileCopyrightText = [
+    "2017-2025 Contributors to the RISCV ISA Manual <https://github.com/riscv/riscv-isa-manual>",
+    "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.",
+]
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
+[[annotations]]
+path = [
+  "doc/docs/data/schema-versions.md",
+  "doc/docs/data/templates.md"
+]
+SPDX-FileCopyrightText = [
+    "Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.",
+    "2024-2025 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>",
+]
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
