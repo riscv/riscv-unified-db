@@ -75,21 +75,6 @@ _VOCABULARY = (
         "enum",
     }
 )
-_LEGACY = {
-    (
-        "inst_schema.json",
-        "/$defs/fully_resolved_format/properties/opcodes/patternProperties/^[a-z][a-z0-9]*$/$refs",
-    ): ("#/$defs/fully_resolved_opcodes"),
-    ("inst_var_type_schema.json", "/unevaluatedProperties"): False,
-    ("inst_schema.json", "/$defs/fully_resolved_opcodes/properties/location/type"): (
-        "schema_defs.json#/$defs/field_location"
-    ),
-}
-
-
-def _known_legacy(filename: str, pointer: str, value: Any) -> bool:
-    key = (filename, pointer)
-    return key in _LEGACY and value == _LEGACY[key] and type(value) is type(_LEGACY[key])
 
 
 @dataclass(frozen=True)
@@ -100,10 +85,6 @@ class ProjectionNotice:
     pointer: str
     keyword: str
     message: str
-
-
-class SchemaDocsProjectionWarning(UserWarning):
-    """Generation includes explicitly disclosed presentation omissions."""
 
 
 def snapshot(store: SchemaStore | None) -> dict[str, dict[str, Any]]:
@@ -157,16 +138,6 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
             )
         for key, value in node.items():
             location = f"{pointer}/{key}"
-            if _known_legacy(filename, location, value):
-                notices.append(
-                    ProjectionNotice(
-                        filename,
-                        location,
-                        key,
-                        "non-Draft-7 spelling kept without interpretation",
-                    )
-                )
-                continue
             if key not in _VOCABULARY:
                 raise SchemaDocsError(f"{filename}#{location}: unsupported keyword {key!r}")
             if key == "$id" and pointer:
@@ -275,10 +246,9 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                                 str(part).replace("~", "~0").replace("/", "~1")
                                 for part in error.path
                             )
-                            if not _known_legacy(filename, error_pointer, error.instance):
-                                raise SchemaDocsError(
-                                    f"{filename}#{error_pointer}: invalid definition: {error.message}"
-                                )
+                            raise SchemaDocsError(
+                                f"{filename}#{error_pointer}: invalid definition: {error.message}"
+                            )
                     walk(child, filename, f"{location}/{token}")
             elif key in _SINGLE:
                 if isinstance(value, list):

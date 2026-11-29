@@ -14,11 +14,7 @@ from pathlib import Path
 import pytest
 from test_schema_docs import DIALECT, ROOT, load_docs, write_schema
 
-from udb.generators.schema_docs import (
-    SchemaDocsError,
-    SchemaDocsProjectionWarning,
-    SchemaDocumentation,
-)
+from udb.generators.schema_docs import SchemaDocsError, SchemaDocumentation
 from udb.generators.schema_docs.__main__ import main
 
 
@@ -86,8 +82,7 @@ def test_cli_output_failures_are_explicit_without_secondary_traceback(
         "udb.generators.schema_docs.__main__._write_stdout",
         lambda text: (_ for _ in ()).throw(error),
     )
-    with pytest.warns(SchemaDocsProjectionWarning):
-        assert main(["--out", str(tmp_path / "out"), "--diagnostics"]) == 2
+    assert main(["--out", str(tmp_path / "out"), "--diagnostics"]) == 2
     output = capsys.readouterr()
     assert output.out == ""
     assert "cannot write diagnostics to stdout" in output.err

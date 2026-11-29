@@ -252,8 +252,9 @@ def test_all_repository_schemas_load_and_relevant_standard_records_validate() ->
         if schema_file.name != "json-schema-draft-07.json"
     }
 
-    assert versioned["csr_schema.json"] == "v0.3/csr_schema.json#"
-    assert versioned["inst_schema.json"] == "v0.2/inst_schema.json#"
+    for name, uri in versioned.items():
+        schema_id = json.loads((SCHEMA_ROOT / name).read_text())["$id"]
+        assert uri == f"{schema_id}/{name}#"
     assert len(versioned) == len(schema_files) - 1
 
     yaml = YAML(typ="safe")

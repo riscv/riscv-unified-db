@@ -1,5 +1,5 @@
 ---
-title: Inst Schema (v0.2)
+title: Inst Schema (v0.3)
 sidebar_label: Inst Schema
 custom_edit_url: null
 # This file is auto-generated from inst_schema.json
@@ -13,7 +13,7 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 # Inst Schema
 
-<span class="badge badge--secondary">v0.2</span>
+<span class="badge badge--secondary">v0.3</span>
 
 <br />
 
@@ -29,7 +29,7 @@ This page is generated from [`inst_schema.json`](https://github.com/riscv/riscv-
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
-| `location` | `schema_defs.json#/$defs/field_location` | ✓ |  |
+| `location` | Location of a field in a register | ✓ |  |
 | `display_name` | `string` | ✓ | field name, displayed in encoding drawings |
 | `value` | One of: An integer, either native to JSON or a number-like string \| `object` | ✓ |  |
 | `$child_of` | One of: `string` \| Array&lt;`string`&gt; |  |  |
@@ -141,5 +141,5 @@ Decode field
 
 | Property | Value |
 |----------|-------|
-| Version | `v0.2` |
+| Version | `v0.3` |
 | JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |

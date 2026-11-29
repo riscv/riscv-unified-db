@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import re
-import warnings
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -18,7 +17,6 @@ from ...database.schema import SchemaStore
 from ...database.serialization import dumps_json
 from ._input import (
     ProjectionNotice,
-    SchemaDocsProjectionWarning,
     snapshot,
     validate_projection,
 )
@@ -32,22 +30,10 @@ from ._usage import ProjectionUsage
 __all__ = [
     "ProjectionNotice",
     "SchemaDocsError",
-    "SchemaDocsProjectionWarning",
     "SchemaDocumentation",
     "SchemaDocumentationPlan",
     "generate_schema_docs",
 ]
-
-
-def _warn(notices: tuple[ProjectionNotice, ...]) -> None:
-    if notices:
-        keys = ", ".join(sorted({notice.keyword for notice in notices}))
-        warnings.warn(
-            f"schema documentation has limited presentation for {len(notices)} "
-            f"located features ({keys}); inspect .notices for precise locations and limits",
-            SchemaDocsProjectionWarning,
-            stacklevel=3,
-        )
 
 
 @dataclass(frozen=True)
@@ -120,19 +106,14 @@ class SchemaDocumentation:
         self._schemas = snapshot(schemas)
         notices = list(validate_projection(self._schemas))
         usage = ProjectionUsage(self._schemas)
-        try:
-            self._rendered = {
-                name: PageRenderer(name, self._schemas, usage).generate() for name in self._schemas
-            }
-        except SchemaDocsError:
-            _warn(tuple(notices))
-            raise
+        self._rendered = {
+            name: PageRenderer(name, self._schemas, usage).generate() for name in self._schemas
+        }
         recorded = {(notice.schema, notice.pointer, notice.keyword) for notice in notices}
         for omission in usage.omissions():
             if omission[:3] not in recorded:
                 notices.append(ProjectionNotice(*omission))
         self.notices = tuple(notices)
-        _warn(self.notices)
 
     @property
     def schema_names(self) -> tuple[str, ...]:

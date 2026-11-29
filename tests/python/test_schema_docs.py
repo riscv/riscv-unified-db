@@ -27,7 +27,6 @@ from udb.database.schema import (
 from udb.errors import AuthoringError
 from udb.generators.schema_docs import (
     SchemaDocsError,
-    SchemaDocsProjectionWarning,
     SchemaDocumentation,
     generate_schema_docs,
 )
@@ -51,8 +50,7 @@ def native_expected(content: bytes) -> bytes:
 
 
 def load_docs(root: Path) -> SchemaDocumentation:
-    with pytest.warns(SchemaDocsProjectionWarning):
-        return SchemaDocumentation(SchemaStore(root))
+    return SchemaDocumentation(SchemaStore(root))
 
 
 def write_schema(root: Path, name: str = "sample.json", **fields) -> SchemaStore:
@@ -118,8 +116,7 @@ def test_default_bundled_generation_is_offline_and_repository_independent(tmp_pa
     monkeypatch.setattr(subprocess, "Popen", forbidden)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("PATH", "")
-    with pytest.warns(SchemaDocsProjectionWarning):
-        docs = SchemaDocumentation()
+    docs = SchemaDocumentation()
     plan = docs.plan(tmp_path)
     expected_paths = {
         path.relative_to(CURRENT / "all").as_posix()
@@ -383,19 +380,13 @@ def test_cyclic_expandable_refs_fail_before_any_writes(tmp_path):
         },
     )
     output = tmp_path / "out"
-    with pytest.warns(SchemaDocsProjectionWarning), pytest.raises(SchemaDocsError, match="cyclic"):
+    with pytest.raises(SchemaDocsError, match="cyclic"):
         generate_schema_docs(output, schemas=store)
     assert not output.exists()
 
 
-def test_legacy_projection_is_disclosed_with_exact_locations():
+def test_projection_notices_have_exact_locations():
     docs = load_docs(ROOT / "spec/schemas")
-    legacy = [notice for notice in docs.notices if "non-Draft-7" in notice.message]
-    assert [(notice.schema, notice.keyword) for notice in legacy] == [
-        ("inst_schema.json", "type"),
-        ("inst_schema.json", "$refs"),
-        ("inst_var_type_schema.json", "unevaluatedProperties"),
-    ]
     assert all(notice.pointer.startswith("/") for notice in docs.notices)
     assert any(
         notice.schema == "csr_schema.json" and "suppresses" in notice.message
@@ -458,8 +449,7 @@ def test_usage_reports_omitted_and_partial_but_not_rendered_content(tmp_path):
             }
         },
     )
-    with pytest.warns(SchemaDocsProjectionWarning):
-        docs = SchemaDocumentation(store)
+    docs = SchemaDocumentation(store)
     notices = {notice.pointer: notice.message for notice in docs.notices}
     for pointer in ("/properties/field/title", "/$defs/constant/title", "/$defs/constant/const"):
         assert "not rendered" in notices[pointer]
@@ -474,22 +464,19 @@ def test_cli_diagnostics_are_one_json_document_and_include_io_errors(tmp_path, m
     from udb.generators.schema_docs.__main__ import main
 
     output = tmp_path / "out"
-    with pytest.warns(SchemaDocsProjectionWarning):
-        assert main(["--out", str(output), "--diagnostics"]) == 0
+    assert main(["--out", str(output), "--diagnostics"]) == 0
     generated = json.loads(capsys.readouterr().out)
     assert generated["status"] == "generated"
     assert len(generated["paths"]) == 28
     assert generated["notices"] and generated["notices"][0]["pointer"].startswith("/")
     (output / "v0.1/config_schema.mdx").write_text("drift")
-    with pytest.warns(SchemaDocsProjectionWarning):
-        assert main(["--out", str(output), "--diagnostics", "--check"]) == 1
+    assert main(["--out", str(output), "--diagnostics", "--check"]) == 1
     assert json.loads(capsys.readouterr().out)["paths"] == ["v0.1/config_schema.mdx"]
     monkeypatch.setattr(
         "udb.generators.schema_docs.SchemaDocumentationPlan.apply",
         lambda *args, **kwargs: (_ for _ in ()).throw(OSError("located test I/O error")),
     )
-    with pytest.warns(SchemaDocsProjectionWarning):
-        assert main(["--out", str(output), "--diagnostics"]) == 2
+    assert main(["--out", str(output), "--diagnostics"]) == 2
     captured = capsys.readouterr()
     assert json.loads(captured.out) == {"status": "error", "error": "located test I/O error"}
     assert "schema-docs: located test I/O error" in captured.err
