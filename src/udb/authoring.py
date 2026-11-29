@@ -21,7 +21,7 @@ class GeneratedFile:
     content: bytes
     owner: str
     dependencies: tuple[PurePosixPath, ...]
-    mode: int = 0o444
+    mode: int = 0o644
     overwrite_prefixes: tuple[bytes, ...] = ()
 
 
