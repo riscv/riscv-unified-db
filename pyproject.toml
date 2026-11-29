@@ -12,7 +12,7 @@ description = "Python access to the RISC-V Unified Database"
 readme = "doc/python-api.md"
 requires-python = ">=3.12"
 license = "BSD-3-Clause-Clear AND CC-BY-4.0 AND BSD-2-Clause AND MIT AND OFL-1.1 AND mplus"
-license-files = ["LICENSE-BSD-3-Clause-Clear.txt", "LICENSE-CC-BY.txt", "LICENSES/BSD-2-Clause.txt", "LICENSES/OFL-1.1.txt", "LICENSES/mplus.txt", "LICENSE-MIT.txt", "NOTICE", "REUSE.toml", "src/udb/schema_docs/NOTICE", "src/udb/cpp_hart/NOTICE", "src/udb/extension_docs/assets/NOTICE.txt", "src/udb/extension_docs/assets/fonts/OFL-M.txt", "src/udb/extension_docs/assets/fonts/OFL-P.txt", "src/udb/extension_docs/assets/fonts/LICENSE-mplus.txt"]
+license-files = ["LICENSE-BSD-3-Clause-Clear.txt", "LICENSE-CC-BY.txt", "LICENSES/BSD-2-Clause.txt", "LICENSES/OFL-1.1.txt", "LICENSES/mplus.txt", "LICENSE-MIT.txt", "NOTICE", "REUSE.toml", "src/udb/generators/schema_docs/NOTICE", "src/udb/generators/cpp_hart/NOTICE", "src/udb/generators/extension_docs/assets/NOTICE.txt", "src/udb/generators/extension_docs/assets/fonts/OFL-M.txt", "src/udb/generators/extension_docs/assets/fonts/OFL-P.txt", "src/udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt"]
 authors = [{ name = "RISC-V UnifiedDB contributors" }]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -57,7 +57,7 @@ path = "hatch_build.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/udb"]
 # hatch_build.py copies the runtime to udb/_data without the native tests.
-exclude = ["/src/udb/cpp_hart/runtime"]
+exclude = ["/src/udb/generators/cpp_hart/runtime"]
 
 [tool.hatch.build.targets.sdist]
 # hatch_build.py adds the data files; hatchling adds the readme and license files.

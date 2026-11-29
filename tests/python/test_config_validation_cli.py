@@ -9,7 +9,7 @@ from ruamel.yaml import YAML
 from ruamel.yaml.scalarstring import LiteralScalarString
 
 from udb import ArchitectureCheck, ArchitectureCheckStatus, ArchitectureDiagnostic, Configuration
-from udb.architecture import ConfiguredArchitecture
+from udb.architecture.configured import ConfiguredArchitecture
 from udb.cli import main
 
 

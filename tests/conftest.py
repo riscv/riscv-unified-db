@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database
-from udb.schema import SchemaStore
+from udb.database.schema import SchemaStore
 
 ROOT = Path(__file__).parents[1]
 

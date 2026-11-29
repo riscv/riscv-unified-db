@@ -6,7 +6,7 @@
 from copy import deepcopy
 from typing import Any
 
-from udb.database import ResolvedDatabase
+from udb.database.database import ResolvedDatabase
 from udb.versions import VersionRequirement
 
 

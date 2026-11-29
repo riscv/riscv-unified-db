@@ -19,7 +19,7 @@ tests/python/fixtures/query_reports
 tests/python/fixtures/generic_codegen
 # Preserve native extension-document captures and packaged renderer resources byte-for-byte.
 tests/python/fixtures/extension_docs
-src/udb/extension_docs/assets
-src/udb/extension_docs/templates
+src/udb/generators/extension_docs/assets
+src/udb/generators/extension_docs/templates
 # Preserve C++ source probes and byte-for-byte native oracle inputs.
 tests/python/fixtures/cpp_hart

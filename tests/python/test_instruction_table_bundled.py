@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database
-from udb.instruction_table import render_instruction_table
+from udb.generators.instruction_table import render_instruction_table
 
 FIXTURES = Path(__file__).parent / "fixtures/instruction_table"
 ROOT = Path(__file__).parents[2]

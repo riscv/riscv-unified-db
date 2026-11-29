@@ -17,7 +17,10 @@ import pytest
 from extension_documents_helpers import configured_prose_provider
 
 from udb import Configuration, Database, SchemaStore
-from udb.extension_docs import DocumentOptions, render_extension_document
+from udb.generators.extension_docs import (
+    DocumentOptions,
+    render_extension_document,
+)
 
 ROOT = Path(__file__).parents[2]
 FIXTURES = Path(__file__).parent / "fixtures/extension_docs"

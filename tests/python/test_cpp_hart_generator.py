@@ -10,21 +10,27 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database
-from udb.commands.common import CliError
-from udb.commands.generation_impl import _configuration_overlays
-from udb.cpp_hart import (
+from udb.architecture.idl.csrs import _CsrFieldAdapter
+from udb.cli.common import CliError
+from udb.cli.generate_impl import _configuration_overlays
+from udb.generators.cpp_hart import (
     CONFIG_ARTIFACTS,
     SHARED_ARTIFACTS,
     CppGenerationError,
     CppHartGenerator,
     RuntimeResources,
 )
-from udb.cpp_hart.catalog import Catalog
-from udb.cpp_hart.context import Context
-from udb.cpp_hart.csrs import _reset_order
-from udb.cpp_hart.generator import _unavailable, build_type
-from udb.cpp_hart.resources import renode_repl, standalone_cmake
-from udb.idl_csr_environment import _CsrFieldAdapter
+from udb.generators.cpp_hart.catalog import Catalog
+from udb.generators.cpp_hart.context import Context
+from udb.generators.cpp_hart.csrs import _reset_order
+from udb.generators.cpp_hart.generator import (
+    _unavailable,
+    build_type,
+)
+from udb.generators.cpp_hart.resources import (
+    renode_repl,
+    standalone_cmake,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).parent / "fixtures" / "cpp_hart"
@@ -71,8 +77,8 @@ def _contents(plan):
 
 
 def _native_resource_sources():
-    backend = ROOT / "src/udb/cpp_hart/runtime"
-    sources = {Path("src/udb/cpp_hart/runtime/CMakeLists.txt")}
+    backend = ROOT / "src/udb/generators/cpp_hart/runtime"
+    sources = {Path("src/udb/generators/cpp_hart/runtime/CMakeLists.txt")}
     for directory, suffixes in (
         ("cpp/include/udb", {".hpp"}),
         ("c/include/udb", {".h"}),
@@ -191,7 +197,7 @@ def test_source_generation_is_offline(architecture, monkeypatch):
     monkeypatch.setattr(subprocess, "Popen", forbidden)
     # No package discovery occurs when the caller supplies source architectures
     # and the declared resource root.
-    from udb.cpp_hart import resources
+    from udb.generators.cpp_hart import resources
 
     monkeypatch.setattr(resources, "package_data_root", forbidden)
     generated = CppHartGenerator([architecture], resources=RuntimeResources.from_path(ROOT)).plan()
@@ -199,12 +205,12 @@ def test_source_generation_is_offline(architecture, monkeypatch):
 
 
 def test_standalone_cmake_preserves_explicit_repository_override():
-    original = (ROOT / "src/udb/cpp_hart/runtime/CMakeLists.txt").read_bytes()
+    original = (ROOT / "src/udb/generators/cpp_hart/runtime/CMakeLists.txt").read_bytes()
     text = standalone_cmake(original, ("rv32", "rv64")).decode()
     assert 'set(CONFIG_LIST "rv32;rv64")' in text
     assert 'if(NOT DEFINED UDB_ROOT OR UDB_ROOT STREQUAL "")' in text
     assert 'set(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}")' in text
-    assert (ROOT / "src/udb/cpp_hart/runtime/CMakeLists.txt").read_bytes() == original
+    assert (ROOT / "src/udb/generators/cpp_hart/runtime/CMakeLists.txt").read_bytes() == original
     debug = standalone_cmake(original, ("rv32",), "Debug").decode()
     assert "SET(CMAKE_BUILD_TYPE Debug" in debug
     assert "IF(NOT CMAKE_BUILD_TYPE)" in debug
@@ -252,7 +258,7 @@ def test_bundled_runtime_uses_checkout_in_tree():
 
 
 def test_bundled_runtime_without_tests_is_independent_of_checkout(tmp_path, monkeypatch):
-    from udb.cpp_hart import resources
+    from udb.generators.cpp_hart import resources
 
     data = tmp_path / "_data"
     original = {}
@@ -269,7 +275,7 @@ def test_bundled_runtime_without_tests_is_independent_of_checkout(tmp_path, monk
 
 
 def test_dynamic_field_location_uses_accessible_privilege_modes(monkeypatch):
-    from udb import idl_environment
+    from udb.architecture.idl import environment as idl_environment
 
     class Parent:
         _cfg_arch = object()
@@ -314,7 +320,7 @@ def test_configuration_overlays_apply_only_to_declaring_configuration(tmp_path):
 
 def test_unified_cli_delegates_cpp_hart_arguments(tmp_path, monkeypatch):
     import udb.cli
-    from udb.commands import generation_impl
+    from udb.cli import generate_impl as generation_impl
 
     calls = []
 

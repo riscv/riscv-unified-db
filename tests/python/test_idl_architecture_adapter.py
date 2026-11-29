@@ -6,11 +6,14 @@
 import pytest
 
 from udb import Configuration, DataError, ResolvedDatabase
+from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.idl.environment import (
+    condition_symbol_table,
+    symbol_table,
+)
+from udb.architecture.idl.globals import global_ast
 from udb.idl.errors import IdlInternalError, IdlTypeError
 from udb.idl.types import Qualifier
-from udb.idl_architecture import ArchitectureCompiler
-from udb.idl_environment import condition_symbol_table, symbol_table
-from udb.idl_global_environment import global_ast
 from udb.source import SourceText, parse_yaml
 
 

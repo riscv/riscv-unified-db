@@ -16,10 +16,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from udb.architecture import ConfiguredArchitecture
-from udb.database import Database, DatabaseObject, ResolvedDatabase
+from udb.architecture.configured import ConfiguredArchitecture
+from udb.architecture.instruction_fields import InstructionFieldBuilder
+from udb.database.database import (
+    Database,
+    DatabaseObject,
+    ResolvedDatabase,
+)
 from udb.errors import DataError
-from udb.instruction_fields import InstructionFieldBuilder
 
 type EncodingSource = Database | ConfiguredArchitecture
 type TargetArch = Literal["RV32", "RV64", "BOTH"]
@@ -237,10 +241,13 @@ def exception_records(
             "exception names need a ConfiguredArchitecture or explicit ExceptionRecord rows"
         )
     try:
-        from udb.prose import ProseInputs, resolve_all_exception_records
+        from udb.generators.prose import (
+            ProseInputs,
+            resolve_all_exception_records,
+        )
     except ImportError as error:
         raise EncodingGeneratorError(
-            "configured exception names require the shared udb.prose provider; "
+            "configured exception names require the shared udb.generators.prose provider; "
             "explicit ExceptionRecord rows may be supplied"
         ) from error
     inputs = ProseInputs.from_architecture(source)

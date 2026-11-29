@@ -4,7 +4,7 @@
 import json
 from pathlib import Path
 
-from udb.schema_docs._ordering import property_order
+from udb.generators.schema_docs._ordering import property_order
 
 
 def test_required_property_sort_matches_real_ruby_binary_key_oracle():

@@ -14,16 +14,16 @@ import pytest
 from extension_documents_helpers import configured_prose_provider
 
 from udb import Configuration, Database
-from udb.database import DatabaseObject
-from udb.extension_docs import (
+from udb.database.database import DatabaseObject
+from udb.generators.extension_docs import (
     DocumentOptions,
     ExtensionDocumentError,
     generate_extension_document,
     render_extension_document,
     select_extensions,
 )
-from udb.extension_docs.documents import template
-from udb.extension_docs.model import basename_for
+from udb.generators.extension_docs.documents import template
+from udb.generators.extension_docs.model import basename_for
 
 ROOT = Path(__file__).parents[2]
 FIXTURES = Path(__file__).parent / "fixtures/extension_docs"
@@ -134,7 +134,7 @@ def test_all_instruction_detail_links_have_anchors(architecture):
 def test_configured_prose_dependency_has_no_silent_fallback(database, monkeypatch):
     import sys
 
-    monkeypatch.setitem(sys.modules, "udb.prose", None)
+    monkeypatch.setitem(sys.modules, "udb.generators.prose", None)
     arch = database.configure(Configuration.builtin("_"))
     with pytest.raises(ExtensionDocumentError, match=r"[Cc]onfigured prose provider required"):
         render_extension_document(arch, ["Zicsr"])
@@ -151,7 +151,7 @@ def test_provider_binding_and_native_csr_content(database):
 
 
 def test_provider_binding_renders_native_syntax_from_captured_scalar(monkeypatch):
-    from udb.prose import ProseInputs
+    from udb.generators.prose import ProseInputs
 
     monkeypatch.setattr(
         ProseInputs,
@@ -182,9 +182,9 @@ def test_provider_binding_renders_native_syntax_from_captured_scalar(monkeypatch
 
 
 def test_field_summary_flag_never_evaluates_excluded_descriptions(architecture):
-    from udb.extension_docs.compiler import DocumentCompiler
-    from udb.extension_docs.csrs import CsrSections
-    from udb.extension_docs.model import SelectionQueries
+    from udb.generators.extension_docs.compiler import DocumentCompiler
+    from udb.generators.extension_docs.csrs import CsrSections
+    from udb.generators.extension_docs.model import SelectionQueries
 
     def provider(text, *, field_path, **kwargs):
         assert not (field_path[0] == "fields" and field_path[-1] == "description")
@@ -203,9 +203,9 @@ def test_field_summary_flag_never_evaluates_excluded_descriptions(architecture):
 
 
 def test_absent_native_operation_is_not_replaced_with_a_placeholder(architecture):
-    from udb.extension_docs.compiler import DocumentCompiler
-    from udb.extension_docs.instructions import InstructionSections
-    from udb.extension_docs.model import SelectionQueries
+    from udb.generators.extension_docs.compiler import DocumentCompiler
+    from udb.generators.extension_docs.instructions import InstructionSections
+    from udb.generators.extension_docs.model import SelectionQueries
 
     instruction = next(
         item for item in architecture.database.instructions if item.data.get("operation()") is None
@@ -223,8 +223,11 @@ def test_absent_native_operation_is_not_replaced_with_a_placeholder(architecture
 
 
 def test_parameters_use_global_model_records_and_complete_schemas(architecture):
-    from udb.extension_docs.model import SelectionQueries
-    from udb.extension_docs.parameters import parameters_for, render_parameter
+    from udb.generators.extension_docs.model import SelectionQueries
+    from udb.generators.extension_docs.parameters import (
+        parameters_for,
+        render_parameter,
+    )
 
     queries = SelectionQueries(architecture)
     selection = select_extensions(architecture, ["Sm"])[0]

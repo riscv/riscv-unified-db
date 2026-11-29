@@ -17,15 +17,15 @@ from pathlib import Path
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-from ..cli_output import write_generated_source
+from ..cli.output import write_generated_source
 from ..errors import UdbError
-from ..idl_yaml_source import idl_field_source
 from ..source import parse_yaml
 from . import ROOTS, parse, parse_expression, parse_instruction_operation
 from .errors import IdlError, IdlInternalError
 from .source import IdlSource
 from .symbols import IdlEnvironment, SymbolTable, Var
 from .types import Type, TypeKind
+from .yaml_source import idl_field_source
 
 
 class CliInputError(ValueError):

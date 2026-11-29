@@ -9,7 +9,10 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from udb.schema import SchemaError, SchemaStore
+from udb.database.schema import (
+    SchemaError,
+    SchemaStore,
+)
 
 REPOSITORY_ROOT = Path(__file__).parents[2]
 SCHEMA_ROOT = REPOSITORY_ROOT / "spec" / "schemas"

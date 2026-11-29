@@ -6,8 +6,8 @@
 import pytest
 from test_idl_condition_integration import symtab
 
+from udb.idl.conditions import compile_idl_condition
 from udb.idl.errors import IdlError
-from udb.idl_conditions import compile_idl_condition
 
 __all__ = ["symtab"]
 

@@ -7,9 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database, ResolvedDatabase, layouts
+from udb import (
+    Configuration,
+    Database,
+    ResolvedDatabase,
+)
+from udb.authoring import layouts
 from udb.errors import DataError
-from udb.prose import (
+from udb.generators.prose import (
     CapturedFailure,
     CapturedProse,
     CodeRecord,

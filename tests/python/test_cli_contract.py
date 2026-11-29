@@ -17,8 +17,11 @@ from typer.testing import CliRunner
 
 from udb.cli import app
 from udb.cli import main as cli_main
-from udb.cli_output import write_generated_source
-from udb.commands.common import CliState, _progress_enabled
+from udb.cli.common import (
+    CliState,
+    _progress_enabled,
+)
+from udb.cli.output import write_generated_source
 
 RUNNER = CliRunner()
 REPOSITORY_ROOT = Path(__file__).parents[2]
@@ -105,7 +108,7 @@ def test_process_boundary_usage_errors_are_one_line(capsys: pytest.CaptureFixtur
 def test_progress_policy_respects_tty_quiet_and_terminal_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("udb.commands.common.sys.stderr.isatty", lambda: True)
+    monkeypatch.setattr("udb.cli.common.sys.stderr.isatty", lambda: True)
     monkeypatch.delenv("NO_COLOR", raising=False)
     monkeypatch.setenv("TERM", "xterm-256color")
 
@@ -150,7 +153,7 @@ def test_expected_negative_and_internal_exit_mapping(monkeypatch: pytest.MonkeyP
         del args, kwargs
         raise RuntimeError("broken invariant")
 
-    monkeypatch.setattr("udb.commands.query_impl.run_list", fail)
+    monkeypatch.setattr("udb.cli.query_impl.run_list", fail)
     normal = RUNNER.invoke(app, ["list", "extension"])
     debug = RUNNER.invoke(app, ["--debug", "list", "extension"])
 

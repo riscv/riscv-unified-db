@@ -29,7 +29,7 @@ All semantic passes take an explicit ``SymbolTable`` when they need semantic
 state. No compiler or architecture global is permitted. Unknown values and
 complex register selection use UDB exceptions rather than printing or exiting.
 
-The real-database helper uses ``udb.idl_architecture.ArchitectureCompiler``;
+The real-database helper uses ``udb.architecture.idl.compile.ArchitectureCompiler``;
 compiler/source integration failures remain explicit, without synthetic
 fallbacks or fabricated architecture observations.
 """
@@ -414,8 +414,8 @@ def _observations(node, symtab, case, *, decode_getters=False):
 
 
 def _instruction_xlens(architecture, record):
-    from udb.encoding import instruction_encodings
-    from udb.idl_environment import possible_xlens
+    from udb.architecture.encoding import instruction_encodings
+    from udb.architecture.idl.environment import possible_xlens
 
     encoding_xlens = {encoding.xlen for encoding in instruction_encodings(architecture, record)}
     return tuple(
@@ -435,7 +435,7 @@ def analyze_real_sample(
     spelling without changing standalone pass expression indices.
     """
 
-    from udb.idl_architecture import ArchitectureCompiler
+    from udb.architecture.idl.compile import ArchitectureCompiler
 
     compiler = ArchitectureCompiler(architecture)
     pass_names = (

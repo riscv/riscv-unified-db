@@ -7,7 +7,10 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database, ResolvedDatabase, parse_version_requirements
-from udb.profile_configs import profile_configuration, profile_configuration_plan
+from udb.generators.profile_configs import (
+    profile_configuration,
+    profile_configuration_plan,
+)
 
 ROOT = Path(__file__).parents[2]
 GOLDEN = Path(__file__).with_name("data") / "profile-configs.json"
@@ -289,7 +292,7 @@ def test_plan_preserves_lossless_unicode_in_valid_idl(tmp_path):
 
 def test_unknown_presence_cannot_be_silently_omitted(monkeypatch):
     from udb import QueryPresence
-    from udb.architecture import ConfiguredArchitecture
+    from udb.architecture.configured import ConfiguredArchitecture
     from udb.errors import DataError
 
     monkeypatch.setattr(
@@ -303,7 +306,7 @@ def test_unknown_presence_cannot_be_silently_omitted(monkeypatch):
 
 @pytest.fixture
 def cli_database(tmp_path):
-    from udb.serialization import dumps_yaml
+    from udb.database.serialization import dumps_yaml
 
     root = tmp_path / "source"
     for name, document in synthetic().documents.items():

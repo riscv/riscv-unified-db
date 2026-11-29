@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from udb import cli
-from udb.layout_collections import get_layout_collection
-from udb.layouts import layout_plan
+from udb.authoring.layout_collections import get_layout_collection
+from udb.authoring.layouts import layout_plan
 
 ROOT = Path(__file__).parents[2]
 

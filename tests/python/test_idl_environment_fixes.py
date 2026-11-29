@@ -10,16 +10,16 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database, ResolvedDatabase
+from udb.architecture.idl.environment import (
+    _CsrFieldAdapter,
+    condition_symbol_table,
+    idl_environment,
+)
 from udb.idl import value_bounds
 from udb.idl.ast import FunctionCallExpression
 from udb.idl.errors import IdlInternalError, IdlValueUnknown
 from udb.idl.parser import parse_expression
 from udb.idl.types import BOOL_TYPE, FunctionType, TypeKind
-from udb.idl_environment import (
-    _CsrFieldAdapter,
-    condition_symbol_table,
-    idl_environment,
-)
 from udb.source import SourceText
 
 
@@ -74,8 +74,10 @@ def test_condition_bootstrap_is_symbolic_and_does_not_construct_solver(monkeypat
     def forbidden(*args, **kwargs):
         raise AssertionError("condition bootstrap called a configured architecture or solver")
 
-    monkeypatch.setattr("udb.solver.ConditionSolver.__init__", forbidden)
-    monkeypatch.setattr("udb.architecture.ConfiguredArchitecture.condition_presence", forbidden)
+    monkeypatch.setattr("udb.conditions.solver.ConditionSolver.__init__", forbidden)
+    monkeypatch.setattr(
+        "udb.architecture.configured.ConfiguredArchitecture.condition_presence", forbidden
+    )
     database = _database()
     first = condition_symbol_table(database)
     second = condition_symbol_table(database)
@@ -167,7 +169,7 @@ def test_real_bootstrap_has_genuine_encoding_size_and_resource_safe_symbolic_arr
     def forbidden(*args, **kwargs):
         raise AssertionError("condition bootstrap called a solver")
 
-    monkeypatch.setattr("udb.solver.ConditionSolver.__init__", forbidden)
+    monkeypatch.setattr("udb.conditions.solver.ConditionSolver.__init__", forbidden)
     symtab = condition_symbol_table(database)
     assert symtab.get("INSTR_ENC_SIZE").value == 32
     assert symtab.get("HPM_EVENTS").value is None
@@ -429,7 +431,7 @@ def test_compiled_csr_field_results_are_computed_once_per_environment(monkeypatc
 
 
 def test_compiled_bodies_reuse_one_parse_but_return_independent_trees(monkeypatch):
-    from udb import idl_architecture
+    from udb.architecture.idl import compile as idl_architecture
 
     database = _database(
         {

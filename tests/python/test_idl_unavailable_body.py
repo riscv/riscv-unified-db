@@ -9,8 +9,11 @@ import pytest
 from test_idl_architecture_adapter import _architecture
 
 from udb import DataError, ResolvedDatabase
+from udb.architecture.idl.compile import (
+    ArchitectureCompiler,
+    ArchitectureTypeCheckResult,
+)
 from udb.idl.errors import IdlTypeError
-from udb.idl_architecture import ArchitectureCompiler, ArchitectureTypeCheckResult
 
 
 def _changed_instruction(**changes):

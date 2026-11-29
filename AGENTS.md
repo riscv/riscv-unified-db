@@ -40,8 +40,16 @@ interpreter directly.
 - `spec/std/isa/` — RISC-V standard data. `spec/custom/isa/` — custom extensions.
 - `spec/schemas/` — JSON schemas for all data.
 - `cfgs/` — architecture configurations. `_` is the unconfigured architecture.
-- `src/udb/` — Python package: database API, CLI (`cli.py`, `commands/`), IDL compiler (`idl/`),
-  generators. The C++ hart runtime is in `src/udb/cpp_hart/runtime/`.
+- `src/udb/` — the Python package:
+  - `database/` — raw records, YAML resolution, schemas, serialization.
+  - `conditions/` — condition expressions, parameter domains, the Z3 solver.
+  - `architecture/` — configurations and configured architectures. `architecture/idl/` compiles
+    the architecture's IDL.
+  - `idl/` — the IDL language: parser, syntax tree, types, passes.
+  - `generators/` — output generators (C++ hart, extension documents, schema docs, headers).
+  - `reports/` — the reports that `udb query` and `udb show` print.
+  - `authoring/` — generated repository files (layout templates).
+  - `cli/` — the `udb` command.
 - `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
   sources (`tests/isa/`).
 - `mise-tasks/` — mise file tasks (native builds and tests). `tools/eclipse/` and

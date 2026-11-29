@@ -6,7 +6,7 @@
 from pathlib import Path
 
 from udb import Configuration, Database
-from udb.idl_architecture import ArchitectureCompiler
+from udb.architecture.idl.compile import ArchitectureCompiler
 
 ROOT = Path(__file__).resolve().parents[2]
 

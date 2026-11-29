@@ -7,12 +7,15 @@ import pytest
 from test_idl_architecture_adapter import _architecture
 
 from udb import ResolvedDatabase
+from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.idl.environment import (
+    idl_environment,
+    symbol_table,
+)
 from udb.idl.errors import IdlTypeError, IdlValueUnknown
 from udb.idl.parser import parse_expression
 from udb.idl.symbols import SymbolTable
 from udb.idl.types import CsrFieldLike, CsrLike, FunctionType
-from udb.idl_architecture import ArchitectureCompiler
-from udb.idl_environment import idl_environment, symbol_table
 from udb.source import SourceText
 
 

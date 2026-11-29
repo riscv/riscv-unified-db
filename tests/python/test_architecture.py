@@ -16,7 +16,7 @@ from udb import (
     QueryPresence,
     ResolvedDatabase,
 )
-from udb.encoding import instruction_encodings
+from udb.architecture.encoding import instruction_encodings
 
 ROOT = Path(__file__).parents[2]
 

@@ -43,15 +43,15 @@ def check_resources() -> None:
         "_data/spec/std/isa/inst/Zaamo/amoadd.SIZE.AQRL.layout",
         "_data/spec/custom/isa/qc_iu/csr/Xqci/qc.mclicipN.layout",
         "_data/cfgs/rv32.yaml",
-        "_data/src/udb/cpp_hart/runtime/CMakeLists.txt",
-        "_data/src/udb/cpp_hart/runtime/cpp/include/udb/bits.hpp",
+        "_data/src/udb/generators/cpp_hart/runtime/CMakeLists.txt",
+        "_data/src/udb/generators/cpp_hart/runtime/cpp/include/udb/bits.hpp",
         "extension_docs/templates/header.adoc",
         "extension_docs/assets/fonts/JetBrainsMono-Regular.ttf",
     )
     assert all(package.joinpath(*Path(path).parts).is_file() for path in required)
     excluded = (
         "cpp_hart/runtime",
-        "_data/src/udb/cpp_hart/runtime/cpp/test",
+        "_data/src/udb/generators/cpp_hart/runtime/cpp/test",
         "_data/tests",
         "_data/cfgs/rv64-riscv-tests.yaml",
     )
@@ -83,7 +83,7 @@ def check_qc_layout(root: Path) -> None:
 
 
 def check_pdf_command(source: Path, output: Path) -> None:
-    from udb.extension_docs import pdf
+    from udb.generators.extension_docs import pdf
 
     captured: dict[str, object] = {}
 

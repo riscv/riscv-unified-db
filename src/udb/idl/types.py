@@ -4,7 +4,7 @@
 """IDL semantic type system.
 
 This module has no dependency on ``udb.idl.parser``/``udb.idl.ast`` or on
-``udb.architecture``. Where a type needs an AST node or an architecture
+``udb.architecture.configured``. Where a type needs an AST node or an architecture
 object, this module declares a small ``typing.Protocol`` with only the
 members it uses. The real classes (``FunctionDefAst``, ``Csr``,
 ``CsrField``, ...) satisfy the protocol structurally.

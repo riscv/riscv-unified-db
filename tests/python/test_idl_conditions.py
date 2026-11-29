@@ -12,7 +12,12 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database, QueryPresence
-from udb.conditions import EvaluationContext, TruthValue, normalize, parse_condition
+from udb.conditions.expressions import (
+    EvaluationContext,
+    TruthValue,
+    normalize,
+    parse_condition,
+)
 from udb.idl import IdlSource
 from udb.idl.errors import IdlError
 from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
@@ -24,7 +29,7 @@ CONFIGS = ("_", "rv32", "rv64", "qc_iu")
 
 
 def _compile(text, symtab, **kwargs):
-    from udb.idl_conditions import compile_idl_condition
+    from udb.idl.conditions import compile_idl_condition
 
     return compile_idl_condition(text, symtab, **kwargs)
 
@@ -101,7 +106,7 @@ def test_configured_parameter_stays_symbolic():
 
 
 def test_nested_idl_resolution_preserves_plain_siblings_and_gating():
-    from udb.idl_conditions import resolve_idl_conditions
+    from udb.idl.conditions import resolve_idl_conditions
 
     original = parse_condition(
         {
@@ -172,7 +177,7 @@ def architecture(request, database):
 @pytest.mark.slow
 @pytest.mark.parametrize("case", CORPUS["cases"], ids=lambda case: case["id"])
 def test_live_database_translation_matches_frozen_expectation(case, architecture):
-    from udb.idl_environment import symbol_table
+    from udb.architecture.idl.environment import symbol_table
 
     expected = next(
         result for result in CORPUS["results"][architecture.name] if result["id"] == case["id"]

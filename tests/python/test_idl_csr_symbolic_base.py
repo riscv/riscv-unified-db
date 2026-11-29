@@ -9,9 +9,9 @@ import pytest
 from test_idl_architecture import _conditional_architecture
 
 from udb import Configuration, Database, ResolvedDatabase
+from udb.architecture.idl.compile import ArchitectureCompiler
 from udb.idl.errors import IdlValueUnknown
 from udb.idl.parser import parse_expression
-from udb.idl_architecture import ArchitectureCompiler
 
 
 @pytest.mark.parametrize("base", [32, 64])

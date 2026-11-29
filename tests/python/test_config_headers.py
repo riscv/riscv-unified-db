@@ -16,8 +16,8 @@ import pytest
 
 from udb import Configuration, Database, ResolvedDatabase
 from udb.cli import main
+from udb.database.serialization import dumps_json
 from udb.generators.config_headers import ConfigHeaderError, generate_config_header
-from udb.serialization import dumps_json
 
 ROOT = Path(__file__).parents[2]
 CONFIG = ROOT / "cfgs/mc100-32-full-example.yaml"

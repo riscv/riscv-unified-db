@@ -9,8 +9,9 @@ from pathlib import Path
 import pytest
 
 import udb
-import udb.conditions as conditions_api
-from udb.conditions import (
+import udb.conditions.expressions as conditions_api
+from udb.conditions.domains import ParameterDomain
+from udb.conditions.expressions import (
     FALSE,
     TRUE,
     AllOf,
@@ -33,9 +34,8 @@ from udb.conditions import (
     parse_condition,
     partial_evaluate,
 )
-from udb.database import Database
-from udb.domains import ParameterDomain
-from udb.schema import SchemaStore
+from udb.database.database import Database
+from udb.database.schema import SchemaStore
 from udb.versions import ExtensionVersionSet, parse_version_requirements
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -325,7 +325,7 @@ def test_malformed_conditions_are_rejected(data: dict) -> None:
 
 
 def _solver_module():
-    return pytest.importorskip("udb.solver")
+    return pytest.importorskip("udb.conditions.solver")
 
 
 def test_solver_checks_domains_implication_and_equivalence() -> None:

@@ -236,10 +236,10 @@ overwrites an existing file but does not create missing parent directories. Stdo
 UTF-8 with LF newlines. Stdout contains only the artifact. Input and output errors exit with
 status 2.
 
-The source API is `udb.instruction_table.render_instruction_table(source=None, file_name=None)`.
+The source API is `udb.generators.instruction_table.render_instruction_table(source=None, file_name=None)`.
 `source` accepts a raw or resolved database or a configured architecture. The default is bundled
 data. `generate_instruction_table(source=None, output=None, stdout=None)` writes and returns the
-text. `udb.instruction_fields.InstructionFieldBuilder` gives validated immutable descriptors with
+text. `udb.architecture.instruction_fields.InstructionFieldBuilder` gives validated immutable descriptors with
 ordered opcode and decode ranges, sign extension, shifts, exclusions, and source locations.
 
 ## Encodings
@@ -254,7 +254,7 @@ udb generate go-encoding --config _ -o inst.go
 
 The APIs are `udb.generators.c_encoding.generate_c_encoding`,
 `udb.generators.sv_decode.generate_sv_decode`, and `udb.generators.go.generate_go`. Each accepts a
-configured architecture. The C and SystemVerilog generators get exception names from `udb.prose`.
+configured architecture. The C and SystemVerilog generators get exception names from `udb.generators.prose`.
 Callers with pre-rendered rows can supply `udb.generators.encoding_inputs.ExceptionRecord` values
 instead. Extension selection filters by name only and projects encodings to `RV32`, `RV64`, or
 `BOTH`. It does not filter by configuration presence.
@@ -269,11 +269,11 @@ udb generate extension-document --config rv64 -e Zicsr -o build/Zicsr --include-
 udb render pdf build/Zba/Zba.adoc -o build/Zba/Zba.pdf
 ```
 
-Source generation is offline. It uses the configured architecture, the `udb.prose` service,
+Source generation is offline. It uses the configured architecture, the `udb.generators.prose` service,
 packaged templates, and explicit revision and date metadata. It does not run Git or a renderer. PDF
 output runs an installed official `asciidoctor-pdf`. You can supply themes, fonts, images, timeouts,
-and output paths. The source API is `udb.extension_docs.generate_extension_document()` with
-`DocumentOptions`. `udb.extension_docs.pdf.render_extension_pdf()` runs the external renderer.
+and output paths. The source API is `udb.generators.extension_docs.generate_extension_document()` with
+`DocumentOptions`. `udb.generators.extension_docs.pdf.render_extension_pdf()` runs the external renderer.
 
 ## Configuration headers
 
@@ -360,7 +360,7 @@ a source is not in the input tree, it is read from the same path in the data roo
 template and recipe-code dependencies, reject duplicate ownership and source aliases, and write only
 their own outputs.
 
-For other generators, `udb.authoring.GeneratedFile` describes output bytes, ownership,
+For other generators, `udb.authoring.files.GeneratedFile` describes output bytes, ownership,
 dependencies, and permissions. `AuthoringPlan(outputs).apply(root, check=True)` reports drift.
 Without `check=True`, it writes the outputs. Each file replacement is atomic, but a plan is not a
 transaction across the tree. The caller controls the output tree during generation. The optional
@@ -379,7 +379,7 @@ configuration data:
 
 ```python
 from udb import Configuration, Database
-from udb.prose import CapturedProse, ProseInputs, native_prose_values, render_native
+from udb.generators.prose import CapturedProse, ProseInputs, native_prose_values, render_native
 
 resolved = Database.bundled().resolve()
 inputs = ProseInputs.from_database(resolved, Configuration.builtin("rv64"))
@@ -396,7 +396,7 @@ APIs do not open checkout files or run Git or a solver. There is no configured-p
 ## Bundled data
 
 Bundled data comes from one data root, at repository-relative paths such as `spec/std/isa`,
-`spec/schemas`, `spec/custom/isa/qc_iu`, `cfgs`, and `src/udb/cpp_hart/runtime`. In a checkout,
+`spec/schemas`, `spec/custom/isa/qc_iu`, `cfgs`, and `src/udb/generators/cpp_hart/runtime`. In a checkout,
 including an editable install, the data root is the repository, so edits apply immediately. In an
 installed wheel, the data root is `udb/_data`, which holds a copy of the same paths. The wheel
 contains the standard ISA YAML, IDL, AsciiDoc sources, authoring layouts, JSON schemas, the `qc_iu`
@@ -515,7 +515,7 @@ depends on an undecidable solver query returns `DEFERRED` or `UNKNOWN`. `arch.ch
 reports labeled conflicts. Invalid custom IDL requirements give source-aware
 `invalid-idl-condition` diagnostics.
 
-`udb.configuration_diagnostics.explain_conflict(arch, check)` returns immutable explanation entries
+`udb.architecture.diagnostics.explain_conflict(arch, check)` returns immutable explanation entries
 in `check.conflict` order. Each entry keeps its complete original `label`, also when the display is
 truncated, and any captured source spans and details. `format_check_diagnostics(arch, check)`
 returns the matching stderr lines. It does not read sources again or make solver queries. The
@@ -523,7 +523,7 @@ returns the matching stderr lines. It does not read sources again or make solver
 
 ## Configured reports and instruction matching
 
-`udb.query_reports` gives immutable extension and parameter reports and fixed-bit instruction
+`udb.reports` gives immutable extension and parameter reports and fixed-bit instruction
 matching (`InstructionMatcher`, `decode_variable`). The `udb inspect` command uses these APIs:
 
 ```shell
@@ -533,7 +533,7 @@ udb inspect encoding fff10093 --width 32
 
 ## Profile configuration generation
 
-`udb.profile_configs.profile_configuration(resolved, name)` converts a profile to an immutable
+`udb.generators.profile_configs.profile_configuration(resolved, name)` converts a profile to an immutable
 partial `Configuration`. It keeps the declared mandatory and optional requirements and the profile
 requirements. Strict conversion adds solver-proven mandatory extensions at their minimum possible
 compatible versions. Invalid or undecidable inputs are errors. `strict=False` gives only the
@@ -605,11 +605,11 @@ unknown conditional write invalidates its destination. It does not keep a previo
 
 ## Architecture-bound IDL
 
-`udb.idl_architecture.ArchitectureCompiler(architecture)` loads captured global and include sources
+`udb.architecture.idl.compile.ArchitectureCompiler(architecture)` loads captured global and include sources
 and returns owned `CompiledIdl` contexts:
 
 ```python
-from udb.idl_architecture import ArchitectureCompiler
+from udb.architecture.idl.compile import ArchitectureCompiler
 
 compiler = ArchitectureCompiler(arch)
 operation = compiler.compile_instruction("addi", effective_xlen=64)
@@ -675,8 +675,8 @@ package.
 
 ## IDL conditions
 
-`udb.idl_conditions.compile_idl_condition(text, symtab, source=...)` parses and type-checks a
-constraint body and returns a symbolic `udb.conditions.Condition`. Parameters and extension
+`udb.idl.conditions.compile_idl_condition(text, symtab, source=...)` parses and type-checks a
+constraint body and returns a symbolic `udb.conditions.expressions.Condition`. Parameters and extension
 predicates stay symbolic, also when the table contains configured values. The caller's bindings and
 scope do not change. `resolve_idl_conditions(condition, symtab)` recursively replaces IDL leaves. It
 keeps logical siblings, owner and version antecedents, and reason metadata.
@@ -698,8 +698,8 @@ catalog-impossible versions absent.
 Schema MDX generation is in the default install and works offline:
 
 ```python
-from udb.schema import SchemaStore
-from udb.schema_docs import SchemaDocumentation, generate_schema_docs
+from udb.database.schema import SchemaStore
+from udb.generators.schema_docs import SchemaDocumentation, generate_schema_docs
 
 docs = SchemaDocumentation()  # bundled schemas; no ISA database or checkout needed
 page = docs.render("config_schema.json")
@@ -730,7 +730,7 @@ Generate C++ hart and ISS source trees offline from configured architectures:
 ```python
 from pathlib import Path
 from udb import Configuration, Database
-from udb.cpp_hart import CppHartGenerator
+from udb.generators.cpp_hart import CppHartGenerator
 
 resolved = Database.bundled().resolve()
 architecture = resolved.configure(Configuration.builtin("rv32"))

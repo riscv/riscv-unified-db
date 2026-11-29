@@ -14,8 +14,12 @@ from pathlib import Path
 import pytest
 from test_schema_docs import DIALECT, ROOT, load_docs, write_schema
 
-from udb.schema_docs import SchemaDocsError, SchemaDocsProjectionWarning, SchemaDocumentation
-from udb.schema_docs.__main__ import main
+from udb.generators.schema_docs import (
+    SchemaDocsError,
+    SchemaDocsProjectionWarning,
+    SchemaDocumentation,
+)
+from udb.generators.schema_docs.__main__ import main
 
 
 def test_all_suppressed_constraint_contexts_have_notices(tmp_path):
@@ -79,7 +83,7 @@ def test_cli_output_failures_are_explicit_without_secondary_traceback(
     tmp_path, monkeypatch, capsys, error
 ):
     monkeypatch.setattr(
-        "udb.schema_docs.__main__._write_stdout",
+        "udb.generators.schema_docs.__main__._write_stdout",
         lambda text: (_ for _ in ()).throw(error),
     )
     with pytest.warns(SchemaDocsProjectionWarning):
@@ -92,7 +96,7 @@ def test_cli_output_failures_are_explicit_without_secondary_traceback(
 
 
 def test_stdout_writer_detects_short_binary_writes(monkeypatch):
-    from udb.schema_docs.__main__ import _write_stdout
+    from udb.generators.schema_docs.__main__ import _write_stdout
 
     class ShortWriter:
         buffer = None
@@ -120,7 +124,14 @@ def test_actual_closed_stdout_pipe_returns_two_without_shutdown_retry(tmp_path, 
     os.close(read)
     try:
         result = subprocess.run(
-            [sys.executable, "-m", "udb.schema_docs", "--out", str(tmp_path / "out"), *arguments],
+            [
+                sys.executable,
+                "-m",
+                "udb.generators.schema_docs",
+                "--out",
+                str(tmp_path / "out"),
+                *arguments,
+            ],
             stdout=write,
             stderr=subprocess.PIPE,
             cwd=tmp_path,
@@ -136,7 +147,7 @@ def test_actual_closed_stdout_pipe_returns_two_without_shutdown_retry(tmp_path, 
 
 
 def test_distribution_notice_retains_all_derivation_licenses():
-    notice = Path(__file__).resolve().parents[2] / "src/udb/schema_docs/NOTICE"
+    notice = Path(__file__).resolve().parents[2] / "src/udb/generators/schema_docs/NOTICE"
     text = notice.read_text()
     for attribution in ("Yukihiro Matsumoto", "Aaron Patterson", "Kirill Simonov", "Ingy"):
         assert attribution in text

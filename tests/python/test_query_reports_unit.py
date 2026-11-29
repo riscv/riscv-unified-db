@@ -6,13 +6,16 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from udb import Configuration, ResolvedDatabase
-from udb.query_reports import (
+from udb.reports import (
     ParameterListReport,
     ReportBuilder,
     ReportError,
     catalog_names,
 )
-from udb.query_reports.formatting import condition_text, schema_text
+from udb.reports.formatting import (
+    condition_text,
+    schema_text,
+)
 
 
 def configuration(**extra):

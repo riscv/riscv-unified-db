@@ -11,10 +11,13 @@ from pathlib import Path
 import pytest
 
 from udb import Database
-from udb.conditions import normalize, parse_condition
+from udb.architecture.idl.environment import condition_symbol_table
+from udb.conditions.expressions import (
+    normalize,
+    parse_condition,
+)
 from udb.idl import IdlSource
-from udb.idl_conditions import compile_idl_condition
-from udb.idl_environment import condition_symbol_table
+from udb.idl.conditions import compile_idl_condition
 
 CORPUS = json.loads((Path(__file__).with_name("data") / "idl" / "conditions.json").read_text())
 

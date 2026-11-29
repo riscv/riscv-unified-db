@@ -8,8 +8,19 @@ from __future__ import annotations
 import pytest
 
 from udb import ArchitectureCheckStatus, Configuration, QueryPresence, ResolvedDatabase
-from udb.conditions import AllOf, EvaluationContext, TruthValue, normalize, parse_condition
+from udb.architecture.idl.environment import symbol_table
+from udb.conditions.expressions import (
+    AllOf,
+    EvaluationContext,
+    TruthValue,
+    normalize,
+    parse_condition,
+)
 from udb.idl import IdlSource, parse_isa
+from udb.idl.conditions import (
+    compile_idl_condition,
+    resolve_idl_conditions,
+)
 from udb.idl.errors import IdlError
 from udb.idl.symbols import (
     BuiltinFunctionCallbacks,
@@ -19,9 +30,7 @@ from udb.idl.symbols import (
     Var,
 )
 from udb.idl.types import BOOL_TYPE, Qualifier, Type, TypeKind
-from udb.idl_conditions import compile_idl_condition, resolve_idl_conditions
-from udb.idl_environment import symbol_table
-from udb.idl_yaml_source import idl_field_source
+from udb.idl.yaml_source import idl_field_source
 from udb.source import parse_yaml
 
 

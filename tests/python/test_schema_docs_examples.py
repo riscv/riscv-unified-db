@@ -16,11 +16,15 @@ from schema_docs_psych_cases import (
     scanner_cases,
 )
 
-from udb.schema_docs._examples import example_text, full_examples, quick_start
-from udb.schema_docs._psych import dump
-from udb.schema_docs._psych_emitter import PsychEmitter
-from udb.schema_docs._psych_scalars import ruby_string
-from udb.serialization import dumps_yaml
+from udb.database.serialization import dumps_yaml
+from udb.generators.schema_docs._examples import (
+    example_text,
+    full_examples,
+    quick_start,
+)
+from udb.generators.schema_docs._psych import dump
+from udb.generators.schema_docs._psych_emitter import PsychEmitter
+from udb.generators.schema_docs._psych_scalars import ruby_string
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).parent / "fixtures/schema_docs"

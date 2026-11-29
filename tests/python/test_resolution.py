@@ -9,7 +9,10 @@ from pathlib import Path
 import pytest
 
 from udb import Database, ResolutionError
-from udb.resolver import YamlResolver, merge_patch
+from udb.database.resolver import (
+    YamlResolver,
+    merge_patch,
+)
 
 
 @pytest.mark.parametrize(

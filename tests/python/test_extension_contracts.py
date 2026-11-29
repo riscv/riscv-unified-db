@@ -10,11 +10,18 @@ from types import SimpleNamespace
 import pytest
 
 from udb import Configuration, Database, SchemaStore
-from udb.conditions import ParameterOperator, ParameterTerm
-from udb.extension_docs import ExtensionDocumentError
-from udb.extension_docs.compat import build_parser, repository_inputs, xqci_arguments
-from udb.extension_docs.model import condition_adoc
-from udb.extension_docs.xqci import xqci_selectors
+from udb.conditions.expressions import (
+    ParameterOperator,
+    ParameterTerm,
+)
+from udb.generators.extension_docs import ExtensionDocumentError
+from udb.generators.extension_docs.compat import (
+    build_parser,
+    repository_inputs,
+    xqci_arguments,
+)
+from udb.generators.extension_docs.model import condition_adoc
+from udb.generators.extension_docs.xqci import xqci_selectors
 
 ROOT = Path(__file__).parents[2]
 
@@ -98,7 +105,7 @@ def test_xqci_selection_and_output_directory_match_original_script():
 
 
 def test_wrapper_overlay_inputs_are_explicit_and_not_bundled(monkeypatch):
-    from udb.extension_docs import compat
+    from udb.generators.extension_docs import compat
 
     calls = []
     configuration = SimpleNamespace(overlay="qc_iu")
@@ -120,7 +127,7 @@ def test_wrapper_overlay_inputs_are_explicit_and_not_bundled(monkeypatch):
 
 
 def test_full_config_uses_native_open_instruction_but_closed_csr_and_extension_links():
-    from udb.extension_docs.links import LinkResolver
+    from udb.generators.extension_docs.links import LinkResolver
 
     configuration = Configuration.from_file(
         ROOT / "cfgs/mc100-32-full-example.yaml", schema_store=SchemaStore(ROOT / "spec/schemas")

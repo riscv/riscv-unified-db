@@ -12,7 +12,7 @@ from uuid import uuid4
 import pytest
 
 from udb import Configuration, ConfiguredArchitecture, Database, QueryPresence, ResolvedDatabase
-from udb.instruction_fields import (
+from udb.architecture.instruction_fields import (
     BitRange,
     DecodeField,
     EncodingFields,
@@ -22,7 +22,7 @@ from udb.instruction_fields import (
     OpcodeField,
     instruction_fields,
 )
-from udb.instruction_table import (
+from udb.generators.instruction_table import (
     generate_instruction_table,
     instruction_table_rows,
     render_instruction_table,

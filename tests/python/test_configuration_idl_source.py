@@ -6,7 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from udb.configuration import Configuration, ConfigurationError
+from udb.architecture.configuration import (
+    Configuration,
+    ConfigurationError,
+)
 
 TEXT = """\
 $schema: config_schema.json#

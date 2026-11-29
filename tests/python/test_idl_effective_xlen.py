@@ -7,7 +7,7 @@ import pytest
 from test_idl_architecture_adapter import _architecture
 
 from udb import DataError
-from udb.idl_architecture import ArchitectureCompiler
+from udb.architecture.idl.compile import ArchitectureCompiler
 
 
 @pytest.mark.parametrize(

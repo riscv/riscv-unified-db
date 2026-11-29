@@ -91,9 +91,9 @@ def records(rows):
 
 def prose_provider():
     try:
-        return importlib.import_module("udb.prose")
+        return importlib.import_module("udb.generators.prose")
     except ModuleNotFoundError as error:
-        pytest.fail(f"mandatory shared udb.prose provider is missing: {error}")
+        pytest.fail(f"mandatory shared udb.generators.prose provider is missing: {error}")
 
 
 @pytest.fixture

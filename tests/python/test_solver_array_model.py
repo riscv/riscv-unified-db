@@ -3,9 +3,17 @@
 
 import pytest
 
-from udb.conditions import EvaluationContext, TruthValue, parse_condition
-from udb.domains import ParameterDomain
-from udb.solver import ConditionSolver, SolverContext, SolverStatus
+from udb.conditions.domains import ParameterDomain
+from udb.conditions.expressions import (
+    EvaluationContext,
+    TruthValue,
+    parse_condition,
+)
+from udb.conditions.solver import (
+    ConditionSolver,
+    SolverContext,
+    SolverStatus,
+)
 
 
 @pytest.mark.parametrize(("maximum", "member"), [(10**6, 5000), (2**60, 2**59)])

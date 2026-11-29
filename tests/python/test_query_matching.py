@@ -6,7 +6,12 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from udb import Configuration, ResolvedDatabase
-from udb.query_reports import InstructionMatcher, MatchingError, parse_encoding, possible_xlens
+from udb.reports import (
+    InstructionMatcher,
+    MatchingError,
+    parse_encoding,
+    possible_xlens,
+)
 
 
 def small_database():

@@ -6,12 +6,23 @@ from __future__ import annotations
 import pytest
 import z3
 
-import udb.architecture as architecture_api
-import udb.solver_arrays as array_encoding
+import udb.architecture.configured as architecture_api
+import udb.conditions.solver_arrays as array_encoding
 from udb import ArchitectureCheckStatus, Configuration, ResolvedDatabase
-from udb.conditions import EvaluationContext, TruthValue, all_of, parse_condition
-from udb.domains import ParameterDomain
-from udb.solver import ConditionSolver, SolverContext, SolverError, SolverStatus, SolverUnknownError
+from udb.conditions.domains import ParameterDomain
+from udb.conditions.expressions import (
+    EvaluationContext,
+    TruthValue,
+    all_of,
+    parse_condition,
+)
+from udb.conditions.solver import (
+    ConditionSolver,
+    SolverContext,
+    SolverError,
+    SolverStatus,
+    SolverUnknownError,
+)
 
 
 def sparse_solver():

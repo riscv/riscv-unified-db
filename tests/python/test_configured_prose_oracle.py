@@ -16,8 +16,8 @@ import pytest
 from ruamel.yaml import YAML
 
 from udb import Configuration, Database, ResolvedDatabase
-from udb.architecture import ConfiguredArchitecture
-from udb.prose import (
+from udb.architecture.configured import ConfiguredArchitecture
+from udb.generators.prose import (
     CapturedFailure,
     CapturedProse,
     CodeRecord,

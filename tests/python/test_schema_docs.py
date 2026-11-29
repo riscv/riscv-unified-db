@@ -20,9 +20,12 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from udb.database.schema import (
+    SchemaError,
+    SchemaStore,
+)
 from udb.errors import AuthoringError
-from udb.schema import SchemaError, SchemaStore
-from udb.schema_docs import (
+from udb.generators.schema_docs import (
     SchemaDocsError,
     SchemaDocsProjectionWarning,
     SchemaDocumentation,
@@ -43,7 +46,7 @@ def native_expected(content: bytes) -> bytes:
     """Apply the intentional attribution changes to a frozen synthetic baseline."""
     return content.replace(b"bin/chore gen schema-docs", b"mise run gen").replace(
         b"tools/internal-gems/schema_doc_gen/lib/schema_doc_gen.rb",
-        b"src/udb/schema_docs/_render.py",
+        b"src/udb/generators/schema_docs/_render.py",
     )
 
 
@@ -468,7 +471,7 @@ def test_usage_reports_omitted_and_partial_but_not_rendered_content(tmp_path):
 
 
 def test_cli_diagnostics_are_one_json_document_and_include_io_errors(tmp_path, monkeypatch, capsys):
-    from udb.schema_docs.__main__ import main
+    from udb.generators.schema_docs.__main__ import main
 
     output = tmp_path / "out"
     with pytest.warns(SchemaDocsProjectionWarning):
@@ -482,7 +485,7 @@ def test_cli_diagnostics_are_one_json_document_and_include_io_errors(tmp_path, m
         assert main(["--out", str(output), "--diagnostics", "--check"]) == 1
     assert json.loads(capsys.readouterr().out)["paths"] == ["v0.1/config_schema.mdx"]
     monkeypatch.setattr(
-        "udb.schema_docs.SchemaDocumentationPlan.apply",
+        "udb.generators.schema_docs.SchemaDocumentationPlan.apply",
         lambda *args, **kwargs: (_ for _ in ()).throw(OSError("located test I/O error")),
     )
     with pytest.warns(SchemaDocsProjectionWarning):
@@ -508,7 +511,7 @@ def test_unbound_index_plan_requires_destination_when_history_exists(tmp_path):
 
 def test_standalone_cli_outside_checkout_with_empty_path(tmp_path):
     output = tmp_path / "out"
-    command = [sys.executable, "-m", "udb.schema_docs", "--out", str(output)]
+    command = [sys.executable, "-m", "udb.generators.schema_docs", "--out", str(output)]
     environment = {**os.environ, "PATH": "", "PYTHONPATH": str(ROOT / "src")}
     generated = subprocess.run(
         command, cwd=tmp_path, env=environment, capture_output=True, text=True, check=False

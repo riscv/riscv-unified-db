@@ -8,8 +8,8 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from udb.architecture import ConfiguredArchitecture
-from udb.configuration import ConfigurationKind
+from udb.architecture.configuration import ConfigurationKind
+from udb.architecture.configured import ConfiguredArchitecture
 from udb.errors import DataError
 from udb.versions import Version
 

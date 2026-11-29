@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 from udb import Configuration, Database, UdbError
-from udb.cli_output import write_generated_source
+from udb.cli.output import write_generated_source
 
 from .c_encoding import generate_c_encoding
 from .encoding_inputs import GO_EXTENSIONS, EncodingGeneratorError, ExceptionRecord

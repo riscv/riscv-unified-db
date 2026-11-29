@@ -16,12 +16,12 @@ from udb import (
     Configuration,
     ResolvedDatabase,
 )
-from udb.cli import main
-from udb.configuration_diagnostics import (
+from udb.architecture.diagnostics import (
     explain_conflict,
     format_check_diagnostics,
     summarize_value,
 )
+from udb.cli import main
 from udb.source import parse_yaml
 
 

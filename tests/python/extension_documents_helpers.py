@@ -5,7 +5,9 @@
 
 from __future__ import annotations
 
-from udb.extension_docs.prose import configured_prose_provider as _configured_prose_provider
+from udb.generators.extension_docs.prose import (
+    configured_prose_provider as _configured_prose_provider,
+)
 
 
 def configured_prose_provider(architecture):

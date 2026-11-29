@@ -8,8 +8,11 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from udb import authoring
-from udb.authoring import AuthoringPlan, GeneratedFile
+from udb.authoring import files as authoring
+from udb.authoring.files import (
+    AuthoringPlan,
+    GeneratedFile,
+)
 from udb.errors import AuthoringError
 
 

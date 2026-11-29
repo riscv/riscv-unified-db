@@ -6,8 +6,11 @@ from copy import deepcopy
 import pytest
 
 from udb import ReferenceError, ResolvedDatabase
-from udb.instruction_fields import InstructionFieldError, instruction_fields
-from udb.instruction_table import render_instruction_table
+from udb.architecture.instruction_fields import (
+    InstructionFieldError,
+    instruction_fields,
+)
+from udb.generators.instruction_table import render_instruction_table
 
 
 def documents():

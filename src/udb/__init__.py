@@ -8,12 +8,34 @@ from .architecture import (
     ArchitectureCheckStatus,
     ArchitectureDiagnostic,
     ArchitectureError,
+    Configuration,
+    ConfigurationError,
+    ConfigurationKind,
     ConfiguredArchitecture,
+    CsrAddressKey,
+    CsrAddressOverlap,
     CsrField,
     DeferredQuery,
+    ExtensionSelection,
+    InstructionEncoding,
+    InstructionOverlap,
+    OverlapKind,
+    Presence,
     QueryPresence,
 )
-from .authoring import AuthoringPlan, GeneratedFile
+from .authoring import (
+    AuthoringPlan,
+    GeneratedFile,
+    LayoutCollection,
+    LayoutJob,
+    generate_layouts,
+    get_layout_collection,
+    iter_layout_jobs,
+    layout_collection_names,
+    layout_plan,
+    layout_sources,
+    render_layout,
+)
 from .conditions import (
     FALSE,
     TRUE,
@@ -21,7 +43,11 @@ from .conditions import (
     AnyOf,
     Condition,
     ConditionError,
+    ConditionModel,
+    ConditionSolver,
     ConstantCondition,
+    DomainError,
+    EnumerationLimitError,
     EvaluationContext,
     ExactlyOne,
     ExtensionTerm,
@@ -29,8 +55,13 @@ from .conditions import (
     Implies,
     NoneOf,
     Not,
+    ParameterDomain,
     ParameterOperator,
     ParameterTerm,
+    SolverContext,
+    SolverError,
+    SolverStatus,
+    SolverUnknownError,
     TruthValue,
     UnresolvedConditionError,
     UnresolvedIdlCondition,
@@ -38,6 +69,8 @@ from .conditions import (
     all_of,
     any_of,
     exactly_one,
+    finite_check,
+    is_satisfiable,
     negate,
     none_of,
     normalize,
@@ -45,29 +78,28 @@ from .conditions import (
     parse_condition,
     partial_evaluate,
 )
-from .configuration import (
-    Configuration,
-    ConfigurationError,
-    ConfigurationKind,
-    ExtensionSelection,
-    Presence,
-)
 from .database import (
+    SCHEMAS_BASE_URL,
     Csr,
     Database,
     DatabaseObject,
+    DataReference,
     Extension,
     Instruction,
     Profile,
+    Reference,
     ResolvedDatabase,
-)
-from .domains import DomainError, EnumerationLimitError, ParameterDomain
-from .encoding import (
-    CsrAddressKey,
-    CsrAddressOverlap,
-    InstructionEncoding,
-    InstructionOverlap,
-    OverlapKind,
+    ResolvedNode,
+    SchemaError,
+    SchemaReference,
+    SchemaStore,
+    YamlResolver,
+    dumps_json,
+    dumps_yaml,
+    merge_patch,
+    write_config,
+    write_resolved_database,
+    write_resolved_schemas,
 )
 from .errors import (
     AuthoringError,
@@ -79,36 +111,6 @@ from .errors import (
     SerializationError,
     UdbError,
     UnknownKindError,
-)
-from .layout_collections import LayoutCollection, get_layout_collection, layout_collection_names
-from .layouts import (
-    LayoutJob,
-    generate_layouts,
-    iter_layout_jobs,
-    layout_plan,
-    layout_sources,
-    render_layout,
-)
-from .reference import DataReference, Reference, ResolvedNode, SchemaReference
-from .resolver import YamlResolver, merge_patch
-from .schema import SchemaError, SchemaStore
-from .serialization import (
-    SCHEMAS_BASE_URL,
-    dumps_json,
-    dumps_yaml,
-    write_config,
-    write_resolved_database,
-    write_resolved_schemas,
-)
-from .solver import (
-    ConditionModel,
-    ConditionSolver,
-    SolverContext,
-    SolverError,
-    SolverStatus,
-    SolverUnknownError,
-    finite_check,
-    is_satisfiable,
 )
 from .source import SourceMap, SourceSpan
 from .versions import (

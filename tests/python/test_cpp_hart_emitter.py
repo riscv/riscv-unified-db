@@ -5,9 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from udb.cpp_hart.emitter import Emitter
-from udb.cpp_hart.shared import structs
-from udb.cpp_hart.types import cpp_type, names
+from udb.generators.cpp_hart.emitter import Emitter
+from udb.generators.cpp_hart.shared import structs
+from udb.generators.cpp_hart.types import (
+    cpp_type,
+    names,
+)
 from udb.idl.parser import parse_expression, parse_function_body, parse_isa
 from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
 from udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, EnumerationType, Qualifier, Type, TypeKind

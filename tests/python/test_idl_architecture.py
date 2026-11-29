@@ -9,12 +9,12 @@ import pytest
 from test_idl_architecture_adapter import _architecture
 
 from udb import Configuration, Database, DataError, ResolvedDatabase
+from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.idl.environment import possible_xlens
 from udb.idl.errors import IdlTypeError, IdlValueUnknown
 from udb.idl.parser import parse_function_body
 from udb.idl.symbols import SymbolTable
-from udb.idl_architecture import ArchitectureCompiler
-from udb.idl_environment import possible_xlens
-from udb.idl_yaml_source import idl_field_source
+from udb.idl.yaml_source import idl_field_source
 from udb.source import SourceText, parse_yaml
 
 

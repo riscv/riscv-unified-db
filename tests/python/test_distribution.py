@@ -5,7 +5,10 @@ import importlib.util
 from pathlib import Path
 
 from udb import Database
-from udb.cpp_hart.resources import RUNTIME_SOURCE, RuntimeResources
+from udb.generators.cpp_hart.resources import (
+    RUNTIME_SOURCE,
+    RuntimeResources,
+)
 from udb.resources import package_data_root
 
 REPOSITORY_ROOT = Path(__file__).parents[2]

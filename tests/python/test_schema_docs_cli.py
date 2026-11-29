@@ -20,7 +20,7 @@ def test_schema_cli_uses_custom_schemas_without_loading_isa(
     def no_isa(*args, **kwargs):
         pytest.fail("schema documentation must not load an ISA database")
 
-    monkeypatch.setattr("udb.database.Database.bundled", no_isa)
+    monkeypatch.setattr("udb.database.database.Database.bundled", no_isa)
     args = [
         "--schema-dir",
         str(FIXTURES / "custom-schemas"),

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Tests for ``udb.idl_environment`` (the architecture-environment adapter)
-and ``udb.idl_yaml_source`` (YAML->IDL source mapping).
+"""Tests for ``udb.architecture.idl.environment`` (the architecture-environment adapter)
+and ``udb.idl.yaml_source`` (YAML->IDL source mapping).
 
 Tests exercise the adapters' pure logic directly: schema/parameter conversion,
 the structural register-width evaluator, extension-selection matching, real
@@ -15,16 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from udb.configuration import Configuration
-from udb.database import Database
-from udb.idl import value_bounds
-from udb.idl.errors import IdlInternalError, IdlSyntaxError, IdlTypeError
-from udb.idl.parser import parse_expression, parse_function_body
-from udb.idl.source import IdlSource
-from udb.idl.symbols import BuiltinFunctionCallbacks, EnumDef, IdlEnvironment, SymbolTable, Var
-from udb.idl.types import BOOL_TYPE
-from udb.idl_condition_environment import add_predicate_signatures
-from udb.idl_environment import (
+from udb.architecture.configuration import Configuration
+from udb.architecture.idl.condition_environment import add_predicate_signatures
+from udb.architecture.idl.environment import (
     _param_var,
     _ParameterAdapter,
     _register_file_max_width,
@@ -34,7 +27,17 @@ from udb.idl_environment import (
     idl_environment,
     symbol_table,
 )
-from udb.idl_yaml_source import UnsupportedYamlIdlStyle, idl_field_source
+from udb.database.database import Database
+from udb.idl import value_bounds
+from udb.idl.errors import IdlInternalError, IdlSyntaxError, IdlTypeError
+from udb.idl.parser import parse_expression, parse_function_body
+from udb.idl.source import IdlSource
+from udb.idl.symbols import BuiltinFunctionCallbacks, EnumDef, IdlEnvironment, SymbolTable, Var
+from udb.idl.types import BOOL_TYPE
+from udb.idl.yaml_source import (
+    UnsupportedYamlIdlStyle,
+    idl_field_source,
+)
 from udb.source import parse_yaml
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -366,7 +369,7 @@ def test_idl_field_source_literal_block_scalar_real_file() -> None:
 
     # First content line of a literal block scalar is the line *after* the
     # `sw_read(): |` key line; content_line_0based == span.start_line exactly
-    # (see udb.idl_yaml_source module docstring for why).
+    # (see udb.idl.yaml_source module docstring for why).
     lines = text.splitlines()
     first_content_line = lines[span.start_line]  # 0-based index == span.start_line
     assert first_content_line.strip() == value.splitlines()[0].strip()

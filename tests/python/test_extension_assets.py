@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from udb.extension_docs import ExtensionDocumentError
-from udb.extension_docs.pdf import copy_resources
-from udb.extension_docs.render_assets import prepare_render_source
-from udb.extension_docs.source_assets import (
+from udb.generators.extension_docs import ExtensionDocumentError
+from udb.generators.extension_docs.pdf import copy_resources
+from udb.generators.extension_docs.render_assets import prepare_render_source
+from udb.generators.extension_docs.source_assets import (
     expand_render_includes,
     safe_relative,
     source_asset_closure,
@@ -35,7 +35,7 @@ def test_float_csr_include_is_packaged_and_renderable_offline(tmp_path):
 def test_every_packaged_resource_has_a_valid_hash(tmp_path):
     copy_resources(tmp_path)
     manifest = json.loads(
-        files("udb.extension_docs").joinpath("assets", "manifest.json").read_text()
+        files("udb.generators.extension_docs").joinpath("assets", "manifest.json").read_text()
     )
     assert {entry["path"] for entry in manifest} == {
         path.relative_to(tmp_path).as_posix() for path in tmp_path.rglob("*") if path.is_file()

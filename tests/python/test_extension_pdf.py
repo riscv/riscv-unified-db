@@ -10,8 +10,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from udb.extension_docs.pdf import PdfOptions, PdfRenderError, copy_resources, render_extension_pdf
-from udb.extension_docs.render_assets import highlight_idl, prepare_render_source, register_svg
+from udb.generators.extension_docs.pdf import (
+    PdfOptions,
+    PdfRenderError,
+    copy_resources,
+    render_extension_pdf,
+)
+from udb.generators.extension_docs.render_assets import (
+    highlight_idl,
+    prepare_render_source,
+    register_svg,
+)
 
 
 def test_register_diagram_preserves_all_bits_and_labels():
@@ -80,7 +89,7 @@ def test_render_preparation_has_no_udb_ruby_require_or_wavedrom_process(tmp_path
 
 
 def test_missing_official_tool_does_not_create_output(tmp_path, monkeypatch):
-    monkeypatch.setattr("udb.extension_docs.pdf.shutil.which", lambda command: None)
+    monkeypatch.setattr("udb.generators.extension_docs.pdf.shutil.which", lambda command: None)
     source = tmp_path / "source.adoc"
     source.write_text("= Test\n")
     with pytest.raises(PdfRenderError, match="not installed"):
@@ -98,7 +107,9 @@ def test_invalid_render_timeout_is_explicit(tmp_path, timeout):
 
 
 def test_pdf_output_cannot_overwrite_source_through_directory_symlink(tmp_path, monkeypatch):
-    monkeypatch.setattr("udb.extension_docs.pdf.shutil.which", lambda command: "/official/tool")
+    monkeypatch.setattr(
+        "udb.generators.extension_docs.pdf.shutil.which", lambda command: "/official/tool"
+    )
     directory = tmp_path / "input"
     directory.mkdir()
     source = directory / "source.adoc"
@@ -116,7 +127,9 @@ def test_renderer_failure_preserves_old_output_and_cleans_resources(tmp_path, mo
     source.write_text("= Test\n")
     target = tmp_path / "result.pdf"
     target.write_bytes(b"old output")
-    monkeypatch.setattr("udb.extension_docs.pdf.shutil.which", lambda command: "/official/tool")
+    monkeypatch.setattr(
+        "udb.generators.extension_docs.pdf.shutil.which", lambda command: "/official/tool"
+    )
 
     def run(args, **kwargs):
         assert "-r" not in args
@@ -128,7 +141,7 @@ def test_renderer_failure_preserves_old_output_and_cleans_resources(tmp_path, mo
             Path(args[args.index("-o") + 1]).write_bytes(b"not pdf")
         return SimpleNamespace(returncode=1 if mode == "failure" else 0, stderr="failed", stdout="")
 
-    monkeypatch.setattr("udb.extension_docs.pdf._run_renderer", run)
+    monkeypatch.setattr("udb.generators.extension_docs.pdf._run_renderer", run)
     with pytest.raises(PdfRenderError):
         render_extension_pdf(source, target)
     assert target.read_bytes() == b"old output"
@@ -139,7 +152,9 @@ def test_pdf_command_is_a_sequence_not_a_shell_and_commits_complete_output(tmp_p
     source = tmp_path / "input with spaces.adoc"
     source.write_text("= Test\n\n[source,idl]\n----\nreturn 0;\n----\n")
     target = tmp_path / "output with spaces.pdf"
-    monkeypatch.setattr("udb.extension_docs.pdf.shutil.which", lambda command: "/official/tool")
+    monkeypatch.setattr(
+        "udb.generators.extension_docs.pdf.shutil.which", lambda command: "/official/tool"
+    )
 
     def run(args, **kwargs):
         assert kwargs.get("shell") is None
@@ -148,14 +163,14 @@ def test_pdf_command_is_a_sequence_not_a_shell_and_commits_complete_output(tmp_p
         Path(args[args.index("-o") + 1]).write_bytes(b"%PDF-1.7\ncomplete")
         return SimpleNamespace(returncode=0, stderr="", stdout="")
 
-    monkeypatch.setattr("udb.extension_docs.pdf._run_renderer", run)
+    monkeypatch.setattr("udb.generators.extension_docs.pdf._run_renderer", run)
     assert render_extension_pdf(source, target) == target
     assert target.read_bytes() == b"%PDF-1.7\ncomplete"
     assert not list(tmp_path.glob(".udb-pdf-*"))
 
 
 def test_renderer_timeout_terminates_private_wrapper_process_group(monkeypatch):
-    from udb.extension_docs.pdf import _run_renderer
+    from udb.generators.extension_docs.pdf import _run_renderer
 
     calls = []
 
@@ -173,9 +188,10 @@ def test_renderer_timeout_terminates_private_wrapper_process_group(monkeypatch):
         assert kwargs["start_new_session"]
         return Process()
 
-    monkeypatch.setattr("udb.extension_docs.pdf.subprocess.Popen", start)
+    monkeypatch.setattr("udb.generators.extension_docs.pdf.subprocess.Popen", start)
     monkeypatch.setattr(
-        "udb.extension_docs.pdf.os.killpg", lambda pid, sig: calls.append(("killpg", pid))
+        "udb.generators.extension_docs.pdf.os.killpg",
+        lambda pid, sig: calls.append(("killpg", pid)),
     )
     with pytest.raises(subprocess.TimeoutExpired):
         _run_renderer(("flock", "lock", "official-renderer"), timeout=1)
@@ -252,7 +268,10 @@ def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
     import pypdfium2
 
     from udb import Configuration, Database
-    from udb.extension_docs import DocumentOptions, generate_extension_document
+    from udb.generators.extension_docs import (
+        DocumentOptions,
+        generate_extension_document,
+    )
 
     root = Path(__file__).parents[2]
     fixtures = Path(__file__).parent / "fixtures/extension_docs"
@@ -348,8 +367,14 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
     from extension_documents_helpers import configured_prose_provider
 
     from udb import Configuration, Database, SchemaStore
-    from udb.extension_docs import DocumentOptions, generate_extension_document
-    from udb.extension_docs.source_assets import source_asset_closure, write_source_assets
+    from udb.generators.extension_docs import (
+        DocumentOptions,
+        generate_extension_document,
+    )
+    from udb.generators.extension_docs.source_assets import (
+        source_asset_closure,
+        write_source_assets,
+    )
 
     root = Path(__file__).parents[2]
     fixtures = root / "tests/python/fixtures/extension_docs"

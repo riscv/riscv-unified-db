@@ -100,7 +100,7 @@ The compiler performs these stages:
    discovery, return analysis, and C++ hart lowering.
 
 Architecture-aware compilation is provided by `ArchitectureCompiler` in
-`udb.idl_architecture`. A configured architecture can compile instruction and
+`udb.architecture.idl.compile`. A configured architecture can compile instruction and
 CSR behavior directly, and `type_check()` checks all available architecture IDL.
 
 ## Python entry points

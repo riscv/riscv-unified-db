@@ -4,7 +4,7 @@
 """IDL symbol table.
 
 This module does not import ``udb.idl.parser``, ``udb.idl.ast``, or
-``udb.architecture``. The caller supplies architecture data (params, CSRs,
+``udb.architecture.configured``. The caller supplies architecture data (params, CSRs,
 register files, builtin enums and functions, and possible XLENs) through an
 :class:`IdlEnvironment` value.
 
