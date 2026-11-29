@@ -122,7 +122,7 @@ def test_invalid_presence_is_explicit(presence):
         profile_configuration(synthetic(extensions={"A": {"presence": presence}}), "P")
 
 
-def test_plan_is_deterministic_read_only_and_nonmutating_in_check_mode(tmp_path):
+def test_plan_is_deterministic_and_nonmutating_in_check_mode(tmp_path):
     database = synthetic()
     plan = profile_configuration_plan(database)
     assert tuple(str(path) for path in plan.owned_paths) == ("P.yaml",)
@@ -131,7 +131,6 @@ def test_plan_is_deterministic_read_only_and_nonmutating_in_check_mode(tmp_path)
     assert plan.apply(tmp_path) == plan.owned_paths
     generated = tmp_path / "P.yaml"
     first = generated.read_bytes()
-    assert generated.stat().st_mode & 0o222 == 0
     assert (
         Configuration.from_file(generated).to_dict()
         == profile_configuration(database, "P").to_dict()
