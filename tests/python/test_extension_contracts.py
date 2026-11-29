@@ -1,11 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Selection presentation, old entrypoint contracts and complete typed encodings."""
+"""Selection presentation and complete typed encodings."""
 
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -16,11 +15,6 @@ from udb.conditions.expressions import (
 )
 from udb.database.schema import SchemaStore
 from udb.generators.extension_docs import ExtensionDocumentError
-from udb.generators.extension_docs.compat import (
-    build_parser,
-    repository_inputs,
-    xqci_arguments,
-)
 from udb.generators.extension_docs.model import condition_adoc
 from udb.generators.extension_docs.xqci import xqci_selectors
 
@@ -57,36 +51,7 @@ def test_parameter_selectors_are_not_silently_discarded(selector, expected):
     assert condition_adoc(ParameterTerm("P", ParameterOperator.EQUAL, 3, **selector)) == expected
 
 
-def test_repository_wrapper_requires_explicit_root_and_defaults_to_pdf():
-    parser = build_parser()
-    with pytest.raises(SystemExit):
-        parser.parse_args(["ext-doc", "-o", "output", "Zba"])
-    args = parser.parse_args(["--root", str(ROOT), "ext-doc", "-o", "output", "Zba"])
-    assert args.format == "pdf"
-    assert args.config == "_" and args.extensions == ["Zba"]
-    args = parser.parse_args(
-        [
-            "--root",
-            str(ROOT),
-            "ext-doc",
-            "-c",
-            "qc_iu",
-            "-b",
-            "chosen",
-            "-o",
-            "output",
-            "-i",
-            "--no-csr-field-desc",
-            "--format",
-            "adoc",
-            "Xqcicsr@0.4",
-        ]
-    )
-    assert (args.basename, args.implied_insts, args.no_csr_field_desc) == ("chosen", True, True)
-    assert args.format == "adoc"
-
-
-def test_xqci_selection_and_output_directory_match_original_script():
+def test_xqci_selection_matches_original_script():
     configuration = Configuration.from_file(
         ROOT / "cfgs/qc_iu.yaml", schema_store=SchemaStore(ROOT / "spec/schemas")
     )
@@ -100,31 +65,6 @@ def test_xqci_selection_and_output_directory_match_original_script():
     assert xqci_selectors(database) == expected
     with pytest.raises(ExtensionDocumentError, match="exact match"):
         xqci_selectors(database, "0.13")
-    args = xqci_arguments(database, "0.13.0", "adoc")
-    assert args[args.index("-o") + 1] == "gen/ext-doc/pdf/Xqci-0.13.0.pdf"
-    assert tuple(args[args.index("--no-csr-field-desc") + 1 :]) == expected
-
-
-def test_wrapper_overlay_inputs_are_explicit_and_not_bundled(monkeypatch):
-    from udb.generators.extension_docs import compat
-
-    calls = []
-    configuration = SimpleNamespace(overlay="qc_iu")
-    monkeypatch.setattr(
-        compat.Configuration,
-        "from_file",
-        lambda path, **kwargs: calls.append(path) or configuration,
-    )
-    monkeypatch.setattr(
-        compat.Database,
-        "from_path",
-        lambda *args, **kwargs: SimpleNamespace(
-            resolve=lambda **kwargs: calls.append(kwargs["overlays"]) or "database"
-        ),
-    )
-    db, cfg = repository_inputs(ROOT, "qc_iu")
-    assert db == "database" and cfg is configuration
-    assert calls == [ROOT / "cfgs/qc_iu.yaml", (ROOT / "spec/custom/isa/qc_iu",)]
 
 
 def test_full_config_uses_native_open_instruction_but_closed_csr_and_extension_links():
