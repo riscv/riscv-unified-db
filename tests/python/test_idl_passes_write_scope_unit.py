@@ -4,7 +4,7 @@
 """Lexical invalidation, index dependencies and explicit typo diagnostics."""
 
 import pytest
-from test_idl_passes_scope_review_unit import BITS8, _runtime
+from test_idl_passes_scope import BITS8, _runtime
 
 from udb.idl import parse
 from udb.idl.errors import IdlTypeError

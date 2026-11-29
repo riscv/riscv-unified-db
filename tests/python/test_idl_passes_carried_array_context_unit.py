@@ -4,7 +4,7 @@
 """Paired carried-array execution starts from independently owned equal state."""
 
 import pytest
-from test_idl_passes_scope_review_unit import _runtime
+from test_idl_passes_scope import _runtime
 from test_idl_passes_write_scope_unit import ARRAY, INDEX_ARRAY
 
 from udb.idl import parse

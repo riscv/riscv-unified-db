@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
 import pytest
-from test_idl_passes_review_regressions import BITS8, functions, scoped_table
+from test_idl_passes import BITS8, functions, scoped_table
 
 from udb.idl import parse
 from udb.idl.passes import prune, reachable_functions

@@ -538,3 +538,42 @@ def test_rv32_sxlen_invariant_prohibits_64_bit_supervisor_extensions() -> None:
         assert env.builtin_funcs.implemented(ext_name) is False
         for requirement in _SAMPLE_VERSION_REQS:
             assert env.builtin_funcs.implemented_version(ext_name, requirement) is False
+
+
+@pytest.mark.parametrize("operator", ["*", "`*"])
+def test_multiplication_minimum_includes_cross_products(operator):
+    symtab = SymbolTable(
+        IdlEnvironment(builtin_global_vars=(Var("a", BOOL_TYPE), Var("b", BOOL_TYPE)))
+    )
+    node = parse_expression(f"(a ? -4'sd2 : 4'sd3) {operator} (b ? -4'sd5 : 4'sd7)")
+    node.type_check(symtab)
+    if operator == "*":
+        with pytest.warns(UserWarning, match="result is truncated from 21 to 5"):
+            assert value_bounds.max_value(node, symtab) == 5
+    else:
+        assert value_bounds.max_value(node, symtab) == 21
+    assert value_bounds.min_value(node, symtab) == (241 if operator == "`*" else 1)
+
+
+@pytest.mark.parametrize(
+    ("document", "line", "column"),
+    [
+        ("operation(): X[xd] = @;\n", 1, 22),
+        ("operation(): |\n  X[xd] = @;\n", 2, 11),
+        ("operation(): |\n    X[xd] = @;\n", 2, 13),
+        ("operation(): |\n\n    X[xd] = @;\n", 3, 13),
+    ],
+)
+def test_yaml_syntax_errors_identify_original_file_columns(document, line, column):
+    parsed = parse_yaml(document, source="custom.yaml")
+    value = parsed.value["operation()"]
+    source = idl_field_source(
+        document, parsed.sources.at("operation()"), value, label="custom.yaml"
+    )
+    with pytest.raises(IdlSyntaxError) as error:
+        parse_function_body(value, source=source)
+    assert (error.value.source, error.value.line, error.value.column) == (
+        "custom.yaml",
+        line,
+        column,
+    )

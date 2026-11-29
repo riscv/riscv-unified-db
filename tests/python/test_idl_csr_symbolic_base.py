@@ -6,7 +6,7 @@
 from pathlib import Path
 
 import pytest
-from test_idl_architecture_review_fixes import _conditional_architecture
+from test_idl_architecture import _conditional_architecture
 
 from udb import Configuration, Database, ResolvedDatabase
 from udb.idl.errors import IdlValueUnknown
