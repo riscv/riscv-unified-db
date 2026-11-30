@@ -22,15 +22,22 @@ Some text applies only to some configurations. Use template tags for this text:
 
 - `{% if ... %}`, `{% elif ... %}`, `{% else %}`, and `{% endif %}` select text.
 - `{{ ... }}` inserts a value.
+- `{% for row in ... %}` and `{% endfor %}` repeat text for each item of a list.
 - A `-` in a tag (`{%-`, `-%}`) removes the whitespace next to the tag.
 
 The tags can use these names:
 
-| Name                | Value                                                |
-| ------------------- | ---------------------------------------------------- |
-| `extensions.<Name>` | True if the configuration implements the extension   |
-| `params.<NAME>`     | The value of a parameter                             |
-| `derived.<name>`    | One of a small set of values that UDB calculates     |
+| Name                               | Value                                                                                                       |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `extensions.<Name>`                | True if the configuration implements the extension                                                         |
+| `extension_queries.S_gt_1_9_1`     | True if the implemented S version is greater than 1.9.1                                                    |
+| `params.<NAME>`                    | The value of a parameter                                                                                    |
+| `derived.has_xlen_32`              | True if any mode can have XLEN 32                                                                           |
+| `derived.va_size`                  | The virtual address size: 57 with Sv57, 48 with Sv48, otherwise 39                                         |
+| `derived.cache_block_size_log2`    | log2 of `CACHE_BLOCK_SIZE`                                                                                  |
+| `derived.min_cache_granularity`    | The smaller of `PMP_GRANULARITY` and `PMA_GRANULARITY`                                                     |
+| `exception_code_rows`              | One `! number ! name` table row for each exception code that can exist, from the `exception_code` records |
+| `interrupt_code_rows`              | One `! number ! name` table row for each interrupt code that can exist, from the `interrupt_code` records |
 
 Example from `lr.w.yaml`:
 
@@ -45,8 +52,9 @@ description: |
   {%- endif -%}
 ```
 
-When a tool generates documentation for a configuration, it evaluates the tags. If the tags
-need a value that the configuration does not give, the tool reports an error.
+When a tool generates documentation for a configuration, it evaluates the tags. A parameter
+that can exist in the configuration but has no value is unknown. It is an error to insert an
+unknown value, or to read a parameter that cannot exist in the configuration.
 
 ## Conditional text list
 
