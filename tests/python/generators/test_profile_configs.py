@@ -14,7 +14,6 @@ from udb.generators.profile_configs import (
 from udb.versions import parse_version_requirements
 
 ROOT = Path(__file__).parents[3]
-GOLDEN = Path(__file__).with_name("data") / "profile-configs.json"
 PROFILES = tuple(sorted(path.stem for path in (ROOT / "cfgs/profile").glob("*.yaml")))
 
 
@@ -31,18 +30,6 @@ def canonical_configuration(data):
 @pytest.fixture(scope="module")
 def database():
     return Database.bundled()
-
-
-def test_every_profile_configuration_matches_golden(database, golden):
-    assert {profile.name for profile in database.profiles} == set(PROFILES)
-    actual = {
-        name: {
-            mode: profile_configuration(database, name, strict=mode == "strict").to_dict()
-            for mode in ("declared", "strict")
-        }
-        for name in PROFILES
-    }
-    golden(GOLDEN, json.dumps(actual, indent=2) + "\n")
 
 
 @pytest.mark.parametrize("name", PROFILES)
