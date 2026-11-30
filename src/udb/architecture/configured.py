@@ -11,8 +11,8 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Self
 
+from udb.architecture.compiler.condition_binding import IdlConditionBinding
 from udb.architecture.configuration import Configuration, ConfigurationKind, Presence
-from udb.architecture.idl.condition_binding import IdlConditionBinding
 from udb.conditions.domains import DomainError, ParameterDomain
 from udb.conditions.expressions import (
     Condition,
@@ -51,7 +51,7 @@ from udb.source import SourceMap
 from udb.versions import ExtensionVersion, VersionRequirement, parse_version_requirements
 
 if TYPE_CHECKING:
-    from udb.architecture.idl.compile import CompiledIdl
+    from udb.architecture.compiler.compile import CompiledIdl
 
 
 class ArchitectureError(DataError):
@@ -576,7 +576,7 @@ class ConfiguredArchitecture:
     ) -> CompiledIdl:
         """Compile an instruction operation with explicit effective XLEN and captured source."""
 
-        from udb.architecture.idl.compile import ArchitectureCompiler
+        from udb.architecture.compiler.compile import ArchitectureCompiler
 
         self._ensure_queryable()
         return ArchitectureCompiler(self).compile_instruction(
@@ -593,7 +593,7 @@ class ConfiguredArchitecture:
     ) -> CompiledIdl:
         """Compile a CSR behavior in its owned source, XLEN, and expected-return context."""
 
-        from udb.architecture.idl.compile import ArchitectureCompiler
+        from udb.architecture.compiler.compile import ArchitectureCompiler
 
         self._ensure_queryable()
         return ArchitectureCompiler(self).compile_csr(

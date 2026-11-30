@@ -8,9 +8,9 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 
+from udb.architecture.compiler.compile import ArchitectureCompiler
+from udb.architecture.compiler.environment import _multi_xlen_in_mode, possible_xlens
 from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
-from udb.architecture.idl.compile import ArchitectureCompiler
-from udb.architecture.idl.environment import _multi_xlen_in_mode, possible_xlens
 from udb.conditions.expressions import ExtensionTerm
 from udb.database.database import Csr
 from udb.generators.extension_docs.instructions import CHECK, diagram

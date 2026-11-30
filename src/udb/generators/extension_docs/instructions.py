@@ -9,9 +9,9 @@ import json
 import re
 from collections.abc import Sequence
 
+from udb.architecture.compiler.compile import ArchitectureCompiler
+from udb.architecture.compiler.environment import possible_xlens
 from udb.architecture.configured import ConfiguredArchitecture
-from udb.architecture.idl.compile import ArchitectureCompiler
-from udb.architecture.idl.environment import possible_xlens
 from udb.architecture.instruction_fields import DecodeField, EncodingFields, InstructionFieldBuilder
 from udb.conditions.expressions import ExtensionTerm, any_of
 from udb.database.database import Instruction

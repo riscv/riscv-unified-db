@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database
-from udb.architecture.idl.environment import (
+from udb.architecture.compiler.environment import (
     _CsrFieldAdapter,
     condition_symbol_table,
     idl_environment,
@@ -429,7 +429,7 @@ def test_compiled_csr_field_results_are_computed_once_per_environment(monkeypatc
 
 
 def test_compiled_bodies_reuse_one_parse_but_return_independent_trees(monkeypatch):
-    from udb.architecture.idl import compile as idl_architecture
+    from udb.architecture.compiler import compile as idl_architecture
 
     database = _database(
         {

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from udb.architecture.idl.globals import global_ast
+from udb.architecture.compiler.globals import global_ast
 from udb.idl.ast import GlobalWithInitialization
 from udb.idl.parser import parse_isa
 from udb.idl.source import IdlSource

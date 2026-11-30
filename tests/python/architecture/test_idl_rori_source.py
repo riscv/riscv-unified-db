@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database
-from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.compiler.compile import ArchitectureCompiler
 
 ROOT = Path(__file__).resolve().parents[3]
 

@@ -10,9 +10,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, NoReturn
 
+from udb.architecture.compiler.condition_binding import IdlConditionBinding
 from udb.architecture.configuration import Configuration
 from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
-from udb.architecture.idl.condition_binding import IdlConditionBinding
 from udb.conditions.expressions import XlenTerm, all_of
 from udb.database.database import Database, Instruction
 from udb.database.references import DataReference, ResolvedNode

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Tests for ``udb.architecture.idl.environment`` (the architecture-environment adapter)
+"""Tests for ``udb.architecture.compiler.environment`` (the architecture-environment adapter)
 and ``udb.idl.yaml_source`` (YAML->IDL source mapping).
 
 Tests exercise the adapters' pure logic directly: schema/parameter conversion,
@@ -15,9 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from udb.architecture.configuration import Configuration
-from udb.architecture.idl.condition_environment import add_predicate_signatures
-from udb.architecture.idl.environment import (
+from udb.architecture.compiler.condition_environment import add_predicate_signatures
+from udb.architecture.compiler.environment import (
     _param_var,
     _ParameterAdapter,
     _register_file_max_width,
@@ -27,6 +26,7 @@ from udb.architecture.idl.environment import (
     idl_environment,
     symbol_table,
 )
+from udb.architecture.configuration import Configuration
 from udb.database.database import Database
 from udb.idl import value_bounds
 from udb.idl.errors import IdlInternalError, IdlSyntaxError, IdlTypeError

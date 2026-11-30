@@ -13,7 +13,7 @@ Notes
 
 1. **Globals and includes.** Runtime and register-width bootstrap tables
    load captured ``isa/globals.isa`` and included sources through
-   :mod:`udb.architecture.idl.globals`, then delegate registration to the ordinary
+   :mod:`udb.architecture.compiler.globals`, then delegate registration to the ordinary
    compiler. Missing/cyclic sources and compiler errors are explicit. No repository
    paths are reopened and no bundled files replace custom sources. An optional
    post-registration hook remains available for additional caller bindings.
@@ -29,11 +29,11 @@ Notes
    callers may also pass an explicit ``register_file_max_widths`` override to
    :func:`idl_environment`.
 
-3. **CSR descriptors** live in :mod:`udb.architecture.idl.csrs`. Parent and own
+3. **CSR descriptors** live in :mod:`udb.architecture.compiler.csrs`. Parent and own
    conditions govern field existence; structural base restrictions use an
    unpinned solver with database invariants, never the configured machine width.
    Dynamic ``type()`` and
-   ``reset_value()`` bodies use :mod:`udb.architecture.idl.compile` and ordinary evaluation;
+   ``reset_value()`` bodies use :mod:`udb.architecture.compiler.compile` and ordinary evaluation;
    unresolved values and missing source/type prerequisites remain explicit.
 
 4. **Symbolic IDL requirements.** Architecture construction compiles parameter,
@@ -50,9 +50,9 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
+from udb.architecture.compiler import csrs as _csr_environment
+from udb.architecture.compiler.csrs import _CsrAdapter, _StructuralBases
 from udb.architecture.configuration import ConfigurationKind, Presence
-from udb.architecture.idl import csrs as _csr_environment
-from udb.architecture.idl.csrs import _CsrAdapter, _StructuralBases
 from udb.conditions.expressions import AnyOf, ExtensionTerm, parse_condition
 from udb.idl import value_bounds
 from udb.idl.ast import ReturnStatement
@@ -546,8 +546,8 @@ def _register_file_max_widths(
         register_file_max_widths={},
     )
     bootstrap_symtab = SymbolTable(bootstrap_env)
-    from udb.architecture.idl.condition_environment import add_predicate_signatures
-    from udb.architecture.idl.globals import global_ast
+    from udb.architecture.compiler.condition_environment import add_predicate_signatures
+    from udb.architecture.compiler.globals import global_ast
 
     globals_ast = global_ast(cfg_arch.database)
     if globals_ast is None:
@@ -618,7 +618,7 @@ def condition_symbol_table(resolved_database: Database) -> SymbolTable:
     are accessed. Generated predicate signatures use normal ``FunctionType`` symbols;
     parsing/type-checking/calls remain the responsibility of the IDL compiler.
     """
-    from udb.architecture.idl.condition_environment import (
+    from udb.architecture.compiler.condition_environment import (
         add_encoding_size_constant,
         add_predicate_signatures,
     )
@@ -659,8 +659,8 @@ def symbol_table(
         add_global_symbols: Optional additional post-construction hook, after
             genuine captured globals and includes have been registered.
     """
-    from udb.architecture.idl.condition_environment import add_predicate_signatures
-    from udb.architecture.idl.globals import global_ast
+    from udb.architecture.compiler.condition_environment import add_predicate_signatures
+    from udb.architecture.compiler.globals import global_ast
 
     env = idl_environment(cfg_arch, register_file_max_widths=register_file_max_widths)
     symtab = SymbolTable(env)

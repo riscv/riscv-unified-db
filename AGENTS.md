@@ -41,9 +41,9 @@ interpreter directly.
 - `spec/schemas/` — JSON schemas for all data.
 - `cfgs/` — architecture configurations. `_` is the unconfigured architecture.
 - `src/udb/` — the Python package:
-  - `database/` — raw records, YAML resolution, schemas, serialization.
+  - `database/` — the resolved database, typed records, YAML resolution, schemas, serialization.
   - `conditions/` — condition expressions, parameter domains, the Z3 solver.
-  - `architecture/` — configurations and configured architectures. `architecture/idl/` compiles
+  - `architecture/` — configurations and configured architectures. `architecture/compiler/` compiles
     the architecture's IDL.
   - `idl/` — the IDL language: parser, syntax tree, types, passes.
   - `generators/` — everything that writes files: the C++ hart, extension documents, schema
@@ -51,6 +51,8 @@ interpreter directly.
   - `cli/` — the `udb` command and its text reports.
 - The public Python API is `udb.__all__` and `udb.idl.__all__` (see
   `tests/python/test_public_api.py`). All other modules are internal.
+- `website/docs/tools/package-layout.md` explains each package and the import rules. Use
+  absolute imports in `src/udb`.
 - `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
   sources (`tests/isa/`). `tests/python/` has one directory for each package area. Each area
   keeps its test data and goldens in its own `data/` directory.

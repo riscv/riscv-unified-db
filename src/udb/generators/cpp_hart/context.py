@@ -7,14 +7,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from udb.architecture.configured import ConfiguredArchitecture
-from udb.architecture.idl.compile import (
+from udb.architecture.compiler.compile import (
     ArchitectureCompiler,
     CompiledIdl,
     IdlUnavailable,
 )
-from udb.architecture.idl.condition_binding import IdlConditionBinding
-from udb.architecture.idl.environment import possible_xlens
+from udb.architecture.compiler.condition_binding import IdlConditionBinding
+from udb.architecture.compiler.environment import possible_xlens
+from udb.architecture.configured import ConfiguredArchitecture
 from udb.architecture.instruction_fields import InstructionFieldBuilder
 from udb.generators.cpp_hart.emitter import Emitter
 from udb.generators.cpp_hart.types import CppGenerationError, literal, names

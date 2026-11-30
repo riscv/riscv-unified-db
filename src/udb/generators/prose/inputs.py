@@ -373,7 +373,7 @@ def all_exception_records(database: Database) -> tuple[CodeRecord, ...]:
         condition = parse_condition(raw, source=str(record.path), path=path)
         if not condition.has_unresolved:
             return condition
-        from udb.architecture.idl.environment import condition_symbol_table
+        from udb.architecture.compiler.environment import condition_symbol_table
         from udb.idl.conditions import resolve_idl_conditions
         from udb.idl.yaml_source import idl_field_source
 

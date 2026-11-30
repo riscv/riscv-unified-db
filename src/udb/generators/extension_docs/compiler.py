@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.compiler.compile import ArchitectureCompiler
 from udb.conditions.expressions import parse_condition
 from udb.idl.ast import FunctionCallExpression, FunctionDef
 from udb.idl.parser import parse_function_body

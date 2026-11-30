@@ -179,7 +179,7 @@ def architecture(request, database):
 @pytest.mark.slow
 @pytest.mark.parametrize("case", CORPUS["cases"], ids=lambda case: case["id"])
 def test_configured_translation_case(case, architecture):
-    from udb.architecture.idl.environment import symbol_table
+    from udb.architecture.compiler.environment import symbol_table
 
     result = _compile(case["text"], symbol_table(architecture))
     assert normalize(result) == normalize(parse_condition(case["expect"]))

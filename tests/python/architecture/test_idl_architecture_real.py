@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database, QueryPresence
-from udb.architecture.idl.compile import ArchitectureCompiler
-from udb.architecture.idl.environment import possible_xlens
+from udb.architecture.compiler.compile import ArchitectureCompiler
+from udb.architecture.compiler.environment import possible_xlens
 
 ROOT = Path(__file__).resolve().parents[3]
 

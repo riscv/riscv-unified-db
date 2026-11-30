@@ -13,9 +13,9 @@ from typing import Any
 
 from ruamel.yaml import YAML
 
+from udb.architecture.compiler.condition_binding import IdlConditionBinding
 from udb.architecture.configuration import Configuration, ConfigurationKind
 from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
-from udb.architecture.idl.condition_binding import IdlConditionBinding
 from udb.cli.reports.formatting import ReportError, ascii_table, condition_text, schema_text
 from udb.cli.reports.matching import catalog_order
 from udb.conditions.expressions import ExtensionTerm, all_of, any_of, implies, parse_condition

@@ -9,10 +9,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from udb.architecture.compiler.environment import possible_xlens, symbol_table
+from udb.architecture.compiler.globals import global_ast
 from udb.architecture.configured import QueryPresence
 from udb.architecture.encoding import instruction_encodings
-from udb.architecture.idl.environment import possible_xlens, symbol_table
-from udb.architecture.idl.globals import global_ast
 from udb.errors import DataError
 from udb.idl.ast import FunctionBody, FunctionDef, Node
 from udb.idl.errors import IdlError, IdlInternalError, IdlValueUnknown

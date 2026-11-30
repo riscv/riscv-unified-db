@@ -45,7 +45,7 @@ class IdlConditionBinding:
         if not condition.has_unresolved:
             return condition
         if self._symtab is None:
-            from udb.architecture.idl.environment import condition_symbol_table
+            from udb.architecture.compiler.environment import condition_symbol_table
 
             self._symtab = condition_symbol_table(self.database)
 

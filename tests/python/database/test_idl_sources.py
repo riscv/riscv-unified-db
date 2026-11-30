@@ -7,8 +7,8 @@ from shutil import rmtree
 import pytest
 
 from udb import Database, DataError
-from udb.architecture.idl.environment import condition_symbol_table
-from udb.architecture.idl.globals import global_ast
+from udb.architecture.compiler.environment import condition_symbol_table
+from udb.architecture.compiler.globals import global_ast
 from udb.source import SourceText
 
 

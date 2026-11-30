@@ -1,7 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""IDL (ISA Description Language) parsing, typing and statement execution.
+"""The IDL language (ISA Description Language): parser, syntax tree, types, and passes.
+
+This package does not depend on the RISC-V data. ``udb.architecture.compiler`` compiles
+the data's IDL code with it.
 
 The names in ``__all__`` (the parse functions, the syntax node base class, and the
 errors) are the stable public API. The node classes in :mod:`udb.idl.ast`, the symbol

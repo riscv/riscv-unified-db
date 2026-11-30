@@ -6,7 +6,7 @@
 import pytest
 
 from udb import Database
-from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.compiler.compile import ArchitectureCompiler
 
 from .test_idl_architecture_adapter import _architecture
 

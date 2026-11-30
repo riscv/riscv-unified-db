@@ -47,7 +47,7 @@ class _StructuralBases:
     @property
     def compiler(self):
         if self._compiler is None:
-            from udb.architecture.idl.compile import ArchitectureCompiler
+            from udb.architecture.compiler.compile import ArchitectureCompiler
 
             self._compiler = ArchitectureCompiler(self._cfg_arch)
         return self._compiler
@@ -131,7 +131,7 @@ class _CsrFieldAdapter:
     def dynamic_location(self) -> bool:
         if self._data.get("location") is not None or self._parent is None:
             return False
-        from udb.architecture.idl.environment import _multi_xlen_in_mode
+        from udb.architecture.compiler.environment import _multi_xlen_in_mode
 
         return any(
             _multi_xlen_in_mode(self._parent._cfg_arch, mode)
@@ -331,7 +331,7 @@ class _CsrAdapter:
         raise IdlInternalError(f"Unexpected length field for CSR {self.name!r}: {raw!r}")
 
     def dynamic_length(self) -> bool:
-        from udb.architecture.idl.environment import _multi_xlen_in_mode
+        from udb.architecture.compiler.environment import _multi_xlen_in_mode
 
         raw = self._record.data.get("length")
         config = self._cfg_arch.configuration

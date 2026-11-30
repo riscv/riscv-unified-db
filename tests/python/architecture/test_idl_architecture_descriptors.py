@@ -6,8 +6,8 @@
 import pytest
 
 from udb import Database
-from udb.architecture.idl.compile import ArchitectureCompiler
-from udb.architecture.idl.environment import (
+from udb.architecture.compiler.compile import ArchitectureCompiler
+from udb.architecture.compiler.environment import (
     idl_environment,
     symbol_table,
 )

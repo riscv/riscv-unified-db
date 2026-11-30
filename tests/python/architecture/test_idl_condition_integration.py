@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from udb import ArchitectureCheckStatus, Configuration, Database, QueryPresence
-from udb.architecture.idl.environment import symbol_table
+from udb.architecture.compiler.environment import symbol_table
 from udb.conditions.expressions import (
     AllOf,
     EvaluationContext,

@@ -8,7 +8,7 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from udb import Database, DataError
-from udb.architecture.idl.compile import (
+from udb.architecture.compiler.compile import (
     ArchitectureCompiler,
     ArchitectureTypeCheckResult,
 )

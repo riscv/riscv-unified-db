@@ -6,7 +6,7 @@
 ``run_synthetic_case`` compiles one case from ``tests/python/idl/data/passes.json`` and returns
 the pass observations in the format of its ``expect`` entry. ``analyze_real_sample`` does the
 same for a real instruction, CSR, or function, through
-``udb.architecture.idl.compile.ArchitectureCompiler``.
+``udb.architecture.compiler.compile.ArchitectureCompiler``.
 """
 
 from __future__ import annotations
@@ -338,8 +338,8 @@ def _observations(node, symtab, case, *, decode_getters=False):
 
 
 def _instruction_xlens(architecture, record):
+    from udb.architecture.compiler.environment import possible_xlens
     from udb.architecture.encoding import instruction_encodings
-    from udb.architecture.idl.environment import possible_xlens
 
     encoding_xlens = {encoding.xlen for encoding in instruction_encodings(architecture, record)}
     return tuple(
@@ -359,7 +359,7 @@ def analyze_real_sample(
     changing standalone pass expression indices.
     """
 
-    from udb.architecture.idl.compile import ArchitectureCompiler
+    from udb.architecture.compiler.compile import ArchitectureCompiler
 
     compiler = ArchitectureCompiler(architecture)
     pass_names = (

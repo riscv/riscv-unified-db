@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database
-from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.compiler.compile import ArchitectureCompiler
 from udb.idl.errors import IdlValueUnknown
 from udb.idl.parser import parse_expression
 

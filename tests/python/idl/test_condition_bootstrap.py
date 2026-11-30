@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from udb import Database
-from udb.architecture.idl.environment import condition_symbol_table
+from udb.architecture.compiler.environment import condition_symbol_table
 from udb.conditions.expressions import (
     normalize,
     parse_condition,

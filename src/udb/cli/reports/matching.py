@@ -10,9 +10,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
+from udb.architecture.compiler.condition_binding import IdlConditionBinding
 from udb.architecture.configuration import Configuration, ConfigurationKind
 from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
-from udb.architecture.idl.condition_binding import IdlConditionBinding
 from udb.architecture.instruction_fields import (
     DecodeField,
     InstructionFieldBuilder,

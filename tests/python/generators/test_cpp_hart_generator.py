@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database
-from udb.architecture.idl.csrs import _CsrFieldAdapter
+from udb.architecture.compiler.csrs import _CsrFieldAdapter
 from udb.cli.common import CliError
 from udb.cli.generate import _configuration_overlays
 from udb.generators.cpp_hart import (
@@ -274,7 +274,7 @@ def test_bundled_runtime_without_tests_is_independent_of_checkout(tmp_path, monk
 
 
 def test_dynamic_field_location_uses_accessible_privilege_modes(monkeypatch):
-    from udb.architecture.idl import environment as idl_environment
+    from udb.architecture.compiler import environment as idl_environment
 
     class Parent:
         _cfg_arch = object()
