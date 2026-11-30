@@ -102,24 +102,17 @@ class Golden:
         assert path.read_bytes() == payload, f"{path} differs; run pytest --update-goldens"
 
     def tree(self, root: Path, files: dict[str, bytes | str]) -> None:
-        """Compare a complete directory. Update also removes files that are not in ``files``.
-
-        REUSE ``.license`` sidecars are not compared.
-        """
+        """Compare a complete directory. Update also removes files that are not in ``files``."""
         if self.update and root.exists():
             for path in sorted(root.rglob("*"), reverse=True):
                 relative = path.relative_to(root).as_posix()
-                if path.is_file() and relative not in files and path.suffix != ".license":
+                if path.is_file() and relative not in files:
                     path.unlink()
                 elif path.is_dir() and not any(path.iterdir()):
                     path.rmdir()
         for relative, content in files.items():
             self(root / relative, content)
-        actual = {
-            path.relative_to(root).as_posix()
-            for path in root.rglob("*")
-            if path.is_file() and path.suffix != ".license"
-        }
+        actual = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
         assert actual == set(files), f"{root} differs; run pytest --update-goldens"
 
 

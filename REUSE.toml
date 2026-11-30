@@ -128,6 +128,29 @@ SPDX-FileCopyrightText = "2026 Contributors to the RISCV UnifiedDB <https://gith
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
+path = [
+    "tests/python/cli/data/query_reports/**",
+    "tests/python/generators/data/config_headers/values.*",
+    "tests/python/generators/data/instruction_table/**",
+]
+SPDX-FileCopyrightText = "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>"
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
+[[annotations]]
+path = ["tests/python/generators/data/encodings/**"]
+SPDX-FileCopyrightText = [
+    "2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>",
+    "2023 RISC-V International",
+    "Qualcomm Technologies, Inc. and/or its subsidiaries.",
+]
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
+[[annotations]]
+path = ["tests/python/generators/data/encodings/filtered.json"]
+SPDX-FileCopyrightText = "Qualcomm Technologies, Inc. and/or its subsidiaries."
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
+[[annotations]]
 path = ["tests/python/generators/data/extension_docs/**"]
 precedence = "override"
 SPDX-FileCopyrightText = [
