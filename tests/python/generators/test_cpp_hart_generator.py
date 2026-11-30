@@ -285,7 +285,7 @@ def test_dynamic_field_location_uses_accessible_privilege_modes(monkeypatch):
 
     monkeypatch.setattr(
         idl_environment,
-        "_multi_xlen_in_mode",
+        "multi_xlen_in_mode",
         lambda architecture, mode: mode == "S",
     )
     assert _CsrFieldAdapter("field", {"location": None}, Parent()).dynamic_location()

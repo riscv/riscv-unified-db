@@ -23,7 +23,7 @@ from referencing.jsonschema import DRAFT7
 from udb.errors import DataError
 from udb.source import SourceMap
 
-_BASE_URI = "https://schemas.udb.invalid/"
+BASE_URI = "https://schemas.udb.invalid/"
 _DRAFT7_URI = "http://json-schema.org/draft-07/schema#"
 _SCHEMA_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.json")
 _VERSION = re.compile(r"v[0-9]+\.[0-9]+")
@@ -174,7 +174,7 @@ class SchemaStore:
                 schemas[schema_file.name] = deepcopy(schema)
 
             normalized_schema = deepcopy(schema)
-            normalized_schema["$id"] = f"{_BASE_URI}{schema_file.name}"
+            normalized_schema["$id"] = f"{BASE_URI}{schema_file.name}"
             try:
                 Draft7Validator.check_schema(normalized_schema)
             except JsonSchemaError as error:
@@ -183,14 +183,14 @@ class SchemaStore:
                 ) from error
             resources.append(
                 (
-                    f"{_BASE_URI}{schema_file.name}",
+                    f"{BASE_URI}{schema_file.name}",
                     Resource.from_contents(normalized_schema, default_specification=DRAFT7),
                 )
             )
             if schema_file.name != "json-schema-draft-07.json":
                 resources.append(
                     (
-                        f"{_BASE_URI}{identifier}/{schema_file.name}",
+                        f"{BASE_URI}{identifier}/{schema_file.name}",
                         Resource.from_contents(normalized_schema, default_specification=DRAFT7),
                     )
                 )
@@ -207,7 +207,7 @@ class SchemaStore:
         self._load()
         assert self._registry is not None
         _, filename, fragment = self._parse_uri(uri)
-        reference = f"{_BASE_URI}{filename}{fragment}"
+        reference = f"{BASE_URI}{filename}{fragment}"
         validator = Draft7Validator({"$ref": reference}, registry=self._registry)
         self._validators[uri] = validator
         return validator

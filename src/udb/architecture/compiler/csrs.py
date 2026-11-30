@@ -131,10 +131,10 @@ class _CsrFieldAdapter:
     def dynamic_location(self) -> bool:
         if self._data.get("location") is not None or self._parent is None:
             return False
-        from udb.architecture.compiler.environment import _multi_xlen_in_mode
+        from udb.architecture.compiler.environment import multi_xlen_in_mode
 
         return any(
-            _multi_xlen_in_mode(self._parent._cfg_arch, mode)
+            multi_xlen_in_mode(self._parent._cfg_arch, mode)
             for mode in self._parent.modes_with_access()
         )
 
@@ -331,7 +331,7 @@ class _CsrAdapter:
         raise IdlInternalError(f"Unexpected length field for CSR {self.name!r}: {raw!r}")
 
     def dynamic_length(self) -> bool:
-        from udb.architecture.compiler.environment import _multi_xlen_in_mode
+        from udb.architecture.compiler.environment import multi_xlen_in_mode
 
         raw = self._record.data.get("length")
         config = self._cfg_arch.configuration
@@ -344,7 +344,7 @@ class _CsrAdapter:
             return values is None or len(values) > 1
         if raw == "XLEN":
             return any(
-                _multi_xlen_in_mode(self._cfg_arch, mode) for mode in self.modes_with_access()
+                multi_xlen_in_mode(self._cfg_arch, mode) for mode in self.modes_with_access()
             )
         raise IdlInternalError(f"Unexpected length field for CSR {self.name!r}: {raw!r}")
 

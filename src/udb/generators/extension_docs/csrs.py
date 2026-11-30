@@ -9,7 +9,7 @@ import json
 from collections.abc import Sequence
 
 from udb.architecture.compiler.compile import ArchitectureCompiler
-from udb.architecture.compiler.environment import _multi_xlen_in_mode, possible_xlens
+from udb.architecture.compiler.environment import multi_xlen_in_mode, possible_xlens
 from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
 from udb.conditions.expressions import ExtensionTerm
 from udb.database.database import Csr
@@ -138,7 +138,7 @@ class CsrSections:
             modes = [
                 mode
                 for mode in _MODES[csr.data["priv_mode"]]
-                if _multi_xlen_in_mode(self.architecture, mode)
+                if multi_xlen_in_mode(self.architecture, mode)
             ]
             if not modes:
                 raise ExtensionDocumentError(f"{csr.name}: no dynamic mode selects XLEN")
@@ -179,7 +179,7 @@ class CsrSections:
 
     def dynamic_location(self, csr: Csr, field) -> bool:
         return "location" not in field._data and any(
-            _multi_xlen_in_mode(self.architecture, mode) for mode in _MODES[csr.data["priv_mode"]]
+            multi_xlen_in_mode(self.architecture, mode) for mode in _MODES[csr.data["priv_mode"]]
         )
 
     def field_type(self, csr: Csr, field) -> str:

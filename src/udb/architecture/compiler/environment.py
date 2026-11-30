@@ -369,7 +369,7 @@ def _param_size(cfg_arch: ConfiguredArchitecture, name: str) -> int:
     return 1
 
 
-def _multi_xlen_in_mode(cfg_arch: ConfiguredArchitecture, mode: str) -> bool:
+def multi_xlen_in_mode(cfg_arch: ConfiguredArchitecture, mode: str) -> bool:
     """Whether *mode* can have more than one XLEN under the config."""
     config = cfg_arch.configuration
     mxlen = config.mxlen
@@ -413,7 +413,7 @@ def multi_xlen(cfg_arch: ConfiguredArchitecture) -> bool:
     """Whether any mode can have more than one XLEN under the config."""
     if cfg_arch.configuration.mxlen is None:
         return True
-    return any(_multi_xlen_in_mode(cfg_arch, mode) for mode in _MODES)
+    return any(multi_xlen_in_mode(cfg_arch, mode) for mode in _MODES)
 
 
 def possible_xlens(cfg_arch: ConfiguredArchitecture) -> tuple[int, ...]:

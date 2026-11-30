@@ -19,7 +19,7 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT7
 
-from udb.database.schema import _BASE_URI, SchemaStore
+from udb.database.schema import BASE_URI, SchemaStore
 from udb.errors import DataError
 from udb.frozen import thaw
 
@@ -1328,7 +1328,7 @@ def _root_resolver(
         registry = loaded
     rooted = thaw(schema)
     if not isinstance(rooted.get("$id"), str):
-        rooted["$id"] = f"{_BASE_URI}parameter-domain-root.json"
+        rooted["$id"] = f"{BASE_URI}parameter-domain-root.json"
     try:
         resource = Resource.from_contents(rooted, default_specification=DRAFT7)
     except Exception as error:
