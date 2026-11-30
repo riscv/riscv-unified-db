@@ -266,6 +266,12 @@ void check_operation(TestHart& hart, const TestVector& v) {
     softfloat_res.bits = f32_sqrt(float32_t{a32}).v;
     softfloat_res.fflags = softfloat_exceptionFlags;
   }
+  else if (v.op == "f32_roundToInt") {
+    auto out = hart.round_f32_to_integral(Bits<32>{a32}, rm);
+    hart_res = {out.to_defined().get(), read_fflags(hart)};
+    softfloat_res.bits = f32_roundToInt(float32_t{a32}, softfloat_roundingMode, false).v;
+    softfloat_res.fflags = softfloat_exceptionFlags;
+  }
   else if (v.op == "f32_muladd") {
     auto out = hart.f32_muladd(Bits<32>{a32},
                                Bits<32>{b32},
@@ -336,6 +342,11 @@ void check_operation(TestHart& hart, const TestVector& v) {
         v.op == "ui32_to_f32" || v.op == "i64_to_f32" || v.op == "ui64_to_f32") {
       softfloat_res.bits = 0x7fc00000;
     }
+  }
+
+  // FROUND.S returns the canonical NaN for a quiet NaN input, too.
+  if (v.op == "f32_roundToInt" && isNaNF32UI(a32)) {
+    softfloat_res.bits = 0x7fc00000;
   }
 
   softfloat_res.bits = normalize_integer_result(v, a32, softfloat_res.bits, softfloat_res.fflags);
