@@ -29,9 +29,9 @@ from udb.generators.extension_docs.model import (
     prose_text,
     select_extensions,
 )
-from udb.generators.extension_docs.parameters import parameter_sections, parameters_for
-from udb.generators.extension_docs.prose import configured_prose_provider, needs_configured_prose
+from udb.generators.extension_docs.parameters import parameter_sections
 from udb.generators.extension_docs.source_assets import source_asset_closure
+from udb.generators.prose import ProseRenderer
 from udb.idl.ast import FunctionDef
 from udb.idl.passes import to_adoc
 from udb.progress import ProgressCallback, report_progress
@@ -344,16 +344,8 @@ def render_extension_document(
         completed=completed,
         total=total,
     )
-    if options.prose is None and any(
-        needs_configured_prose(record.data)
-        for record in (
-            *(selection.extension for selection in selections),
-            *(record for selection in selections for record in parameters_for(selection, queries)),
-            *instructions,
-            *csrs,
-        )
-    ):
-        options = replace(options, prose=configured_prose_provider(architecture))
+    if options.prose is None:
+        options = replace(options, prose=ProseRenderer(architecture))
     compiler = DocumentCompiler(architecture)
     inst_sections = InstructionSections(architecture, compiler, selections, queries, options)
     csr_sections = CsrSections(architecture, compiler, queries, options)

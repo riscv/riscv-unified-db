@@ -8,12 +8,10 @@ import re
 import subprocess
 from datetime import date
 from pathlib import Path, PurePosixPath
-from types import SimpleNamespace
 
 import pytest
 
 from udb import Configuration, Database
-from udb.database.database import Record
 from udb.errors import AuthoringError
 from udb.generators.extension_docs import (
     DocumentOptions,
@@ -24,8 +22,6 @@ from udb.generators.extension_docs import (
 )
 from udb.generators.extension_docs.documents import template
 from udb.generators.extension_docs.model import basename_for
-
-from .extension_documents_helpers import configured_prose_provider
 
 ROOT = Path(__file__).parents[3]
 FIXTURES = Path(__file__).parent / "data/extension_docs"
@@ -131,54 +127,13 @@ def test_all_instruction_detail_links_have_anchors(architecture):
         assert f"xref:#udb-insn-{name}[" in text
 
 
-def test_configured_prose_dependency_has_no_silent_fallback(database, monkeypatch):
-    import sys
-
-    monkeypatch.setitem(sys.modules, "udb.generators.prose", None)
+def test_native_csr_content(database):
     arch = database.configure(Configuration.load("_"))
-    with pytest.raises(ExtensionDocumentError, match=r"[Cc]onfigured prose provider required"):
-        render_extension_document(arch, ["Zicsr"])
-
-
-def test_provider_binding_and_native_csr_content(database):
-    arch = database.configure(Configuration.load("_"))
-    provider = configured_prose_provider(arch)
-    text = render_extension_document(arch, ["Zicsr"], options=DocumentOptions(prose=provider))
-    assert "<%" not in text and "%%UDB_DOC_LINK" not in text
+    text = render_extension_document(arch, ["Zicsr"])
+    assert "{%" not in text and "%%UDB_DOC_LINK" not in text
     assert "== Software read" in text
     assert "== Field Summary" in text and "Reset value::" in text
     assert "[wavedrom," in text and "=== mtval_for" in text
-
-
-def test_provider_binding_renders_native_syntax_from_captured_scalar(monkeypatch):
-    from udb.generators.prose import ProseInputs
-
-    monkeypatch.setattr(
-        ProseInputs,
-        "from_architecture",
-        classmethod(lambda cls, architecture: ProseInputs("test", {"MXLEN": 64}, {"H": True})),
-    )
-    arch = SimpleNamespace(database=object())
-    record = Record(
-        "native-prose",
-        "test",
-        PurePosixPath("test/native-prose.yaml"),
-        {
-            "name": "native-prose",
-            "kind": "test",
-            "description": "{% if extensions.H %}H{% endif %}:{{ params.MXLEN }}",
-        },
-    )
-    provider = configured_prose_provider(arch)
-    assert (
-        provider(
-            record["description"],
-            record=record,
-            field_path=("description",),
-            architecture=arch,
-        )
-        == "H:64"
-    )
 
 
 def test_field_summary_flag_never_evaluates_excluded_descriptions(architecture):
@@ -186,15 +141,16 @@ def test_field_summary_flag_never_evaluates_excluded_descriptions(architecture):
     from udb.generators.extension_docs.csrs import CsrSections
     from udb.generators.extension_docs.model import SelectionQueries
 
-    def provider(text, *, field_path, **kwargs):
-        assert not (field_path[0] == "fields" and field_path[-1] == "description")
-        return text
+    class Renderer:
+        def render(self, text, label):
+            assert not re.search(r"#/fields/.*/description$", label)
+            return text
 
     sections = CsrSections(
         architecture,
         DocumentCompiler(architecture),
         SelectionQueries(architecture),
-        DocumentOptions(include_csr_field_descriptions=False, prose=provider),
+        DocumentOptions(include_csr_field_descriptions=False, prose=Renderer()),
     )
     text = sections.render(architecture.database.csr("fcsr"))
     assert "== Field Summary" in text and "UNDEFINED_LEGAL" in text

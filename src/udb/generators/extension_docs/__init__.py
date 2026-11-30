@@ -10,7 +10,6 @@ from udb.generators.extension_docs.documents import (
 from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionDocumentError,
-    ProseProvider,
     select_extensions,
 )
 from udb.generators.extension_docs.pdf import PdfOptions, PdfRenderError, render_extension_pdf
@@ -21,7 +20,6 @@ __all__ = [
     "ExtensionDocumentError",
     "PdfOptions",
     "PdfRenderError",
-    "ProseProvider",
     "generate_extension_document",
     "render_extension_document",
     "render_extension_pdf",

@@ -22,8 +22,6 @@ from udb.generators.extension_docs import (
     render_extension_document,
 )
 
-from .extension_documents_helpers import configured_prose_provider
-
 ROOT = Path(__file__).parents[3]
 FIXTURES = Path(__file__).parent / "data/extension_docs"
 MANIFEST = json.loads((FIXTURES / "manifest.json").read_text())
@@ -58,7 +56,6 @@ def test_complete_artifact_matches_golden(case_id, golden):
             today=date(2026, 10, 1),
             include_implied="-i" in case["argv"],
             include_csr_field_descriptions=True,
-            prose=configured_prose_provider(architecture),
         ),
     )
     declared = set(re.findall(r"(?m)^\[#udb-function-([^\]]+)\]", actual))

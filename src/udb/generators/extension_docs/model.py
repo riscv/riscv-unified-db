@@ -10,7 +10,6 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
-from typing import Protocol
 
 from udb.architecture.configuration import Configuration, ConfigurationKind
 from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
@@ -34,22 +33,12 @@ from udb.conditions.expressions import (
 )
 from udb.database.database import Extension, Record
 from udb.errors import DataError
+from udb.generators.prose import ProseRenderer, is_prose, prose_label
 from udb.versions import ExtensionVersion, VersionRequirement, parse_version_requirements
 
 
 class ExtensionDocumentError(DataError):
     """The document cannot be generated without losing required content."""
-
-
-class ProseProvider(Protocol):
-    def __call__(
-        self,
-        text: str,
-        *,
-        record: Record,
-        field_path: tuple[str | int, ...],
-        architecture: ConfiguredArchitecture,
-    ) -> str: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,7 +48,7 @@ class DocumentOptions:
     basename: str | None = None
     revision: str = "unknown"
     today: date | None = None
-    prose: ProseProvider | None = None
+    prose: ProseRenderer | None = None
     source_assets: Mapping[str, bytes] | None = None
 
 
@@ -204,16 +193,10 @@ def prose_text(
         return ""
     if not isinstance(value, str):
         raise ExtensionDocumentError(f"{record.path}#/{'/'.join(map(str, path))}: expected text")
-    if "<%" not in value and "{%" not in value and "{{" not in value:
+    if not is_prose(value):
         return value
-    if options.prose is None:
-        raise ExtensionDocumentError(
-            f"{record.path}#/{'/'.join(map(str, path))}: configured prose provider required"
-        )
-    result = options.prose(value, record=record, field_path=path, architecture=architecture)
-    if not isinstance(result, str) or "<%" in result:
-        raise ExtensionDocumentError(f"{record.path}: prose provider returned unresolved text")
-    return result
+    renderer = options.prose or ProseRenderer(architecture)
+    return renderer.render(value, prose_label(record, path))
 
 
 def condition_adoc(condition: Condition, *, show_versions: bool = False) -> str:

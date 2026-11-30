@@ -268,10 +268,7 @@ def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
     import pypdfium2
 
     from udb import Configuration, Database
-    from udb.generators.extension_docs import (
-        DocumentOptions,
-        generate_extension_document,
-    )
+    from udb.generators import generate_extension_document
 
     root = Path(__file__).parents[3]
     fixtures = Path(__file__).parent / "data/extension_docs"
@@ -279,12 +276,10 @@ def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
     arch = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas").configure(
         Configuration.load("_")
     )
-    generated = generate_extension_document(
-        arch,
-        ["Zba"],
-        tmp_path,
-        options=DocumentOptions(revision=manifest["head"], today=date(2026, 10, 1)),
+    generate_extension_document(
+        arch, ["Zba"], tmp_path, revision=manifest["head"], date=date(2026, 10, 1)
     )
+    generated = tmp_path / "Zba.adoc"
     options = PdfOptions(command=("asciidoctor-pdf",))
     documents = {}
     evidence = {}
@@ -365,16 +360,11 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
 
     from udb import Configuration, Database
     from udb.database.schema import SchemaStore
-    from udb.generators.extension_docs import (
-        DocumentOptions,
-        generate_extension_document,
-    )
+    from udb.generators import generate_extension_document
     from udb.generators.extension_docs.source_assets import (
         source_asset_closure,
         write_source_assets,
     )
-
-    from .extension_documents_helpers import configured_prose_provider
 
     root = Path(__file__).parents[3]
     fixtures = root / "tests/python/generators/data/extension_docs"
@@ -389,16 +379,15 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
         overlays=(root / "spec/custom/isa" / configuration.overlay,),
     )
     architecture = database.configure(configuration)
-    generated = generate_extension_document(
+    generate_extension_document(
         architecture,
         case["selectors"],
         tmp_path,
-        options=DocumentOptions(
-            revision=manifest["head"],
-            today=date(2026, 10, 1),
-            prose=configured_prose_provider(architecture),
-        ),
+        basename="qcicsr",
+        revision=manifest["head"],
+        date=date(2026, 10, 1),
     )
+    generated = tmp_path / "qcicsr.adoc"
     native_csrs = (fixtures / "zicsr-all/zicsr-all.adoc").read_text()
     start = native_csrs.index("[#udb-csr-fcsr]")
     end = native_csrs.index("[#udb-csr-fflags]", start)

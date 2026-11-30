@@ -16,14 +16,8 @@ from pathlib import Path
 import pytest
 
 from udb import Configuration, Database
-from udb.architecture.configured import ConfiguredArchitecture
-from udb.generators.prose import (
-    CapturedProse,
-    ProseError,
-    ProseInputs,
-    prose_values,
-    render_prose,
-)
+from udb.database.database import Record
+from udb.generators.prose import ProseError, ProseRenderer, is_prose, prose_label
 
 ROOT = Path(__file__).parents[3]
 DATA = ROOT / "tests/python/generators/data/prose"
@@ -53,14 +47,17 @@ def database_for(config: Configuration) -> Database:
     return database(config.overlay)
 
 
-def prose_fields(db: Database) -> list[CapturedProse]:
-    """All configured-prose scalars. IDL fields (names that end in ``()``) are not prose."""
+type Field = tuple[Record, tuple[str | int, ...]]
+
+
+def prose_fields(db: Database) -> list[Field]:
+    """All configured-prose fields. IDL fields (names that end in ``()``) are not prose."""
     fields = []
 
-    def walk(record, value: object, path: tuple[str | int, ...]) -> None:
+    def walk(record: Record, value: object, path: tuple[str | int, ...]) -> None:
         if isinstance(value, str):
-            if "{%" in value or "{{" in value:
-                fields.append(CapturedProse.from_record(db, record, *path))
+            if is_prose(value):
+                fields.append((record, path))
         elif isinstance(value, Mapping):
             for key, item in value.items():
                 if not (isinstance(key, str) and key.endswith("()")):
@@ -74,13 +71,18 @@ def prose_fields(db: Database) -> list[CapturedProse]:
     return sorted(fields, key=field_label)
 
 
-def field_label(prose: CapturedProse) -> str:
-    return prose.source + "#/" + "/".join(str(item) for item in prose.path)
+def field_label(field: Field) -> str:
+    record, path = field
+    return str(record.path) + "#/" + "/".join(str(item) for item in path)
 
 
-def render(prose: CapturedProse, inputs: ProseInputs) -> str:
+def render(field: Field, renderer: ProseRenderer) -> str:
+    record, path = field
+    value: object = record.data
+    for item in path:
+        value = value[item]  # type: ignore[index]
     try:
-        return render_prose(prose, prose_values(prose, inputs))
+        return renderer.render(str(value), prose_label(record, path))
     except ProseError as error:
         return f"ERROR: {error}"
 
@@ -107,9 +109,9 @@ def grouped(outputs: dict[str, dict[str, str]]) -> str:
 
 
 @cache
-def inputs_for(name: str) -> ProseInputs:
+def renderer_for(name: str) -> ProseRenderer:
     config = configuration(name)
-    return ProseInputs.from_database(database_for(config), config)
+    return ProseRenderer(database_for(config).configure(config))
 
 
 def test_rendered_prose_matches_golden(golden):
@@ -117,7 +119,7 @@ def test_rendered_prose_matches_golden(golden):
     for name in CONFIGURATIONS:
         db = database_for(configuration(name))
         outputs[name] = {
-            field_label(prose): render(prose, inputs_for(name)) for prose in prose_fields(db)
+            field_label(field): render(field, renderer_for(name)) for field in prose_fields(db)
         }
     golden(DATA / "rendered.txt", grouped(outputs))
 
@@ -134,11 +136,3 @@ def test_database_uses_only_supported_prose_syntax():
         if "<%" in path.read_text()
     ]
     assert legacy_sources == []
-
-
-def test_from_architecture_is_the_declaration_projection():
-    config = Configuration.load("rv64")
-    architecture = ConfiguredArchitecture(database(), config)
-    assert ProseInputs.from_architecture(architecture) == ProseInputs.from_database(
-        database(), config
-    )
