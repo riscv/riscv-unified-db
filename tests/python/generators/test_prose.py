@@ -22,32 +22,7 @@ from udb.generators.prose import (
     ProseInputs,
     prose_values,
     render_prose,
-    resolve_all_exception_records,
-    resolved_exception_names,
 )
-
-
-def test_structured_exception_names_are_immutable_and_resolved():
-    inputs = ProseInputs(
-        "test",
-        extensions={"H": True},
-        exception_codes=(
-            CodeRecord(
-                9,
-                "{% if extensions.H %}HS{% else %}S{% endif %}call",
-                "Scall",
-                ("Sm",),
-            ),
-            CodeRecord(2, "IllegalInstruction", extensions=("Sm",)),
-        ),
-    )
-    result = resolved_exception_names(inputs)
-    assert result == (
-        {"num": 2, "name": "IllegalInstruction", "var": "IllegalInstruction", "ext": "Sm"},
-        {"num": 9, "name": "HScall", "var": "Scall", "ext": "Sm"},
-    )
-    with pytest.raises(TypeError):
-        result[0]["name"] = "changed"
 
 
 def test_prose_format_rejects_erb_syntax():
@@ -121,76 +96,6 @@ def test_explicit_parameters_are_deeply_immutable():
         inputs.parameters["MXLEN"] = 64
 
 
-def test_all_code_database_names_render_offline_without_source_or_subprocess(tmp_path, monkeypatch):
-    root = tmp_path / "spec"
-    (root / "ext").mkdir(parents=True)
-    (root / "exception_code").mkdir()
-    (root / "ext/A.yaml").write_text("kind: extension\nname: A\nversions: [{version: '1.0'}]\n")
-    (root / "ext/B.yaml").write_text(
-        "kind: extension\nname: B\nversions: [{version: '1.0'}]\n"
-        "requirements: {extension: {name: A}}\n"
-    )
-    template = "Dynamic{{ params.MXLEN }}"
-    (root / "exception_code" / f"{template}.yaml").write_text(
-        f"kind: exception_code\nname: '{template}'\nnum: 3\ndefinedBy: {{extension: {{name: B}}}}\n"
-    )
-    database = Database.from_path(root)
-    inputs = ProseInputs("no-implemented-extensions", {"MXLEN": 64})
-
-    def forbidden(*args, **kwargs):
-        pytest.fail("rendering attempted source reopening or a subprocess")
-
-    with monkeypatch.context() as guard:
-        guard.setattr(Path, "open", forbidden)
-        guard.setattr("builtins.open", forbidden)
-        guard.setattr("subprocess.run", forbidden)
-        result = resolve_all_exception_records(database, inputs)
-    assert result == (
-        {"num": 3, "name": "Dynamic64", "var": template, "ext": "A"},
-        {"num": 3, "name": "Dynamic64", "var": template, "ext": "B"},
-    )
-
-
-def test_xlen_relations_add_direct_mentions_without_reexpanding_requirements():
-    database = Database(
-        {
-            "ext/A.yaml": {
-                "kind": "extension",
-                "name": "A",
-                "versions": [{"version": "1.0"}],
-                "requirements": {"xlen": 32},
-            },
-            "ext/B.yaml": {
-                "kind": "extension",
-                "name": "B",
-                "versions": [{"version": "1.0"}],
-                "requirements": {"extension": {"name": "C"}},
-            },
-            "ext/C.yaml": {
-                "kind": "extension",
-                "name": "C",
-                "versions": [{"version": "1.0"}],
-            },
-            "param/MXLEN.yaml": {
-                "kind": "parameter",
-                "name": "MXLEN",
-                "requirements": {"extension": {"name": "B"}},
-            },
-            "exception_code/Code.yaml": {
-                "kind": "exception_code",
-                "name": "Code",
-                "num": 1,
-                "definedBy": {"extension": {"name": "A"}},
-            },
-        }
-    )
-    rows = resolve_all_exception_records(database, ProseInputs("unconfigured"))
-    assert rows == (
-        {"num": 1, "name": "Code", "var": "Code", "ext": "A"},
-        {"num": 1, "name": "Code", "var": "Code", "ext": "B"},
-    )
-
-
 def test_malformed_derived_operands_raise_integer_diagnostics():
     with pytest.raises(ProseError) as bit_length:
         prose = CapturedProse("{{ derived.cache_block_size_log2 }}")
@@ -253,22 +158,8 @@ def test_parameter_source_and_configuration_text_are_retained():
     assert span.start_line == 8
 
 
-def test_code_rows_render_names_and_sort_by_number():
+def test_code_rows_sort_by_number():
     template = CapturedProse("{% for row in exception_code_rows %}{{ row }}\n{% endfor %}")
-    assert (
-        render_prose(
-            template,
-            prose_values(
-                template,
-                ProseInputs(
-                    "test",
-                    {"MXLEN": 64},
-                    exception_codes=(CodeRecord(1, "{{ params.MXLEN }}"),),
-                ),
-            ),
-        )
-        == "! 1 ! 64\n"
-    )
     assert (
         render_prose(
             template,

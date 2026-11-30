@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from udb.database.database import Database, _freeze
+from udb.database.database import _freeze
 from udb.errors import DataError, LayoutError
 from udb.generators import layouts
 from udb.generators.prose.inputs import (
@@ -21,7 +21,6 @@ from udb.generators.prose.inputs import (
     CodeRecord,
     ParameterState,
     ProseInputs,
-    all_exception_records,
 )
 from udb.source import SourceSpan
 
@@ -242,9 +241,7 @@ class _ProseInputAdapter:
             f"{kind}_codes",
         )
         typed_records = cast(tuple[CodeRecord, ...], records)
-        return tuple(
-            f"! {record.num} ! {_render_code_name(record, self.inputs)}" for record in typed_records
-        )
+        return tuple(f"! {record.num} ! {record.name}" for record in typed_records)
 
 
 def _input_references(
@@ -391,58 +388,3 @@ def render_prose(prose: CapturedProse, values: Mapping[str, object]) -> str:
                 _freeze(values),
             )
         ) from error
-
-
-def resolved_exception_names(inputs: ProseInputs) -> tuple[Mapping[str, object], ...]:
-    """Config-available codes, NOT the all-code C/SV/Go wrapper selection."""
-    if isinstance(inputs.exception_codes, CapturedFailure):
-        adapter = _ProseInputAdapter(CapturedProse("", "<exception names>"), inputs)
-        adapter.consumed(inputs.exception_codes, "exception_codes")
-        return ()  # pragma: no cover
-    return resolve_exception_records(inputs.exception_codes, inputs)
-
-
-def resolve_all_exception_records(
-    database: Database, inputs: ProseInputs
-) -> tuple[Mapping[str, object], ...]:
-    """Database-derived all-code rows for generator wrappers.
-
-    Extension-major order and repeated rows are preserved in full configurations,
-    even for absent extensions. Configuration facts only render the names.
-    """
-    return resolve_exception_records(all_exception_records(database), inputs)
-
-
-def resolve_exception_records(
-    records: Sequence[CodeRecord], inputs: ProseInputs
-) -> tuple[Mapping[str, object], ...]:
-    """Resolve the generator JSON shape without selecting or deduplicating.
-
-    Callers own record selection. One row is retained per defining extension,
-    downstream consumers still own deduplication. Use resolve_all_exception_records
-    for the database-derived wrapper policy, not a config-filtered input list.
-    """
-    if len(records) > 1024 or any(not isinstance(code, CodeRecord) for code in records):
-        raise DataError("Structured exception inputs require at most 1024 typed code records")
-    if sum(max(1, len(code.extensions)) for code in records) > 1024:
-        raise DataError("Structured exception output exceeds 1024 extension rows")
-    result = []
-    for code in records:
-        name = _render_code_name(code, inputs)
-        for extension in code.extensions or ("",):
-            result.append(
-                _freeze(
-                    {
-                        "num": code.num,
-                        "name": name,
-                        "var": code.var,
-                        "ext": extension,
-                    }
-                )
-            )
-    return tuple(result)
-
-
-def _render_code_name(code: CodeRecord, inputs: ProseInputs) -> str:
-    prose = code.name_source or CapturedProse(code.name, f"<exception {code.var}>")
-    return render_prose(prose, prose_values(prose, inputs))

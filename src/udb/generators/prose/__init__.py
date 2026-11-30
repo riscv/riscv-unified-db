@@ -9,16 +9,12 @@ from udb.generators.prose.inputs import (
     CodeRecord,
     ParameterState,
     ProseInputs,
-    all_exception_records,
 )
 from udb.generators.prose.render import (
     ProseDiagnostic,
     ProseError,
     prose_values,
     render_prose,
-    resolve_all_exception_records,
-    resolve_exception_records,
-    resolved_exception_names,
 )
 
 __all__ = [
@@ -29,10 +25,6 @@ __all__ = [
     "ProseDiagnostic",
     "ProseError",
     "ProseInputs",
-    "all_exception_records",
     "prose_values",
     "render_prose",
-    "resolve_all_exception_records",
-    "resolve_exception_records",
-    "resolved_exception_names",
 ]

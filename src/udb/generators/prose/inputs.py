@@ -12,24 +12,14 @@ from typing import TYPE_CHECKING
 
 from udb.architecture.configuration import Configuration, ConfigurationKind, Presence
 from udb.conditions.expressions import (
-    AllOf,
-    AnyOf,
-    Condition,
     EvaluationContext,
-    ExactlyOne,
-    ExtensionTerm,
-    Implies,
-    NoneOf,
-    Not,
-    ParameterTerm,
     TruthValue,
-    XlenTerm,
     parse_condition,
 )
 from udb.database.database import Database, Record, _freeze
 from udb.errors import DataError
 from udb.source import SourceSpan
-from udb.versions import ExtensionVersion, ExtensionVersionSet, Version, parse_version_requirements
+from udb.versions import ExtensionVersion, ExtensionVersionSet, parse_version_requirements
 
 if TYPE_CHECKING:
     from udb.architecture.configured import ConfiguredArchitecture
@@ -50,23 +40,14 @@ class CapturedFailure:
 
 @dataclass(frozen=True, slots=True)
 class CodeRecord:
+    """An exception or interrupt code, as in the ``exception_code_rows`` tables."""
+
     num: int
     name: str
-    var: str = ""
-    extensions: tuple[str, ...] = ()
-    display_name: str | None = None
-    name_source: CapturedProse | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if type(self.num) is not int or self.num < 0 or not isinstance(self.name, str):
             raise DataError("Prose code records require a nonnegative integer and string name")
-        if not isinstance(self.var, str) or not all(
-            isinstance(name, str) for name in self.extensions
-        ):
-            raise DataError("Code identifiers and defining extensions must be strings")
-        object.__setattr__(self, "extensions", tuple(self.extensions))
-        if not self.var:
-            object.__setattr__(self, "var", self.name)
 
 
 @dataclass(frozen=True, slots=True)
@@ -286,14 +267,7 @@ class ProseInputs:
 
         def codes(kind: str) -> tuple[CodeRecord, ...]:
             return tuple(
-                CodeRecord(
-                    record.data["num"],
-                    record.name,
-                    record.name,
-                    _defining_extensions(record.data.get("definedBy", True)),
-                    record.data.get("display_name"),
-                    CapturedProse.from_record(database, record, "name"),
-                )
+                CodeRecord(record.data["num"], record.name)
                 for record in database.objects(kind)
                 if available(record)
             )
@@ -336,154 +310,3 @@ class ProseInputs:
             parameter_sources=parameter_sources,
             version_sets=catalog,
         )
-
-
-def _defining_extensions(value: object) -> tuple[str, ...]:
-    names: set[str] = set()
-
-    def visit(item: object) -> None:
-        if isinstance(item, Mapping):
-            extension = item.get("extension")
-            if isinstance(extension, Mapping) and isinstance(extension.get("name"), str):
-                names.add(extension["name"])
-            for child in item.values():
-                visit(child)
-        elif isinstance(item, Sequence) and not isinstance(item, str | bytes):
-            for child in item:
-                visit(child)
-
-    visit(value)
-    return tuple(sorted(names))
-
-
-def all_exception_records(database: Database) -> tuple[CodeRecord, ...]:
-    """All-code, extension-major wrapper selection, independent of configuration.
-
-    The extension wrapper enumerates expanded condition mentions, including
-    requirements of matching extension versions, not just syntactic definedBy.
-    This is a dependency projection using the existing condition/version parser,
-    not a presence query or an architectural consistency check.
-    """
-    catalog = {extension.name: extension for extension in database.extensions}
-    parameters = {parameter.name: parameter for parameter in database.objects("parameter")}
-    symtab = None
-
-    def condition_for(record: Record, raw: object, *path: str | int) -> Condition:
-        nonlocal symtab
-        condition = parse_condition(raw, source=str(record.path), path=path)
-        if not condition.has_unresolved:
-            return condition
-        from udb.architecture.compiler.environment import condition_symbol_table
-        from udb.idl.conditions import resolve_idl_conditions
-        from udb.idl.yaml_source import idl_field_source
-
-        if symtab is None:
-            # Translation-only, open-world environment: no config, solver,
-            # external toolchain, or source reopening.
-            symtab = condition_symbol_table(database)
-
-        def source_for(leaf):
-            span = record.source_at(*leaf.source_path)
-            if span is None or span.start_line is None:
-                return leaf.source
-            text = database.source_text(span.source, layer=span.layer)
-            label = span.source if span.layer == "source" else f"{span.layer}:{span.source}"
-            return idl_field_source(text, span, leaf.text, label=label)
-
-        return resolve_idl_conditions(condition, symtab, source_for=source_for)
-
-    def mentions(record: Record) -> set[str]:
-        names: set[str] = set()
-        touched: set[Condition] = set()
-        has_xlen = False
-
-        def visit(condition: Condition) -> None:
-            nonlocal has_xlen
-            if condition in touched:
-                return
-            touched.add(condition)
-            if len(touched) > 10_000:
-                raise DataError(f"{record.path}: expanded code condition exceeds 10000 terms")
-            if condition.has_unresolved:
-                raise DataError(f"{record.path}: unresolved IDL in expanded code condition")
-            if isinstance(condition, ExtensionTerm):
-                names.add(condition.name)
-                extension = catalog.get(condition.name)
-                if extension is None:
-                    raise DataError(f"{record.path}: no extension {condition.name!r}")
-                versions = extension.version_set
-                for version in versions:
-                    if all(
-                        req.matches(version.version, versions=versions)
-                        for req in condition.requirements
-                    ):
-                        visit(
-                            condition_for(
-                                extension, extension.data.get("requirements", True), "requirements"
-                            )
-                        )
-                        index = next(
-                            index
-                            for index, metadata in enumerate(extension.data["versions"])
-                            if Version.parse(metadata["version"]) == version.version
-                        )
-                        visit(
-                            condition_for(
-                                extension,
-                                version.metadata.get("requirements", True),
-                                "versions",
-                                index,
-                                "requirements",
-                            )
-                        )
-            elif isinstance(condition, XlenTerm):
-                has_xlen = True
-            elif isinstance(condition, ParameterTerm):
-                name = condition.name
-                parameter = parameters.get(name)
-                if parameter is None:
-                    raise DataError(f"{record.path}: no parameter {name!r}")
-                visit(
-                    condition_for(
-                        parameter, parameter.data.get("requirements", True), "requirements"
-                    )
-                )
-            elif isinstance(condition, (AllOf, AnyOf, ExactlyOne, NoneOf)):
-                for child in condition.children:
-                    visit(child)
-            elif isinstance(condition, Not):
-                visit(condition.child)
-            elif isinstance(condition, Implies):
-                visit(condition.antecedent)
-                visit(condition.consequent)
-
-        visit(condition_for(record, record.data.get("definedBy", True), "definedBy"))
-        if has_xlen:
-            parameter = parameters.get("MXLEN")
-            if parameter is None:
-                raise DataError(f"{record.path}: no parameter 'MXLEN'")
-            # Add XLEN relations after recursive requirement expansion.
-            # Their direct mentions count, but their dependencies are not expanded.
-            relation = condition_for(
-                parameter, parameter.data.get("requirements", True), "requirements"
-            )
-            names.update(_defining_extensions(relation.to_data()))
-        return names
-
-    codes = database.objects("exception_code")
-    expanded = {id(code): mentions(code) for code in codes}
-    result = []
-    for extension in database.extensions:
-        for code in codes:
-            if extension.name in expanded[id(code)]:
-                result.append(
-                    CodeRecord(
-                        code.data["num"],
-                        code.name,
-                        code.name,
-                        (extension.name,),
-                        code.data.get("display_name"),
-                        CapturedProse.from_record(database, code, "name"),
-                    )
-                )
-    return tuple(result)

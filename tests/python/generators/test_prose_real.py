@@ -23,7 +23,6 @@ from udb.generators.prose import (
     ProseInputs,
     prose_values,
     render_prose,
-    resolve_all_exception_records,
 )
 
 ROOT = Path(__file__).parents[3]
@@ -123,18 +122,6 @@ def test_rendered_prose_matches_golden(golden):
     golden(DATA / "rendered.txt", grouped(outputs))
 
 
-def test_exception_names_match_golden(golden):
-    outputs = {}
-    for name in CONFIGURATIONS:
-        rows = resolve_all_exception_records(database_for(configuration(name)), inputs_for(name))
-        outputs[name] = {
-            "exception records": "\n".join(
-                f"{row['num']} {row['ext'] or '-'} {row['var']} {row['name']}" for row in rows
-            )
-        }
-    golden(DATA / "exception-records.txt", grouped(outputs))
-
-
 def test_database_uses_only_supported_prose_syntax():
     fields = prose_fields(database())
     assert fields
@@ -147,29 +134,6 @@ def test_database_uses_only_supported_prose_syntax():
         if "<%" in path.read_text()
     ]
     assert legacy_sources == []
-
-
-def test_templated_exception_names_render_from_configuration():
-    templates = {
-        "Breakpoint": "{% if extensions.C %}Compressed{% else %}Base{% endif %}Breakpoint",
-    }
-    documents = {}
-    for path, source in database().documents.items():
-        data = dict(source)
-        if data.get("kind") == "exception_code" and data["name"] in templates:
-            data["name"] = templates[data["name"]]
-            path = f"exception_code/{data['name']}.yaml"
-        documents[path] = data
-    templated = Database(documents)
-
-    def names(config_name: str) -> set[str]:
-        rows = resolve_all_exception_records(templated, inputs_for(config_name))
-        return {row["name"] for row in rows if row["var"] == templates["Breakpoint"]}
-
-    assert inputs_for("h64-mixed-sv57").extension("C")
-    assert names("h64-mixed-sv57") == {"CompressedBreakpoint"}
-    assert not inputs_for("cache-small").extension("C")
-    assert names("cache-small") == {"BaseBreakpoint"}
 
 
 def test_from_architecture_is_the_declaration_projection():
