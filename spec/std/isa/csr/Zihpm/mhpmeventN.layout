@@ -8,6 +8,8 @@ kind: csr
 name: {{ mhpmevent_name }}
 long_name: Machine Hardware Performance Counter {{ hpm_num }} Control
 address: {{ address }}
+indirect_address: {{ indirect_address }}
+indirect_slot: 2
 writable: true
 priv_mode: M
 length: 64
@@ -15,13 +17,8 @@ description: |
   Programmable hardware performance counter event selector
   {{ "{% if extensions.Sscofpmf %}" }} and overflow/filtering control{{ "{% endif %}" }}
 definedBy:
-  allOf:
-    - extension:
-        name: Sm
-    - param:
-        name: HPM_COUNTER_EN
-        index: {{ hpm_num }}
-        equal: true
+  extension:
+    name: Sm
 fields:
   OF:
     location: 63

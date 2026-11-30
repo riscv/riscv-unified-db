@@ -9,6 +9,7 @@
 //   Integer params:       `define UDB_NAME value     and `define UDB_NAME_<value>
 //   Enum (string) params: `define UDB_NAME_VALUE     (value sanitized to uppercase identifier)
 //   Boolean arrays:       `define UDB_NAME_<index>   (one per true element)
+//                         `define UDB_NAME_MASK      (bit <index> set when element <index> is true)
 //   Integer arrays:       `define UDB_NAME_<value>   (one per unique element, sorted)
 //   String arrays:        `define UDB_NAME_<VALUE>   (one per unique element, sanitized)
 
@@ -20,6 +21,7 @@
 // Configuration parameters
 `define UDB_BOOLS_1
 `define UDB_BOOLS_3
+`define UDB_BOOLS_MASK 32'hA
 `define UDB_DIGIT_STR_32_BIT
 `define UDB_EMPTY_STR_
 `define UDB_INTS_0

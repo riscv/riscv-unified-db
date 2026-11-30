@@ -26,7 +26,8 @@ def _sanitize(value: str) -> str:
 
 def _integer(value: int, format: HeaderFormat) -> str:
     if format == "c":
-        return str(value)
+        # A value above the signed 64-bit range needs an unsigned suffix.
+        return f"{value}ULL" if value.bit_length() > 63 else str(value)
     width = ((max(32, value.bit_length()) + 31) // 32) * 32
     return f"{width}'h{value:X}"
 
@@ -80,6 +81,10 @@ def generate_config_header(architecture: ConfiguredArchitecture, format: HeaderF
             "(value sanitized to uppercase identifier)"
         ),
         f"  Boolean arrays:       {directive} UDB_NAME_<index>   (one per true element)",
+        (
+            f"                        {directive} UDB_NAME_MASK      "
+            "(bit <index> set when element <index> is true)"
+        ),
         f"  Integer arrays:       {directive} UDB_NAME_<value>   (one per unique element, sorted)",
         (
             f"  String arrays:        {directive} UDB_NAME_<VALUE>   "
@@ -132,10 +137,14 @@ def generate_config_header(architecture: ConfiguredArchitecture, format: HeaderF
         elif isinstance(value, str):
             emit(f"{prefixed}_{_sanitize(value)}")
         elif isinstance(value, tuple):
+            if not value:
+                continue
             if all(type(item) is bool for item in value):
                 for index, item in enumerate(value):
                     if item:
                         emit(f"{prefixed}_{index}")
+                mask = sum(1 << index for index, item in enumerate(value) if item)
+                emit(f"{prefixed}_MASK", f"0x{mask:X}" if format == "c" else _integer(mask, format))
             elif all(type(item) is int for item in value):
                 for item in sorted(set(value)):
                     emit(f"{prefixed}_{item}")

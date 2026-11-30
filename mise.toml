@@ -4,8 +4,8 @@
 # Developer tools and tasks. Run `mise tasks` to list the tasks.
 
 [tools]
-uv = "0.12.19"
-prek = "0.5.3"
+uv = "0.13.4"
+prek = "0.5.7"
 node = "24.18.0"
 cmake = "4.4.3"
 shellcheck = "0.11.0"
@@ -32,7 +32,7 @@ run = "uv run pytest -m slow"
 [tasks."test:java"]
 description = "Build and test the Xtext IDL language server"
 dir = "{{config_root}}/editors/eclipse/dev/org.xtext.udb.parent"
-env = { MAVEN_OPTS = "-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityExpansionLimit=0" }
+env = { MAVEN_OPTS = "-Dmaven.resolver.validation=MILD -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityExpansionLimit=0" }
 run = "mvn -B -Dheadless=true verify"
 
 [tasks."test:vscode"]

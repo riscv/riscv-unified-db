@@ -1622,25 +1622,6 @@
       }
     },
     {
-      "file": "spec/std/isa/param/HCONTEXT_AVAILABLE.yaml",
-      "id": "spec/std/isa/param/HCONTEXT_AVAILABLE.yaml#requirements",
-      "text": "HCONTEXT_AVAILABLE -> MCONTEXT_AVAILABLE;",
-      "expect": {
-        "if": {
-          "param": {
-            "equal": true,
-            "name": "HCONTEXT_AVAILABLE"
-          }
-        },
-        "then": {
-          "param": {
-            "equal": true,
-            "name": "MCONTEXT_AVAILABLE"
-          }
-        }
-      }
-    },
-    {
       "file": "spec/std/isa/param/HCOUNTENABLE_EN.yaml",
       "id": "spec/std/isa/param/HCOUNTENABLE_EN.yaml#requirements",
       "text": "for (U32 i = 0; i < 3; i++) {\n  !implemented?(ExtensionName::Zicntr) -> !HCOUNTENABLE_EN[i];\n}\nfor (U32 i = 3; i < 32; i++) {\n  !implemented?(ExtensionName::Zihpm) -> !HCOUNTENABLE_EN[i];\n}\n",
@@ -5063,24 +5044,6 @@
             }
           }
         ]
-      }
-    },
-    {
-      "file": "spec/std/isa/param/VSTI_INTR_IMPL.yaml",
-      "id": "spec/std/isa/param/VSTI_INTR_IMPL.yaml#requirements",
-      "text": "implemented?(ExtensionName::Sstc) -> VSTI_INTR_IMPL;\n",
-      "expect": {
-        "if": {
-          "extension": {
-            "name": "Sstc"
-          }
-        },
-        "then": {
-          "param": {
-            "equal": true,
-            "name": "VSTI_INTR_IMPL"
-          }
-        }
       }
     },
     {

@@ -305,104 +305,13 @@ implemented?(ExtensionName::Sstc) -> STI_INTR_IMPL;
 ----
 
 
-[#udb-param-VSEI_INTR_IMPL]
-==== `VSEI_INTR_IMPL`
-
-Virtual supervisor-level external interrupts are implemented
-
-Whether or not virtual supervisor-level external interrupts are implemented.
-
-Possible values:
-
-true::
-  Virtual supervisor-level external interrupts are implemented.
-  xref:#udb-csrfield-mie-VSEIE[`mie.VSEIE`] and xref:#udb-csrfield-mideleg-VSEI[`mideleg.VSEI`] are writable.
-
-false::
-  Virtual supervisor-level external interrupts are not implemented.
-  xref:#udb-csrfield-mie-VSEIE[`mie.VSEIE`], xref:#udb-csrfield-mip-VSEIP[`mip.VSEIP`], and xref:#udb-csrfield-mideleg-VSEI[`mideleg.VSEI`] are read-only zero.
-
-
-Defined when: ++(++xref:#udb-extension-Zicsr[`Zicsr`] && xref:#udb-extension-H[`H`])
-
-[source,json]
-----
-{
-  "type": "boolean"
-}
-----
-
-
-[#udb-param-VSSI_INTR_IMPL]
-==== `VSSI_INTR_IMPL`
-
-Virtual supervisor-level software interrupts are implemented
-
-Whether or not virtual supervisor-level software interrupts are implemented.
-
-Possible values:
-
-true::
-  Virtual supervisor-level software interrupts are implemented.
-  xref:#udb-csrfield-mie-VSSIE[`mie.VSSIE`] and xref:#udb-csrfield-mideleg-VSSI[`mideleg.VSSI`] are writable.
-
-false::
-  Virtual supervisor-level software interrupts are not implemented.
-  xref:#udb-csrfield-mie-VSSIE[`mie.VSSIE`], xref:#udb-csrfield-mip-VSSIP[`mip.VSSIP`], and xref:#udb-csrfield-mideleg-VSSI[`mideleg.VSSI`] are read-only zero.
-
-
-Defined when: ++(++xref:#udb-extension-Zicsr[`Zicsr`] && xref:#udb-extension-H[`H`])
-
-[source,json]
-----
-{
-  "type": "boolean"
-}
-----
-
-
-[#udb-param-VSTI_INTR_IMPL]
-==== `VSTI_INTR_IMPL`
-
-Virtual supervisor-level timer interrupts are implemented.
-
-Whether or not virtual supervisor-level timer interrupts are implemented.
-If Sstc is implemented, then VSTI_INTR_IMPL must be true.
-
-Possible values:
-
-true::
-  Virtual supervisor-level timer interrupts are implemented.
-  xref:#udb-csrfield-mie-VSTIE[`mie.VSTIE`] and `mdeleg.VSTI` are writable.
-
-false::
-  Virtual supervisor-level timer interrupts are not implemented.
-  xref:#udb-csrfield-mie-VSTIE[`mie.VSTIE`], xref:#udb-csrfield-mip-VSTIP[`mip.VSTIP`], and and `mdeleg.VSTI` are read-only zero.
-
-
-Defined when: ++(++xref:#udb-extension-Zicsr[`Zicsr`] && xref:#udb-extension-H[`H`])
-
-[source,json]
-----
-{
-  "type": "boolean"
-}
-----
-
-Requirements::
-[source,idl]
-----
-implemented?(ExtensionName::Sstc) -> VSTI_INTR_IMPL;
-----
-
-
 
 
 
 <<<
 == Instruction list
 
-The following 243 instructions must be implemented when Zicsr is implemented:
+The following 259 instructions must be implemented when Zicsr is implemented:
 
 .Instructions defined by Zicsr
 [cols="1,1,5,5"]
@@ -720,7 +629,7 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `fcvt.wu.q xd, fs1, rm`
-| xref:#udb-insn-fcvt_wu_q[Floating-Point Convert Unsigned Quad-Precision to Word]
+| xref:#udb-insn-fcvt_wu_q[Floating-Point Convert Quad-Precision to Unsigned Word]
 | &#x2713;
 | &#x2713;
 | `fdiv.q fd, fs1, fs2, rm`
@@ -735,7 +644,7 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | xref:#udb-insn-fle_q[Floating-Point Less Than or Equal Quad-Precision]
 | &#x2713;
 | &#x2713;
-| `flq fd, xs1, imm`
+| `flq fd, imm(xs1)`
 | xref:#udb-insn-flq[Floating-Point Load Quad-Precision]
 | &#x2713;
 | &#x2713;
@@ -976,15 +885,15 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `fadd.h fd, fs1, fs2, rm`
-| xref:#udb-insn-fadd_h[No synopsis available]
+| xref:#udb-insn-fadd_h[Floating-Point Add Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fclass.h xd, fs1`
-| xref:#udb-insn-fclass_h[No synopsis available]
+| xref:#udb-insn-fclass_h[Floating-Point Classify Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fcvt.d.h fd, fs1, rm`
-| xref:#udb-insn-fcvt_d_h[No synopsis available]
+| xref:#udb-insn-fcvt_d_h[Floating-Point Convert Half-Precision to Double-Precision]
 | &#x2713;
 | &#x2713;
 | `fcvt.h.d fd, fs1, rm`
@@ -1000,7 +909,7 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `fcvt.h.s fd, fs1, rm`
-| xref:#udb-insn-fcvt_h_s[Convert half-precision float to a single-precision float]
+| xref:#udb-insn-fcvt_h_s[Convert single-precision float to a half-precision float]
 | &#x2713;
 | &#x2713;
 | `fcvt.h.w fd, xs1, rm`
@@ -1020,7 +929,7 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `fcvt.s.h fd, fs1, rm`
-| xref:#udb-insn-fcvt_s_h[Convert single-precision float to a half-precision float]
+| xref:#udb-insn-fcvt_s_h[Convert half-precision float to a single-precision float]
 | &#x2713;
 | &#x2713;
 | `fcvt.w.h xd, fs1, rm`
@@ -1028,19 +937,19 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `fcvt.wu.h xd, fs1, rm`
-| xref:#udb-insn-fcvt_wu_h[Floating-point Convert Half-precision to Word]
+| xref:#udb-insn-fcvt_wu_h[Floating-point Convert Half-precision to Unsigned Word]
 | &#x2713;
 | &#x2713;
 | `fdiv.h fd, fs1, fs2, rm`
-| xref:#udb-insn-fdiv_h[No synopsis available]
+| xref:#udb-insn-fdiv_h[Floating-Point Divide Half-Precision]
 | &#x2713;
 | &#x2713;
 | `feq.h xd, fs1, fs2`
-| xref:#udb-insn-feq_h[No synopsis available]
+| xref:#udb-insn-feq_h[Floating-Point Equal Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fle.h xd, fs1, fs2`
-| xref:#udb-insn-fle_h[No synopsis available]
+| xref:#udb-insn-fle_h[Floating-Point Less Than or Equal Half-Precision]
 | &#x2713;
 | &#x2713;
 | `flh fd, imm(xs1)`
@@ -1048,27 +957,27 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `flt.h xd, fs1, fs2`
-| xref:#udb-insn-flt_h[No synopsis available]
+| xref:#udb-insn-flt_h[Floating-Point Less Than Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fmadd.h fd, fs1, fs2, fs3, rm`
-| xref:#udb-insn-fmadd_h[No synopsis available]
+| xref:#udb-insn-fmadd_h[Floating-Point Multiply-Add Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fmax.h fd, fs1, fs2`
-| xref:#udb-insn-fmax_h[No synopsis available]
+| xref:#udb-insn-fmax_h[Floating-Point Maximum-Number Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fmin.h fd, fs1, fs2`
-| xref:#udb-insn-fmin_h[No synopsis available]
+| xref:#udb-insn-fmin_h[Floating-Point Minimum-Number Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fmsub.h fd, fs1, fs2, fs3, rm`
-| xref:#udb-insn-fmsub_h[No synopsis available]
+| xref:#udb-insn-fmsub_h[Floating-Point Multiply-Subtract Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fmul.h fd, fs1, fs2, rm`
-| xref:#udb-insn-fmul_h[No synopsis available]
+| xref:#udb-insn-fmul_h[Floating-Point Multiply Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fmv.h.x fd, xs1`
@@ -1080,23 +989,23 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `fnmadd.h fd, fs1, fs2, fs3, rm`
-| xref:#udb-insn-fnmadd_h[No synopsis available]
+| xref:#udb-insn-fnmadd_h[Floating-Point Negate-Multiply-Add Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fnmsub.h fd, fs1, fs2, fs3, rm`
-| xref:#udb-insn-fnmsub_h[No synopsis available]
+| xref:#udb-insn-fnmsub_h[Floating-Point Negate-Multiply-Subtract Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fsgnj.h fd, fs1, fs2`
-| xref:#udb-insn-fsgnj_h[No synopsis available]
+| xref:#udb-insn-fsgnj_h[Floating-Point Sign-Inject Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fsgnjn.h fd, fs1, fs2`
-| xref:#udb-insn-fsgnjn_h[No synopsis available]
+| xref:#udb-insn-fsgnjn_h[Floating-Point Sign-Inject Negate Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fsgnjx.h fd, fs1, fs2`
-| xref:#udb-insn-fsgnjx_h[No synopsis available]
+| xref:#udb-insn-fsgnjx_h[Floating-Point Sign-Inject XOR Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fsh fs2, imm(xs1)`
@@ -1104,11 +1013,11 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `fsqrt.h fd, fs1, rm`
-| xref:#udb-insn-fsqrt_h[No synopsis available]
+| xref:#udb-insn-fsqrt_h[Floating-Point Square Root Half-Precision]
 | &#x2713;
 | &#x2713;
 | `fsub.h fd, fs1, fs2, rm`
-| xref:#udb-insn-fsub_h[No synopsis available]
+| xref:#udb-insn-fsub_h[Floating-Point Subtract Half-Precision]
 | &#x2713;
 | &#x2713;
 | `lpad imm`
@@ -1171,20 +1080,32 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | xref:#udb-insn-vabd_vv[Vector Single-Width Signed Integer Absolute Difference]
 | &#x2713;
 | &#x2713;
+| `vabd.vx vd, vs2, xs1, vm`
+| xref:#udb-insn-vabd_vx[Vector Single-Width Signed Integer Absolute Difference with Scalar]
+| &#x2713;
+| &#x2713;
 | `vabdu.vv vd, vs2, vs1, vm`
 | xref:#udb-insn-vabdu_vv[Vector Single-Width Unsigned Integer Absolute Difference]
 | &#x2713;
 | &#x2713;
-| `vabs.v vd, vs2, vm`
-| xref:#udb-insn-vabs_v[Vector Single-Width Signed Integer Absolute]
+| `vabdu.vx vd, vs2, xs1, vm`
+| xref:#udb-insn-vabdu_vx[Vector Single-Width Unsigned Integer Absolute Difference with Scalar]
 | &#x2713;
 | &#x2713;
 | `vwabda.vv vd, vs2, vs1, vm`
 | xref:#udb-insn-vwabda_vv[Vector Widening Signed Integer Absolute Difference and Accumulate, Overwrite Addend]
 | &#x2713;
 | &#x2713;
+| `vwabda.vx vd, vs2, xs1, vm`
+| xref:#udb-insn-vwabda_vx[Vector Widening Signed Integer Absolute Difference and Accumulate with Scalar]
+| &#x2713;
+| &#x2713;
 | `vwabdau.vv vd, vs2, vs1, vm`
 | xref:#udb-insn-vwabdau_vv[Vector Widening Unsigned Integer Absolute Difference and Accumulate, Overwrite Addend]
+| &#x2713;
+| &#x2713;
+| `vwabdau.vx vd, vs2, xs1, vm`
+| xref:#udb-insn-vwabdau_vx[Vector Widening Unsigned Integer Absolute Difference and Accumulate with Scalar]
 | &#x2713;
 | &#x2713;
 | `vbrev.v vd, vs2, vm`
@@ -1231,6 +1152,38 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | xref:#udb-insn-vclmulh_vx[Vector carry-less multiply high by scalar]
 | &#x2713;
 | &#x2713;
+| `vdot4a.vv vd, vs2, vs1, vm`
+| xref:#udb-insn-vdot4a_vv[Vector 4-element signed-signed dot-product accumulate (vector-vector)]
+| &#x2713;
+| &#x2713;
+| `vdot4a.vx vd, vs2, xs1, vm`
+| xref:#udb-insn-vdot4a_vx[Vector 4-element signed-signed dot-product accumulate (vector-scalar)]
+| &#x2713;
+| &#x2713;
+| `vdot4asu.vv vd, vs2, vs1, vm`
+| xref:#udb-insn-vdot4asu_vv[Vector 4-element signed-unsigned dot-product accumulate (vector-vector)]
+| &#x2713;
+| &#x2713;
+| `vdot4asu.vx vd, vs2, xs1, vm`
+| xref:#udb-insn-vdot4asu_vx[Vector 4-element signed-unsigned dot-product accumulate (vector-scalar)]
+| &#x2713;
+| &#x2713;
+| `vdot4au.vv vd, vs2, vs1, vm`
+| xref:#udb-insn-vdot4au_vv[Vector 4-element unsigned-unsigned dot-product accumulate (vector-vector)]
+| &#x2713;
+| &#x2713;
+| `vdot4au.vx vd, vs2, xs1, vm`
+| xref:#udb-insn-vdot4au_vx[Vector 4-element unsigned-unsigned dot-product accumulate (vector-scalar)]
+| &#x2713;
+| &#x2713;
+| `vdot4aus.vx vd, vs2, xs1, vm`
+| xref:#udb-insn-vdot4aus_vx[Vector 4-element unsigned-signed dot-product accumulate (vector-scalar)]
+| &#x2713;
+| &#x2713;
+| `vfbdota.vv vd, vs2, vs1, ci, vm`
+| xref:#udb-insn-vfbdota_vv[Vector FP32 Batched Dot Product Accumulate]
+| &#x2713;
+| &#x2713;
 | `vfncvtbf16.f.f.w vd, vs2, vm`
 | xref:#udb-insn-vfncvtbf16_f_f_w[Vector narrowing single-precision to BFloat16 conversion]
 | &#x2713;
@@ -1272,7 +1225,7 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `vbrev8.v vd, vs2, vm`
-| xref:#udb-insn-vbrev8_v[Vector byte reverse within elements]
+| xref:#udb-insn-vbrev8_v[Vector reverse bits in bytes]
 | &#x2713;
 | &#x2713;
 | `vrev8.v vd, vs2, vm`
@@ -1300,51 +1253,51 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `vghsh.vv vd, vs2, vs1`
-| xref:#udb-insn-vghsh_vv[Vector Galois field hash]
+| xref:#udb-insn-vghsh_vv[Vector add-multiply over GHASH Galois-field]
 | &#x2713;
 | &#x2713;
 | `vgmul.vv vd, vs2`
-| xref:#udb-insn-vgmul_vv[Vector Galois field multiply]
+| xref:#udb-insn-vgmul_vv[Vector multiply over GHASH Galois-field]
 | &#x2713;
 | &#x2713;
 | `vaesdf.vs vd, vs2`
-| xref:#udb-insn-vaesdf_vs[Vector AES decryption final round with scalar]
+| xref:#udb-insn-vaesdf_vs[Vector AES final-round decryption with scalar round key]
 | &#x2713;
 | &#x2713;
 | `vaesdf.vv vd, vs2`
-| xref:#udb-insn-vaesdf_vv[Vector AES decryption final round]
+| xref:#udb-insn-vaesdf_vv[Vector AES final-round decryption]
 | &#x2713;
 | &#x2713;
 | `vaesdm.vs vd, vs2`
-| xref:#udb-insn-vaesdm_vs[Vector AES decryption mix columns with scalar]
+| xref:#udb-insn-vaesdm_vs[Vector AES middle-round decryption with scalar round key]
 | &#x2713;
 | &#x2713;
 | `vaesdm.vv vd, vs2`
-| xref:#udb-insn-vaesdm_vv[Vector AES decryption mix columns]
+| xref:#udb-insn-vaesdm_vv[Vector AES middle-round decryption]
 | &#x2713;
 | &#x2713;
 | `vaesef.vs vd, vs2`
-| xref:#udb-insn-vaesef_vs[Vector AES encryption final round with scalar]
+| xref:#udb-insn-vaesef_vs[Vector AES final-round encryption with scalar round key]
 | &#x2713;
 | &#x2713;
 | `vaesef.vv vd, vs2`
-| xref:#udb-insn-vaesef_vv[Vector AES encryption final round]
+| xref:#udb-insn-vaesef_vv[Vector AES final-round encryption]
 | &#x2713;
 | &#x2713;
 | `vaesem.vs vd, vs2`
-| xref:#udb-insn-vaesem_vs[Vector AES encryption mix columns with scalar]
+| xref:#udb-insn-vaesem_vs[Vector AES middle-round encryption with scalar round key]
 | &#x2713;
 | &#x2713;
 | `vaesem.vv vd, vs2`
-| xref:#udb-insn-vaesem_vv[Vector AES encryption mix columns]
+| xref:#udb-insn-vaesem_vv[Vector AES middle-round encryption]
 | &#x2713;
 | &#x2713;
 | `vaeskf1.vi vd, vs2, imm`
-| xref:#udb-insn-vaeskf1_vi[Vector AES key schedule first round]
+| xref:#udb-insn-vaeskf1_vi[Vector AES-128 Forward KeySchedule generation]
 | &#x2713;
 | &#x2713;
 | `vaeskf2.vi vd, vs2, imm`
-| xref:#udb-insn-vaeskf2_vi[Vector AES key schedule subsequent rounds]
+| xref:#udb-insn-vaeskf2_vi[Vector AES-256 Forward KeySchedule generation]
 | &#x2713;
 | &#x2713;
 | `vaesz.vs vd, vs2`
@@ -1352,19 +1305,19 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `vsha2ch.vv vd, vs2, vs1`
-| xref:#udb-insn-vsha2ch_vv[Vector SHA-2 choose function]
+| xref:#udb-insn-vsha2ch_vv[Vector SHA-2 two rounds of compression, high part]
 | &#x2713;
 | &#x2713;
 | `vsha2cl.vv vd, vs2, vs1`
-| xref:#udb-insn-vsha2cl_vv[Vector SHA-2 compression loop]
+| xref:#udb-insn-vsha2cl_vv[Vector SHA-2 two rounds of compression, low part]
 | &#x2713;
 | &#x2713;
 | `vsha2ms.vv vd, vs2, vs1`
-| xref:#udb-insn-vsha2ms_vv[Vector SHA-2 majority function]
+| xref:#udb-insn-vsha2ms_vv[Vector SHA-2 message schedule]
 | &#x2713;
 | &#x2713;
 | `vsm3c.vi vd, vs2, imm`
-| xref:#udb-insn-vsm3c_vi[Vector SM3 compression with immediate]
+| xref:#udb-insn-vsm3c_vi[Vector SM3 compression]
 | &#x2713;
 | &#x2713;
 | `vsm3me.vv vd, vs2, vs1`
@@ -1372,15 +1325,35 @@ The following 243 instructions must be implemented when Zicsr is implemented:
 | &#x2713;
 | &#x2713;
 | `vsm4k.vi vd, vs2, imm`
-| xref:#udb-insn-vsm4k_vi[Vector SM4 key schedule with immediate]
+| xref:#udb-insn-vsm4k_vi[Vector SM4 KeyExpansion]
 | &#x2713;
 | &#x2713;
 | `vsm4r.vs vd, vs2`
-| xref:#udb-insn-vsm4r_vs[Vector SM4 round function with scalar]
+| xref:#udb-insn-vsm4r_vs[Vector SM4 rounds with scalar round keys]
 | &#x2713;
 | &#x2713;
 | `vsm4r.vv vd, vs2`
-| xref:#udb-insn-vsm4r_vv[Vector SM4 round function]
+| xref:#udb-insn-vsm4r_vv[Vector SM4 rounds]
+| &#x2713;
+| &#x2713;
+| `vpaire.vv vd, vs2, vs1, vm`
+| xref:#udb-insn-vpaire_vv[Vector pair even]
+| &#x2713;
+| &#x2713;
+| `vpairo.vv vd, vs2, vs1, vm`
+| xref:#udb-insn-vpairo_vv[Vector pair odd]
+| &#x2713;
+| &#x2713;
+| `vunzipe.v vd, vs2, vm`
+| xref:#udb-insn-vunzipe_v[Vector unzip even]
+| &#x2713;
+| &#x2713;
+| `vunzipo.v vd, vs2, vm`
+| xref:#udb-insn-vunzipo_v[Vector unzip odd]
+| &#x2713;
+| &#x2713;
+| `vzip.vv vd, vs2, vs1, vm`
+| xref:#udb-insn-vzip_vv[Vector zip]
 |===
 
 
@@ -10653,7 +10626,7 @@ xref:#udb-insn-fadd_d[`fadd.d`] is unconditionally defined by the following:
 = fadd.h
 
 Synopsis::
-No synopsis available
+Floating-Point Add Half-Precision
 
 Mnemonic::
 ----
@@ -10667,7 +10640,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fadd_h[`fadd.h`] instruction performs half-precision floating-point addition of _fs1_ and _fs2_
+and writes the final result to _fd_.
 
 
 Decode Variables::
@@ -10911,7 +10885,7 @@ xref:#udb-insn-fclass_d[`fclass.d`] is unconditionally defined by the following:
 = fclass.h
 
 Synopsis::
-No synopsis available
+Floating-Point Classify Half-Precision
 
 Mnemonic::
 ----
@@ -10925,7 +10899,28 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fclass_h[`fclass.h`] instruction examines the half-precision value in floating-point register _fs1_ and writes to integer register _xd_
+a 10-bit mask that indicates the class of the floating-point number.
+
+The format of the mask is described in the table below. The corresponding bit in _xd_ will be set if the property
+is true and clear otherwise. All other bits in _xd_ are cleared. Note that exactly one bit in _xd_ will be set.
+xref:#udb-insn-fclass_h[`fclass.h`] does not set the floating-point exception flags.
+
+.Format of result of `fclass` instruction.
+[%autowidth,float="center",align="center",cols="^,<",options="header",]
+|===
+|_xd_ bit |Meaning
+|0 |_fs1_ is latexmath:[$-\infty$].
+|1 |_fs1_ is a negative normal number.
+|2 |_fs1_ is a negative subnormal number.
+|3 |_fs1_ is latexmath:[$-0$].
+|4 |_fs1_ is latexmath:[$+0$].
+|5 |_fs1_ is a positive subnormal number.
+|6 |_fs1_ is a positive normal number.
+|7 |_fs1_ is latexmath:[$+\infty$].
+|8 |_fs1_ is a signaling NaN.
+|9 |_fs1_ is a quiet NaN.
+|===
 
 
 Decode Variables::
@@ -11200,7 +11195,7 @@ xref:#udb-insn-fcvt_bf16_s[`fcvt.bf16.s`] is unconditionally defined by the foll
 = fcvt.d.h
 
 Synopsis::
-No synopsis available
+Floating-Point Convert Half-Precision to Double-Precision
 
 Mnemonic::
 ----
@@ -11214,7 +11209,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+Converts a half-precision number in floating-point register _fs1_ into a double-precision floating-point number in
+floating-point register _fd_.
+
+xref:#udb-insn-fcvt_d_h[`fcvt.d.h`] will never round, and so the 'rm' field is effectively ignored.
 
 
 Decode Variables::
@@ -11814,7 +11812,7 @@ xref:#udb-insn-fcvt_h_q[`fcvt.h.q`] is unconditionally defined by the following:
 = fcvt.h.s
 
 Synopsis::
-Convert half-precision float to a single-precision float
+Convert single-precision float to a half-precision float
 
 Mnemonic::
 ----
@@ -11828,7 +11826,7 @@ Encoding::
 ....
 
 Description::
-Converts a half-precision number in floating-point register _fs1_ into a single-precision floating-point number in
+Converts a single-precision number in floating-point register _fs1_ into a half-precision floating-point number in
 floating-point register _fd_.
 
 xref:#udb-insn-fcvt_h_s[`fcvt.h.s`] rounds according to the _rm_ field.
@@ -11850,31 +11848,25 @@ Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 xref:#udb-function-check_f_ok[check_f_ok]pass:[(]$encoding);
-Bits<16> hp_value = F[fs1][15:0];
-Bits<1> sign = hp_value[15];
-Bits<5> exp = hp_value[14:10];
-Bits<10> frac = hp_value[9:0];
-if pass:[(]exp == 0x1F) {
+Bits<32> sp_value = F[fs1][31:0];
+Bits<1> sign = sp_value[31];
+Bits<8> exp = sp_value[30:23];
+Bits<23> frac = sp_value[22:0];
+if pass:[(]exp == 0xFF) {
   if pass:[(]frac != 0) {
-    if pass:[(](hp_value & 0x0200) != 0) {
+    if pass:[(](sp_value & 0x00400000) == 0) {
       xref:#udb-function-set_fp_flag[set_fp_flag]pass:[(]FpFlag::NV);
     }
-    F[fd] = HP_CANONICAL_NAN;
+    F[fd] = xref:#udb-function-nan_box[nan_box]pass:[(]16, FLEN, HP_CANONICAL_NAN);
   } else {
-    F[fd] = xref:#udb-function-packToF32UI[packToF32UI]pass:[(]sign, 0xFF, 0);
+    F[fd] = xref:#udb-function-nan_box[nan_box]pass:[(]16, FLEN, xref:#udb-function-packToF16UI[packToF16UI]pass:[(]sign, 0x1F, 0));
   }
 } else {
-  if pass:[(]exp != 0) {
-    if pass:[(]frac != 0) {
-      F[fd] = xref:#udb-function-packToF32UI[packToF32UI]pass:[(]sign, 0, 0);
-    } else {
-      Bits<6> norm_exp;
-      (norm_exp, frac) = xref:#udb-function-softfloat_normSubnormalF16Sig[softfloat_normSubnormalF16Sig]pass:[(]frac);
-      exp = norm_exp - 1;
-      F[fd] = xref:#udb-function-packToF32UI[packToF32UI]pass:[(]sign, exp pass:[+] 0x70, frac << 13);
-    }
+  Bits<16> frac16 = (frac >> 9) | ((frac & 0x1ff) != 0 ? 1 : 0);
+  if pass:[(](exp | frac16) == 0) {
+    F[fd] = xref:#udb-function-nan_box[nan_box]pass:[(]16, FLEN, xref:#udb-function-packToF16UI[packToF16UI]pass:[(]sign, 0, 0));
   } else {
-    F[fd] = xref:#udb-function-packToF32UI[packToF32UI]pass:[(]sign, exp pass:[+] 0x70, frac << 13);
+    xref:#udb-function-assert[assert]pass:[(]false, "TODO: implement roundPackToF16");
   }
 }
 xref:#udb-function-mark_f_state_dirty[mark_f_state_dirty]pass:[(]);
@@ -12475,7 +12467,7 @@ Encoding::
 ....
 
 Description::
-xref:#udb-insn-fcvt_d_q[`fcvt.d.q`] converts a double-precision floating-point number to a quad-precision floating-point number.
+xref:#udb-insn-fcvt_q_d[`fcvt.q.d`] converts a double-precision floating-point number to a quad-precision floating-point number.
 
 
 Decode Variables::
@@ -12959,7 +12951,7 @@ xref:#udb-insn-fcvt_s_d[`fcvt.s.d`] is unconditionally defined by the following:
 = fcvt.s.h
 
 Synopsis::
-Convert single-precision float to a half-precision float
+Convert half-precision float to a single-precision float
 
 Mnemonic::
 ----
@@ -12973,7 +12965,7 @@ Encoding::
 ....
 
 Description::
-Converts a single-precision number in floating-point register _fs1_ into a half-precision floating-point number in
+Converts a half-precision number in floating-point register _fs1_ into a single-precision floating-point number in
 floating-point register _fd_.
 
 xref:#udb-insn-fcvt_s_h[`fcvt.s.h`] will never round, and so the 'rm' field is effectively ignored.
@@ -12992,26 +12984,38 @@ Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 xref:#udb-function-check_f_ok[check_f_ok]pass:[(]$encoding);
-Bits<32> sp_value = F[fs1][31:0];
-Bits<1> sign = sp_value[31];
-Bits<8> exp = sp_value[30:23];
-Bits<23> frac = sp_value[22:0];
-if pass:[(]exp == 0xFF) {
+Bits<16> hp_value = F[fs1][15:0];
+Bits<1> sign = hp_value[15];
+Bits<5> exp = hp_value[14:10];
+Bits<10> frac = hp_value[9:0];
+Bits<32> sp_value = 0;
+if pass:[(]exp == 0x1F) {
   if pass:[(]frac != 0) {
-    if pass:[(](sp_value & 0x00400000) != 0) {
+    if pass:[(](hp_value & 0x0200) == 0) {
       xref:#udb-function-set_fp_flag[set_fp_flag]pass:[(]FpFlag::NV);
     }
-    F[fd] = xref:#udb-function-nan_box[nan_box]pass:[(]16, FLEN, HP_CANONICAL_NAN);
+    sp_value = SP_CANONICAL_NAN;
   } else {
-    F[fd] = xref:#udb-function-nan_box[nan_box]pass:[(]16, FLEN, xref:#udb-function-packToF16UI[packToF16UI]pass:[(]sign, 0x1F, 0));
+    sp_value = xref:#udb-function-packToF32UI[packToF32UI]pass:[(]sign, 0xFF, 0);
+  }
+} else if pass:[(]exp == 0) {
+  if pass:[(]frac == 0) {
+    sp_value = xref:#udb-function-packToF32UI[packToF32UI]pass:[(]sign, 0, 0);
+  } else {
+    Bits<16> frac16 = frac;
+    Bits<8> shift_dist = xref:#udb-function-count_leading_zeros[count_leading_zeros]pass:[(]16, frac16) - 5;
+    Bits<32> norm_frac = ((frac16 << shift_dist) & 0x3FF);
+    sp_value = xref:#udb-function-packToF32UI[packToF32UI]pass:[(]sign, 0x71 - shift_dist, norm_frac << 13);
   }
 } else {
-  Bits<16> frac16 = (frac >> 9) | ((frac & 0x1ff) != 0 ? 1 : 0);
-  if pass:[(](exp | frac16) == 0) {
-    F[fd] = xref:#udb-function-nan_box[nan_box]pass:[(]16, FLEN, xref:#udb-function-packToF16UI[packToF16UI]pass:[(]sign, 0, 0));
-  } else {
-    xref:#udb-function-assert[assert]pass:[(]false, "TODO: implement roundPackToF16");
-  }
+  Bits<8> sp_exp = exp;
+  Bits<32> frac32 = frac;
+  sp_value = xref:#udb-function-packToF32UI[packToF32UI]pass:[(]sign, sp_exp pass:[+] 0x70, frac32 << 13);
+}
+if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::D)) {
+  F[fd] = xref:#udb-function-nan_box[nan_box]pass:[(]32, 64, sp_value);
+} else {
+  F[fd] = sp_value;
 }
 xref:#udb-function-mark_f_state_dirty[mark_f_state_dirty]pass:[(]);
 ----
@@ -13654,7 +13658,7 @@ xref:#udb-insn-fcvt_wu_d[`fcvt.wu.d`] is unconditionally defined by the followin
 = fcvt.wu.h
 
 Synopsis::
-Floating-point Convert Half-precision to Word
+Floating-point Convert Half-precision to Unsigned Word
 
 Mnemonic::
 ----
@@ -13668,7 +13672,7 @@ Encoding::
 ....
 
 Description::
-xref:#udb-insn-fcvt_wu_h[`fcvt.wu.h`] converts a half-precision floating-point number to a signed 32-bit unsigned integer.
+xref:#udb-insn-fcvt_wu_h[`fcvt.wu.h`] converts a half-precision floating-point number to a 32-bit unsigned integer.
 
 
 Decode Variables::
@@ -13709,7 +13713,7 @@ xref:#udb-insn-fcvt_wu_h[`fcvt.wu.h`] is unconditionally defined by the followin
 = fcvt.wu.q
 
 Synopsis::
-Floating-Point Convert Unsigned Quad-Precision to Word
+Floating-Point Convert Quad-Precision to Unsigned Word
 
 Mnemonic::
 ----
@@ -13969,7 +13973,7 @@ xref:#udb-insn-fdiv_d[`fdiv.d`] is unconditionally defined by the following:
 = fdiv.h
 
 Synopsis::
-No synopsis available
+Floating-Point Divide Half-Precision
 
 Mnemonic::
 ----
@@ -13983,7 +13987,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fdiv_h[`fdiv.h`] instruction performs the half-precision floating-point division of _fs1_ by _fs2_, and
+writes the final result to _fd_.
 
 
 Decode Variables::
@@ -14204,7 +14209,7 @@ xref:#udb-insn-feq_d[`feq.d`] is unconditionally defined by the following:
 = feq.h
 
 Synopsis::
-No synopsis available
+Floating-Point Equal Half-Precision
 
 Mnemonic::
 ----
@@ -14218,7 +14223,9 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-feq_h[`feq.h`] instruction writes 1 to _xd_ if the half-precision values in _fs1_ and _fs2_ are equal, and 0 otherwise.
+If either operand is NaN, the result is 0 (not equal). If either operand is a signaling NaN,
+the invalid flag is set. Positive zero is considered equal to negative zero.
 
 
 Decode Variables::
@@ -14500,7 +14507,7 @@ xref:#udb-insn-fle_d[`fle.d`] is unconditionally defined by the following:
 = fle.h
 
 Synopsis::
-No synopsis available
+Floating-Point Less Than or Equal Half-Precision
 
 Mnemonic::
 ----
@@ -14514,7 +14521,9 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fle_h[`fle.h`] instruction writes 1 to _xd_ if the half-precision value in _fs1_ is less than or equal to that in _fs2_, and 0 otherwise.
+If either operand is NaN, the result is 0. If either operand is a NaN (signaling or quiet),
+the invalid flag is set. Positive zero and negative zero are considered equal.
 
 
 Decode Variables::
@@ -14945,7 +14954,7 @@ Encoding::
 ....
 
 Description::
-The xref:#udb-insn-flh[`flh`] instruction loads a half-precision floating-point value from memory at address _xs1_ + _imm_ into floating-point register _xd_.
+The xref:#udb-insn-flh[`flh`] instruction loads a half-precision floating-point value from memory at address _xs1_ + _imm_ into floating-point register _fd_.
 
 xref:#udb-insn-flh[`flh`] does not modify the bits being transferred; in particular, the payloads of non-canonical NaNs are preserved.
 
@@ -15217,7 +15226,7 @@ Floating-Point Load Quad-Precision
 
 Mnemonic::
 ----
-flq fd, xs1, imm
+flq fd, imm(xs1)
 ----
 
 Encoding::
@@ -15227,12 +15236,10 @@ Encoding::
 ....
 
 Description::
-The xref:#udb-insn-flq[`flq`] is the new variant of LOAD-FP, encoded with a new value for the `funct3`.
+The xref:#udb-insn-flq[`flq`] instruction loads a quad-precision floating-point value from memory at address `xs1` + `imm` into floating-point register `fd`.
+It does not modify the bits being transferred; in particular, the payloads of non-canonical NaNs are preserved.
 
-xref:#udb-insn-flq[`flq`] is only guaranteed to execute atomically if the effective address is naturally aligned XLEN=128.
-
-xref:#udb-insn-flq[`flq`] does not modify the bits being transferred; in particular, the payloads of non-canonical
-_NaNs_ are preserved.
+xref:#udb-insn-flq[`flq`] is only guaranteed to execute atomically if the effective address is naturally aligned and XLEN=128.
 
 
 Decode Variables::
@@ -15329,7 +15336,7 @@ xref:#udb-insn-flt_d[`flt.d`] is unconditionally defined by the following:
 = flt.h
 
 Synopsis::
-No synopsis available
+Floating-Point Less Than Half-Precision
 
 Mnemonic::
 ----
@@ -15343,7 +15350,9 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-flt_h[`flt.h`] instruction writes 1 to _xd_ if the half-precision value in _fs1_ is less than that in _fs2_, and 0 otherwise.
+If either operand is NaN, the result is 0. If either operand is a NaN
+(signaling or quiet), the invalid flag is set.
 
 
 Decode Variables::
@@ -15876,7 +15885,7 @@ xref:#udb-insn-fmadd_d[`fmadd.d`] is unconditionally defined by the following:
 = fmadd.h
 
 Synopsis::
-No synopsis available
+Floating-Point Multiply-Add Half-Precision
 
 Mnemonic::
 ----
@@ -15890,7 +15899,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fmadd_h[`fmadd.h`] instruction multiplies the half-precision values in _fs1_ and _fs2_, adds the half-precision value in _fs3_, and writes the final result to _fd_.
 
 
 Decode Variables::
@@ -16112,7 +16121,7 @@ xref:#udb-insn-fmax_d[`fmax.d`] is unconditionally defined by the following:
 = fmax.h
 
 Synopsis::
-No synopsis available
+Floating-Point Maximum-Number Half-Precision
 
 Mnemonic::
 ----
@@ -16126,7 +16135,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fmax_h[`fmax.h`] instruction writes the larger of the half-precision values in _fs1_ and _fs2_ to _fd_. For the purposes of this instruction,
+the value `-0.0` is considered to be less than the value `+0.0`. If both inputs are NaNs, the result is
+the canonical NaN. If only one operand is a NaN, the result is the non-NaN operand. Signaling NaN inputs
+set the invalid operation exception flag, even when the result is not NaN.
 
 
 Decode Variables::
@@ -16599,7 +16611,7 @@ xref:#udb-insn-fmin_d[`fmin.d`] is unconditionally defined by the following:
 = fmin.h
 
 Synopsis::
-No synopsis available
+Floating-Point Minimum-Number Half-Precision
 
 Mnemonic::
 ----
@@ -16613,7 +16625,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fmin_h[`fmin.h`] instruction writes the smaller of the half-precision values in _fs1_ and _fs2_ to _fd_. For the purposes of this instruction,
+the value `-0.0` is considered to be less than the value `+0.0`. If both inputs are NaNs, the result is
+the canonical NaN. If only one operand is a NaN, the result is the non-NaN operand. Signaling NaN inputs
+set the invalid operation exception flag, even when the result is not NaN.
 
 
 Decode Variables::
@@ -17085,7 +17100,7 @@ xref:#udb-insn-fmsub_d[`fmsub.d`] is unconditionally defined by the following:
 = fmsub.h
 
 Synopsis::
-No synopsis available
+Floating-Point Multiply-Subtract Half-Precision
 
 Mnemonic::
 ----
@@ -17099,7 +17114,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fmsub_h[`fmsub.h`] instruction multiplies the half-precision values in _fs1_ and _fs2_, subtracts the half-precision value in _fs3_, and writes the final result to _fd_.
 
 
 Decode Variables::
@@ -17318,7 +17333,7 @@ xref:#udb-insn-fmul_d[`fmul.d`] is unconditionally defined by the following:
 = fmul.h
 
 Synopsis::
-No synopsis available
+Floating-Point Multiply Half-Precision
 
 Mnemonic::
 ----
@@ -17332,7 +17347,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fmul_h[`fmul.h`] instruction performs the half-precision floating-point multiplication between _fs1_ and _fs2_, and
+writes the result in _fd_.
 
 
 Decode Variables::
@@ -18131,7 +18147,7 @@ xref:#udb-insn-fnmadd_d[`fnmadd.d`] is unconditionally defined by the following:
 = fnmadd.h
 
 Synopsis::
-No synopsis available
+Floating-Point Negate-Multiply-Add Half-Precision
 
 Mnemonic::
 ----
@@ -18145,7 +18161,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fnmadd_h[`fnmadd.h`] instruction multiplies the half-precision values in _fs1_ and _fs2_, negates the product, subtracts the half-precision value in _fs3_, and
+writes the final result to _fd_.
 
 
 Decode Variables::
@@ -18367,7 +18384,7 @@ xref:#udb-insn-fnmsub_d[`fnmsub.d`] is unconditionally defined by the following:
 = fnmsub.h
 
 Synopsis::
-No synopsis available
+Floating-Point Negate-Multiply-Subtract Half-Precision
 
 Mnemonic::
 ----
@@ -18381,7 +18398,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fnmsub_h[`fnmsub.h`] instruction multiplies the half-precision values in _fs1_ and _fs2_, negates the product, adds the half-precision value in _fs3_, and
+writes the final result to _fd_.
 
 
 Decode Variables::
@@ -19120,7 +19138,7 @@ xref:#udb-insn-fsgnj_d[`fsgnj.d`] is unconditionally defined by the following:
 = fsgnj.h
 
 Synopsis::
-No synopsis available
+Floating-Point Sign-Inject Half-Precision
 
 Mnemonic::
 ----
@@ -19134,7 +19152,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fsgnj_h[`fsgnj.h`] instruction produces a half-precision result that takes all bits except the sign bit from _fs1_.
+The result's sign bit is taken from _fs2_'s sign bit, and the result is written to the destination
+register _fd_. Sign-injection instructions do not set floating-point exception flags, nor do they
+canonicalize NaNs.
 
 
 Decode Variables::
@@ -19355,7 +19376,7 @@ xref:#udb-insn-fsgnjn_d[`fsgnjn.d`] is unconditionally defined by the following:
 = fsgnjn.h
 
 Synopsis::
-No synopsis available
+Floating-Point Sign-Inject Negate Half-Precision
 
 Mnemonic::
 ----
@@ -19369,7 +19390,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fsgnjn_h[`fsgnjn.h`] instruction produces a half-precision result that takes all bits except the sign bit from _fs1_.
+The result's sign bit is opposite of _fs2_'s sign bit, and the result is written to the destination
+register _fd_. Sign-injection instructions do not set floating-point exception flags, nor do they
+canonicalize NaNs.
 
 
 Decode Variables::
@@ -19590,7 +19614,7 @@ xref:#udb-insn-fsgnjx_d[`fsgnjx.d`] is unconditionally defined by the following:
 = fsgnjx.h
 
 Synopsis::
-No synopsis available
+Floating-Point Sign-Inject XOR Half-Precision
 
 Mnemonic::
 ----
@@ -19604,7 +19628,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fsgnjx_h[`fsgnjx.h`] instruction produces a half-precision result that takes all bits except the sign bit from _fs1_.
+The result's sign bit is the XOR of sign bits of _fs1_ and _fs2_, and the result is written to
+the destination register _fd_. Sign-injection instructions do not set floating-point exception flags, nor do they
+canonicalize NaNs.
 
 
 Decode Variables::
@@ -19782,7 +19809,7 @@ Encoding::
 
 Description::
 The xref:#udb-insn-fsh[`fsh`] instruction stores a half-precision floating-point value
-from register _xd_ to memory at address _xs1_ + _imm_.
+from floating-point register _fs2_ to memory at address _xs1_ + _imm_.
 
 xref:#udb-insn-fsh[`fsh`] does not modify the bits being transferred; in particular, the payloads of non-canonical NaNs are preserved.
 
@@ -19846,12 +19873,10 @@ Encoding::
 ....
 
 Description::
-The xref:#udb-insn-fsq[`fsq`] is the new variant of LOAD-FP, encoded with a new value for the `funct3`.
+The xref:#udb-insn-fsq[`fsq`] instruction stores a quad-precision floating-point value in `fs2` to memory at address `xs1` + `imm`.
+It does not modify the bits being transferred; in particular, the payloads of non-canonical NaNs are preserved.
 
-xref:#udb-insn-fsq[`fsq`] is only guaranteed to execute atomically if the effective address is naturally aligned XLEN=128.
-
-xref:#udb-insn-fsq[`fsq`] does not modify the bits being transferred; in particular, the payloads of non-canonical
-_NaNs_ are preserved.
+xref:#udb-insn-fsq[`fsq`] is only guaranteed to execute atomically if the effective address is naturally aligned and XLEN=128.
 
 
 Decode Variables::
@@ -19949,7 +19974,7 @@ xref:#udb-insn-fsqrt_d[`fsqrt.d`] is unconditionally defined by the following:
 = fsqrt.h
 
 Synopsis::
-No synopsis available
+Floating-Point Square Root Half-Precision
 
 Mnemonic::
 ----
@@ -19963,7 +19988,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fsqrt_h[`fsqrt.h`] instruction computes the half-precision square root of _fs1_ and writes the result to _fd_.
 
 
 Decode Variables::
@@ -20174,7 +20199,7 @@ xref:#udb-insn-fsub_d[`fsub.d`] is unconditionally defined by the following:
 = fsub.h
 
 Synopsis::
-No synopsis available
+Floating-Point Subtract Half-Precision
 
 Mnemonic::
 ----
@@ -20188,7 +20213,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:#udb-insn-fsub_h[`fsub.h`] instruction performs the half-precision floating-point subtraction of _fs2_ from _fs1_ and writes the result in _fd_.
 
 
 Decode Variables::
@@ -20745,14 +20770,14 @@ vabd.vv vd, vs2, vs1, vm
 Encoding::
 [wavedrom, ,svg,subs='attributes',width="100%"]
 ....
-{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x11,"type":2}]}
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x15,"type":2}]}
 ....
 
 Description::
 Computes the element-wise absolute difference of two signed integer SEW-bit
 source operands vs1 and vs2 and writes the result to vd according to mask vm.
 
-Reserved when SEW is neither 8 nor 16.
+Supports SEW of 8, 16, and 32. If the Zve64x extension is supported, SEW 64 is also supported.
 
 
 Decode Variables::
@@ -20769,7 +20794,7 @@ Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 VectorState state = xref:#udb-function-vector_state[vector_state]pass:[(]);
-if pass:[(]state.sew != 8 && state.sew != 16) {
+if pass:[(]!xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::Zve64x) && state.sew > 32) {
   xref:#udb-function-raise[raise]pass:[(]ExceptionCode::IllegalInstruction, xref:#udb-function-mode[mode]pass:[(]), $encoding);
 }
 VectorLmulType lmul_type = state.lmul_type;
@@ -20813,6 +20838,87 @@ xref:#udb-insn-vabd_vv[`vabd.vv`] is unconditionally defined by the following:
 
 :leveloffset: +2
 
+[#udb-insn-vabd_vx]
+= vabd.vx
+
+Synopsis::
+Vector Single-Width Signed Integer Absolute Difference with Scalar
+
+Mnemonic::
+----
+vabd.vx vd, vs2, xs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x6,"type":2},{"bits":5,"name": "xs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x15,"type":2}]}
+....
+
+Description::
+Computes the element-wise absolute difference of signed integer operands from
+vector register vs2 and scalar register xs1, and writes the SEW-bit results to
+vd according to mask vm. The scalar is sign-extended or truncated to SEW.
+
+Supports SEW of 8, 16, and 32, and SEW of 64 when Zve64x is implemented.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> xs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+VectorState state = xref:#udb-function-vector_state[vector_state]pass:[(]);
+VectorLmulType lmul_type = state.lmul_type;
+XReg vlen = VLEN;
+XReg vlmax;
+if pass:[(]lmul_type == VectorLmulType::Multiply) {
+  vlmax = (vlen << state.log2_lmul) >> state.log2_sew;
+} else {
+  vlmax = (vlen >> state.log2_lmul) >> state.log2_sew;
+}
+Bits<64> scalar = $signed+++(+++X[xs1]);
+for pass:[(]U32 i = CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE]; i < CSR[xref:#udb-csr-vl[vl]].xref:#udb-csrfield-vl-VALUE[VALUE]; i++) {
+  U32 start_bit_pos = i * state.sew;
+  U32 end_bit_pos = start_bit_pos pass:[+] state.sew - 1;
+  if pass:[(]vm == 1'b1 || V[0][i:i] == 1'b1) {
+    if pass:[(]$signed+++(+++V[vs2][end_bit_pos:start_bit_pos]) >= $signed+++(+++scalar[state.sew - 1:0])) {
+      V[vd][end_bit_pos:start_bit_pos] = V[vs2][end_bit_pos:start_bit_pos] - scalar[state.sew - 1:0];
+    } else {
+      V[vd][end_bit_pos:start_bit_pos] = scalar[state.sew - 1:0] - V[vs2][end_bit_pos:start_bit_pos];
+    }
+  }
+}
+CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE] = 0;
+----
+
+Included in::
+--
+xref:#udb-insn-vabd_vx[`vabd.vx`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
 [#udb-insn-vabdu_vv]
 = vabdu.vv
 
@@ -20827,14 +20933,14 @@ vabdu.vv vd, vs2, vs1, vm
 Encoding::
 [wavedrom, ,svg,subs='attributes',width="100%"]
 ....
-{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x13,"type":2}]}
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x16,"type":2}]}
 ....
 
 Description::
 Computes the element-wise absolute difference of two unsigned integer SEW-bit
 source operands vs1 and vs2 and writes the result to vd according to mask vm.
 
-Reserved when SEW is neither 8 nor 16.
+Supports SEW of 8, 16, and 32. If the Zve64x extension is supported, SEW 64 is also supported.
 
 
 Decode Variables::
@@ -20851,7 +20957,7 @@ Operation::
 [source,idl,subs="specialchars,macros"]
 ----
 VectorState state = xref:#udb-function-vector_state[vector_state]pass:[(]);
-if pass:[(]state.sew != 8 && state.sew != 16) {
+if pass:[(]!xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::Zve64x) && state.sew > 32) {
   xref:#udb-function-raise[raise]pass:[(]ExceptionCode::IllegalInstruction, xref:#udb-function-mode[mode]pass:[(]), $encoding);
 }
 VectorLmulType lmul_type = state.lmul_type;
@@ -20895,29 +21001,30 @@ xref:#udb-insn-vabdu_vv[`vabdu.vv`] is unconditionally defined by the following:
 
 :leveloffset: +2
 
-[#udb-insn-vabs_v]
-= vabs.v
+[#udb-insn-vabdu_vx]
+= vabdu.vx
 
 Synopsis::
-Vector Single-Width Signed Integer Absolute
+Vector Single-Width Unsigned Integer Absolute Difference with Scalar
 
 Mnemonic::
 ----
-vabs.v vd, vs2, vm
+vabdu.vx vd, vs2, xs1, vm
 ----
 
 Encoding::
 [wavedrom, ,svg,subs='attributes',width="100%"]
 ....
-{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":8,"name": 0x82,"type":2},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x12,"type":2}]}
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x6,"type":2},{"bits":5,"name": "xs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x16,"type":2}]}
 ....
 
 Description::
-An absolute value operation is performed on each element of vs2, storing the
-result in vector register vd according to mask vm.
+Computes the element-wise absolute difference of unsigned integer operands
+from vector register vs2 and scalar register xs1, and writes the SEW-bit
+results to vd according to mask vm. The scalar is sign-extended or truncated
+to SEW before being interpreted as an unsigned value.
 
-vabs.v supports SEW of 8, 16, and 32 when Zve32x is implemented.
-When Zve64x is implemented, vabs.v also supports SEW of 64.
+Supports SEW of 8, 16, and 32, and SEW of 64 when Zve64x is implemented.
 
 
 Decode Variables::
@@ -20926,6 +21033,7 @@ Decode Variables::
 ----
 Bits<1> vm = $encoding[25];
 Bits<5> vs2 = $encoding[24:20];
+Bits<5> xs1 = $encoding[19:15];
 Bits<5> vd = $encoding[11:7];
 ----
 
@@ -20941,14 +21049,15 @@ if pass:[(]lmul_type == VectorLmulType::Multiply) {
 } else {
   vlmax = (vlen >> state.log2_lmul) >> state.log2_sew;
 }
+Bits<64> scalar = $signed+++(+++X[xs1]);
 for pass:[(]U32 i = CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE]; i < CSR[xref:#udb-csr-vl[vl]].xref:#udb-csrfield-vl-VALUE[VALUE]; i++) {
   U32 start_bit_pos = i * state.sew;
   U32 end_bit_pos = start_bit_pos pass:[+] state.sew - 1;
   if pass:[(]vm == 1'b1 || V[0][i:i] == 1'b1) {
-    if pass:[(]V[vs2][end_bit_pos:end_bit_pos] == 1'b1) {
-      V[vd][end_bit_pos:start_bit_pos] = -$signed+++(+++V[vs2][end_bit_pos:start_bit_pos]);
+    if pass:[(]V[vs2][end_bit_pos:start_bit_pos] >= scalar[state.sew - 1:0]) {
+      V[vd][end_bit_pos:start_bit_pos] = V[vs2][end_bit_pos:start_bit_pos] - scalar[state.sew - 1:0];
     } else {
-      V[vd][end_bit_pos:start_bit_pos] = V[vs2][end_bit_pos:start_bit_pos];
+      V[vd][end_bit_pos:start_bit_pos] = scalar[state.sew - 1:0] - V[vs2][end_bit_pos:start_bit_pos];
     }
   }
 }
@@ -20957,7 +21066,7 @@ CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE] = 0;
 
 Included in::
 --
-xref:#udb-insn-vabs_v[`vabs.v`] is unconditionally defined by the following:
+xref:#udb-insn-vabdu_vx[`vabdu.vx`] is unconditionally defined by the following:
 
 |===
 | Extension | Version
@@ -20978,7 +21087,7 @@ xref:#udb-insn-vabs_v[`vabs.v`] is unconditionally defined by the following:
 = vaesdf.vs
 
 Synopsis::
-Vector AES decryption final round with scalar
+Vector AES final-round decryption with scalar round key
 
 Mnemonic::
 ----
@@ -20992,7 +21101,7 @@ Encoding::
 ....
 
 Description::
-Performs the final round of AES decryption on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This combines the inverse shift rows, inverse sub bytes, and add round key operations.
+Performs a final-round AES block cipher decryption. The InvShiftRows and InvSubBytes steps are applied to each round state element group from vd, and the result is XORed with the round key in the scalar element group in vs2, which is used for every element group. The new round state is written to vd.
 
 
 Decode Variables::
@@ -21032,7 +21141,7 @@ xref:#udb-insn-vaesdf_vs[`vaesdf.vs`] is unconditionally defined by the followin
 = vaesdf.vv
 
 Synopsis::
-Vector AES decryption final round
+Vector AES final-round decryption
 
 Mnemonic::
 ----
@@ -21046,7 +21155,7 @@ Encoding::
 ....
 
 Description::
-Performs the final round of AES decryption on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This combines the inverse shift rows, inverse sub bytes, and add round key operations.
+Performs a final-round AES block cipher decryption. The InvShiftRows and InvSubBytes steps are applied to each round state element group from vd, and the result is XORed with the round key in the corresponding element group in vs2. The new round state is written to vd.
 
 
 Decode Variables::
@@ -21086,7 +21195,7 @@ xref:#udb-insn-vaesdf_vv[`vaesdf.vv`] is unconditionally defined by the followin
 = vaesdm.vs
 
 Synopsis::
-Vector AES decryption mix columns with scalar
+Vector AES middle-round decryption with scalar round key
 
 Mnemonic::
 ----
@@ -21100,7 +21209,7 @@ Encoding::
 ....
 
 Description::
-Performs AES decryption mix columns operation on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This is the inverse mix columns operation used in AES decryption.
+Performs a middle-round AES block cipher decryption. The InvShiftRows and InvSubBytes steps are applied to each round state element group from vd, and the result is XORed with the round key in the scalar element group in vs2, which is used for every element group, and the InvMixColumns step is then applied. The new round state is written to vd.
 
 
 Decode Variables::
@@ -21140,7 +21249,7 @@ xref:#udb-insn-vaesdm_vs[`vaesdm.vs`] is unconditionally defined by the followin
 = vaesdm.vv
 
 Synopsis::
-Vector AES decryption mix columns
+Vector AES middle-round decryption
 
 Mnemonic::
 ----
@@ -21154,7 +21263,7 @@ Encoding::
 ....
 
 Description::
-Performs AES decryption mix columns operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is the inverse mix columns operation used in AES decryption.
+Performs a middle-round AES block cipher decryption. The InvShiftRows and InvSubBytes steps are applied to each round state element group from vd, and the result is XORed with the round key in the corresponding element group in vs2, and the InvMixColumns step is then applied. The new round state is written to vd.
 
 
 Decode Variables::
@@ -21194,7 +21303,7 @@ xref:#udb-insn-vaesdm_vv[`vaesdm.vv`] is unconditionally defined by the followin
 = vaesef.vs
 
 Synopsis::
-Vector AES encryption final round with scalar
+Vector AES final-round encryption with scalar round key
 
 Mnemonic::
 ----
@@ -21208,7 +21317,7 @@ Encoding::
 ....
 
 Description::
-Performs the final round of AES encryption on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This combines the shift rows, sub bytes, and add round key operations.
+Performs a final-round AES block cipher encryption. The SubBytes and ShiftRows steps are applied to each round state element group from vd, and the result is XORed with the round key in the scalar element group in vs2, which is used for every element group. The new round state is written to vd.
 
 
 Decode Variables::
@@ -21248,7 +21357,7 @@ xref:#udb-insn-vaesef_vs[`vaesef.vs`] is unconditionally defined by the followin
 = vaesef.vv
 
 Synopsis::
-Vector AES encryption final round
+Vector AES final-round encryption
 
 Mnemonic::
 ----
@@ -21262,7 +21371,7 @@ Encoding::
 ....
 
 Description::
-Performs the final round of AES encryption on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This combines the shift rows, sub bytes, and add round key operations.
+Performs a final-round AES block cipher encryption. The SubBytes and ShiftRows steps are applied to each round state element group from vd, and the result is XORed with the round key in the corresponding element group in vs2. The new round state is written to vd.
 
 
 Decode Variables::
@@ -21302,7 +21411,7 @@ xref:#udb-insn-vaesef_vv[`vaesef.vv`] is unconditionally defined by the followin
 = vaesem.vs
 
 Synopsis::
-Vector AES encryption mix columns with scalar
+Vector AES middle-round encryption with scalar round key
 
 Mnemonic::
 ----
@@ -21316,7 +21425,7 @@ Encoding::
 ....
 
 Description::
-Performs AES encryption mix columns operation on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This is the mix columns operation used in AES encryption.
+Performs a middle-round AES block cipher encryption. The SubBytes, ShiftRows, and MixColumns steps are applied to each round state element group from vd, and the result is XORed with the round key in the scalar element group in vs2, which is used for every element group. The new round state is written to vd.
 
 
 Decode Variables::
@@ -21356,7 +21465,7 @@ xref:#udb-insn-vaesem_vs[`vaesem.vs`] is unconditionally defined by the followin
 = vaesem.vv
 
 Synopsis::
-Vector AES encryption mix columns
+Vector AES middle-round encryption
 
 Mnemonic::
 ----
@@ -21370,7 +21479,7 @@ Encoding::
 ....
 
 Description::
-Performs AES encryption mix columns operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is the mix columns operation used in AES encryption.
+Performs a middle-round AES block cipher encryption. The SubBytes, ShiftRows, and MixColumns steps are applied to each round state element group from vd, and the result is XORed with the round key in the corresponding element group in vs2. The new round state is written to vd.
 
 
 Decode Variables::
@@ -21410,7 +21519,7 @@ xref:#udb-insn-vaesem_vv[`vaesem.vv`] is unconditionally defined by the followin
 = vaeskf1.vi
 
 Synopsis::
-Vector AES key schedule first round
+Vector AES-128 Forward KeySchedule generation
 
 Mnemonic::
 ----
@@ -21424,7 +21533,7 @@ Encoding::
 ....
 
 Description::
-Performs the first round of AES key schedule computation on vector register vs2 using immediate value as round constant, storing results in vector register vd according to mask vm. This instruction is used in AES key expansion.
+Performs a single round of the forward AES-128 KeySchedule. The next round key is generated word by word from the current round key element group in vs2 and is written to vd. The round number, which ranges from 1 to 10, comes from imm[3:0] and selects the round constant; imm[4] is ignored. The out-of-range imm[3:0] values 0 and 11-15 are mapped to in-range values by inverting imm[3].
 
 
 Decode Variables::
@@ -21465,7 +21574,7 @@ xref:#udb-insn-vaeskf1_vi[`vaeskf1.vi`] is unconditionally defined by the follow
 = vaeskf2.vi
 
 Synopsis::
-Vector AES key schedule subsequent rounds
+Vector AES-256 Forward KeySchedule generation
 
 Mnemonic::
 ----
@@ -21479,7 +21588,7 @@ Encoding::
 ....
 
 Description::
-Performs subsequent rounds of AES key schedule computation on vector register vs2 using immediate value as round constant, storing results in vector register vd according to mask vm. This instruction is used in AES key expansion after the first round.
+Performs a single round of the forward AES-256 KeySchedule. The next round key is generated word by word from the previous round key element group in vd and the current round key element group in vs2, and is written to vd. The round number, which ranges from 2 to 14, comes from imm[3:0] and selects both the round constant and the function applied; imm[4] is ignored. The out-of-range imm[3:0] values 0-1 and 15 are mapped to in-range values by inverting imm[3].
 
 
 Decode Variables::
@@ -21741,7 +21850,7 @@ xref:#udb-insn-vbrev_v[`vbrev.v`] is unconditionally defined by the following:
 = vbrev8.v
 
 Synopsis::
-Vector byte reverse within elements
+Vector reverse bits in bytes
 
 Mnemonic::
 ----
@@ -21755,7 +21864,7 @@ Encoding::
 ....
 
 Description::
-Reverses the byte order within each element of vector register vs2, storing results in vector register vd according to mask vm. Similar to vrev8.v but with different encoding.
+Reverses the order of the bits within each byte of each element of vector register vs2, storing results in vector register vd according to mask vm.
 
 
 Decode Variables::
@@ -22165,6 +22274,519 @@ Operation::
 Included in::
 --
 xref:#udb-insn-vctz_v[`vctz.v`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vdot4a_vv]
+= vdot4a.vv
+
+Synopsis::
+Vector 4-element signed-signed dot-product accumulate (vector-vector)
+
+Mnemonic::
+----
+vdot4a.vv vd, vs2, vs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x2c,"type":2}]}
+....
+
+Description::
+Computes the dot product of four signed 8-bit elements from `vs2` and four
+signed 8-bit elements from `vs1` (both packed within the same 32-bit element
+group), sums the four products, and accumulates the signed 32-bit result into
+the corresponding 32-bit element of `vd`.
+
+No saturation is performed; given the 8-bit source width and 32-bit
+accumulation width, overflow is presumed infrequent.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> vs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vdot4a_vv[`vdot4a.vv`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vdot4a_vx]
+= vdot4a.vx
+
+Synopsis::
+Vector 4-element signed-signed dot-product accumulate (vector-scalar)
+
+Mnemonic::
+----
+vdot4a.vx vd, vs2, xs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x6,"type":2},{"bits":5,"name": "xs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x2c,"type":2}]}
+....
+
+Description::
+Computes the dot product of four signed 8-bit elements from `vs2` and four
+signed 8-bit elements packed/replicated from the scalar `xs1`, sums the four
+products, and accumulates the signed 32-bit result into the corresponding
+32-bit element of `vd`.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> xs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vdot4a_vx[`vdot4a.vx`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vdot4asu_vv]
+= vdot4asu.vv
+
+Synopsis::
+Vector 4-element signed-unsigned dot-product accumulate (vector-vector)
+
+Mnemonic::
+----
+vdot4asu.vv vd, vs2, vs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x2a,"type":2}]}
+....
+
+Description::
+Computes the dot product of four signed 8-bit elements from `vs2` and four
+unsigned 8-bit elements from `vs1`, sums the four products, and accumulates
+the signed 32-bit result into the corresponding 32-bit element of `vd`.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> vs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vdot4asu_vv[`vdot4asu.vv`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vdot4asu_vx]
+= vdot4asu.vx
+
+Synopsis::
+Vector 4-element signed-unsigned dot-product accumulate (vector-scalar)
+
+Mnemonic::
+----
+vdot4asu.vx vd, vs2, xs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x6,"type":2},{"bits":5,"name": "xs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x2a,"type":2}]}
+....
+
+Description::
+Computes the dot product of four signed 8-bit elements from `vs2` and four
+unsigned 8-bit elements packed/replicated from the scalar `xs1`, sums the
+four products, and accumulates the signed 32-bit result into the
+corresponding 32-bit element of `vd`.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> xs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vdot4asu_vx[`vdot4asu.vx`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vdot4au_vv]
+= vdot4au.vv
+
+Synopsis::
+Vector 4-element unsigned-unsigned dot-product accumulate (vector-vector)
+
+Mnemonic::
+----
+vdot4au.vv vd, vs2, vs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x28,"type":2}]}
+....
+
+Description::
+Computes the dot product of four unsigned 8-bit elements from `vs2` and four
+unsigned 8-bit elements from `vs1`, sums the four products, and accumulates
+the unsigned 32-bit result into the corresponding 32-bit element of `vd`.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> vs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vdot4au_vv[`vdot4au.vv`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vdot4au_vx]
+= vdot4au.vx
+
+Synopsis::
+Vector 4-element unsigned-unsigned dot-product accumulate (vector-scalar)
+
+Mnemonic::
+----
+vdot4au.vx vd, vs2, xs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x6,"type":2},{"bits":5,"name": "xs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x28,"type":2}]}
+....
+
+Description::
+Computes the dot product of four unsigned 8-bit elements from `vs2` and four
+unsigned 8-bit elements packed/replicated from the scalar `xs1`, sums the
+four products, and accumulates the unsigned 32-bit result into the
+corresponding 32-bit element of `vd`.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> xs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vdot4au_vx[`vdot4au.vx`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vdot4aus_vx]
+= vdot4aus.vx
+
+Synopsis::
+Vector 4-element unsigned-signed dot-product accumulate (vector-scalar)
+
+Mnemonic::
+----
+vdot4aus.vx vd, vs2, xs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x6,"type":2},{"bits":5,"name": "xs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x2e,"type":2}]}
+....
+
+Description::
+Computes the dot product of four unsigned 8-bit elements from `vs2` and four
+signed 8-bit elements packed/replicated from the scalar `xs1`, sums the
+four products, and accumulates the signed 32-bit result into the
+corresponding 32-bit element of `vd`.
+
+This vector-scalar variant exists to save encoding space: the
+unsigned-vs2/signed-vs1 vector-vector combination is not separately
+encoded, since operand order can simply be swapped to use
+xref:#udb-insn-vdot4asu_vv[`vdot4asu.vv`] instead. That swap isn't possible for the vector-scalar
+form, since the scalar operand's signedness is fixed to `xs1`'s position,
+so this variant is provided explicitly.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> xs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vdot4aus_vx[`vdot4aus.vx`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vfbdota_vv]
+= vfbdota.vv
+
+Synopsis::
+Vector FP32 Batched Dot Product Accumulate
+
+Mnemonic::
+----
+vfbdota.vv vd, vs2, vs1, ci, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x77,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x1,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":3,"name": "ci","type":4},{"bits":2,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x2b,"type":2}]}
+....
+
+Description::
+Performs a batched
+dot-product operation on FP32 vectors, accumulating into FP32. The
+instruction is reserved unless `SEW=32` and `LMUL=1`. The `vs1`, `vs2`, and
+`vd` operands all have `EEW=SEW`.
+
+The batched dot-product family treats `vs1` as an EMUL=1 vector register
+group and `vs2` as an EMUL=8 vector register group, computing eight
+independent dot products and accumulating the results into `vd`. xref:#udb-csr-vl[`vl`] sets
+the length of each dot product. Tail elements are substituted with the bit
+pattern of all zeros, then the computation is performed as though
+`vl=VLMAX`.
+
+For long-vector implementations with `VLEN > 8*EEW`, `ci` is a 3-bit
+scaled-by-8 immediate indicating which eight elements of `vd` are read and
+written. The `ci` field is encoded in `vs2[2:0]`; those bits are not needed
+for the register address because `vs2` addresses an EMUL=8 register group.
+The instruction is reserved if `ci >= VLEN/(8*EEW)`. Destination elements
+at or beyond `ci+8` are tail elements, elements below `ci` are prestart
+elements, and the remaining elements are body elements. The destination
+vector register group cannot overlap either source vector register group.
+Masked-off body elements follow the current mask agnostic or undisturbed
+policy, and the instruction is reserved when xref:#udb-csr-vstart[`vstart`] is nonzero; exceptions
+are always reported with `vstart=0`.
+
+The FP32 products are first computed to full precision, setting the invalid
+operation exception flag as appropriate. The products are then optionally
+rounded to FP32 according to the dynamic rounding mode, setting the inexact,
+overflow, and underflow exception flags as appropriate. The sum of these
+products and the accumulator is then computed as though by xref:#udb-insn-vfredusum_vs[`vfredusum.vs`]
+with `SEW=32`, including the setting of exception flags.
+
+This formulation allows significant implementation flexibility while being
+sufficiently precise to implement SGEMM. The algorithm used by
+xref:#udb-insn-vfredusum_vs[`vfredusum.vs`] offers several implementation choices; implementations are
+not required to use the same algorithm configuration for xref:#udb-insn-vfbdota_vv[`vfbdota.vv`] as for
+xref:#udb-insn-vfredusum_vs[`vfredusum.vs`].
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<2> vs2 = $encoding[24:23];
+Bits<3> ci = $encoding[22:20];
+Bits<5> vs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vfbdota_vv[`vfbdota.vv`] is unconditionally defined by the following:
 
 |===
 | Extension | Version
@@ -22641,7 +23263,7 @@ xref:#udb-insn-vfwmaccbf16_vv[`vfwmaccbf16.vv`] is unconditionally defined by th
 = vghsh.vv
 
 Synopsis::
-Vector Galois field hash
+Vector add-multiply over GHASH Galois-field
 
 Mnemonic::
 ----
@@ -22655,7 +23277,7 @@ Encoding::
 ....
 
 Description::
-Performs a Galois field hash operation on vector register vs2 using vector register vs1 as the hash polynomial, storing results in vector register vd according to mask vm. This instruction is used in cryptographic hash functions and error detection algorithms.
+Performs a single iteration of the GHASH algorithm. The current partial hash in vd is added to the cipher text block in vs1, and the sum is multiplied over GF(2^128^) by the hash subkey in vs2. The multiplication is a carry-less multiply of two 128-bit polynomials modulo the GHASH polynomial x^128^ + x^7^ + x^2^ + x + 1. The next partial hash is written to vd.
 
 
 Decode Variables::
@@ -22696,7 +23318,7 @@ xref:#udb-insn-vghsh_vv[`vghsh.vv`] is unconditionally defined by the following:
 = vgmul.vv
 
 Synopsis::
-Vector Galois field multiply
+Vector multiply over GHASH Galois-field
 
 Mnemonic::
 ----
@@ -22710,7 +23332,7 @@ Encoding::
 ....
 
 Description::
-Performs a Galois field multiply operation on vector register vs2 with vector register vs1, storing results in vector register vd according to mask vm. This instruction is used in cryptographic algorithms and error correction codes.
+Multiplies the 128-bit element groups in vd (multiplier) and vs2 (multiplicand) over GF(2^128^) and writes the product to vd. The multiplication is a carry-less multiply of two 128-bit polynomials modulo the GHASH polynomial x^128^ + x^7^ + x^2^ + x + 1. This is the same as xref:#udb-insn-vghsh_vv[`vghsh.vv`] with a zero cipher text block.
 
 
 Decode Variables::
@@ -22730,6 +23352,140 @@ Operation::
 Included in::
 --
 xref:#udb-insn-vgmul_vv[`vgmul.vv`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vpaire_vv]
+= vpaire.vv
+
+Synopsis::
+Vector pair even
+
+Mnemonic::
+----
+vpaire.vv vd, vs2, vs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x0,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0xf,"type":2}]}
+....
+
+Description::
+Interleaves the even-indexed elements of two source vector register groups
+into the destination. All operands have EMUL=LMUL. For destination element
+index `i`, `vd[i] = vs2[i]` if `i` is even and `vd[i] = vs1[i-1]` if `i` is
+odd, producing `vd = [vs2[0], vs1[0], vs2[2], vs1[2], ...]`.
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+The destination vector register group cannot overlap either source vector
+register group; an overlapping encoding raises an illegal-instruction
+exception.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> vs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vpaire_vv[`vpaire.vv`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vpairo_vv]
+= vpairo.vv
+
+Synopsis::
+Vector pair odd
+
+Mnemonic::
+----
+vpairo.vv vd, vs2, vs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0xf,"type":2}]}
+....
+
+Description::
+Interleaves the odd-indexed elements of two source vector register groups
+into the destination. All operands have EMUL=LMUL. For destination element
+index `i`, `vd[i] = vs2[i+1]` if `i` is even and `vd[i] = vs1[i]` if `i` is
+odd, producing `vd = [vs2[1], vs1[1], vs2[3], vs1[3], ...]`. If xref:#udb-csr-vl[`vl`] is odd,
+the result for element `vl-1` is 0 and `vs2[vl]` is not read, which keeps
+the result independent of register contents at or above xref:#udb-csr-vl[`vl`].
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+The destination vector register group cannot overlap either source vector
+register group; an overlapping encoding raises an illegal-instruction
+exception.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> vs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vpairo_vv[`vpairo.vv`] is unconditionally defined by the following:
 
 |===
 | Extension | Version
@@ -23085,7 +23841,7 @@ xref:#udb-insn-vror_vx[`vror.vx`] is unconditionally defined by the following:
 = vsha2ch.vv
 
 Synopsis::
-Vector SHA-2 choose function
+Vector SHA-2 two rounds of compression, high part
 
 Mnemonic::
 ----
@@ -23099,7 +23855,7 @@ Encoding::
 ....
 
 Description::
-Performs the SHA-2 choose function (Ch) on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is used in SHA-256 and SHA-512 hash computations.
+Performs two rounds of SHA-2 compression (SHA-256 when SEW=32; SHA-512 when SEW=64, which requires Zvknhb). Two message schedule words from vs1 are processed with the eight words of current state held in vd and vs2 to produce four words of the next state, which are written to vd. xref:#udb-insn-vsha2ch_vv[`vsha2ch.vv`] uses the two most significant message schedule words of the element group in vs1; xref:#udb-insn-vsha2cl_vv[`vsha2cl.vv`] is identical except that it uses the two least significant.
 
 
 Decode Variables::
@@ -23140,7 +23896,7 @@ xref:#udb-insn-vsha2ch_vv[`vsha2ch.vv`] is unconditionally defined by the follow
 = vsha2cl.vv
 
 Synopsis::
-Vector SHA-2 compression loop
+Vector SHA-2 two rounds of compression, low part
 
 Mnemonic::
 ----
@@ -23154,7 +23910,7 @@ Encoding::
 ....
 
 Description::
-Performs the SHA-2 compression loop operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This combines multiple SHA-2 operations for efficient hash computation.
+Performs two rounds of SHA-2 compression (SHA-256 when SEW=32; SHA-512 when SEW=64, which requires Zvknhb). Two message schedule words from vs1 are processed with the eight words of current state held in vd and vs2 to produce four words of the next state, which are written to vd. xref:#udb-insn-vsha2cl_vv[`vsha2cl.vv`] uses the two least significant message schedule words of the element group in vs1; xref:#udb-insn-vsha2ch_vv[`vsha2ch.vv`] is identical except that it uses the two most significant.
 
 
 Decode Variables::
@@ -23195,7 +23951,7 @@ xref:#udb-insn-vsha2cl_vv[`vsha2cl.vv`] is unconditionally defined by the follow
 = vsha2ms.vv
 
 Synopsis::
-Vector SHA-2 majority function
+Vector SHA-2 message schedule
 
 Mnemonic::
 ----
@@ -23209,7 +23965,7 @@ Encoding::
 ....
 
 Description::
-Performs the SHA-2 majority function (Maj) on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is used in SHA-256 and SHA-512 hash computations.
+Performs four rounds of SHA-2 message schedule expansion (SHA-256 when SEW=32; SHA-512 when SEW=64, which requires Zvknhb). Eleven of the last 16 message schedule words, taken from vd (oldest), vs2, and vs1 (most recent), are processed to produce the next four message schedule words, which are written to vd.
 
 
 Decode Variables::
@@ -23250,7 +24006,7 @@ xref:#udb-insn-vsha2ms_vv[`vsha2ms.vv`] is unconditionally defined by the follow
 = vsm3c.vi
 
 Synopsis::
-Vector SM3 compression with immediate
+Vector SM3 compression
 
 Mnemonic::
 ----
@@ -23264,7 +24020,7 @@ Encoding::
 ....
 
 Description::
-Performs SM3 compression operation on vector register vs2 using immediate value as round constant, storing results in vector register vd according to mask vm. This is used in the SM3 hash function compression phase.
+Performs two rounds of SM3 compression. The current state of eight 32-bit words is read as an element group from vd, and eight 32-bit message words are read as an element group from vs2, of which only four are used. The next state of eight 32-bit words is written to vd. The 5-bit imm gives the round group, 0-31, that selects which two rounds are performed; for example, imm=1 performs rounds 2 and 3.
 
 
 Decode Variables::
@@ -23319,7 +24075,7 @@ Encoding::
 ....
 
 Description::
-Performs SM3 message expansion operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is used in the SM3 hash function message expansion phase.
+Performs eight rounds of SM3 message expansion. The sixteen most recent 32-bit message words are read as two eight-element groups from vs1 and vs2, and the next eight 32-bit message words are written to vd as an eight-element group.
 
 
 Decode Variables::
@@ -23360,7 +24116,7 @@ xref:#udb-insn-vsm3me_vv[`vsm3me.vv`] is unconditionally defined by the followin
 = vsm4k.vi
 
 Synopsis::
-Vector SM4 key schedule with immediate
+Vector SM4 KeyExpansion
 
 Mnemonic::
 ----
@@ -23374,7 +24130,7 @@ Encoding::
 ....
 
 Description::
-Performs SM4 key schedule operation on vector register vs2 using immediate value as round constant, storing results in vector register vd according to mask vm. This is used in SM4 block cipher key expansion.
+Performs four rounds of SM4 key expansion. Four round keys are read as a four-element group from vs2, and the next four round keys are written to vd. The round group number, 0-7, comes from imm[2:0] and selects which group of four round keys is generated; imm[4:3] are ignored. For example, imm=1 generates round keys 4, 5, 6, and 7.
 
 
 Decode Variables::
@@ -23415,7 +24171,7 @@ xref:#udb-insn-vsm4k_vi[`vsm4k.vi`] is unconditionally defined by the following:
 = vsm4r.vs
 
 Synopsis::
-Vector SM4 round function with scalar
+Vector SM4 rounds with scalar round keys
 
 Mnemonic::
 ----
@@ -23429,7 +24185,7 @@ Encoding::
 ....
 
 Description::
-Performs SM4 round function operation on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This is used in SM4 block cipher encryption/decryption rounds.
+Performs four rounds of SM4 encryption or decryption. The four words of current state are read as a four-element group from vd, and the round keys are read from the scalar element group in vs2, which is used for every element group. The next four words of state are written to vd.
 
 
 Decode Variables::
@@ -23469,7 +24225,7 @@ xref:#udb-insn-vsm4r_vs[`vsm4r.vs`] is unconditionally defined by the following:
 = vsm4r.vv
 
 Synopsis::
-Vector SM4 round function
+Vector SM4 rounds
 
 Mnemonic::
 ----
@@ -23483,7 +24239,7 @@ Encoding::
 ....
 
 Description::
-Performs SM4 round function operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is used in SM4 block cipher encryption/decryption rounds.
+Performs four rounds of SM4 encryption or decryption. The four words of current state are read as a four-element group from vd, and the round keys are read from the corresponding four-element group in vs2. The next four words of state are written to vd.
 
 
 Decode Variables::
@@ -23519,6 +24275,145 @@ xref:#udb-insn-vsm4r_vv[`vsm4r.vv`] is unconditionally defined by the following:
 
 :leveloffset: +2
 
+[#udb-insn-vunzipe_v]
+= vunzipe.v
+
+Synopsis::
+Vector unzip even
+
+Mnemonic::
+----
+vunzipe.v vd, vs2, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":8,"name": 0x5a,"type":2},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x12,"type":2}]}
+....
+
+Description::
+Extracts the even-indexed elements of source vector register group `vs2`,
+with EMUL=2*LMUL, into destination `vd`, with EMUL=LMUL. For destination
+element index `i`, `vd[i] = vs2[2*i]`. The source is read at indices below
+`2*vl`; as for `vslidedown` and `vrgather`, source reads are not bounded by
+xref:#udb-csr-vl[`vl`], so the source must hold `2*vl` valid elements.
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+An illegal-instruction exception is raised when LMUL=8.
+
+The destination vector register group may overlap the source vector register
+group only if `vd` equals `vs2`, as for narrowing instructions. Any other
+overlapping encoding raises an illegal-instruction exception. Note that
+`vunzipe.v vd, vd` overwrites the low half of the source register group, so
+when both halves are needed, extract the odd elements first (e.g.
+`vunzipo.v v6, v4` before `vunzipe.v v4, v4`).
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vunzipe_v[`vunzipe.v`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vunzipo_v]
+= vunzipo.v
+
+Synopsis::
+Vector unzip odd
+
+Mnemonic::
+----
+vunzipo.v vd, vs2, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":8,"name": 0x7a,"type":2},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x12,"type":2}]}
+....
+
+Description::
+Extracts the odd-indexed elements of source vector register group `vs2`,
+with EMUL=2*LMUL, into destination `vd`, with EMUL=LMUL. For destination
+element index `i`, `vd[i] = vs2[2*i+1]`. The source is read at indices below
+`2*vl`; as for `vslidedown` and `vrgather`, source reads are not bounded by
+xref:#udb-csr-vl[`vl`], so the source must hold `2*vl` valid elements.
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+An illegal-instruction exception is raised when LMUL=8.
+
+The destination vector register group may overlap the source vector register
+group only if `vd` equals `vs2`, as for narrowing instructions. Any other
+overlapping encoding raises an illegal-instruction exception.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vunzipo_v[`vunzipo.v`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
 [#udb-insn-vwabda_vv]
 = vwabda.vv
 
@@ -23533,7 +24428,7 @@ vwabda.vv vd, vs2, vs1, vm
 Encoding::
 [wavedrom, ,svg,subs='attributes',width="100%"]
 ....
-{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x15,"type":2}]}
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x0,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x3d,"type":2}]}
 ....
 
 Description::
@@ -23605,6 +24500,93 @@ xref:#udb-insn-vwabda_vv[`vwabda.vv`] is unconditionally defined by the followin
 
 :leveloffset: +2
 
+[#udb-insn-vwabda_vx]
+= vwabda.vx
+
+Synopsis::
+Vector Widening Signed Integer Absolute Difference and Accumulate with Scalar
+
+Mnemonic::
+----
+vwabda.vx vd, vs2, xs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x4,"type":2},{"bits":5,"name": "xs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x3d,"type":2}]}
+....
+
+Description::
+Computes the element-wise absolute difference of signed integer operands from
+vector register vs2 and scalar register xs1, and accumulates the results into
+the 2*SEW-bit elements of vd. The scalar is sign-extended or truncated to SEW.
+
+Reserved when SEW is neither 8 nor 16.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> xs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+VectorState state = xref:#udb-function-vector_state[vector_state]pass:[(]);
+if pass:[(]state.sew != 8 && state.sew != 16) {
+  xref:#udb-function-raise[raise]pass:[(]ExceptionCode::IllegalInstruction, xref:#udb-function-mode[mode]pass:[(]), $encoding);
+}
+VectorLmulType lmul_type = state.lmul_type;
+XReg vlen = VLEN;
+XReg vlmax;
+if pass:[(]lmul_type == VectorLmulType::Multiply) {
+  vlmax = (vlen << state.log2_lmul) >> state.log2_sew;
+} else {
+  vlmax = (vlen >> state.log2_lmul) >> state.log2_sew;
+}
+Bits<64> scalar = $signed+++(+++X[xs1]);
+U32 sew2 = state.sew pass:[+] state.sew;
+for pass:[(]U32 i = CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE]; i < CSR[xref:#udb-csr-vl[vl]].xref:#udb-csrfield-vl-VALUE[VALUE]; i++) {
+  U32 src_start = i * state.sew;
+  U32 src_end = src_start pass:[+] state.sew - 1;
+  U32 dst_start = i * sew2;
+  U32 dst_end = dst_start pass:[+] sew2 - 1;
+  if pass:[(]vm == 1'b1 || V[0][i:i] == 1'b1) {
+    if pass:[(]$signed+++(+++V[vs2][src_end:src_start]) >= $signed+++(+++scalar[state.sew - 1:0])) {
+      V[vd][dst_end:dst_start] = V[vd][dst_end:dst_start] pass:[+] (V[vs2][src_end:src_start] - scalar[state.sew - 1:0]);
+    } else {
+      V[vd][dst_end:dst_start] = V[vd][dst_end:dst_start] pass:[+] (scalar[state.sew - 1:0] - V[vs2][src_end:src_start]);
+    }
+  }
+}
+CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE] = 0;
+----
+
+Included in::
+--
+xref:#udb-insn-vwabda_vx[`vwabda.vx`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
 [#udb-insn-vwabdau_vv]
 = vwabdau.vv
 
@@ -23619,7 +24601,7 @@ vwabdau.vv vd, vs2, vs1, vm
 Encoding::
 [wavedrom, ,svg,subs='attributes',width="100%"]
 ....
-{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x16,"type":2}]}
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x0,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x3e,"type":2}]}
 ....
 
 Description::
@@ -23675,6 +24657,94 @@ CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE] = 0;
 Included in::
 --
 xref:#udb-insn-vwabdau_vv[`vwabdau.vv`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vwabdau_vx]
+= vwabdau.vx
+
+Synopsis::
+Vector Widening Unsigned Integer Absolute Difference and Accumulate with Scalar
+
+Mnemonic::
+----
+vwabdau.vx vd, vs2, xs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x4,"type":2},{"bits":5,"name": "xs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x3e,"type":2}]}
+....
+
+Description::
+Computes the element-wise absolute difference of unsigned integer operands
+from vector register vs2 and scalar register xs1, and accumulates the results
+into the 2*SEW-bit elements of vd. The scalar is sign-extended or truncated
+to SEW before being interpreted as an unsigned value.
+
+Reserved when SEW is neither 8 nor 16.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> xs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+VectorState state = xref:#udb-function-vector_state[vector_state]pass:[(]);
+if pass:[(]state.sew != 8 && state.sew != 16) {
+  xref:#udb-function-raise[raise]pass:[(]ExceptionCode::IllegalInstruction, xref:#udb-function-mode[mode]pass:[(]), $encoding);
+}
+VectorLmulType lmul_type = state.lmul_type;
+XReg vlen = VLEN;
+XReg vlmax;
+if pass:[(]lmul_type == VectorLmulType::Multiply) {
+  vlmax = (vlen << state.log2_lmul) >> state.log2_sew;
+} else {
+  vlmax = (vlen >> state.log2_lmul) >> state.log2_sew;
+}
+Bits<64> scalar = $signed+++(+++X[xs1]);
+U32 sew2 = state.sew pass:[+] state.sew;
+for pass:[(]U32 i = CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE]; i < CSR[xref:#udb-csr-vl[vl]].xref:#udb-csrfield-vl-VALUE[VALUE]; i++) {
+  U32 src_start = i * state.sew;
+  U32 src_end = src_start pass:[+] state.sew - 1;
+  U32 dst_start = i * sew2;
+  U32 dst_end = dst_start pass:[+] sew2 - 1;
+  if pass:[(]vm == 1'b1 || V[0][i:i] == 1'b1) {
+    if pass:[(]V[vs2][src_end:src_start] >= scalar[state.sew - 1:0]) {
+      V[vd][dst_end:dst_start] = V[vd][dst_end:dst_start] pass:[+] (V[vs2][src_end:src_start] - scalar[state.sew - 1:0]);
+    } else {
+      V[vd][dst_end:dst_start] = V[vd][dst_end:dst_start] pass:[+] (scalar[state.sew - 1:0] - V[vs2][src_end:src_start]);
+    }
+  }
+}
+CSR[xref:#udb-csr-vstart[vstart]].xref:#udb-csrfield-vstart-VALUE[VALUE] = 0;
+----
+
+Included in::
+--
+xref:#udb-insn-vwabdau_vx[`vwabdau.vx`] is unconditionally defined by the following:
 
 |===
 | Extension | Version
@@ -23843,6 +24913,77 @@ Operation::
 Included in::
 --
 xref:#udb-insn-vwsll_vx[`vwsll.vx`] is unconditionally defined by the following:
+
+|===
+| Extension | Version
+
+|===
+
+--
+
+
+
+:leveloffset: -2
+
+<<<
+
+:leveloffset: +2
+
+[#udb-insn-vzip_vv]
+= vzip.vv
+
+Synopsis::
+Vector zip
+
+Mnemonic::
+----
+vzip.vv vd, vs2, vs1, vm
+----
+
+Encoding::
+[wavedrom, ,svg,subs='attributes',width="100%"]
+....
+{"reg":[{"bits":7,"name": 0x57,"type":2},{"bits":5,"name": "vd","type":4},{"bits":3,"name": 0x2,"type":2},{"bits":5,"name": "vs1","type":4},{"bits":5,"name": "vs2","type":4},{"bits":1,"name": "vm","type":4},{"bits":6,"name": 0x3e,"type":2}]}
+....
+
+Description::
+Interleaves the elements of source vector register groups `vs2` and `vs1`,
+each with EMUL=LMUL/2, into destination `vd` with EMUL=LMUL. For destination
+element index `i`, even indices read `vs2[i/2]` and odd indices read
+`vs1[i/2]`, producing `vd = [vs2[0], vs1[0], vs2[1], vs1[1], ...]`. When
+xref:#udb-csr-vl[`vl`] is odd, `vs2` supplies one more element than `vs1`.
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+An illegal-instruction exception is raised when `2*SEW > LMUL*ELEN`, i.e.
+when SEW is too large for a source operand with EMUL=LMUL/2.
+
+A source vector register group may overlap the destination vector register
+group only if it is the highest-numbered half of the destination register
+group (which requires LMUL>=2), as for widening instructions. Any other
+overlapping encoding raises an illegal-instruction exception.
+
+
+Decode Variables::
+
+[source,idl,subs="specialchars,macros"]
+----
+Bits<1> vm = $encoding[25];
+Bits<5> vs2 = $encoding[24:20];
+Bits<5> vs1 = $encoding[19:15];
+Bits<5> vd = $encoding[11:7];
+----
+
+Operation::
+[source,idl,subs="specialchars,macros"]
+----
+
+----
+
+Included in::
+--
+xref:#udb-insn-vzip_vv[`vzip.vv`] is unconditionally defined by the following:
 
 |===
 | Extension | Version
@@ -24586,6 +25727,63 @@ if pass:[(]xref:#udb-function-mode[mode]pass:[(]) == PrivilegeMode::M) {
 return xref:#udb-function-mode[mode]pass:[(]);
 ----
 
+[#udb-function-endianness]
+=== endianness
+
+Returns the endianness for the effective privilege mode.
+
+
+[cols="1,4"]
+|===
+h| Return Type h| `Endian`
+h| Arguments
+a|
+
+None
+
+|===
+
+[source,idl,subs="specialchars,macros"]
+----
+if pass:[(]xref:#udb-function-effective_ldst_mode[effective_ldst_mode]pass:[(]) == PrivilegeMode::M) {
+  if pass:[(]CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MBE[MBE] == 1'b1) {
+    return Endian::Big;
+  } else {
+    return Endian::Little;
+  }
+} else if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::S) && xref:#udb-function-effective_ldst_mode[effective_ldst_mode]pass:[(]) == PrivilegeMode::S) {
+  if pass:[(]CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SBE[SBE] == 1'b1) {
+    return Endian::Big;
+  } else {
+    return Endian::Little;
+  }
+} else if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::U) && xref:#udb-function-effective_ldst_mode[effective_ldst_mode]pass:[(]) == PrivilegeMode::U) {
+  if pass:[(]CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-UBE[UBE] == 1'b1) {
+    return Endian::Big;
+  } else {
+    return Endian::Little;
+  }
+} else if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H)) {
+  if pass:[(]xref:#udb-function-effective_ldst_mode[effective_ldst_mode]pass:[(]) == PrivilegeMode::VS) {
+    if pass:[(]CSR[xref:#udb-csr-hstatus[hstatus]].xref:#udb-csrfield-hstatus-VSBE[VSBE] == 1'b1) {
+      return Endian::Big;
+    } else {
+      return Endian::Little;
+    }
+  } else if pass:[(]xref:#udb-function-effective_ldst_mode[effective_ldst_mode]pass:[(]) == PrivilegeMode::VU) {
+    if pass:[(]CSR[xref:#udb-csr-vsstatus[vsstatus]].xref:#udb-csrfield-vsstatus-UBE[UBE] == 1'b1) {
+      return Endian::Big;
+    } else {
+      return Endian::Little;
+    }
+  } else {
+    xref:#udb-function-unreachable[unreachable]pass:[(]);
+  }
+} else {
+  xref:#udb-function-unreachable[unreachable]pass:[(]);
+}
+----
+
 [#udb-function-exception_handling_mode]
 === exception_handling_mode
 
@@ -25062,7 +26260,7 @@ if pass:[(]signProd == signC) {
     sigZ = xref:#udb-function-softfloat_shiftRightJam64[softfloat_shiftRightJam64]pass:[(]sig64Z, 32);
   }
   if pass:[(]sigZ < 0x40000000) {
-    expZ = expZ - 1;
+    expZ = $signed+++(+++expZ) - 16'sd1;
     sigZ = sigZ << 1;
   }
   return xref:#udb-function-softfloat_roundPackToF32[softfloat_roundPackToF32]pass:[(]signZ, expZ, sigZ, mode);
@@ -25087,7 +26285,7 @@ if pass:[(]signProd == signC) {
     sig64Z = sigProd - xref:#udb-function-softfloat_shiftRightJam64[softfloat_shiftRightJam64]pass:[(]sig64C, expDiff);
   }
   Bits<8> shiftDist = xref:#udb-function-count_leading_zeros_64[count_leading_zeros_64]pass:[(]64, sig64Z) - 1;
-  expZ = expZ - shiftDist;
+  expZ = $signed+++(+++expZ) - $signed+++(+++shiftDist);
   shiftDist = shiftDist - 8'h20;
   if pass:[(]$signed+++(+++shiftDist) < 0s) {
     sigZ = xref:#udb-function-softfloat_shiftRightJam64[softfloat_shiftRightJam64]pass:[(]sig64Z, -shiftDist);
@@ -27269,15 +28467,34 @@ h! `Bits<INSTR_ENC_SIZE>`
 ----
 Boolean aligned = xref:#udb-function-is_naturally_aligned[is_naturally_aligned]pass:[(]LEN, virtual_address);
 XReg physical_address;
+XReg result;
 if pass:[(]aligned) {
-  return xref:#udb-function-read_memory_aligned[read_memory_aligned]pass:[(]LEN, virtual_address, encoding, 1'b0, 1'b0);
+  result = xref:#udb-function-read_memory_aligned[read_memory_aligned]pass:[(]LEN, virtual_address, encoding, 1'b0, 1'b0);
+  if pass:[(]LEN > 8 && xref:#udb-function-endianness[endianness]pass:[(]) == Endian::Big) {
+    U32 tmp;
+    for pass:[(]U32 i = 0; i < LEN / 2; i = i pass:[+] 8) {
+      tmp = result[(i pass:[+] 7):i];
+      result[(i pass:[+] 7):i] = result[(LEN - 1 - i):(LEN - 8 - i)];
+      result[(LEN - 1 - i):(LEN - 8 - i)] = tmp[7:0];
+    }
+  }
+  return result;
 }
 if pass:[(]MISALIGNED_MAX_ATOMICITY_GRANULE_SIZE > 0) {
   xref:#udb-function-assert[assert]pass:[(]MISALIGNED_LDST_EXCEPTION_PRIORITY == "low", "Invalid config: can't mix low-priority misaligned exceptions with large atomicity granule");
   physical_address = (CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-S[S] == 1) ? xref:#udb-function-translate[translate]pass:[(]virtual_address, MemoryOperation::Read, xref:#udb-function-effective_ldst_mode[effective_ldst_mode]pass:[(]), encoding).paddr : virtual_address;
   if pass:[(]xref:#udb-function-misaligned_is_atomic?[misaligned_is_atomic?]pass:[(]LEN, physical_address)) {
     xref:#udb-function-access_check[access_check]pass:[(]physical_address, LEN, virtual_address, MemoryOperation::Read, ExceptionCode::LoadAccessFault, xref:#udb-function-effective_ldst_mode[effective_ldst_mode]pass:[(]));
-    return xref:#udb-function-read_physical_memory[read_physical_memory]pass:[(]LEN, physical_address);
+    result = xref:#udb-function-read_physical_memory[read_physical_memory]pass:[(]LEN, physical_address);
+    if pass:[(]LEN > 8 && xref:#udb-function-endianness[endianness]pass:[(]) == Endian::Big) {
+      U32 tmp;
+      for pass:[(]U32 i = 0; i < LEN / 2; i = i pass:[+] 8) {
+        tmp = result[(i pass:[+] 7):i];
+        result[(i pass:[+] 7):i] = result[(LEN - 1 - i):(LEN - 8 - i)];
+        result[(LEN - 1 - i):(LEN - 8 - i)] = tmp[7:0];
+      }
+    }
+    return result;
   }
 }
 if pass:[(]!MISALIGNED_LDST) {
@@ -27288,9 +28505,17 @@ if pass:[(]!MISALIGNED_LDST) {
   xref:#udb-function-raise[raise]pass:[(]ExceptionCode::LoadAddressMisaligned, xref:#udb-function-mode[mode]pass:[(]), virtual_address);
 } else {
   if pass:[(]MISALIGNED_SPLIT_STRATEGY == "sequential_bytes") {
-    XReg result = 0;
+    result = 0;
     for pass:[(]U32 I = 0; I < (LEN / 8); I++) {
       result = result | (xref:#udb-function-read_memory_aligned[read_memory_aligned]pass:[(]8, virtual_address pass:[+] I, encoding, 1'b0, 1'b0) pass:[`]<< (8 * I));
+    }
+    if pass:[(]LEN > 8 && xref:#udb-function-endianness[endianness]pass:[(]) == Endian::Big) {
+      U32 tmp;
+      for pass:[(]U32 i = 0; i < LEN / 2; i = i pass:[+] 8) {
+        tmp = result[(i pass:[+] 7):i];
+        result[(i pass:[+] 7):i] = result[(LEN - 1 - i):(LEN - 8 - i)];
+        result[(LEN - 1 - i):(LEN - 8 - i)] = tmp[7:0];
+      }
     }
     return result;
   } else if pass:[(]MISALIGNED_SPLIT_STRATEGY == "custom") {
@@ -28129,35 +29354,6 @@ if pass:[(](7 <= shiftDist) && (exp < 0xFD)) {
 } else {
   return xref:#udb-function-softfloat_roundPackToF32_no_flag[softfloat_roundPackToF32_no_flag]pass:[(]sign, exp, sig << shiftDist, mode);
 }
-----
-
-[#udb-function-softfloat_normSubnormalF16Sig]
-=== softfloat_normSubnormalF16Sig
-
-normalize subnormal half-precision value
-
-
-[cols="1,4"]
-|===
-h| Return Type h| `Bits<5>, Bits<10>`
-h| Arguments
-a|
-
-[cols="1,4,4"]
-!===
-! Idx ! Type ! Name
-
-! 0
-h! `Bits<16>`
-! hp_value
-!===
-
-|===
-
-[source,idl,subs="specialchars,macros"]
-----
-Bits<8> shift_dist = xref:#udb-function-count_leading_zeros[count_leading_zeros]pass:[(]16, hp_value);
-return 1 - shift_dist, hp_value << shift_dist;
 ----
 
 [#udb-function-softfloat_normSubnormalF32Sig]
@@ -29830,6 +31026,14 @@ h! `Bits<INSTR_ENC_SIZE>`
 ----
 Boolean aligned = xref:#udb-function-is_naturally_aligned[is_naturally_aligned]pass:[(]LEN, virtual_address);
 XReg physical_address;
+if pass:[(]LEN > 8 && xref:#udb-function-endianness[endianness]pass:[(]) == Endian::Big) {
+  U32 tmp;
+  for pass:[(]U32 i = 0; i < LEN / 2; i = i pass:[+] 8) {
+    tmp = value[(i pass:[+] 7):i];
+    value[(i pass:[+] 7):i] = value[(LEN - 1 - i):(LEN - 8 - i)];
+    value[(LEN - 1 - i):(LEN - 8 - i)] = tmp[7:0];
+  }
+}
 if pass:[(]aligned) {
   xref:#udb-function-write_memory_aligned[write_memory_aligned]pass:[(]LEN, virtual_address, value, encoding, 1'b0, 1'b0);
   return ;

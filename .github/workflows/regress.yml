@@ -90,8 +90,10 @@ jobs:
           - check:idl -c cfgs/profile/RVA22U64.yaml
           - check:idl -c cfgs/profile/RVA23S64.yaml
           - check:idl -c cfgs/profile/RVA23U64.yaml
+          - check:idl -c cfgs/profile/RVA23p1S64.yaml
           - check:idl -c cfgs/profile/RVB23S64.yaml
           - check:idl -c cfgs/profile/RVB23U64.yaml
+          - check:idl -c cfgs/profile/RVB23p1S64.yaml
           - check:idl -c cfgs/profile/RVI20U32.yaml
           - check:idl -c cfgs/profile/RVI20U64.yaml
     steps:
@@ -206,6 +208,11 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: ./.github/actions/mise-setup
+      - name: Cache VS Code runtime
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: editors/eclipse/udb-vscode/.vscode-test/vscode-*
+          key: ${{ runner.os }}-${{ runner.arch }}-vscode-${{ hashFiles('editors/eclipse/udb-vscode/src/test/runTests.ts') }}
       - run: mise run test:vscode
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7

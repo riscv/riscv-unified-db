@@ -38,3 +38,13 @@ versions:
         company: Ventana Microsystems
       - name: John Hauser
         email: jh.riscv@jhauser.us
+requirements:
+  extension:
+    allOf:
+      - name: Ssccfg
+        version: ~> 1.0
+      - anyOf:
+          - name: Smcsrind
+            version: ~> 1.0
+          - name: Sscsrind
+            version: ~> 1.0

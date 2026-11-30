@@ -10,6 +10,7 @@
  *   Integer params:       #define UDB_NAME value     and #define UDB_NAME_<value>
  *   Enum (string) params: #define UDB_NAME_VALUE     (value sanitized to uppercase identifier)
  *   Boolean arrays:       #define UDB_NAME_<index>   (one per true element)
+ *                         #define UDB_NAME_MASK      (bit <index> set when element <index> is true)
  *   Integer arrays:       #define UDB_NAME_<value>   (one per unique element, sorted)
  *   String arrays:        #define UDB_NAME_<VALUE>   (one per unique element, sanitized)
  */
@@ -22,6 +23,7 @@
 /* Configuration parameters */
 #define UDB_BOOLS_1
 #define UDB_BOOLS_3
+#define UDB_BOOLS_MASK 0xA
 #define UDB_DIGIT_STR_32_BIT
 #define UDB_EMPTY_STR_
 #define UDB_INTS_0
@@ -37,11 +39,11 @@
 #define UDB_U32_MAX_4294967295
 #define UDB_U32_NEXT 4294967296
 #define UDB_U32_NEXT_4294967296
-#define UDB_U64_MAX 18446744073709551615
+#define UDB_U64_MAX 18446744073709551615ULL
 #define UDB_U64_MAX_18446744073709551615
-#define UDB_U64_NEXT 18446744073709551616
+#define UDB_U64_NEXT 18446744073709551616ULL
 #define UDB_U64_NEXT_18446744073709551616
-#define UDB_U96_NEXT 79228162514264337593543950336
+#define UDB_U96_NEXT 79228162514264337593543950336ULL
 #define UDB_U96_NEXT_79228162514264337593543950336
 #define UDB_UNEVALUATED_MXLEN
 #define UDB_ZERO 0

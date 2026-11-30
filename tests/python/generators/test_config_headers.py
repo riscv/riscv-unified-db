@@ -105,9 +105,11 @@ def test_parameter_macros(language, directive):
     macros = [line for line in section.splitlines() if line.startswith(directive + " ")]
     zero = "0" if language == "c" else "32'h0"
     width = "32" if language == "c" else "32'h20"
+    mask = "0xA" if language == "c" else "32'hA"
     assert macros == [
         f"{directive} UDB_BOOLS_1",
         f"{directive} UDB_BOOLS_3",
+        f"{directive} UDB_BOOLS_MASK {mask}",
         f"{directive} UDB_DIGIT_STR_32_BIT",
         f"{directive} UDB_EMPTY_STR_",
         f"{directive} UDB_INTS_0",
@@ -142,8 +144,26 @@ def test_svh_width_is_unsigned_and_rounded_to_32(value, literal):
     output = generate_config_header(configured({"VALUE": value}), "sv")
     assert f"`define UDB_VALUE {literal}\n" in output
     assert f"`define UDB_VALUE_{value}\n" in output
-    assert f"#define UDB_VALUE {value}\n" in generate_config_header(
+    c_literal = f"{value}ULL" if value.bit_length() > 63 else str(value)
+    assert f"#define UDB_VALUE {c_literal}\n" in generate_config_header(
         configured({"VALUE": value}), "c"
+    )
+
+
+@pytest.mark.parametrize(
+    "true_bits,c_mask,sv_mask",
+    [
+        ((1, 31), "0x80000002", "32'h80000002"),
+        ((63,), "0x8000000000000000", "64'h8000000000000000"),
+    ],
+)
+def test_boolean_array_mask_packs_true_elements(true_bits, c_mask, sv_mask):
+    values = [index in true_bits for index in range(max(true_bits) + 1)]
+    assert f"#define UDB_X_MASK {c_mask}\n" in generate_config_header(
+        configured({"X": values}), "c"
+    )
+    assert f"`define UDB_X_MASK {sv_mask}\n" in generate_config_header(
+        configured({"X": values}), "sv"
     )
 
 

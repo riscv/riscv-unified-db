@@ -153,6 +153,8 @@ def _recipe_values(source: Path, supplied: Mapping[str, object]) -> dict[str, ob
         if source.name in address_bases:
             base, prefix = address_bases[source.name]
             values["address"] = f"{prefix}{base + number:X}"
+        if source.name.startswith("mhpm"):
+            values["indirect_address"] = f"0x{0x40 + number:X}"
     if "n" in values:
         number = int(values["n"])
         if source.name == "mop.r.N.layout":
@@ -244,6 +246,7 @@ def iter_layout_jobs(
         "csr/Sscofpmf/scountovf",
         "csr/H/hcounteren",
         "csr/Zicntr/mcountinhibit",
+        "csr/Smcdeleg/scountinhibit",
     ):
         add(f"{path}.layout", f"{path}.yaml")
 

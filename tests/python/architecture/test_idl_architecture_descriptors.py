@@ -5,7 +5,7 @@
 
 import pytest
 
-from udb import Database
+from udb import Configuration, Database
 from udb.architecture.compiler.compile import ArchitectureCompiler
 from udb.architecture.compiler.environment import (
     idl_environment,
@@ -59,6 +59,37 @@ def test_public_symbol_table_has_descriptor_protocol_and_ro_value():
     assert direct.csr_hash["demo"].fields[0].type(32) == "RO"
     assert direct.csr_hash["demo"].fields[0].reset_value == 7
     assert parse_expression("CSR[demo].F").value(direct) == 7
+
+
+@pytest.mark.parametrize(
+    ("value", "access", "reset"),
+    [("rw", "RW", 0), ("read-only-0", "RO", 0), ("read-only-1", "RO", 1)],
+)
+def test_field_type_and_reset_follow_configured_parameter(value, access, reset):
+    architecture = _architecture()
+    documents = {path: dict(data) for path, data in architecture.database.documents.items()}
+    documents["param/F_TYPE.yaml"] = {
+        "kind": "parameter",
+        "name": "F_TYPE",
+        "definedBy": True,
+        "schema": {"type": "string", "enum": ["rw", "read-only-0", "read-only-1"]},
+    }
+    csr = documents["csr/demo.yaml"]
+    csr["fields"] = {
+        "F": {
+            "location": "3-0",
+            "type()": 'return (F_TYPE == "rw") ? CsrFieldType::RW : CsrFieldType::RO;',
+            "reset_value()": 'return (F_TYPE == "read-only-1") ? 1 : 0;',
+        }
+    }
+    data = architecture.configuration.to_dict()
+    data["params"]["F_TYPE"] = value
+    configured = Database(documents, idl_sources=architecture.database.idl_sources).configure(
+        Configuration(data)
+    )
+    field = symbol_table(configured).csr_hash["demo"].fields[0]
+    assert field.type(32) == access
+    assert field.reset_value == reset
 
 
 def test_field_properties_do_not_treat_bound_predicates_as_true():

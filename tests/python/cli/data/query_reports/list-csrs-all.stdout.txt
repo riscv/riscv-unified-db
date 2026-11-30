@@ -103,6 +103,7 @@ pmpcfg7
 pmpcfg8
 pmpcfg9
 scounteren
+scountinhibit
 mcyclecfg
 mcyclecfgh
 minstretcfg
@@ -133,10 +134,12 @@ sctrctl
 sctrdepth
 sctrstatus
 vsctrctl
+mrmcfg
 mncause
 mnepc
 mnscratch
 mnstatus
+mnrmcfg
 scountovf
 srmcfg
 stimecmp
@@ -325,6 +328,7 @@ mhpmevent8
 mhpmevent8h
 mhpmevent9
 mhpmevent9h
+seed
 cycle
 cycleh
 dcsr

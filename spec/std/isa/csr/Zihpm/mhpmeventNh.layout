@@ -8,6 +8,8 @@ kind: csr
 name: {{ mhpmevent_name }}
 long_name: Machine Hardware Performance Counter {{ hpm_num }} Control, High half
 address: 0x{{ address }}
+indirect_address: {{ indirect_address }}
+indirect_slot: 5
 writable: true
 priv_mode: M
 length: 32
@@ -21,10 +23,8 @@ definedBy:
     - extension:
         name: Sm
     - xlen: 32
-    - param:
-        name: HPM_COUNTER_EN
-        index: {{ hpm_num }}
-        equal: true
+    - extension:
+        name: Sscofpmf
 fields:
   OF:
     location: 31

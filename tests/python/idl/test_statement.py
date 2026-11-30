@@ -653,6 +653,22 @@ def test_conditional_calls_invalidate_aggregate_arguments_and_written_globals(co
     assert table.get_global("unrelated").value == 9
 
 
+def test_unknown_call_invalidates_global_written_by_range_assignment():
+    table = SymbolTable()
+    table.add("b", Var("b", BOOL_TYPE))
+    table.add("counter", Var("counter", BITS8, 5))
+    parse_isa(
+        "%version: 1.0\n"
+        "function action { description { range write } body { counter[3:0] = 4'd1; } }"
+    ).type_check(table)
+    table.push(None)
+    node = parse_function_body("action() if (b);")
+    node.type_check(table)
+    with pytest.raises(IdlValueUnknown):
+        node.children[0].execute(table)
+    assert table.get_global("counter").value is None
+
+
 def test_unknown_call_does_not_invalidate_value_copied_scalar_argument():
     table = SymbolTable()
     table.add("b", Var("b", BOOL_TYPE))

@@ -95,8 +95,10 @@ def _invalidate_variable(variable: object) -> None:
 
 
 def _targets(node: Node) -> tuple[Node, ...]:
-    if isinstance(node, (VariableAssignment, AryElementAssignment, AryRangeAssignment)):
+    if isinstance(node, (VariableAssignment, AryElementAssignment)):
         return (node.lhs,)
+    if isinstance(node, AryRangeAssignment):
+        return (node.variable,)
     if isinstance(node, FieldAssignment):
         return (node.id,)
     if isinstance(node, MultiVariableAssignment):
