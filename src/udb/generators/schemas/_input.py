@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 from jsonschema import Draft7Validator
 
 from udb.database.schema import SchemaStore
-from udb.generators.schema_docs._types import SchemaDocsError
+from udb.generators.schemas._types import SchemaDocsError
 from udb.resources import package_data_root
 
 _MAPS = {"properties", "$defs", "patternProperties"}

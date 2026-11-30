@@ -25,7 +25,7 @@ from udb.database.schema import (
     SchemaStore,
 )
 from udb.errors import AuthoringError
-from udb.generators.schema_docs import (
+from udb.generators.schemas.docs import (
     SchemaDocsError,
     SchemaDocumentation,
     generate_schema_docs,
@@ -132,7 +132,7 @@ def test_history_index_category_and_old_pages_are_preserved(tmp_path):
     docs = load_docs(ROOT / "spec/schemas")
     output = tmp_path / "history"
     shutil.copytree(ROOT / "website/docs/schemas", output)
-    current_pages = {output.path for output in docs.plan().outputs}
+    current_pages = set(docs.plan(output).current_pages)
     old_bytes = {
         path.relative_to(output): path.read_bytes()
         for path in output.glob("*/*.mdx")
@@ -174,31 +174,6 @@ def test_missing_and_different_checks_and_immutable_preflight(tmp_path):
     assert plan.apply(output, check=True) == ()
 
 
-def test_single_file_override_no_categories_or_index(tmp_path):
-    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
-    plan = docs.plan(tmp_path / "out", schema="sample.json", output_file="reference/schema.md")
-    assert [str(output.path) for output in plan.outputs] == ["reference/schema.md"]
-    assert plan.outputs[0].content.decode() == docs.render("sample.json")
-    with pytest.raises(SchemaDocsError, match="requires a single"):
-        docs.plan(output_file="reference.md")
-    with pytest.raises(SchemaDocsError, match="historical"):
-        docs.plan(schema="sample.json", output_file="v0.0/sample.mdx")
-    with pytest.raises(SchemaDocsError, match=r"\.md"):
-        docs.plan(schema="sample.json", output_file="sample.json")
-    with pytest.raises(SchemaDocsError, match="schema index"):
-        docs.plan(schema="sample.json", output_file="index.mdx")
-    with pytest.raises(AuthoringError, match="unsafe"):
-        docs.plan(schema="sample.json", output_file="../sample.mdx")
-    with pytest.raises(SchemaDocsError, match="unknown"):
-        docs.render("missing.json")
-    plan.apply(tmp_path / "out")
-    page = tmp_path / "out/reference/schema.md"
-    page.write_text("published reference")
-    with pytest.raises(SchemaDocsError, match="immutable"):
-        plan.apply(tmp_path / "out", replace_current=True)
-    assert page.read_text() == "published reference"
-
-
 def test_stale_history_snapshot_is_rejected_before_writes(tmp_path):
     docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
     output = tmp_path / "out"
@@ -214,39 +189,23 @@ def test_stale_history_snapshot_is_rejected_before_writes(tmp_path):
     assert (older / "sample.mdx").read_text() == "immutable old page"
 
 
-def test_canonical_override_cannot_impersonate_another_schema(tmp_path):
-    docs = load_docs(ROOT / "spec/schemas")
-    for path in ("v0.1/ext_schema.mdx", "v0.1/another.mdx", "v0.1/nested/config_schema.mdx"):
-        with pytest.raises(SchemaDocsError, match="canonical page"):
-            docs.plan(tmp_path, schema="config_schema.json", output_file=path)
-    plan = docs.plan(
-        tmp_path,
-        schema="config_schema.json",
-        output_file="v0.1/config_schema.mdx",
-    )
-    assert plan.outputs[0].path == PurePosixPath("v0.1/config_schema.mdx")
-
-
-def test_inspection_only_plan_and_hidden_history_names(tmp_path):
+def test_index_lists_history_and_ignores_hidden_pages(tmp_path):
     docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
     output = tmp_path / "out"
     (output / "v0.0").mkdir(parents=True)
     (output / "v0.0/older.mdx").write_text("old")
     (output / "v0.0/.bak.mdx").write_text("ignored dotfile")
-    assert docs.plan().history_pages is None
     assert docs.plan(output).apply(output)
     assert "older" in (output / "index.mdx").read_text()
     assert ".bak" not in (output / "index.mdx").read_text()
 
 
-def test_no_index_option_and_unrelated_outputs_are_not_deleted(tmp_path):
+def test_unrelated_outputs_are_not_deleted(tmp_path):
     docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
     output = tmp_path / "out"
     output.mkdir()
     (output / "unrelated.txt").write_text("keep")
-    (output / "index.mdx").write_text("keep index")
-    docs.plan(output, generate_index=False).apply(output)
-    assert (output / "index.mdx").read_text() == "keep index"
+    docs.plan(output).apply(output)
     assert (output / "unrelated.txt").read_text() == "keep"
 
 
@@ -333,10 +292,10 @@ def test_output_directory_collision_is_rejected_before_any_writes(tmp_path):
     ],
 )
 def test_unsupported_features_fail_explicitly_without_output(tmp_path, fields, match):
-    store = write_schema(tmp_path / "schemas", **fields)
+    write_schema(tmp_path / "schemas", **fields)
     output = tmp_path / "out"
     with pytest.raises(SchemaDocsError, match=match):
-        generate_schema_docs(output, schemas=store)
+        generate_schema_docs(output, schemas=tmp_path / "schemas")
     assert not output.exists()
 
 
@@ -354,7 +313,7 @@ def test_schema_store_dialect_and_version_errors_are_preserved(tmp_path, fields)
 
 def test_cyclic_expandable_refs_fail_before_any_writes(tmp_path):
     root = tmp_path / "schemas"
-    store = write_schema(root, properties={"item": {"$ref": "schema_defs.json#/$defs/a"}})
+    write_schema(root, properties={"item": {"$ref": "schema_defs.json#/$defs/a"}})
     write_schema(
         root,
         "schema_defs.json",
@@ -364,7 +323,7 @@ def test_cyclic_expandable_refs_fail_before_any_writes(tmp_path):
     )
     output = tmp_path / "out"
     with pytest.raises(SchemaDocsError, match="cyclic"):
-        generate_schema_docs(output, schemas=store)
+        generate_schema_docs(output, schemas=tmp_path / "schemas")
     assert not output.exists()
 
 
@@ -449,43 +408,23 @@ def _schema_docs(*arguments: str) -> int:
     return main(["generate", "schema-docs", *arguments])
 
 
-def test_cli_diagnostics_are_one_json_document_and_include_io_errors(tmp_path, monkeypatch, capsys):
+def test_cli_writes_checks_and_reports_io_errors(tmp_path, monkeypatch, capsys):
     output = tmp_path / "out"
-    assert _schema_docs("-o", str(output), "--diagnostics") == 0
-    generated = json.loads(capsys.readouterr().out)
-    assert generated["status"] == "generated"
-    pages = {path.rsplit("/", 1)[-1] for path in generated["paths"] if path != "index.mdx"}
+    assert _schema_docs("-o", str(output)) == 0
+    pages = {path.name for path in output.rglob("*.mdx") if path.name != "index.mdx"}
     schemas = SchemaDocumentation().schema_names
-    assert pages - {"_category_.json"} == {name.removesuffix(".json") + ".mdx" for name in schemas}
-    assert "index.mdx" in generated["paths"]
-    assert generated["notices"] and generated["notices"][0]["pointer"].startswith("/")
+    assert pages == {name.removesuffix(".json") + ".mdx" for name in schemas}
+    capsys.readouterr()
+    assert _schema_docs("-o", str(output), "--check") == 0
     (output / "v0.1/config_schema.mdx").write_text("drift")
-    assert _schema_docs("-o", str(output), "--diagnostics", "--check") == 1
-    assert json.loads(capsys.readouterr().out)["paths"] == ["v0.1/config_schema.mdx"]
+    assert _schema_docs("-o", str(output), "--check") == 1
+    assert capsys.readouterr().out == "v0.1/config_schema.mdx\n"
     monkeypatch.setattr(
-        "udb.generators.schema_docs.SchemaDocumentationPlan.apply",
+        "udb.generators.schemas.docs.SchemaDocumentationPlan.apply",
         lambda *args, **kwargs: (_ for _ in ()).throw(OSError("located test I/O error")),
     )
-    assert _schema_docs("-o", str(output), "--diagnostics") == 2
-    captured = capsys.readouterr()
-    result = json.loads(captured.out)
-    assert result["status"] == "error"
-    assert result["error"] == "located test I/O error"
-    assert "located test I/O error" in captured.err
-
-
-def test_unbound_index_plan_requires_destination_when_history_exists(tmp_path):
-    docs = load_docs(ROOT / "spec/schemas")
-    old = tmp_path / "v0.0"
-    old.mkdir()
-    (old / "sample.mdx").write_text("historical")
-    plan = docs.plan()
-    assert plan.history_pages is None
-    with pytest.raises(SchemaDocsError, match="without an output root"):
-        plan.apply(tmp_path)
-    assert not (tmp_path / "index.mdx").exists()
-    docs.plan(tmp_path).apply(tmp_path)
-    assert "./v0.0/sample" in (tmp_path / "index.mdx").read_text()
+    assert _schema_docs("-o", str(output)) == 2
+    assert "located test I/O error" in capsys.readouterr().err
 
 
 def test_cli_outside_checkout_with_empty_path(tmp_path):
@@ -571,11 +510,3 @@ def test_typeless_root_does_not_silently_drop_its_properties(tmp_path):
     docs = load_docs(tmp_path / "schemas")
     assert any(notice.pointer == "/properties" for notice in docs.notices)
     assert "omitted" not in docs.render("sample.json")
-
-
-@pytest.mark.parametrize("path", ["reference/v0.1/page.mdx", "reference/v9.0/config_schema.mdx"])
-def test_overrides_cannot_hide_inside_a_version_directory(tmp_path, path):
-    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
-    with pytest.raises(SchemaDocsError, match="canonical page"):
-        docs.plan(tmp_path / "out", schema="sample.json", output_file=path)
-    assert not (tmp_path / "out").exists()

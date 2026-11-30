@@ -37,7 +37,7 @@ Run `udb --help` at any command level to see the options.
 ## Generate artifacts
 
 ```bash
-udb generate config-c-header -c rv64 -o config.h
+udb generate config-header -c rv64 -o config.h
 udb generate instruction-table
 ```
 

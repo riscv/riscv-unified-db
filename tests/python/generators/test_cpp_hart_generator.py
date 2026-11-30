@@ -12,7 +12,7 @@ import pytest
 from udb import Configuration, Database
 from udb.architecture.compiler.csrs import _CsrFieldAdapter
 from udb.cli.common import CliError
-from udb.cli.generate import _configuration_overlays
+from udb.cli.generate import _hart_overlays
 from udb.generators.cpp_hart import (
     CONFIG_ARTIFACTS,
     SHARED_ARTIFACTS,
@@ -310,64 +310,46 @@ def test_configuration_overlays_apply_only_to_declaring_configuration(tmp_path):
     overlay_data["arch_overlay"] = "example"
     configs = (Configuration(overlay_data), Configuration.load("rv64"))
     example = tmp_path / "example"
-    assert _configuration_overlays(configs, [example]) == ((example,), (example,))
+    assert _hart_overlays(configs, [example]) == [(example,), (example,)]
     with pytest.raises(CliError, match="missing --overlay"):
-        _configuration_overlays(configs, [])
+        _hart_overlays(configs, [])
     with pytest.raises(CliError, match="unused --overlay"):
-        _configuration_overlays((configs[0],), [example, tmp_path / "other"])
+        _hart_overlays((configs[0],), [example, tmp_path / "other"])
 
 
-def test_unified_cli_delegates_cpp_hart_arguments(tmp_path, monkeypatch):
+def test_cli_passes_cpp_hart_options(tmp_path, monkeypatch):
     import udb.cli
     from udb.cli import generate
 
-    calls = []
+    loads, calls = [], []
 
-    def run_generation(state, generator, *, progress=None, **options):
-        calls.append((state, generator, progress, options))
-        return 7
+    class FakeDatabase:
+        def configure(self, configuration):
+            return configuration.name
 
-    monkeypatch.setattr(generate, "run_generation", run_generation)
+    def load_database(state, *, overlays, progress):
+        loads.append(overlays)
+        return FakeDatabase()
+
+    def generate_cpp_hart(architectures, output_dir, **options):
+        calls.append((architectures, output_dir, options))
+        return ()
+
+    monkeypatch.setattr(generate, "load_database", load_database)
+    monkeypatch.setattr(generate.generators, "generate_cpp_hart", generate_cpp_hart)
     output = tmp_path / "generated"
     overlay = tmp_path / "overlay"
-    result = udb.cli.main(
-        [
-            "--overlay",
-            str(overlay),
-            "generate",
-            "cpp-hart",
-            "-c",
-            "rv32",
-            "-c",
-            "rv64",
-            "--build-name",
-            "both",
-            "--build-type",
-            "Debug",
-            "-j",
-            "2",
-            "-o",
-            str(output),
-            "--check",
-        ]
-    )
-    assert result == 7
-    state, generator, progress, options = calls[0]
-    assert state.overlays == [overlay]
-    assert generator == "cpp-hart"
-    assert progress is None
-    assert options == {
-        "output": output,
-        "config": ["rv32", "rv64"],
-        "all_configs": False,
-        "config_dir": None,
-        "runtime_root": None,
-        "build_name": "both",
-        "build_type": "Debug",
-        "jobs": 2,
-        "show_progress": False,
-        "check": True,
-    }
+    arguments = ["--overlay", str(overlay), "generate", "cpp-hart", "-c", "rv32", "-c", "rv64"]
+    arguments += ["--build-name", "both", "--build-type", "Debug", "-o", str(output), "--check"]
+    assert udb.cli.main(arguments) == 0
+    assert loads == [(overlay,)]
+    assert calls == [
+        (
+            ["rv32", "rv64"],
+            output,
+            {"build_name": "both", "build_type": "Debug", "runtime_root": None, "check": True},
+        )
+    ]
 
 
 def test_invalid_or_missing_inputs_are_explicit(architecture, tmp_path):

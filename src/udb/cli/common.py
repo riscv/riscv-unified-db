@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 import sys
 import traceback
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import Enum
@@ -195,32 +195,40 @@ def run_action(
 def load_database(
     state: CliState,
     *,
-    resolve: bool = True,
+    overlays: Sequence[Path] | None = None,
     progress: ProgressCallback | None = None,
-) -> Database | SourceDatabase:
-    """Load the selected database. With ``resolve=False``, return the source tree."""
+) -> Database:
+    """Load the selected database. *overlays* replaces the ``--overlay`` options."""
 
-    from udb.database.database import Database, SourceDatabase
+    from udb.database.database import Database
 
-    report_progress(progress, "database", "Loading database", completed=0, total=2)
-    if resolve and state.database is None and state.schema_dir is None:
-        database = Database.bundled(overlays=state.overlays, progress=progress)
+    overlays = state.overlays if overlays is None else overlays
+    report_progress(progress, "database", "Loading database", completed=0, total=1)
+    if state.database is None and state.schema_dir is None:
+        database = Database.bundled(overlays=overlays, progress=progress)
     else:
-        source = (
-            SourceDatabase.from_path(state.database, schemas_path=state.schema_dir)
-            if state.database is not None
-            else SourceDatabase.bundled()
-        )
-        if state.schema_dir is not None and state.database is None:
-            source = SourceDatabase(source.isa_root, schemas_root=state.schema_dir)
-        if not resolve:
-            if state.overlays:
-                raise CliError("--overlay is invalid with --view raw")
-            database = source
-        else:
-            database = source.resolve(overlays=state.overlays, progress=progress)
-    report_progress(progress, "database", "Loading database", completed=2, total=2, finished=True)
+        database = _source_tree(state).resolve(overlays=overlays, progress=progress)
+    report_progress(progress, "database", "Loading database", completed=1, total=1, finished=True)
     return database
+
+
+def load_source_database(state: CliState) -> SourceDatabase:
+    """Load the selected source tree, without overlays or inheritance (``--view raw``)."""
+
+    if state.overlays:
+        raise CliError("--overlay is invalid with --view raw")
+    return _source_tree(state)
+
+
+def _source_tree(state: CliState) -> SourceDatabase:
+    from udb.database.database import SourceDatabase
+
+    if state.database is not None:
+        return SourceDatabase.from_path(state.database, schemas_path=state.schema_dir)
+    bundled = SourceDatabase.bundled()
+    if state.schema_dir is None:
+        return bundled
+    return SourceDatabase(bundled.isa_root, schemas_root=state.schema_dir)
 
 
 def load_configuration(
@@ -247,10 +255,7 @@ def load_architecture(
 ):
     """Resolve and configure the selected architecture once."""
 
-    from udb.database.database import Database
-
     database = load_database(state, progress=progress)
-    assert isinstance(database, Database)
     configuration = load_configuration(selector, database=database)
     declaration = configuration.to_dict().get("arch_overlay")
     if declaration is not None:

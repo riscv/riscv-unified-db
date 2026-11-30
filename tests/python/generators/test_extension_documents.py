@@ -14,6 +14,7 @@ import pytest
 
 from udb import Configuration, Database
 from udb.database.database import Record
+from udb.errors import AuthoringError
 from udb.generators.extension_docs import (
     DocumentOptions,
     ExtensionDocumentError,
@@ -82,7 +83,7 @@ def test_source_output_symlink_never_overwrites_caller_input(architecture, tmp_p
     output = tmp_path / "out"
     output.mkdir()
     (output / "Zba.adoc").symlink_to(original)
-    with pytest.raises(ExtensionDocumentError, match="must not follow a symlink"):
+    with pytest.raises(AuthoringError, match="symlink"):
         generate_extension_document(architecture, ["Zba"], output)
     assert original.read_text() == "Caller input\n"
 
@@ -112,13 +113,11 @@ def test_source_generation_never_starts_a_process_or_reopens_sources(
     monkeypatch.setattr(subprocess, "run", forbidden)
     monkeypatch.setattr(subprocess, "Popen", forbidden)
     monkeypatch.setattr(Database, "from_path", forbidden)
-    target = generate_extension_document(
-        architecture,
-        ["Zba"],
-        tmp_path / "outputs",
-        options=DocumentOptions(basename="result"),
+    paths = generate_extension_document(
+        architecture, ["Zba"], tmp_path / "outputs", basename="result"
     )
-    assert target.name == "result.adoc"
+    assert PurePosixPath("result.adoc") in paths
+    target = tmp_path / "outputs/result.adoc"
     assert target.read_bytes().endswith(b"\n")
     assert b"\r" not in target.read_bytes()
     assert "Operation::" in target.read_text()

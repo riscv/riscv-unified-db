@@ -9,8 +9,8 @@ from contextlib import contextmanager
 from typing import Any
 
 from udb.errors import UdbError
-from udb.generators.schema_docs._examples import value_text
-from udb.generators.schema_docs._usage import ProjectionUsage
+from udb.generators.schemas._examples import value_text
+from udb.generators.schemas._usage import ProjectionUsage
 
 
 class SchemaDocsError(UdbError):

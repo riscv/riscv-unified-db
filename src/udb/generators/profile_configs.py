@@ -5,8 +5,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
-from pathlib import PurePosixPath
+from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from ruamel.yaml.scalarstring import LiteralScalarString
@@ -204,3 +204,19 @@ def profile_configuration_plan(
             )
         )
     return AuthoringPlan(tuple(outputs))
+
+
+def generate_profile_configs(
+    database: Database,
+    output_dir: str | Path,
+    *,
+    profiles: Iterable[str] | None = None,
+    check: bool = False,
+) -> tuple[PurePosixPath, ...]:
+    """Write one configuration file for each profile, or for each name in *profiles*.
+
+    Return the relative paths that changed. With *check*, write nothing and return the
+    paths that are different.
+    """
+    plan = profile_configuration_plan(database, None if profiles is None else list(profiles))
+    return plan.apply(Path(output_dir), check=check)

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict
 from importlib.resources import files as package_files
 from pathlib import Path, PurePosixPath
@@ -293,3 +293,27 @@ class CppHartGenerator:
                 ):
                     raise CppGenerationError(f"Generated output aliases runtime source: {target}")
         return self.plan().apply(root, check=check)
+
+
+def generate_cpp_hart(
+    architectures: Sequence[ConfiguredArchitecture],
+    output_dir: str | Path,
+    *,
+    build_name: str | None = None,
+    build_type: str = "RelWithDebInfo",
+    runtime_root: str | Path | None = None,
+    check: bool = False,
+) -> tuple[PurePosixPath, ...]:
+    """Write the C++ hart and ISS sources and a CMake project for *architectures*.
+
+    *runtime_root* is a checkout with the runtime sources. The default is the bundled
+    runtime. Return the relative paths that changed. With *check*, write nothing and
+    return the paths that are different.
+    """
+    generator = CppHartGenerator(
+        architectures,
+        resources=None if runtime_root is None else RuntimeResources.from_path(runtime_root),
+        build_name=build_name,
+        build_type=build_type,
+    )
+    return generator.generate(output_dir, check=check)

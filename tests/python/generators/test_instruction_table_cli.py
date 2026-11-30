@@ -3,13 +3,8 @@
 
 from __future__ import annotations
 
-import io
 import json
-import os
-import subprocess
-import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -31,18 +26,6 @@ def table_inputs(tmp_path):
     inst.write_text(json.dumps(data), encoding="utf-8")
     args = ["--database", str(source), "generate", "instruction-table"]
     return inst, data, args
-
-
-def test_cli_complete_rv32_table_matches_golden(capsys, tmp_path):
-    assert main(["generate", "instruction-table", "--config", "rv32"]) == 0
-    captured = capsys.readouterr()
-    assert captured.out.encode() == (FIXTURES / "rv32-stdout.txt").read_bytes()
-    assert captured.err == ""
-    output = tmp_path / "test_table.txt"
-    assert main(["generate", "instruction-table", "--output", str(output)]) == 0
-    captured = capsys.readouterr()
-    assert captured.out == captured.err == ""
-    assert output.read_bytes() == (FIXTURES / "all-file.txt").read_bytes()
 
 
 def test_cli_custom_database_and_overlay(table_inputs, tmp_path, capsys):
@@ -74,80 +57,3 @@ def test_cli_output_creates_missing_parent(table_inputs, tmp_path):
     output = tmp_path / "missing/table.txt"
     assert main([*args, "-o", str(output)]) == 0
     assert output.is_file()
-
-
-def test_cli_directory_output_error_is_explicit(table_inputs, tmp_path, capsys):
-    _, _, args = table_inputs
-    assert main([*args, "-o", str(tmp_path)]) == 2
-    captured = capsys.readouterr()
-    assert captured.out == "" and "cannot write instruction table" in captured.err
-
-
-def test_cli_configuration_errors_are_explicit(table_inputs, tmp_path, capsys):
-    _, _, args = table_inputs
-    assert main([*args, "--config", str(tmp_path / "missing.yaml")]) == 2
-    captured = capsys.readouterr()
-    assert captured.out == "" and "cannot read configuration" in captured.err
-
-
-@pytest.mark.parametrize("result", [0, None, BrokenPipeError("closed"), OSError("full")])
-def test_cli_stdout_failures_exit_two(table_inputs, result, monkeypatch, capsys):
-    _, _, args = table_inputs
-
-    def write(data):
-        if isinstance(result, OSError):
-            raise result
-        return result
-
-    monkeypatch.setattr(sys, "stdout", SimpleNamespace(buffer=SimpleNamespace(write=write)))
-    assert main(args) == 2
-    assert "stdout: cannot write instruction table" in capsys.readouterr().err
-
-
-def test_cli_short_writes_keep_complete_output(table_inputs, monkeypatch, capsys):
-    _, _, args = table_inputs
-    assert main(args) == 0
-    expected = capsys.readouterr().out.encode()
-
-    class ShortStream(io.BytesIO):
-        def write(self, data):
-            return super().write(data[:7])
-
-    stream = ShortStream()
-    monkeypatch.setattr(sys, "stdout", SimpleNamespace(buffer=stream))
-    assert main(args) == 0
-    assert stream.getvalue() == expected
-
-
-def test_cli_utf8_lf_ignores_text_encoding(table_inputs, monkeypatch, tmp_path):
-    inst, data, args = table_inputs
-    data["name"] = "d\u00e9mo"
-    inst.write_text(json.dumps(data), encoding="utf-8")
-    inst.rename(inst.with_name("d\u00e9mo.yaml"))
-    output = tmp_path / "table.txt"
-    assert main([*args, "-o", str(output)]) == 0
-    expected = output.read_bytes().replace(b" -o table.txt", b"")
-    buffer = io.BytesIO()
-    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(buffer, encoding="ascii", newline="\r\n"))
-    assert main(args) == 0
-    assert buffer.getvalue() == expected
-    assert "d\u00e9mo common".encode() in expected
-    assert b"\r\n" not in expected
-
-
-def test_cli_closed_pipe_does_not_retry_at_shutdown(table_inputs):
-    _, _, args = table_inputs
-    reader, writer = os.pipe()
-    os.close(reader)
-    try:
-        result = subprocess.run(
-            [sys.executable, "-m", "udb", *args],
-            stdout=writer,
-            stderr=subprocess.PIPE,
-            check=False,
-        )
-    finally:
-        os.close(writer)
-    assert result.returncode == 2
-    assert b"stdout: cannot write instruction table" in result.stderr
-    assert b"Traceback" not in result.stderr and b"Exception ignored" not in result.stderr

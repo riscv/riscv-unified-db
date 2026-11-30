@@ -23,68 +23,71 @@ In a checkout, use `uv run python your_script.py` and `uv run udb --help`.
 
 ## API stability
 
-The public API is the names in `udb.__all__` and `udb.idl.__all__`, and the methods and
-properties of the objects that they return. Use only these names. All other modules, for example
-`udb.database.resolver` or `udb.generators.cpp_hart`, are internal. They can change in any
-release without notice. `tests/python/test_public_api.py` lists the public names.
-
-For generators and other tools, use the [`udb` command](#generators-and-the-command-line).
+The public API is the names in `udb.__all__`, `udb.idl.__all__`, and `udb.generators.__all__`,
+and the methods and properties of the objects that they return. Use only these names. All other
+modules, for example `udb.database.resolver` or `udb.generators.cpp_hart`, are internal. They
+can change in any release without notice. `tests/python/test_public_api.py` lists the public
+names.
 
 ## Database queries
 
-The raw data is the unconfigured source database. It is not resolved for an XLEN, extension set, or
-configuration. To analyze full architecture semantics, use
-`database.resolve().configure(configuration)`.
+`Database.bundled()` gives the standard ISA data. Overlays are applied and inheritance is
+expanded. All calls in a process share one database, so the data loads only once. A database
+is not configured. Use it to query all data, for example all extensions:
 
 ```python
 from udb import Database
 
 db = Database.bundled()
-zvkg = db.extension("Zvkg")
-print(zvkg.name)
-print(zvkg["long_name"])
+for extension in db.extensions:
+    print(extension.name, extension.long_name)
 
-for instruction in db.instructions:
-    print(instruction.name)
+zvkg = db.extension("Zvkg")
+print(zvkg.description)
+print(zvkg["versions"][0]["state"])
 ```
 
-Use `Database.from_path(path, schemas_path=...)` to query a different raw UDB tree. `objects(kind)`
-returns all records. `get(kind, name)` returns one record. The properties `extensions`,
-`instructions`, `csrs`, and `profiles` and their singular lookup methods give typed views of the
-common record kinds. Records are immutable mappings. `record.path` is the source path, and
-`record.to_dict()` returns a mutable copy.
+Each record kind has a typed record class, a plural property, and a singular lookup:
 
-Resolve YAML inheritance and apply custom overlays with `Database.resolve()`:
+| Kind              | Class            | Property            | Lookup                      |
+| ----------------- | ---------------- | ------------------- | --------------------------- |
+| extension         | `Extension`      | `extensions`        | `extension(name)`           |
+| instruction       | `Instruction`    | `instructions`      | `instruction(name)`         |
+| CSR               | `Csr`            | `csrs`              | `csr(name)`                 |
+| parameter         | `Parameter`      | `parameters`        | `parameter(name)`           |
+| exception code    | `ExceptionCode`  | `exception_codes`   | `exception_code(name)`      |
+| interrupt code    | `InterruptCode`  | `interrupt_codes`   | `interrupt_code(name)`      |
+| register file     | `RegisterFile`   | `register_files`    | `register_file(name)`       |
+| profile           | `Profile`        | `profiles`          | `profile(name)`             |
+| profile family    | `ProfileFamily`  | `profile_families`  | `profile_family(name)`      |
+| profile release   | `ProfileRelease` | `profile_releases`  | `profile_release(name)`     |
+| manual            | `Manual`         | `manuals`           | `manual(name)`              |
+| manual version    | `ManualVersion`  | `manual_versions`   | `manual_version(name)`      |
+
+All records are `Record` instances. A record is an immutable mapping of its YAML data, with
+`name`, `long_name`, `description`, `path` (the source path), and `to_dict()` (a mutable copy).
+`Instruction`, `Csr`, `Parameter`, and the codes also have `defined_by`, a `Condition`. Use
+`condition.extension_names` and `condition.parameter_names` to get the names in a condition:
 
 ```python
-resolved = db.resolve()
-print(resolved.profile("RVI20U64")["extensions"]["I"]["presence"])
-
-# Overlay directories use the same relative paths as the standard ISA tree.
-custom = db.resolve(overlays=["my-isa-overlay"])
+for parameter in db.parameters:
+    print(parameter.name, sorted(parameter.defined_by.extension_names))
 ```
 
-The result is an immutable `Database` with the same query methods. Overlay files can be
-partial records. Overlays apply in the given order with JSON Merge Patch: maps merge, arrays and
-scalars replace, and null removes a key. Inheritance then expands `$inherits`, merges parents in
-order and then child overrides, and applies `$remove`. Null in an inheritance override stays null.
-The source database and files do not change.
+`db.objects(kind)` and `db.get(kind, name)` work for all kinds.
+
+Use `Database.from_path(path, schemas_path=...)` for a different ISA tree. Both constructors
+take `overlays=[...]`, a list of overlay directories. An overlay directory uses the same
+relative paths as the ISA tree. Overlay files can be partial records. Overlays apply in the
+given order with JSON Merge Patch: maps merge, arrays and scalars replace, and null removes a
+key. Inheritance then expands `$inherits`, merges parents in order and then child overrides,
+and applies `$remove`. The files do not change.
 
 ## Schema validation
 
-Schema validation is explicit. It uses only local or bundled Draft 7 schemas:
-
-```python
-validated = db.resolve(validate=True)
-validated.validate()  # also available on an existing resolved database
-
-custom_source = Database.from_path("my-isa", schemas_path="my-schemas")
-custom_source.resolve(validate=True)
-```
-
-Validation checks every resolved document and reports the source path and the failed field. A
-missing schema or a schema version mismatch is an error. Validation does not insert `default`
-values or change records. YAML keys that become the same JSON key are rejected.
+`db.validate()` validates every record against its JSON schema. It uses only local or bundled
+Draft 7 schemas. It reports the source path and the failed field. A missing schema or a schema
+version mismatch is an error. Validation does not insert `default` values or change records.
 
 ## Versions
 
@@ -138,13 +141,14 @@ it.
 
 ## Configured architectures
 
-`Database.configure(configuration)` makes an immutable `ConfiguredArchitecture`:
+`db.configure(configuration)` makes an immutable `ConfiguredArchitecture`. The argument is a
+`Configuration`, the name of a bundled configuration, or the path of a configuration file:
 
 ```python
-from udb import Configuration, Database, QueryPresence
+from udb import Database, QueryPresence
 
 db = Database.bundled()
-arch = db.configure(Configuration.load("rv64"))
+arch = db.configure("rv64")  # or db.configure("my-config.yaml")
 
 assert arch.extension_presence("I") is QueryPresence.MANDATORY
 check = arch.check()
@@ -231,20 +235,39 @@ base for data, schema (`SchemaError`), configuration (`ConfigurationError`), con
 (`ConditionError`), domain (`DomainError`), and architecture (`ArchitectureError`) errors. A lookup
 of a missing record raises `ObjectNotFoundError`.
 
-## Generators and the command line
+## Generators
 
-The `udb` command runs the generators: C++ hart and ISS sources, extension documents, C and
-SystemVerilog configuration headers, instruction encodings, the instruction table, schema
-documentation, and profile configurations. `udb --help` lists the commands, and `--help` at each
-level shows the options. `python -m udb` gives the same commands.
+`udb.generators` has one function for each `udb generate` command. The function name is
+`generate_<command>`, and it takes the same options. A function that makes one file returns its
+text. A function that makes a directory writes it and returns the relative paths that changed.
+With `check=True`, it writes nothing and returns the paths that are different.
+
+```python
+from udb import Database
+from udb.generators import generate_config_header, generate_encoding
+
+db = Database.bundled()
+arch = db.configure("my-config.yaml")
+arch.check()  # VALID, UNSAT, or DEFERRED
+header = generate_config_header(arch, "c")  # or "sv"
+decode = generate_encoding(db, "sv", xlen=64, extensions=["I", "M"])
+```
+
+The functions are `generate_config_header`, `generate_encoding`, `generate_instruction_table`,
+`generate_extension_document`, `generate_cpp_hart`, `generate_profile_configs`,
+`generate_schema_docs`, and `generate_schema_bundle`. See [Generators](./generators.md).
+
+## Command line
+
+The `udb` command gives the same functions. `udb --help` lists the commands, and `--help` at
+each level shows the options. `python -m udb` gives the same commands.
 
 ```shell
 udb list extension
 udb show profile RVI20U64
 udb validate cfg -c rv64
-udb generate config-c-header -c my-config.yaml -o config.h
+udb generate config-header -c my-config.yaml -o config.h
 udb generate cpp-hart -c rv64 -o build/hart
 ```
 
-`--database`, `--schema-dir`, and `--overlay` select other data. The generator Python modules are
-internal. Use the command, or ask for a public API in an issue.
+`--database`, `--schema-dir`, and `--overlay` select other data.

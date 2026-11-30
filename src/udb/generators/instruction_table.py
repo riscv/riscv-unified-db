@@ -1,18 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Deterministic instruction-table generation."""
+"""The instruction table: one line for each instruction encoding."""
 
 from __future__ import annotations
 
-import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
-from pathlib import Path
-from typing import TextIO
 
 from udb.architecture.instruction_fields import (
-    ArchitectureSource,
     DecodeField,
     EncodingFields,
     InstructionFieldBuilder,
@@ -23,7 +19,7 @@ from udb.database.database import Database
 _HEADER = """# SPDX-License-Identifier: BSD-3-Clause-Clear
 #
 # GENERATED WITH https://github.com/riscv/riscv-unified-db
-# "{command}"
+# "udb generate instruction-table"
 #
 # Each line of the instruction table should have the following format:
 # NAME BASE FIXED_BITS [VARIABLE_LIST]
@@ -88,43 +84,8 @@ def instruction_table_rows(
     return tuple(sorted(rows, key=lambda row: row.render()))
 
 
-def render_instruction_table_rows(
-    rows: Iterable[InstructionTableRow], *, file_name: str | Path | None = None
-) -> str:
-    """Render the exact artifact, including stdout/file command provenance."""
-    command = "udb generate instruction-table"
-    if file_name is not None:
-        command += f" -o {Path(file_name).name}"
-    lines = sorted(row.render() for row in rows)
-    return _HEADER.format(command=command) + "\n".join(lines) + "\n"
-
-
-def render_instruction_table(
-    source: ArchitectureSource | None = None, *, file_name: str | Path | None = None
-) -> str:
-    """Render all database instructions, independent of configuration."""
-    builder = InstructionFieldBuilder(Database.bundled() if source is None else source)
-    rows = instruction_table_rows(
-        builder.describe(instruction) for instruction in builder.database.instructions
-    )
-    return render_instruction_table_rows(rows, file_name=file_name)
-
-
-def generate_instruction_table(
-    source: ArchitectureSource | None = None,
-    *,
-    output: str | Path | None = None,
-    stdout: TextIO | None = None,
-) -> str:
-    """Write to stdout or a file, returning the exact bytes' Unicode text.
-
-    File mode overwrites a file without creating its
-    parent. The artifact is fully validated before any output is written.
-    """
-    text = render_instruction_table(source, file_name=output)
-    if output is None:
-        (sys.stdout if stdout is None else stdout).write(text)
-    else:
-        with Path(output).open("w", encoding="utf-8", newline="\n") as stream:
-            stream.write(text)
-    return text
+def generate_instruction_table(database: Database) -> str:
+    """Return a text table of every instruction and its encoding, without a configuration."""
+    builder = InstructionFieldBuilder(database)
+    rows = instruction_table_rows(builder.describe(item) for item in database.instructions)
+    return _HEADER + "".join(f"{row.render()}\n" for row in rows)

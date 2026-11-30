@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Compile complete artifacts using the real C, SV and Go consumer interfaces."""
+"""Compile the encoding goldens with real C, SystemVerilog, and Go consumers."""
 
 from __future__ import annotations
 
@@ -15,18 +15,7 @@ from uuid import uuid4
 
 import pytest
 
-from udb import Database
-from udb.generators.encodings.c import generate_c_encoding
-from udb.generators.encodings.go import generate_go
-from udb.generators.encodings.inputs import ExceptionRecord
-from udb.generators.encodings.systemverilog import generate_sv_decode
-
 FIXTURES = Path(__file__).parent / "data/encodings"
-
-
-@pytest.fixture(scope="module")
-def database():
-    return Database.from_path("spec/std/isa", schemas_path="spec/schemas")
 
 
 @pytest.fixture
@@ -47,25 +36,16 @@ def command(arguments, *, cwd, env=None):
     return result.stdout
 
 
-def exception_rows():
-    return tuple(
-        ExceptionRecord.from_mapping(row)
-        for row in json.loads((FIXTURES / "all/exceptions.json").read_text())
-    )
-
-
 @pytest.mark.slow
 @pytest.mark.needs_tool("gcc")
-def test_c_all_instruction_csr_cause_consumer(database, output_dir):
-    native = (FIXTURES / "all/encoding.out.h").read_text()
+def test_c_all_instruction_csr_cause_consumer(output_dir):
+    native = (FIXTURES / "encoding.h").read_text()
     matches = dict(re.findall(r"#define MATCH_(\w+) (0x[0-9a-f]+)", native))
     masks = dict(re.findall(r"#define MASK_(\w+) (0x[0-9a-f]+)", native))
     insns = re.findall(r"DECLARE_INSN\((\w+), MATCH_(\w+), MASK_\w+\)", native)
     csrs = re.findall(r"#define CSR_(\w+) (0x[0-9a-f]+)", native)
     causes = re.findall(r"#define CAUSE_(\w+) (0x[0-9a-f]+)", native)
-    (output_dir / "encoding.h").write_text(
-        generate_c_encoding(database, exception_records=exception_rows())
-    )
+    (output_dir / "encoding.h").write_text(native)
     expected_insns = ",\n".join(
         f'{{"{name}", {matches[constant]}, {masks[constant]}}}' for name, constant in insns
     )
@@ -123,12 +103,11 @@ int main(void) {{
 
 @pytest.mark.slow
 @pytest.mark.needs_tool("verilator")
-def test_sv_complete_decode_package_lints(database, output_dir):
+def test_sv_complete_decode_package_lints(output_dir):
     verilator = shutil.which("verilator")
     assert verilator is not None, "SV acceptance requires verilator (mise tool environment)"
-    native = (FIXTURES / "all/riscv_decode_package.svh").read_text()
-    actual = generate_sv_decode(database, exception_records=exception_rows())
-    (output_dir / "riscv_decode_package.svh").write_text(actual)
+    native = (FIXTURES / "decode.svh").read_text()
+    (output_dir / "riscv_decode_package.svh").write_text(native)
     # Every real declaration is a reference in a consumer, including the
     # compressed masks. Wildcards remain 4-state values rather than zeros.
     declarations = re.findall(r"localparam logic \[(\d+):0\] (\w+)\s+= ([^;]+);", native)
@@ -152,16 +131,16 @@ endmodule
 
 @pytest.mark.slow
 @pytest.mark.needs_tool("go")
-def test_go_complete_real_obj_package_adaptor(database, output_dir):
+def test_go_complete_real_obj_package_adaptor(output_dir):
     go = shutil.which("go")
     assert go is not None, "Go acceptance requires Go on PATH"
-    native = (FIXTURES / "all/inst.go").read_text()
+    native = (FIXTURES / "inst.go").read_text()
     cases = re.findall(r"case (\w+):\s+return &inst\{([^}]+)\}", native)
     csrs = re.findall(r'(0x[0-9a-f]+) : "(\w+)",', native)
     # The old output is a cmd/internal/obj assembler fragment, not an
     # independent package. Use the real standard-library obj.As type and supply
     # only the downstream assembler opcode enumeration it intentionally omits.
-    (output_dir / "inst.go").write_text(generate_go(database))
+    (output_dir / "inst.go").write_text(native)
     constants = "\n".join(f"\t{name}" for name, _ in cases)
     (output_dir / "opcodes.go").write_text(f"""package riscv
 import "cmd/internal/obj"

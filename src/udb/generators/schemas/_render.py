@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from udb.generators.schema_docs._examples import (
+from udb.generators.schemas._examples import (
     SUMMARY,
     details,
     full_examples,
@@ -16,7 +16,7 @@ from udb.generators.schema_docs._examples import (
     quick_start,
     value_text,
 )
-from udb.generators.schema_docs._types import TypeFormatter, truth
+from udb.generators.schemas._types import TypeFormatter, truth
 
 TABLE = (
     "| Property | Type | Required | Description |\n|----------|------|----------|-------------|\n"
@@ -109,7 +109,7 @@ class PageRenderer(TypeFormatter):
             f"This page is generated from [`{self.name}`]"
             f"(https://github.com/riscv/riscv-unified-db/blob/main/spec/schemas/{self.name}) "
             "by the [schema doc generator](https://github.com/riscv/riscv-unified-db/blob/main/"
-            "src/udb/generators/schema_docs/_render.py). "
+            "src/udb/generators/schemas/_render.py). "
             "To update this page, edit the schema file and run `mise run gen`.\n:::\n"
         )
         if self.schema.get("description"):

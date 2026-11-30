@@ -33,8 +33,9 @@ events).
 
 ## Rules
 
-- Only the names in `udb.__all__` and `udb.idl.__all__` are public. Everything else can
-  change.
+- Only the names in `udb.__all__`, `udb.idl.__all__`, and `udb.generators.__all__` are
+  public. Everything else can change.
+- An `__init__.py` file has only imports and `__all__`. Put code in regular modules.
 - Use absolute imports (`from udb.database import ...`). Ruff enforces this.
 - A package can import from the packages to its left in the diagram, not from the
   packages to its right. The one exception is `Database.configure()`, which makes a

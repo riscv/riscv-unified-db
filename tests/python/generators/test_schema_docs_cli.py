@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -16,67 +15,38 @@ FIXTURES = ROOT / "tests/python/generators/data/schema_docs"
 
 
 def test_schema_cli_uses_custom_schemas_without_loading_isa(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def no_isa(*args, **kwargs):
         pytest.fail("schema documentation must not load an ISA database")
 
     monkeypatch.setattr("udb.database.database.Database.bundled", no_isa)
-    args = [
-        "--schema-dir",
-        str(FIXTURES / "custom-schemas"),
-        "generate",
-        "schema-docs",
-        "--output",
-        str(tmp_path),
-        "--schema",
-        "config_schema.json",
-        "--no-index",
-        "--output-file",
-        "reference/config.mdx",
-        "--diagnostics",
-    ]
+    args = ["--schema-dir", str(FIXTURES / "custom-schemas"), "generate", "schema-docs"]
+    args += ["--output", str(tmp_path)]
     assert cli.main(args) == 0
-    result = json.loads(capsys.readouterr().out)
-    assert result["status"] == "generated"
-    assert result["paths"] == ["reference/config.mdx"]
-    assert (tmp_path / "reference/config.mdx").read_bytes() == (
-        FIXTURES / "custom-docs/single.mdx"
-    ).read_bytes()
+    expected = FIXTURES / "custom-docs/all"
+    written = {path.relative_to(tmp_path) for path in tmp_path.rglob("*") if path.is_file()}
+    assert written == {path.relative_to(expected) for path in expected.rglob("*") if path.is_file()}
+    for relative in written:
+        assert (tmp_path / relative).read_bytes() == (expected / relative).read_bytes()
     assert cli.main([*args, "--check"]) == 0
-    assert json.loads(capsys.readouterr().out)["status"] == "unchanged"
-    assert not (tmp_path / "index.mdx").exists()
 
 
-def test_schema_cli_forwards_current_replacement_and_nonwriting_check(
+def test_schema_cli_replaces_current_pages_only_when_asked(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    args = [
-        "generate",
-        "schema-docs",
-        "--output",
-        str(tmp_path),
-        "--schema",
-        "config_schema.json",
-        "--no-index",
-        "--diagnostics",
-    ]
+    args = ["generate", "schema-docs", "--output", str(tmp_path)]
     assert cli.main(args) == 0
-    capsys.readouterr()
-    page = tmp_path / "v0.1/config_schema.mdx"
-    native = page.read_bytes()
-    page.chmod(0o644)
+    page = next(tmp_path.glob("v*/config_schema.mdx"))
+    generated = page.read_bytes()
     page.write_bytes(b"drift\n")
+    capsys.readouterr()
     assert cli.main([*args, "--check"]) == 1
-    result = json.loads(capsys.readouterr().out)
-    assert result["status"] == "drift"
-    assert page.read_bytes() == b"drift\n"
+    assert capsys.readouterr().out == f"{page.relative_to(tmp_path).as_posix()}\n"
     assert cli.main(args) == 2
-    assert json.loads(capsys.readouterr().out)["status"] == "error"
     assert page.read_bytes() == b"drift\n"
     assert cli.main([*args, "--replace-current"]) == 0
-    assert json.loads(capsys.readouterr().out)["status"] == "generated"
-    assert page.read_bytes() == native
+    assert page.read_bytes() == generated
 
 
 @pytest.mark.parametrize(
@@ -84,20 +54,15 @@ def test_schema_cli_forwards_current_replacement_and_nonwriting_check(
     [["--database", "missing"], ["--view", "raw"], ["--overlay", "missing"]],
 )
 def test_schema_cli_rejects_isa_options_before_writing(
-    tmp_path: Path, global_args: list[str], capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, global_args: list[str]
 ) -> None:
     output = tmp_path / "output"
     assert cli.main([*global_args, "generate", "schema-docs", "--output", str(output)]) == 2
-    assert "does not accept ISA database options" in capsys.readouterr().err
     assert not output.exists()
 
 
-def test_schema_cli_io_failure_is_machine_readable(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_schema_cli_output_that_is_a_file_is_an_error(tmp_path: Path) -> None:
     output = tmp_path / "not-directory"
     output.write_text("keep")
-    assert cli.main(["generate", "schema-docs", "--output", str(output), "--diagnostics"]) == 2
-    result = json.loads(capsys.readouterr().out)
-    assert result["status"] == "error"
+    assert cli.main(["generate", "schema-docs", "--output", str(output)]) == 2
     assert output.read_text() == "keep"

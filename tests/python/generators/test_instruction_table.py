@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import io
 import shutil
 from dataclasses import FrozenInstanceError
 from pathlib import Path
@@ -11,7 +10,7 @@ from uuid import uuid4
 
 import pytest
 
-from udb import Configuration, ConfiguredArchitecture, Database, QueryPresence
+from udb import ConfiguredArchitecture, Database, QueryPresence
 from udb.architecture.instruction_fields import (
     BitRange,
     DecodeField,
@@ -25,8 +24,6 @@ from udb.architecture.instruction_fields import (
 from udb.generators.instruction_table import (
     generate_instruction_table,
     instruction_table_rows,
-    render_instruction_table,
-    render_instruction_table_rows,
 )
 from udb.source import SourceMap, SourceSpan
 
@@ -69,7 +66,7 @@ def output_dir():
 
 def row_text(source):
     return [
-        line for line in render_instruction_table(source).splitlines() if not line.startswith("#")
+        line for line in generate_instruction_table(source).splitlines() if not line.startswith("#")
     ]
 
 
@@ -166,7 +163,7 @@ def test_ambiguous_instruction_names_fail_with_original_source(name):
         },
     )
     with pytest.raises(InstructionFieldError, match="instruction name is ambiguous") as error:
-        render_instruction_table(source)
+        generate_instruction_table(source)
     assert "unsafe-name.yaml:2:7#/name" in str(error.value)
 
 
@@ -293,65 +290,6 @@ def test_deferred_structural_query_is_not_silently_omitted(monkeypatch):
         instruction_fields(database(inst()), "test")
 
 
-def test_config_selection_does_not_filter_or_pin_structural_base():
-    source = database(
-        inst("common"),
-        inst("rv32", definedBy={"xlen": 32}),
-        inst("rv64", definedBy={"xlen": 64}),
-        extra={
-            "param/MXLEN.yaml": {
-                "name": "MXLEN",
-                "kind": "parameter",
-                "schema": {"type": "integer", "enum": [32, 64]},
-            }
-        },
-    )
-    configured = source.configure(
-        Configuration(
-            {
-                "$schema": "config_schema.json#",
-                "name": "only32",
-                "description": "Single machine width does not restrict structural layouts",
-                "kind": "architecture configuration",
-                "type": "fully configured",
-                "params": {"MXLEN": 32},
-                "implemented_extensions": [],
-            }
-        )
-    )
-    assert render_instruction_table(configured) == render_instruction_table(source)
-    assert "rv64 64 " in render_instruction_table(configured)
-
-
-def test_stdout_and_file_prelude_no_directory_provenance(output_dir):
-    source = database(inst())
-    output = io.StringIO()
-    text = generate_instruction_table(source, stdout=output)
-    assert output.getvalue() == text
-    assert '# "udb generate instruction-table"\n' in text
-    path = output_dir / "table.txt"
-    path.write_text("old data")
-    untouched = io.StringIO()
-    generated = generate_instruction_table(source, output=path, stdout=untouched)
-    assert path.read_bytes() == generated.encode()
-    assert untouched.getvalue() == ""
-    assert '# "udb generate instruction-table -o table.txt"\n' in generated
-    assert str(output_dir) not in generated
-    with pytest.raises(FileNotFoundError):
-        generate_instruction_table(source, output=output_dir / "absent/table.txt")
-
-
-def test_failure_does_not_write_partial_artifact(output_dir):
-    source = database(inst(), inst("broken", variables=[]))
-    path = output_dir / "table.txt"
-    path.write_text("keep")
-    output = io.StringIO()
-    with pytest.raises(InstructionFieldError):
-        generate_instruction_table(source, output=path, stdout=output)
-    assert path.read_text() == "keep"
-    assert output.getvalue() == ""
-
-
 @pytest.mark.parametrize(
     ("change", "message"),
     [
@@ -400,14 +338,14 @@ def test_absent_branch_is_still_validated():
 def test_different_instruction_directory_does_not_change_order_or_bytes():
     first = inst("a")
     second = inst("z")
-    expected = render_instruction_table(database(first, second))
+    expected = generate_instruction_table(database(first, second))
     moved = Database(
         {
             "inst/Z/a.yaml": {"kind": "instruction", **first},
             "inst/A/z.yaml": {"kind": "instruction", **second},
         }
     )
-    assert render_instruction_table(moved) == expected
+    assert generate_instruction_table(moved) == expected
 
 
 def test_captured_error_source_points_to_original_scalar(output_dir):
@@ -482,8 +420,8 @@ def test_mock_fixture_preserves_supplied_opcode_order():
         ],
         (64,),
     )
-    actual = render_instruction_table_rows(
-        instruction_table_rows([third, second, first]),
-        file_name="test_table.txt",
-    )
-    assert actual.encode() == (FIXTURES / "mock-unit.txt").read_bytes()
+    rows = instruction_table_rows([third, second, first])
+    expected = (FIXTURES / "mock-unit.txt").read_text()
+    assert [row.render() for row in rows] == [
+        line for line in expected.splitlines() if not line.startswith("#")
+    ]

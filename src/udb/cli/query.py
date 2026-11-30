@@ -11,7 +11,15 @@ from typing import Annotated
 
 import typer
 
-from udb.cli.common import CliError, CliState, View, load_architecture, load_database, run_action
+from udb.cli.common import (
+    CliError,
+    CliState,
+    View,
+    load_architecture,
+    load_database,
+    load_source_database,
+    run_action,
+)
 from udb.cli.output import write_generated_source
 from udb.progress import ProgressCallback
 
@@ -247,7 +255,11 @@ def run_list(
 ) -> int:
     from udb.database.serialization import dumps_json, dumps_yaml
 
-    database = load_database(state, resolve=state.view is View.RESOLVED, progress=progress)
+    database = (
+        load_database(state, progress=progress)
+        if state.view is View.RESOLVED
+        else load_source_database(state)
+    )
     names = sorted(record.name for record in database.objects(_kind(kind)))
     if format_ == "names":
         text = "".join(f"{name}\n" for name in names)
@@ -270,7 +282,11 @@ def run_show(
 ) -> int:
     from udb.database.serialization import dumps_json, dumps_yaml
 
-    database = load_database(state, resolve=state.view is View.RESOLVED, progress=progress)
+    database = (
+        load_database(state, progress=progress)
+        if state.view is View.RESOLVED
+        else load_source_database(state)
+    )
     value = database.get(_kind(kind), name).to_dict()
     text = dumps_json(value, sort_keys=False) if format_ == "json" else dumps_yaml(value)
     write_generated_source(text, output, artifact=f"{kind} record", create_parents=True)

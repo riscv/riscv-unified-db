@@ -11,7 +11,7 @@ from udb.architecture.instruction_fields import (
     instruction_fields,
 )
 from udb.errors import ReferenceError
-from udb.generators.instruction_table import render_instruction_table
+from udb.generators.instruction_table import generate_instruction_table
 
 
 def documents():
@@ -67,7 +67,7 @@ def test_reference_format_uses_subtype_order_and_merges_adjacent_opcodes():
     assert descriptor.assembly == "rd, imm"
     assert descriptor.encoding(32).match == "0111----------10"
     assert descriptor.encoding(32).variables[0].width == 9
-    assert render_instruction_table(source).splitlines()[-1] == (
+    assert generate_instruction_table(source).splitlines()[-1] == (
         "test common 0111<12|10<0 imm~!0<1=11-8|7-4 rs=3-2"
     )
 
@@ -94,7 +94,7 @@ def test_per_xlen_type_widths_and_formats():
     data["inst/test.yaml"]["format"] = {"RV32": raw, "RV64": rv64}
     source = Database(data)
     assert instruction_fields(source, "test").encoding(64).length == 24
-    assert render_instruction_table(source).splitlines()[-2:] == [
+    assert generate_instruction_table(source).splitlines()[-2:] == [
         "test common,32 0111<12|10<0 imm~!0<1=11-8|7-4 rs=3-2",
         "test common,64 111111110111<12|10<0 imm~!0<1=11-8|7-4 rs=3-2",
     ]

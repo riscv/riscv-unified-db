@@ -1,22 +1,19 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""The public API is the ``__all__`` of ``udb`` and ``udb.idl``. Change it on purpose only."""
+"""The public API is the ``__all__`` of ``udb``, ``udb.idl``, and ``udb.generators``.
+
+Change it on purpose only.
+"""
 
 from __future__ import annotations
 
 import udb
+import udb.generators
 import udb.idl
 
 UDB_API = {
-    "ExceptionCode",
-    "InterruptCode",
-    "Manual",
-    "ManualVersion",
-    "Parameter",
-    "ProfileFamily",
-    "ProfileRelease",
-    "RegisterFile",
+    "__version__",
     "ArchitectureCheck",
     "ArchitectureCheckStatus",
     "ArchitectureDiagnostic",
@@ -30,29 +27,36 @@ UDB_API = {
     "Csr",
     "CsrAddressOverlap",
     "CsrField",
-    "DataError",
     "Database",
-    "Record",
+    "DataError",
     "DomainError",
     "EvaluationContext",
+    "ExceptionCode",
     "Extension",
     "ExtensionSelection",
     "ExtensionVersion",
     "Instruction",
     "InstructionOverlap",
+    "InterruptCode",
+    "Manual",
+    "ManualVersion",
     "ObjectNotFoundError",
     "OverlapKind",
+    "Parameter",
     "ParameterDomain",
+    "parse_condition",
     "Presence",
     "Profile",
+    "ProfileFamily",
+    "ProfileRelease",
     "QueryPresence",
+    "Record",
+    "RegisterFile",
     "SchemaError",
     "TruthValue",
     "UdbError",
     "Version",
     "VersionRequirement",
-    "__version__",
-    "parse_condition",
 }
 
 IDL_API = {
@@ -74,6 +78,18 @@ IDL_API = {
 }
 
 
+GENERATORS_API = {
+    "generate_config_header",
+    "generate_cpp_hart",
+    "generate_encoding",
+    "generate_extension_document",
+    "generate_instruction_table",
+    "generate_profile_configs",
+    "generate_schema_bundle",
+    "generate_schema_docs",
+}
+
+
 def test_udb_public_api() -> None:
     assert set(udb.__all__) == UDB_API
     assert all(hasattr(udb, name) for name in udb.__all__)
@@ -82,6 +98,11 @@ def test_udb_public_api() -> None:
 def test_idl_public_api() -> None:
     assert set(udb.idl.__all__) == IDL_API
     assert all(hasattr(udb.idl, name) for name in udb.idl.__all__)
+
+
+def test_generators_public_api() -> None:
+    assert set(udb.generators.__all__) == GENERATORS_API
+    assert all(callable(getattr(udb.generators, name)) for name in udb.generators.__all__)
 
 
 def test_version_is_a_string() -> None:

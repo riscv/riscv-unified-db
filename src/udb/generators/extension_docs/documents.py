@@ -8,8 +8,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
+from datetime import date as Date
 from importlib.resources import files
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from string import Template
 from textwrap import dedent
 
@@ -30,7 +31,7 @@ from udb.generators.extension_docs.model import (
 )
 from udb.generators.extension_docs.parameters import parameter_sections, parameters_for
 from udb.generators.extension_docs.prose import configured_prose_provider, needs_configured_prose
-from udb.generators.extension_docs.source_assets import source_asset_closure, write_source_assets
+from udb.generators.extension_docs.source_assets import source_asset_closure
 from udb.idl.ast import FunctionDef
 from udb.idl.passes import to_adoc
 from udb.progress import ProgressCallback, report_progress
@@ -418,29 +419,52 @@ def render_extension_document(
 
 def generate_extension_document(
     architecture: ConfiguredArchitecture,
-    selectors: Sequence[str],
+    extensions: Sequence[str],
     output_dir: str | Path,
     *,
-    options: DocumentOptions | None = None,
+    include_implied: bool = False,
+    csr_field_descriptions: bool = True,
+    basename: str | None = None,
+    revision: str = "unknown",
+    date: Date | None = None,
+    check: bool = False,
     progress: ProgressCallback | None = None,
-) -> Path:
-    """Validate and assemble before writing; default basename preserves selector."""
-    options = options or DocumentOptions()
-    selections = select_extensions(architecture, selectors)
-    basename = basename_for(selections, options)
-    text = render_extension_document(
-        architecture,
-        selectors,
-        options=options,
-        progress=progress,
+) -> tuple[PurePosixPath, ...]:
+    """Write an AsciiDoc document for *extensions*, and the images and assets it needs.
+
+    Each item of *extensions* is an extension name with an optional version requirement,
+    for example ``"Zba"`` or ``"Zba@1.0.0"``. Return the relative paths that changed.
+    With *check*, write nothing and return the paths that are different.
+    """
+    from udb.generators.files import AuthoringPlan, GeneratedFile
+
+    options = DocumentOptions(
+        include_implied=include_implied,
+        include_csr_field_descriptions=csr_field_descriptions,
+        basename=basename,
+        revision=revision,
+        today=date,
     )
+    basename = basename_for(select_extensions(architecture, extensions), options)
+    text = render_extension_document(architecture, extensions, options=options, progress=progress)
     assets = source_asset_closure(text, supplied=options.source_assets)
-    directory = Path(output_dir)
-    directory.mkdir(parents=True, exist_ok=True)
-    target = directory / (basename + ".adoc")
-    if target.is_symlink() or not target.resolve().is_relative_to(directory.resolve()):
-        raise ExtensionDocumentError(f"AsciiDoc output must not follow a symlink: {target}")
-    write_source_assets(assets, directory)
-    with target.open("w", encoding="utf-8", newline="\n") as stream:
-        stream.write(text)
-    return target
+    outputs = [
+        GeneratedFile(
+            PurePosixPath(f"{basename}.adoc"),
+            text.encode(),
+            "extension-document",
+            (PurePosixPath("extension-document-input"),),
+            0o644,
+        )
+    ]
+    outputs.extend(
+        GeneratedFile(
+            PurePosixPath(relative.as_posix()),
+            content,
+            "extension-document",
+            (PurePosixPath("extension-document-assets"),),
+            0o644,
+        )
+        for relative, content in sorted(assets.items())
+    )
+    return AuthoringPlan(tuple(outputs)).apply(Path(output_dir), check=check)

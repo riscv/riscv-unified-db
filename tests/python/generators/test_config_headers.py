@@ -78,12 +78,12 @@ def full_architecture():
     )
 
 
-@pytest.mark.parametrize("language,extension", [("c", "h"), ("svh", "svh")])
+@pytest.mark.parametrize("language,extension", [("c", "h"), ("sv", "svh")])
 def test_full_configuration_matches_golden(full_architecture, golden, language, extension):
     golden(Path(f"{GOLDEN}.{extension}"), generate_config_header(full_architecture, language))
 
 
-@pytest.mark.parametrize("language,directive", [("c", "#define"), ("svh", "`define")])
+@pytest.mark.parametrize("language,directive", [("c", "#define"), ("sv", "`define")])
 def test_parameter_macros(language, directive):
     architecture = configured(
         {
@@ -139,7 +139,7 @@ def test_parameter_macros(language, directive):
     ],
 )
 def test_svh_width_is_unsigned_and_rounded_to_32(value, literal):
-    output = generate_config_header(configured({"VALUE": value}), "svh")
+    output = generate_config_header(configured({"VALUE": value}), "sv")
     assert f"`define UDB_VALUE {literal}\n" in output
     assert f"`define UDB_VALUE_{value}\n" in output
     assert f"#define UDB_VALUE {value}\n" in generate_config_header(
@@ -154,7 +154,7 @@ def test_version_precision_is_the_input_not_catalog_or_canonical_requirement(ver
     assert output.count("XDEMO_SUPPORTED\n") == 1
 
 
-@pytest.mark.parametrize("language", ["c", "svh"])
+@pytest.mark.parametrize("language", ["c", "sv"])
 def test_prerelease_version_macro_is_explicitly_unsupported(language):
     architecture = configured()
     documents = {key: dict(value) for key, value in architecture.database.documents.items()}
@@ -167,7 +167,7 @@ def test_prerelease_version_macro_is_explicitly_unsupported(language):
         generate_config_header(architecture, language)
 
 
-@pytest.mark.parametrize("language", ["c", "svh"])
+@pytest.mark.parametrize("language", ["c", "sv"])
 @pytest.mark.parametrize("name", ["Header\nname", "Header\rname", "Header*/name"])
 def test_unsafe_config_name_cannot_escape_the_header_comment(language, name):
     with pytest.raises(ConfigHeaderError, match="name cannot be represented in a header comment"):
@@ -245,10 +245,24 @@ def test_invalid_and_incomplete_configuration_are_errors(full_architecture):
 
 
 def test_cli_stdout_and_file_are_identical(tmp_path, capsys):
-    assert main(["generate", "config-c-header", "--config", str(CONFIG)]) == 0
+    assert main(["generate", "config-header", "--config", str(CONFIG)]) == 0
     assert capsys.readouterr().out.encode() == Path(f"{GOLDEN}.h").read_bytes()
     output = tmp_path / "nested/config.svh"
-    assert main(["generate", "config-sv-header", "--config", str(CONFIG), "-o", str(output)]) == 0
+    assert (
+        main(
+            [
+                "generate",
+                "config-header",
+                "--format",
+                "sv",
+                "--config",
+                str(CONFIG),
+                "-o",
+                str(output),
+            ]
+        )
+        == 0
+    )
     captured = capsys.readouterr()
     assert captured.out == captured.err == ""
     assert output.read_bytes() == Path(f"{GOLDEN}.svh").read_bytes()
@@ -267,7 +281,7 @@ def encoding_cli_inputs(tmp_path):
     return architecture, source, config
 
 
-@pytest.mark.parametrize("language", ["c", "svh"])
+@pytest.mark.parametrize("language", ["c", "sv"])
 def test_cli_utf8_lf_bytes_ignore_ascii_stdout_and_text_newlines(
     encoding_cli_inputs, language, monkeypatch, tmp_path
 ):
@@ -276,8 +290,8 @@ def test_cli_utf8_lf_bytes_ignore_ascii_stdout_and_text_newlines(
     buffer = io.BytesIO()
     stdout = io.TextIOWrapper(buffer, encoding="ascii", newline="\r\n")
     monkeypatch.setattr(sys, "stdout", stdout)
-    generator = "config-c-header" if language == "c" else "config-sv-header"
-    args = ["--database", str(source), "generate", generator, "--config", str(config)]
+    args = ["--database", str(source), "generate", "config-header", "--format", language]
+    args += ["--config", str(config)]
     assert main(args) == 0
     assert buffer.getvalue() == expected
     output = tmp_path / "nested" / f"unicode.{language}"
@@ -286,7 +300,7 @@ def test_cli_utf8_lf_bytes_ignore_ascii_stdout_and_text_newlines(
     assert b"\r\n" not in expected
 
 
-@pytest.mark.parametrize("language", ["c", "svh"])
+@pytest.mark.parametrize("language", ["c", "sv"])
 def test_cli_utf8_subprocess_succeeds_with_pythonioencoding_ascii(
     encoding_cli_inputs, language, tmp_path
 ):
@@ -299,7 +313,9 @@ def test_cli_utf8_subprocess_succeeds_with_pythonioencoding_ascii(
         "--database",
         str(source),
         "generate",
-        "config-c-header" if language == "c" else "config-sv-header",
+        "config-header",
+        "--format",
+        language,
         "--config",
         str(config),
     ]
@@ -327,8 +343,8 @@ def test_cli_stdout_io_error_has_explicit_exit_two(
             raise failure("intentional stdout failure")
 
     monkeypatch.setattr(sys, "stdout", SimpleNamespace(buffer=FailedStream()))
-    assert main(["--database", str(source), "generate", "config-c-header", "-c", str(config)]) == 2
-    assert "stdout: cannot write header: intentional stdout failure" in capsys.readouterr().err
+    assert main(["--database", str(source), "generate", "config-header", "-c", str(config)]) == 2
+    assert "stdout: cannot write output: intentional stdout failure" in capsys.readouterr().err
 
 
 def test_cli_stdout_short_binary_writes_preserve_complete_utf8(encoding_cli_inputs, monkeypatch):
@@ -340,7 +356,7 @@ def test_cli_stdout_short_binary_writes_preserve_complete_utf8(encoding_cli_inpu
 
     stream = ShortStream()
     monkeypatch.setattr(sys, "stdout", SimpleNamespace(buffer=stream))
-    assert main(["--database", str(source), "generate", "config-c-header", "-c", str(config)]) == 0
+    assert main(["--database", str(source), "generate", "config-header", "-c", str(config)]) == 0
     assert stream.getvalue() == generate_config_header(architecture, "c").encode("utf-8")
 
 
@@ -350,8 +366,8 @@ def test_cli_stdout_incomplete_binary_write_is_an_explicit_error(
     _, source, config = encoding_cli_inputs
     stream = SimpleNamespace(write=lambda data: 0)
     monkeypatch.setattr(sys, "stdout", SimpleNamespace(buffer=stream))
-    assert main(["--database", str(source), "generate", "config-c-header", "-c", str(config)]) == 2
-    assert "stdout did not accept the complete header" in capsys.readouterr().err
+    assert main(["--database", str(source), "generate", "config-header", "-c", str(config)]) == 2
+    assert "stdout did not accept the complete output" in capsys.readouterr().err
 
 
 def test_cli_closed_pipe_does_not_retry_at_shutdown(encoding_cli_inputs):
@@ -367,7 +383,7 @@ def test_cli_closed_pipe_does_not_retry_at_shutdown(encoding_cli_inputs):
                 "--database",
                 str(source),
                 "generate",
-                "config-c-header",
+                "config-header",
                 "-c",
                 str(config),
             ],
@@ -379,19 +395,19 @@ def test_cli_closed_pipe_does_not_retry_at_shutdown(encoding_cli_inputs):
     finally:
         os.close(writer)
     assert result.returncode == 2
-    assert b"stdout: cannot write header" in result.stderr
+    assert b"stdout: cannot write output" in result.stderr
     assert b"Traceback" not in result.stderr
     assert b"Exception ignored" not in result.stderr
 
 
 def test_cli_failure_does_not_write_or_implicitly_lookup_repository(tmp_path, capsys):
     output = tmp_path / "nested/config.h"
-    assert main(["generate", "config-c-header", "-o", str(output)]) == 2
+    assert main(["generate", "config-header", "-o", str(output)]) == 2
     assert "not fully configured" in capsys.readouterr().err
     assert not output.parent.exists()
-    assert main(["generate", "config-c-header", "-c", "mc100-32-full-example"]) == 2
+    assert main(["generate", "config-header", "-c", "mc100-32-full-example"]) == 2
     assert "cannot read configuration" in capsys.readouterr().err
-    assert main(["generate", "config-c-header", "-c", "cfgs/nonexistent.yaml"]) == 2
+    assert main(["generate", "config-header", "-c", "cfgs/nonexistent.yaml"]) == 2
     assert capsys.readouterr().out == ""
 
 
@@ -405,9 +421,9 @@ def test_explicit_custom_database_has_no_bundled_fallback(tmp_path, capsys):
     config = tmp_path / "custom.yaml"
     config.write_text(json.dumps(architecture.configuration.to_dict()))
     expected = generate_config_header(architecture, "c")
-    assert main(["--database", str(source), "generate", "config-c-header", "-c", str(config)]) == 0
+    assert main(["--database", str(source), "generate", "config-header", "-c", str(config)]) == 0
     assert capsys.readouterr().out == expected
-    assert main(["generate", "config-c-header", "-c", str(config)]) == 2
+    assert main(["generate", "config-header", "-c", str(config)]) == 2
     assert "unknown extension" in capsys.readouterr().err
     assert (
         main(
@@ -415,7 +431,7 @@ def test_explicit_custom_database_has_no_bundled_fallback(tmp_path, capsys):
                 "--database",
                 str(tmp_path / "missing"),
                 "generate",
-                "config-c-header",
+                "config-header",
                 "-c",
                 str(config),
             ]
@@ -445,7 +461,7 @@ def test_cli_overlay_and_output_errors_are_explicit(tmp_path, capsys):
                 "--overlay",
                 str(overlay),
                 "generate",
-                "config-c-header",
+                "config-header",
                 "-c",
                 str(config),
             ]
@@ -459,7 +475,7 @@ def test_cli_overlay_and_output_errors_are_explicit(tmp_path, capsys):
                 "--database",
                 str(source),
                 "generate",
-                "config-c-header",
+                "config-header",
                 "-c",
                 str(config),
                 "-o",
@@ -468,7 +484,7 @@ def test_cli_overlay_and_output_errors_are_explicit(tmp_path, capsys):
         )
         == 2
     )
-    assert "cannot write header" in capsys.readouterr().err
+    assert "cannot write output" in capsys.readouterr().err
 
 
 def test_snapshot_generation_does_not_reopen_source(tmp_path):
@@ -479,13 +495,13 @@ def test_snapshot_generation_does_not_reopen_source(tmp_path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(dumps_json(document))
     architecture = Database.from_path(source).configure(original.configuration)
-    expected = generate_config_header(architecture, "svh")
+    expected = generate_config_header(architecture, "sv")
     shutil.rmtree(source)
-    assert generate_config_header(architecture, "svh") == expected
+    assert generate_config_header(architecture, "sv") == expected
     assert architecture.configuration.params == {"MXLEN": 32}
 
 
-@pytest.mark.parametrize("language,extension", [("c", "h"), ("svh", "svh")])
+@pytest.mark.parametrize("language,extension", [("c", "h"), ("sv", "svh")])
 def test_parameter_values_match_golden(golden, language, extension):
     data = json.loads((FIXTURES / "values.json").read_text())
     architecture = configured(data["params"], name=data["name"], versions=[])
@@ -494,9 +510,9 @@ def test_parameter_values_match_golden(golden, language, extension):
 
 def test_invalid_macros_are_explicitly_rejected():
     with pytest.raises(ConfigHeaderError, match="Unsupported macro"):
-        generate_config_header(configured({"NEGATIVE": -1}), "svh")
+        generate_config_header(configured({"NEGATIVE": -1}), "sv")
     with pytest.raises(ConfigHeaderError, match="outside its declared domain"):
-        generate_config_header(configured({"MIXED": [True, 1]}), "svh")
+        generate_config_header(configured({"MIXED": [True, 1]}), "sv")
 
 
 @pytest.mark.parametrize("configuration", ["_", "rv32", "rv64"])
@@ -516,7 +532,7 @@ def test_generated_sources_compile_and_lint(full_architecture, tmp_path):
     assert cc is not None, "C header acceptance requires gcc"
     assert verilator is not None, "SV header acceptance requires verilator"
     (tmp_path / "config.h").write_text(generate_config_header(full_architecture, "c"))
-    (tmp_path / "config.svh").write_text(generate_config_header(full_architecture, "svh"))
+    (tmp_path / "config.svh").write_text(generate_config_header(full_architecture, "sv"))
     c = tmp_path / "consumer.c"
     c.write_text(
         '#include "config.h"\n#include "config.h"\n'

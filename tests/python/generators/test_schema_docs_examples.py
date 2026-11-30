@@ -9,7 +9,7 @@ import pytest
 from ruamel.yaml import YAML
 
 from udb.database.serialization import dumps_yaml
-from udb.generators.schema_docs._examples import (
+from udb.generators.schemas._examples import (
     dump,
     example_text,
     full_examples,

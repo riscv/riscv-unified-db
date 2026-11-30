@@ -49,8 +49,9 @@ interpreter directly.
   - `generators/` — everything that writes files: the C++ hart, extension documents, schema
     docs, headers, encodings, and the layout templates in `spec/`.
   - `cli/` — the `udb` command and its text reports.
-- The public Python API is `udb.__all__` and `udb.idl.__all__` (see
+- The public Python API is `udb.__all__`, `udb.idl.__all__`, and `udb.generators.__all__` (see
   `tests/python/test_public_api.py`). All other modules are internal.
+- Keep `__init__.py` files to imports and `__all__`. Put code in regular modules.
 - `website/docs/tools/package-layout.md` explains each package and the import rules. Use
   absolute imports in `src/udb`.
 - `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test

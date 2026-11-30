@@ -128,13 +128,11 @@ def run_validation(
     from udb.architecture.configured import ArchitectureCheckStatus
     from udb.architecture.diagnostics import format_check_diagnostics
     from udb.architecture.encoding import OverlapKind
-    from udb.database.database import Database
 
     if state.view is View.RAW:
         raise CliError("--view raw is only accepted by list and show")
     if validation == "data":
         database = load_database(state, progress=progress)
-        assert isinstance(database, Database)
         report_progress(progress, "validation", "Validating database", completed=0, total=1)
         database.validate(progress=progress)
         report_progress(
@@ -294,12 +292,10 @@ def run_resolve(
     check: bool,
     progress: ProgressCallback | None = None,
 ) -> int:
-    from udb.database.database import Database
 
     if state.view is View.RAW:
         raise CliError("--view raw is only accepted by list and show")
     database = load_database(state, progress=progress)
-    assert isinstance(database, Database)
     if not check and not compile_idl:
         database.write(output)
         return 0
