@@ -928,10 +928,6 @@ class StructDefinition(Node):
             return None
         return self.member_types[idx].type(symtab)
 
-    @property
-    def num_members(self) -> int:
-        return len(self.member_names)
-
     def to_idl(self) -> str:
         members = "; ".join(
             f"{t.to_idl()} {n}" for t, n in zip(self.member_types, self.member_names)

@@ -143,10 +143,6 @@ class CppHartGenerator:
         self.resources = resources if resources is not None else RuntimeResources.bundled()
         self.progress = progress
 
-    @property
-    def directory_name(self):
-        return f"{self.build_name}_{self.build_type}"
-
     def plan(self) -> AuthoringPlan:
         contexts = []
         for index, arch in enumerate(self.architectures, 1):

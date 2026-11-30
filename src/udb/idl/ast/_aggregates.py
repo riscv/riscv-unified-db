@@ -583,10 +583,6 @@ class FunctionCallExpression(Node):
     def is_executable(self) -> bool:
         return True
 
-    @property
-    def arg_nodes(self) -> tuple[Node, ...]:
-        return self.args
-
     def func_type(self, symtab: SymbolTable) -> FunctionType:
         dtype = symtab.get(self.name)
         if dtype is None:

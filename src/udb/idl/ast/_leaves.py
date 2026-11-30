@@ -123,10 +123,6 @@ class UnknownLiteral:
                 chars.append(known_bits[i] if i < len(known_bits) else "0")
         return f"{n}'b{''.join(reversed(chars))}"
 
-    def is_zero(self) -> bool:
-        """Always ``False``."""
-        return False
-
     def __and__(self, other: int | UnknownLiteral) -> int | UnknownLiteral:
         if isinstance(other, UnknownLiteral):
             new_known = self.known_value & other.known_value

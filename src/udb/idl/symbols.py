@@ -178,21 +178,6 @@ class Var:
         """Whether the type of this ``Var`` is ``const``."""
         return self.type.is_const
 
-    @property
-    def decode_var_(self) -> bool:
-        """Alias of the ``decode_var`` field."""
-        return self.decode_var
-
-    @property
-    def param_(self) -> bool:
-        """Alias of the ``param`` field."""
-        return self.param
-
-    @property
-    def for_loop_iter_(self) -> bool:
-        """Alias of the ``for_loop_iter`` field."""
-        return self.for_loop_iter
-
     def clone(self) -> Var:
         """Return an independent copy of this ``Var``.
 

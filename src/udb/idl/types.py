@@ -452,10 +452,6 @@ class Type:
         return Qualifier.CONST in self.qualifiers
 
     @property
-    def is_mutable(self) -> bool:
-        return not self.is_const
-
-    @property
     def is_signed(self) -> bool:
         return Qualifier.SIGNED in self.qualifiers
 
@@ -565,11 +561,6 @@ class Type:
             case _:
                 raise IdlInternalError(str(self.kind))
         return prefix + body
-
-    def fully_qualified_name(self) -> str:
-        """Alias of ``__str__``."""
-
-        return str(self)
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} {self}>"
