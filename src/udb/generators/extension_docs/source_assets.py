@@ -119,7 +119,7 @@ def write_source_assets(assets: dict[Path, bytes], output: Path) -> None:
 def expand_render_includes(text: str, roots: tuple[Path, ...]) -> str:
     """Inline explicit local inputs before Python diagram preparation.
 
-    This is an asset include boundary, not an AsciiDoc/ERB interpreter.
+    This is an asset include boundary, not an AsciiDoc interpreter.
     Only empty-option includes are accepted; relative paths cannot leave the
     caller-declared roots, and unknown paths never trigger checkout discovery.
     """

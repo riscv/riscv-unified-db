@@ -128,11 +128,11 @@ def test_database_uses_only_supported_prose_syntax():
     fields = prose_fields(database())
     assert fields
     roots = (ROOT / "spec/std/isa", ROOT / "spec/custom/isa")
-    legacy_sources = [
+    erb_sources = [
         path.relative_to(ROOT).as_posix()
         for root in roots
         for suffix in ("*.yaml", "*.layout")
         for path in root.rglob(suffix)
         if "<%" in path.read_text()
     ]
-    assert legacy_sources == []
+    assert erb_sources == []
