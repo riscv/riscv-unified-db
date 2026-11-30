@@ -80,3 +80,6 @@ fields:
         name: Ssdbltrp
     type: RW
     reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      CSR[menvcfg].DTE = csr_value.DTE;
+      return 0;

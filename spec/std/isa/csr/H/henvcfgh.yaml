@@ -133,6 +133,7 @@ fields:
       if (CSR[menvcfg].DTE == 0) {
         return 0;
       }
-      return csr_value.DTE;
+      CSR[henvcfg].DTE = csr_value.DTE;
+      return 0;
 sw_read(): |
   return CSR[henvcfg].sw_read()[63:32];
