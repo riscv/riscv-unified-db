@@ -76,6 +76,7 @@ class LayoutCollection:
     dependencies: tuple[PurePosixPath, ...] = (
         PurePosixPath("src/udb/generators/layouts.py"),
         PurePosixPath("src/udb/generators/layout_collections.py"),
+        PurePosixPath("src/udb/generators/templates.py"),
     )
 
     def __post_init__(self) -> None:
@@ -114,7 +115,10 @@ def get_layout_collection(name: str) -> LayoutCollection:
             source_root=prefix,
             output_root=prefix,
             jobs=jobs,
-            dependencies=(PurePosixPath("src/udb/generators/layouts.py"),),
+            dependencies=(
+                PurePosixPath("src/udb/generators/layouts.py"),
+                PurePosixPath("src/udb/generators/templates.py"),
+            ),
         )
     if name != "qc_iu":
         raise LayoutError(f"unknown layout collection: {name!r}")

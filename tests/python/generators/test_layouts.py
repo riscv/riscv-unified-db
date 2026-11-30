@@ -44,6 +44,7 @@ def test_all_layouts_reproduce_every_tracked_output_byte_for_byte() -> None:
         assert output.dependencies == (
             PurePosixPath(output.owner.removeprefix("layout:")),
             PurePosixPath("src/udb/generators/layouts.py"),
+            PurePosixPath("src/udb/generators/templates.py"),
         )
 
 

@@ -29,7 +29,7 @@ from udb.architecture.configured import ConfiguredArchitecture
 from udb.conditions.expressions import EvaluationContext, TruthValue
 from udb.database.database import Record
 from udb.errors import DataError, LayoutError, ObjectNotFoundError
-from udb.generators import layouts
+from udb.generators.templates import Expression, For, If, parse, render
 from udb.versions import ExtensionVersion, parse_version_requirements
 
 
@@ -178,9 +178,9 @@ class ProseRenderer:
         self._label = label
         source = Path(label)
         try:
-            nodes = layouts._parse(text, source)
+            nodes = parse(text, source)
             _check_expressions(nodes, source)
-            return layouts._render_nodes(nodes, self._values, source)
+            return render(nodes, self._values, source)
         except ProseError:
             raise
         except (DataError, RecursionError, TypeError, ValueError) as error:
@@ -310,14 +310,14 @@ def _check_expressions(nodes, source: Path) -> None:
     """Reject unsupported expressions, also in branches that are not active."""
     for node in nodes:
         expressions: list[str] = []
-        if isinstance(node, layouts._Expression):
+        if isinstance(node, Expression):
             expressions.append(node.value)
-        elif isinstance(node, layouts._If):
+        elif isinstance(node, If):
             for condition, body in node.branches:
                 if condition is not None:
                     expressions.append(condition)
                 _check_expressions(body, source)
-        elif isinstance(node, layouts._For):
+        elif isinstance(node, For):
             expressions.append(node.values)
             _check_expressions(node.body, source)
         for expression in expressions:
