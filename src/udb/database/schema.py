@@ -245,7 +245,7 @@ class SchemaStore:
                 ) from error
             return normalized_key
 
-        def thaw(value: Any, path: str) -> Any:
+        def json_value(value: Any, path: str) -> Any:
             if isinstance(value, Mapping):
                 normalized: dict[str, Any] = {}
                 original_keys: dict[str, Any] = {}
@@ -258,14 +258,14 @@ class SchemaStore:
                             f"both normalize to JSON key {normalized_key!r}"
                         )
                     original_keys[normalized_key] = key
-                    normalized[normalized_key] = thaw(item, f"{path}[{normalized_key!r}]")
+                    normalized[normalized_key] = json_value(item, f"{path}[{normalized_key!r}]")
                 return normalized
             if isinstance(value, tuple | list):
-                return [thaw(item, f"{path}[{index}]") for index, item in enumerate(value)]
+                return [json_value(item, f"{path}[{index}]") for index, item in enumerate(value)]
             return value
 
         try:
-            encoded = json.dumps(thaw(document, "$"), allow_nan=False)
+            encoded = json.dumps(json_value(document, "$"), allow_nan=False)
             normalized = json.loads(encoded)
         except (TypeError, ValueError) as error:
             raise SchemaError(

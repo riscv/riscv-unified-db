@@ -13,7 +13,7 @@ from functools import total_ordering
 from itertools import pairwise
 from typing import Any, Self
 
-from udb.frozen import freeze
+from udb.copies import read_only_copy
 
 _VERSION_RE = re.compile(r"^\s*([0-9]+)(?:\.([0-9]+)(?:\.([0-9]+)(-pre)?)?)?\s*$")
 _REQUIREMENT_RE = re.compile(r"^\s*(>=|>|~>|<=|<|!=|=)?\s*(.*?)\s*$")
@@ -247,7 +247,7 @@ class ExtensionVersion:
         if not isinstance(self.breaking, bool):
             raise TypeError("ExtensionVersion.breaking must be a boolean")
         object.__setattr__(self, "changes", tuple(self.changes))
-        object.__setattr__(self, "metadata", freeze(self.metadata))
+        object.__setattr__(self, "metadata", read_only_copy(self.metadata))
 
     @classmethod
     def from_metadata(cls, extension: str, value: Mapping[str, Any]) -> Self:

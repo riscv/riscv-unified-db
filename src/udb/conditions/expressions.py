@@ -11,8 +11,8 @@ from enum import Enum
 from types import MappingProxyType
 from typing import Any
 
+from udb.copies import plain_copy, read_only_copy
 from udb.errors import DataError
-from udb.frozen import freeze, thaw
 from udb.versions import (
     ExtensionVersionSet,
     Version,
@@ -287,7 +287,7 @@ class ParameterTerm(Condition):
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "_value_identity", _json_identity(self.value))
-        object.__setattr__(self, "value", freeze(self.value))
+        object.__setattr__(self, "value", read_only_copy(self.value))
         selector_count = sum((self.index is not None, self.size, self.bit_range is not None))
         if selector_count > 1:
             raise ConditionError(f"parameter {self.name!r} has multiple selectors")
@@ -355,7 +355,7 @@ class ParameterTerm(Condition):
             term["size"] = True
         elif self.bit_range is not None:
             term["range"] = f"{self.bit_range[0]}-{self.bit_range[1]}"
-        term[self.operator.value] = thaw(self.value)
+        term[self.operator.value] = plain_copy(self.value)
         if self.reason is not None:
             term["reason"] = self.reason
         return {"param": term}
@@ -533,7 +533,7 @@ def _parse_parameter(value: Any, source: str | None, path: tuple[str | int, ...]
     if reason is not None and not isinstance(reason, str):
         raise _error(source, (*path, "reason"), "condition reason must be a string")
     bit_range = _parse_range(value.get("range"), source, (*path, "range"))
-    comparison_value = freeze(value[operators[0].value])
+    comparison_value = read_only_copy(value[operators[0].value])
     if operators[0] is ParameterOperator.ONE_OF and (
         not isinstance(comparison_value, tuple) or len(comparison_value) < 2
     ):

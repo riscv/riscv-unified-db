@@ -19,9 +19,9 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT7
 
+from udb.copies import plain_copy
 from udb.database.schema import BASE_URI, SchemaStore
 from udb.errors import DataError
-from udb.frozen import thaw
 
 DomainValue = bool | int | str | tuple["DomainValue", ...]
 
@@ -124,12 +124,12 @@ class ParameterDomain:
             raise DomainError("Parameter domain source must be a non-empty string")
         if self._schema_store is not None and not isinstance(self._schema_store, SchemaStore):
             raise DomainError("Parameter domain schema store must be a SchemaStore")
-        object.__setattr__(self, "schema", _freeze_schema(self.schema, source=self.source))
+        object.__setattr__(self, "schema", _read_only_schema(self.schema, source=self.source))
         expanded = self.schema if self._expanded_schema is None else self._expanded_schema
         object.__setattr__(
             self,
             "_expanded_schema",
-            _freeze_schema(expanded, source=f"{self.source} expanded schema"),
+            _read_only_schema(expanded, source=f"{self.source} expanded schema"),
         )
 
     @classmethod
@@ -148,8 +148,8 @@ class ParameterDomain:
 
         if cls is not ParameterDomain:
             raise TypeError("ParameterDomain.from_schema() must be called on ParameterDomain")
-        frozen = _freeze_schema(schema, source=source)
-        plain = thaw(frozen)
+        frozen = _read_only_schema(schema, source=source)
+        plain = plain_copy(frozen)
         try:
             Draft7Validator.check_schema(plain)
         except JsonSchemaError as error:
@@ -160,7 +160,7 @@ class ParameterDomain:
         expanded = _materialize_schema(rooted, resolver, source=source)
         return _DomainParser(
             frozen,
-            expanded_schema=_freeze_schema(expanded, source=f"{source} expanded schema"),
+            expanded_schema=_read_only_schema(expanded, source=f"{source} expanded schema"),
             schema_store=schema_store,
             source=source,
         ).parse()
@@ -185,8 +185,10 @@ class ParameterDomain:
         ):
             raise DomainError("Cannot intersect domains backed by different SchemaStore instances")
         store = self._schema_store or other._schema_store
-        schema = {"allOf": [thaw(self.schema), thaw(other.schema)]}
-        expanded = {"allOf": [thaw(self._expanded_schema), thaw(other._expanded_schema)]}
+        schema = {"allOf": [plain_copy(self.schema), plain_copy(other.schema)]}
+        expanded = {
+            "allOf": [plain_copy(self._expanded_schema), plain_copy(other._expanded_schema)]
+        }
         return _DomainParser(
             schema,
             expanded_schema=expanded,
@@ -806,11 +808,11 @@ class _DomainParser:
         schema_store: SchemaStore | None,
         source: str,
     ) -> None:
-        self.schema = _freeze_schema(schema, source=source)
+        self.schema = _read_only_schema(schema, source=source)
         self.expanded_schema = (
             self.schema
             if expanded_schema is None
-            else _freeze_schema(expanded_schema, source=f"{source} expanded schema")
+            else _read_only_schema(expanded_schema, source=f"{source} expanded schema")
         )
         self.schema_store = schema_store
         self.source = source
@@ -1069,7 +1071,7 @@ class _DomainParser:
 
     def _subdomain(self, schema: Mapping[str, Any], label: str) -> ParameterDomain:
         domain = _DomainParser(
-            _freeze_schema(schema, source=f"{self.source} {label}"),
+            _read_only_schema(schema, source=f"{self.source} {label}"),
             expanded_schema=schema,
             schema_store=self.schema_store,
             source=f"{self.source} {label}",
@@ -1326,7 +1328,7 @@ def _root_resolver(
         loaded = schema_store._registry
         assert loaded is not None
         registry = loaded
-    rooted = thaw(schema)
+    rooted = plain_copy(schema)
     if not isinstance(rooted.get("$id"), str):
         rooted["$id"] = f"{BASE_URI}parameter-domain-root.json"
     try:
@@ -1395,7 +1397,7 @@ def _materialize_schema(
     return schema
 
 
-def _freeze_schema(value: Any, *, source: str, _active: set[int] | None = None) -> Any:
+def _read_only_schema(value: Any, *, source: str, _active: set[int] | None = None) -> Any:
     active = set() if _active is None else _active
     if isinstance(value, Mapping):
         identity = id(value)
@@ -1407,7 +1409,7 @@ def _freeze_schema(value: Any, *, source: str, _active: set[int] | None = None) 
             for key, item in value.items():
                 if not isinstance(key, str):
                     raise DomainError(f"{source}: schema keys must be strings, not {key!r}")
-                frozen[key] = _freeze_schema(item, source=source, _active=active)
+                frozen[key] = _read_only_schema(item, source=source, _active=active)
             return MappingProxyType(frozen)
         finally:
             active.remove(identity)
@@ -1417,7 +1419,7 @@ def _freeze_schema(value: Any, *, source: str, _active: set[int] | None = None) 
             raise DomainError(f"{source}: recursive schema containers are not supported")
         active.add(identity)
         try:
-            return tuple(_freeze_schema(item, source=source, _active=active) for item in value)
+            return tuple(_read_only_schema(item, source=source, _active=active) for item in value)
         finally:
             active.remove(identity)
     if value is None or isinstance(value, bool | int | float | str):

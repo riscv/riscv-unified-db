@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any, Self
 
 from ruamel.yaml.error import YAMLError
 
+from udb.copies import plain_copy, read_only_copy
 from udb.database.references import Reference, ResolvedNode, classify_reference
 from udb.database.resolver import YamlResolver
 from udb.database.schema import SchemaError, SchemaStore
@@ -30,7 +31,6 @@ from udb.errors import (
     ResolutionError,
     UnknownKindError,
 )
-from udb.frozen import freeze, thaw
 from udb.resources import package_data_root
 from udb.source import (
     IdlSourceProvider,
@@ -111,7 +111,7 @@ class Record(Mapping[Any, Any]):
             raise DataError(
                 f"Record kind {self.kind!r} does not match data kind {self.data.get('kind')!r}"
             )
-        object.__setattr__(self, "data", freeze(self.data))
+        object.__setattr__(self, "data", read_only_copy(self.data))
 
     def __getitem__(self, key: Any) -> Any:
         return self.data[key]
@@ -123,8 +123,8 @@ class Record(Mapping[Any, Any]):
         return len(self.data)
 
     def to_dict(self) -> dict[Any, Any]:
-        """Return a mutable copy of this record's YAML data."""
-        return thaw(self.data)
+        """Return a copy of this record's YAML data as plain dicts and lists."""
+        return plain_copy(self.data)
 
     def source_at(self, *path: str | int) -> SourceSpan | None:
         """Return the exact original YAML span defining a field."""
@@ -154,7 +154,7 @@ class _Defined(Record):
         value = self.data.get("definedBy", True)
         if isinstance(value, str):
             value = {"extension": {"name": value}}
-        return parse_condition(thaw(value))
+        return parse_condition(value)
 
 
 class Extension(Record):
@@ -643,7 +643,7 @@ class SourceDatabase(_Records):
             data = parsed.value
             if not allow_non_mapping and not isinstance(data, Mapping):
                 raise DataError(f"UDB document {relative_path} must contain a mapping")
-            documents[path] = thaw(freeze(data))
+            documents[path] = plain_copy(data)
             sources[path] = parsed.sources
         return documents, sources
 
@@ -725,7 +725,7 @@ class Database(_Records):
         for path, document in documents.items():
             if not isinstance(document, Mapping):
                 raise ResolutionError(f"Resolved YAML document {path} is not a mapping")
-            copied[path] = freeze(document)
+            copied[path] = read_only_copy(document)
         self._resolved_documents = MappingProxyType(copied)
         self._resolved_sources = MappingProxyType(
             {
@@ -933,13 +933,12 @@ class Database(_Records):
         directory = _KIND_DIRECTORIES[kind]
         records: list[Record] = []
         by_name: dict[str, Record] = {}
-        for path, frozen_data in self._resolved_documents.items():
+        for path, document in self._resolved_documents.items():
             relative_path = PurePosixPath(path)
             if not relative_path.parts or relative_path.parts[0] != directory:
                 continue
-            data = thaw(frozen_data)
             record = self._record_from_data(
-                data,
+                document,
                 relative_path,
                 expected_kind=kind,
                 sources=self._resolved_sources[path],

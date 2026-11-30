@@ -14,9 +14,9 @@ from typing import Any
 
 from ruamel.yaml.error import YAMLError
 
+from udb.copies import plain_copy, read_only_copy
 from udb.database.schema import SchemaStore
 from udb.errors import DataError
-from udb.frozen import freeze, thaw
 from udb.resources import package_data_root
 from udb.source import SourceMap, parse_yaml, synthetic_source_map
 from udb.versions import Version, VersionRequirement, parse_version_requirements
@@ -85,7 +85,7 @@ class Configuration:
         if source_text is not None and not isinstance(source_text, str):
             raise ConfigurationError("Configuration source_text must be a string or None")
         sources = source if isinstance(source, SourceMap) else synthetic_source_map(source, data)
-        copied = thaw(freeze(data))
+        copied = plain_copy(data)
 
         def fail(message: str, *path: str | int) -> None:
             span = sources.nearest(*path)
@@ -155,8 +155,8 @@ class Configuration:
         object.__setattr__(self, "name", copied["name"])
         object.__setattr__(self, "kind", kind)
         object.__setattr__(self, "extensions", tuple(selections))
-        object.__setattr__(self, "params", freeze(params))
-        object.__setattr__(self, "requirements", freeze(copied.get("requirements", True)))
+        object.__setattr__(self, "params", read_only_copy(params))
+        object.__setattr__(self, "requirements", read_only_copy(copied.get("requirements", True)))
         object.__setattr__(
             self,
             "additional_extensions",
@@ -164,7 +164,7 @@ class Configuration:
         )
         object.__setattr__(self, "sources", sources)
         object.__setattr__(self, "source_text", source_text)
-        object.__setattr__(self, "_data", freeze(copied))
+        object.__setattr__(self, "_data", read_only_copy(copied))
 
     @classmethod
     def from_yaml(
@@ -222,7 +222,7 @@ class Configuration:
         return (value,) if isinstance(value, str) else tuple(value)
 
     def to_dict(self) -> dict[str, Any]:
-        return thaw(self._data)
+        return plain_copy(self._data)
 
 
 def _parameter_value(value: Any) -> bool:

@@ -35,7 +35,7 @@ class Catalog:
                         order.append(name)
             for parameter in context.parameters:
                 existing = parameters.get(parameter.name)
-                if existing is not None and existing.to_dict() != parameter.to_dict():
+                if existing is not None and existing.data != parameter.data:
                     raise CppGenerationError(
                         f"Conflicting shared parameter {parameter.name!r} definitions"
                     )

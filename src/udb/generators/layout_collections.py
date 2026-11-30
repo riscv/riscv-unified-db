@@ -29,7 +29,7 @@ def _relative_path(value: PurePosixPath, *, root: bool = False) -> PurePosixPath
     return path
 
 
-def _freeze(value: object, active: frozenset[int] = frozenset()) -> object:
+def _read_only_inputs(value: object, active: frozenset[int] = frozenset()) -> object:
     if value is None or isinstance(value, str | bool | int):
         return value
     if id(value) in active:
@@ -40,9 +40,11 @@ def _freeze(value: object, active: frozenset[int] = frozenset()) -> object:
     if isinstance(value, Mapping):
         if any(not isinstance(key, str) for key in value):
             raise LayoutError("layout recipe mapping keys must be strings")
-        return MappingProxyType({key: _freeze(item, active) for key, item in value.items()})
+        return MappingProxyType(
+            {key: _read_only_inputs(item, active) for key, item in value.items()}
+        )
     if isinstance(value, list | tuple):
-        return tuple(_freeze(item, active) for item in value)
+        return tuple(_read_only_inputs(item, active) for item in value)
     raise LayoutError(f"unsupported layout recipe input type: {type(value).__name__}")
 
 
@@ -59,7 +61,7 @@ class LayoutJob:
         object.__setattr__(self, "target", _relative_path(self.target))
         if not isinstance(self.values, Mapping):
             raise LayoutError("layout recipe values must be a mapping")
-        object.__setattr__(self, "values", _freeze(self.values))
+        object.__setattr__(self, "values", _read_only_inputs(self.values))
 
 
 @dataclass(frozen=True)
