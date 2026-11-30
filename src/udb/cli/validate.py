@@ -194,55 +194,20 @@ def run_validation(
             finished=True,
         )
         return 1 if selected else 0
-    _validate_idl(architecture, progress)
-    return 0
+    return _validate_idl(architecture, progress)
 
 
-def _validate_idl(architecture, progress: ProgressCallback | None) -> None:
-    instructions = [
-        instruction
-        for instruction in architecture.possible_instructions
-        if isinstance(instruction.data.get("operation()"), str)
-    ]
-    csrs = tuple(architecture.possible_csrs)
-    total = len(instructions) + len(csrs)
-    completed = 0
-    xlens = (architecture.configuration.mxlen,) if architecture.configuration.mxlen else (32, 64)
-    for instruction in instructions:
-        for xlen in xlens:
-            architecture.instruction_operation(instruction.name, effective_xlen=xlen)
-        completed += 1
-        report_progress(
-            progress,
-            "validation",
-            "Type-checking IDL",
-            completed=completed,
-            total=total,
-        )
-    for csr in csrs:
-        for key, value in csr.data.items():
-            if isinstance(key, str) and key.endswith("()") and isinstance(value, str):
-                architecture.csr_behavior(
-                    csr.name,
-                    key,
-                    effective_xlen=architecture.configuration.mxlen,
-                )
-        completed += 1
-        report_progress(
-            progress,
-            "validation",
-            "Type-checking IDL",
-            completed=completed,
-            total=total,
-        )
+def _validate_idl(architecture, progress: ProgressCallback | None) -> int:
+    from udb.architecture.compiler.compile import ArchitectureCompiler
+
+    report_progress(progress, "validation", "Type-checking IDL", completed=0, total=1)
+    result = ArchitectureCompiler(architecture).type_check()
     report_progress(
-        progress,
-        "validation",
-        "Type-checking IDL",
-        completed=total,
-        total=total,
-        finished=True,
+        progress, "validation", "Type-checking IDL", completed=1, total=1, finished=True
     )
+    for item in result.diagnostics:
+        print(f"{item.context}: {item.error}")
+    return 1 if result.diagnostics else 0
 
 
 def _resolved_contents(database) -> dict[PurePosixPath, bytes]:

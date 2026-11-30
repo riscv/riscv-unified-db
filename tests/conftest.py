@@ -18,9 +18,6 @@ from udb.database.schema import SchemaStore
 
 ROOT = Path(__file__).parents[1]
 
-IDL_CONFIG_TEST = "tests/python/architecture/test_idl_architecture_real.py"
-IDL_CONFIGURATIONS = ("_", "rv32", "rv64", "qc_iu")
-
 
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(
@@ -28,24 +25,11 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         action="store_true",
         help="replace reviewed golden files with current Python output",
     )
-    parser.addoption(
-        "--config",
-        choices=IDL_CONFIGURATIONS,
-        help="select one real-spec IDL configuration",
-    )
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     require_tools = os.environ.get("UDB_REQUIRE_TOOLS") == "1"
-    selected_config = config.getoption("--config")
-    deselected: list[pytest.Item] = []
     for item in items:
-        relative = Path(str(item.path)).resolve().relative_to(ROOT).as_posix()
-        if relative == IDL_CONFIG_TEST and selected_config is not None:
-            callspec = getattr(item, "callspec", None)
-            if callspec is not None and callspec.params.get("name") != selected_config:
-                deselected.append(item)
-                continue
         for marker in item.iter_markers("needs_tool"):
             tool = str(marker.args[0])
             if shutil.which(tool) is not None:
@@ -54,9 +38,6 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             if require_tools:
                 raise pytest.UsageError(message)
             item.add_marker(pytest.mark.skip(reason=message))
-    if deselected:
-        items[:] = [item for item in items if item not in deselected]
-        config.hook.pytest_deselected(items=deselected)
 
 
 @pytest.fixture(scope="session")
