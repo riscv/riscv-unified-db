@@ -23,7 +23,7 @@ __all__ = ["IdlSource"]
 # Whitespace set for the trailing-whitespace trim in `source_dict`. This is narrower
 # than Python's `str.isspace()` (which also matches things like U+2028), so it is
 # spelled out explicitly.
-_RUBY_WHITESPACE = " \t\r\n\f\v"
+_WHITESPACE = " \t\r\n\f\v"
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,7 +135,7 @@ class IdlSource:
                 last_char = start + 1
             else:
                 last_char = interval_end - 1
-                while last_char > start and self.text[last_char] in _RUBY_WHITESPACE:
+                while last_char > start and self.text[last_char] in _WHITESPACE:
                     last_char -= 1
             file_end = self._pos_to_file_offset(last_char)
         else:

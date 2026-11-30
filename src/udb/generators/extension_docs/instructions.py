@@ -15,7 +15,7 @@ from udb.architecture.configured import ConfiguredArchitecture
 from udb.architecture.instruction_fields import DecodeField, EncodingFields, InstructionFieldBuilder
 from udb.conditions.expressions import ExtensionTerm, any_of
 from udb.database.database import Instruction
-from udb.generators.extension_docs.links import anchors, link
+from udb.generators.extension_docs.links import anchor, link
 from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionSelection,
@@ -263,7 +263,7 @@ class InstructionSections:
         multi = "RV32" in raw
         bases = (32, 64) if multi else (64 if fields.encoding(64) is not None else 32,)
         lines = [
-            anchors("inst", inst.name),
+            anchor("inst", inst.name),
             f"= {inst.name}",
             "",
             "Synopsis::",

@@ -64,19 +64,19 @@ class CsrAddressOverlap:
 def instruction_encodings(
     architecture: ConfiguredArchitecture, instruction: Instruction
 ) -> tuple[InstructionEncoding, ...]:
-    """Normalize legacy and resolved format encodings for both XLENs."""
+    """Return the encodings for both XLENs, from the `encoding` or the `format` data."""
 
     if "encoding" in instruction.data:
         raw = instruction.data["encoding"]
         if not isinstance(raw, Mapping):
             raise DataError(f"{instruction.path}#/encoding must be a mapping")
         if "match" in raw:
-            return tuple(_legacy_encoding(instruction, raw, xlen) for xlen in (32, 64))
+            return tuple(_match_encoding(instruction, raw, xlen) for xlen in (32, 64))
         result = []
         for key, xlen in (("RV32", 32), ("RV64", 64)):
             encoding = raw.get(key)
             if isinstance(encoding, Mapping):
-                result.append(_legacy_encoding(instruction, encoding, xlen))
+                result.append(_match_encoding(instruction, encoding, xlen))
         return tuple(result)
 
     raw_format = instruction.data.get("format")
@@ -182,7 +182,7 @@ def csr_address_overlaps(
     return tuple(result)
 
 
-def _legacy_encoding(
+def _match_encoding(
     instruction: Instruction, encoding: Mapping[str, Any], xlen: int
 ) -> InstructionEncoding:
     match = encoding.get("match")

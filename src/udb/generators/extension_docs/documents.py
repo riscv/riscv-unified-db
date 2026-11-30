@@ -18,7 +18,7 @@ from udb.architecture.configured import ConfiguredArchitecture
 from udb.conditions.expressions import ConstantCondition
 from udb.generators.extension_docs.compiler import DocumentCompiler
 from udb.generators.extension_docs.instructions import InstructionSections, instruction_summary
-from udb.generators.extension_docs.links import LinkResolver, anchor, anchors
+from udb.generators.extension_docs.links import LinkResolver, anchor
 from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionDocumentError,
@@ -238,7 +238,7 @@ def descriptions(
     for selection in selections:
         lines.extend(
             (
-                anchors("ext", selection.name),
+                anchor("ext", selection.name),
                 ":leveloffset: +2",
                 prose_text(architecture, options, selection.extension, "description"),
                 ":leveloffset: -2",

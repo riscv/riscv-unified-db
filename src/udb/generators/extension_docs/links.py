@@ -37,20 +37,6 @@ def anchor(kind: str, name: str) -> str:
     return f"[#{identifier(kind, name)}]"
 
 
-def anchors(kind: str, name: str) -> str:
-    legacy = {
-        "inst": "inst",
-        "csr": "csr",
-        "csr_field": "csr_field",
-        "ext": "ext",
-        "ext_param": "ext_param",
-    }.get(kind)
-    result = anchor(kind, name)
-    if legacy:
-        result += f"\n[#udb:doc:{legacy}:{name.replace('.', '_').replace('*', ':')}]"
-    return result
-
-
 class LinkResolver:
     def __init__(self, architecture: ConfiguredArchitecture) -> None:
         self.architecture = architecture

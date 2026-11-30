@@ -186,7 +186,6 @@ Version requirements are specified as conditions using the following operators:
 == Extension description
 
 [#udb-extension-Zba]
-[#udb:doc:ext:Zba]
 :leveloffset: +2
 The Zba instructions can be used to accelerate the generation of addresses that index into
 arrays of basic types (halfword, word, doubleword) using both unsigned word-sized and
@@ -265,7 +264,6 @@ The following 9 instructions must be implemented when Zba is implemented:
 :leveloffset: +2
 
 [#udb-insn-add_uw]
-[#udb:doc:inst:add_uw]
 = add.uw
 
 Synopsis::
@@ -322,7 +320,6 @@ xref:#udb-insn-add_uw[`add.uw`] is unconditionally defined by the following:
 :leveloffset: +2
 
 [#udb-insn-c_zext_w]
-[#udb:doc:inst:c_zext_w]
 = c.zext.w
 
 Synopsis::
@@ -380,7 +377,6 @@ xref:#udb-insn-c_zext_w[`c.zext.w`] is unconditionally defined by the following:
 :leveloffset: +2
 
 [#udb-insn-sh1add]
-[#udb:doc:inst:sh1add]
 = sh1add
 
 Synopsis::
@@ -438,7 +434,6 @@ xref:#udb-insn-sh1add[`sh1add`] is unconditionally defined by the following:
 :leveloffset: +2
 
 [#udb-insn-sh1add_uw]
-[#udb:doc:inst:sh1add_uw]
 = sh1add.uw
 
 Synopsis::
@@ -496,7 +491,6 @@ xref:#udb-insn-sh1add_uw[`sh1add.uw`] is unconditionally defined by the followin
 :leveloffset: +2
 
 [#udb-insn-sh2add]
-[#udb:doc:inst:sh2add]
 = sh2add
 
 Synopsis::
@@ -554,7 +548,6 @@ xref:#udb-insn-sh2add[`sh2add`] is unconditionally defined by the following:
 :leveloffset: +2
 
 [#udb-insn-sh2add_uw]
-[#udb:doc:inst:sh2add_uw]
 = sh2add.uw
 
 Synopsis::
@@ -612,7 +605,6 @@ xref:#udb-insn-sh2add_uw[`sh2add.uw`] is unconditionally defined by the followin
 :leveloffset: +2
 
 [#udb-insn-sh3add]
-[#udb:doc:inst:sh3add]
 = sh3add
 
 Synopsis::
@@ -670,7 +662,6 @@ xref:#udb-insn-sh3add[`sh3add`] is unconditionally defined by the following:
 :leveloffset: +2
 
 [#udb-insn-sh3add_uw]
-[#udb:doc:inst:sh3add_uw]
 = sh3add.uw
 
 Synopsis::
@@ -728,7 +719,6 @@ xref:#udb-insn-sh3add_uw[`sh3add.uw`] is unconditionally defined by the followin
 :leveloffset: +2
 
 [#udb-insn-slli_uw]
-[#udb:doc:inst:slli_uw]
 = slli.uw
 
 Synopsis::

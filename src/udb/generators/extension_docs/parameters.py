@@ -9,7 +9,7 @@ import json
 
 from udb.conditions.expressions import ConstantCondition, parse_condition
 from udb.database.database import Record
-from udb.generators.extension_docs.links import anchors, link
+from udb.generators.extension_docs.links import anchor, link
 from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionSelection,
@@ -39,7 +39,7 @@ def render_parameter(
 ) -> str:
     architecture = queries.architecture
     lines = [
-        anchors("ext_param", record.name),
+        anchor("ext_param", record.name),
         f"==== `{record.name}`",
         "",
         record.data.get("long_name", record.name),

@@ -14,7 +14,7 @@ from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
 from udb.conditions.expressions import ExtensionTerm
 from udb.database.database import Csr
 from udb.generators.extension_docs.instructions import CHECK, diagram
-from udb.generators.extension_docs.links import anchors, identifier, link
+from udb.generators.extension_docs.links import anchor, identifier, link
 from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionDocumentError,
@@ -257,7 +257,7 @@ class CsrSections:
         descriptor = self.descriptors[csr.name]
         fields = descriptor.fields
         lines = [
-            anchors("csr", csr.name),
+            anchor("csr", csr.name),
             "= " + csr.name,
             "",
             "*" + csr.data.get("long_name", csr.name) + "*",
@@ -342,7 +342,7 @@ class CsrSections:
                 continue
             details.extend(
                 (
-                    anchors("csr_field", name),
+                    anchor("csr_field", name),
                     f"=== `{field.name}`",
                     "",
                     "[example]",
