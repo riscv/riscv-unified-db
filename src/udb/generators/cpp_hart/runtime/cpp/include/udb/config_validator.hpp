@@ -17,14 +17,12 @@ namespace udb {
       if (!json.contains("$schema")) {
         throw std::runtime_error("No $schema in config file");
       }
-      fmt::print("{}\n", json.dump());
-      std::smatch m;
-      std::regex re("^https://riscv.org/udb/schemas/(.*\\.json)");
-      std::string schema_path = json["$schema"].template get<std::string>();
-      if (!std::regex_match(schema_path, m, re)) {
+
+      if(json["$schema"].template get<std::string>() != "config_schema.json#") {
         throw std::runtime_error("Invalid $schema in config file");
       }
-      auto schema = m[1];
+
+      auto schema = json["$schema"];
 
       if (schema == "config-0.1.0.json") {
         auto loader = [](const nlohmann::json_uri& uri, nlohmann::json& value) {
