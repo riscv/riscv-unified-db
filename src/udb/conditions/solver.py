@@ -155,6 +155,8 @@ class ConditionSolver:
         # A z3 AstVector snapshot of the last satisfiable query, converted only on demand.
         self._last_assertions: Any = ()
         self._last_core: tuple[str, ...] = ()
+        # Models of earlier satisfiable checks. A query that one of them satisfies needs no solve.
+        self._models: list[Any] = []
         self._initialize_extensions()
         self._initialize_fixed_parameters()
         self._initialize_fixed_free_terms()
@@ -170,6 +172,7 @@ class ConditionSolver:
         self._last_model = None
         self._last_assertions = ()
         self._last_core = ()
+        self._models.clear()
         if label is None:
             self._solver.add(expression)
             return
@@ -182,10 +185,24 @@ class ConditionSolver:
         extra: Iterable[Condition | bool | Mapping[str, Any]] = (),
     ) -> SolverStatus:
         parsed_extra = [parse_condition(condition) for condition in extra]
+        symbol_count = len(self._parameter_symbols)
         expressions = [self._encode(condition) for condition in parsed_extra]
         has_unresolved = self._base_has_unresolved or any(
             condition.has_unresolved for condition in parsed_extra
         )
+        if not has_unresolved and len(self._parameter_symbols) == symbol_count:
+            query = (
+                self._z3.And(*expressions)
+                if expressions
+                else self._z3.BoolVal(True, ctx=self._z3_context)
+            )
+            for model in self._models:
+                if self._z3.is_true(model.eval(query, model_completion=True)):
+                    self._last_status = SolverStatus.SAT
+                    self._last_model = model
+                    self._last_assertions = (*self._solver.assertions(), *expressions)
+                    self._last_core = ()
+                    return SolverStatus.SAT
         self._solver.push()
         try:
             self._solver.add(*expressions)
@@ -221,6 +238,7 @@ class ConditionSolver:
                     self._last_status = SolverStatus.SAT
                     self._last_model = result_model
                     self._last_assertions = self._solver.assertions()
+                    self._models.append(result_model)
                 self._last_core = ()
             elif result == self._z3.unsat:
                 self._last_status = SolverStatus.UNSAT

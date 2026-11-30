@@ -355,6 +355,28 @@ def test_solver_returns_labeled_unsat_core_and_minimal_conflict() -> None:
     assert set(solver.minimal_conflict()) == {"requires RV32", "requires RV64"}
 
 
+def test_solver_reuses_models_until_a_constraint_is_added(monkeypatch) -> None:
+    pytest.importorskip("z3")
+    solver_api = _solver_module()
+    solver = solver_api.ConditionSolver(solver_api.SolverContext())
+    solves = []
+    original = solver_api.ConditionSolver._solve
+    monkeypatch.setattr(
+        solver_api.ConditionSolver,
+        "_solve",
+        lambda self: solves.append(1) or original(self),
+    )
+    assert solver.check([XlenTerm(32)]) is solver_api.SolverStatus.SAT
+    assert solver.check([XlenTerm(32)]) is solver_api.SolverStatus.SAT
+    assert len(solves) == 1
+    assert solver.check([XlenTerm(64)]) is solver_api.SolverStatus.SAT
+    assert len(solves) == 2
+    solver.add(XlenTerm(64))
+    assert solver.check([XlenTerm(32)]) is solver_api.SolverStatus.UNSAT
+    assert solver.check([XlenTerm(64)]) is solver_api.SolverStatus.SAT
+    assert len(solves) == 4
+
+
 def test_solver_marks_satisfiable_result_unknown_when_idl_is_reached() -> None:
     pytest.importorskip("z3")
     solver_api = _solver_module()
