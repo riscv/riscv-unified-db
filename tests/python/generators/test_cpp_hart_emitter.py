@@ -26,6 +26,25 @@ from udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, EnumerationType, Qualifier, 
         ("$signed(8'shff)", "(_Bits<8, true>{255_b}).make_signed()"),
         ("8'hf `+ 8'h1", "(_Bits<8, false>{15_b}.widening_add(_Bits<8, false>{1_b}))"),
         ("8'hf[3:1]", "_Bits<8, false>{15_b}.template extract<3, 1>()"),
+        # Shift amounts must be unsigned for the native shift operators; a
+        # signed rhs is rewrapped as the matching unsigned bits type.
+        (
+            "8'hf >> $signed(8'h2)",
+            "(_Bits<8, false>{15_b} >> _Bits<8, false>((_Bits<8, false>{2_b}).make_signed()))",
+        ),
+        (
+            "8'hf << 8'sh2",
+            "(_Bits<8, false>{15_b} << _Bits<8, false>(_Bits<8, true>{2_b}))",
+        ),
+        (
+            "8'hf >>> $signed(8'h2)",
+            "(_Bits<8, false>{15_b}.sra(_Bits<8, false>((_Bits<8, false>{2_b}).make_signed())))",
+        ),
+        # Unsigned shift amounts stay untouched.
+        (
+            "8'hf >> 8'h2",
+            "(_Bits<8, false>{15_b} >> _Bits<8, false>{2_b})",
+        ),
     ],
 )
 def test_expression_lowering(text, expected):

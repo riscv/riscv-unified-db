@@ -10,8 +10,99 @@ from udb.generators.cpp_hart.conditions import condition_cpp
 from udb.generators.cpp_hart.emitter import Emitter
 from udb.generators.cpp_hart.instructions import macros
 from udb.generators.cpp_hart.types import CppGenerationError, literal
+from udb.idl import ast
 from udb.idl.errors import IdlValueUnknown
 from udb.idl.passes import referenced_csrs
+
+
+def _body_terminates(node):
+    """Whether every control-flow path through ``node`` ends in a ``return``.
+
+    Mirrors the pruning pass's private ``_terminates`` helper so the C++
+    generator can decide whether a generated function/lambda body already
+    guarantees a value-returning exit. When this returns ``False`` the
+    caller must append a defensive tail return to avoid emitting a
+    "control reaches end of non-void function" warning (or worse, actual
+    undefined behavior) in the generated C++.
+    """
+    if isinstance(node, (ast.ReturnStatement, ast.ReturnExpression)):
+        return True
+    if isinstance(node, ast.Statement):
+        action = node.action
+        return isinstance(action, ast.FunctionCallExpression) and action.name == "raise"
+    if isinstance(node, (ast.IfBody, ast.FunctionBody)):
+        return bool(node.children) and _body_terminates(node.children[-1])
+    if isinstance(node, ast.If):
+        if isinstance(node.if_cond, ast.TrueExpression):
+            return _body_terminates(node.if_body)
+        return (
+            _body_terminates(node.if_body)
+            and all(_body_terminates(branch.body) for branch in node.elseifs)
+            and _body_terminates(node.final_else_body)
+        )
+    return False
+
+
+def _with_tail_return(body_cpp, body_ast, default_return):
+    """Append *default_return* when the pruned IDL body may fall through.
+
+    The generated C++ construct (a ``_sw_read``/lambda returning a value, a
+    ``type()`` accessor, etc.) must end in a ``return`` on every path. The
+    IDL source typically returns on every branch, but the pruner can leave
+    control flow the C++ compiler cannot prove exhaustive (for instance an
+    ``if``/``else if`` chain with no final ``else``, or a branch that was
+    specialized to a fall-through). Adding the defensive return keeps the
+    generated code warning-free without changing observable behavior for
+    bodies that already terminate.
+    """
+    if _body_terminates(body_ast):
+        return body_cpp
+    return f"{body_cpp}\nreturn {default_return};"
+
+
+def _body_terminates(node):
+    """Whether every control-flow path through ``node`` ends in a ``return``.
+
+    Mirrors the pruning pass's private ``_terminates`` helper so the C++
+    generator can decide whether a generated function/lambda body already
+    guarantees a value-returning exit. When this returns ``False`` the
+    caller must append a defensive tail return to avoid emitting a
+    "control reaches end of non-void function" warning (or worse, actual
+    undefined behavior) in the generated C++.
+    """
+    if isinstance(node, (ast.ReturnStatement, ast.ReturnExpression)):
+        return True
+    if isinstance(node, ast.Statement):
+        action = node.action
+        return isinstance(action, ast.FunctionCallExpression) and action.name == "raise"
+    if isinstance(node, (ast.IfBody, ast.FunctionBody)):
+        return bool(node.children) and _body_terminates(node.children[-1])
+    if isinstance(node, ast.If):
+        if isinstance(node.if_cond, ast.TrueExpression):
+            return _body_terminates(node.if_body)
+        return (
+            _body_terminates(node.if_body)
+            and all(_body_terminates(branch.body) for branch in node.elseifs)
+            and _body_terminates(node.final_else_body)
+        )
+    return False
+
+
+def _with_tail_return(body_cpp, body_ast, default_return):
+    """Append *default_return* when the pruned IDL body may fall through.
+
+    The generated C++ construct (a ``_sw_read``/lambda returning a value, a
+    ``type()`` accessor, etc.) must end in a ``return`` on every path. The
+    IDL source typically returns on every branch, but the pruner can leave
+    control flow the C++ compiler cannot prove exhaustive (for instance an
+    ``if``/``else if`` chain with no final ``else``, or a branch that was
+    specialized to a fall-through). Adding the defensive return keeps the
+    generated code warning-free without changing observable behavior for
+    bodies that already terminate.
+    """
+    if _body_terminates(body_ast):
+        return body_cpp
+    return f"{body_cpp}\nreturn {default_return};"
 
 
 def _field_dynamic(context, field):
@@ -123,6 +214,14 @@ def _field_header(context, record, field):
         return f"return (csr_value & 0x{((1 << count) - 1) << low:x}_b) >> {low}_b;"
 
     extract_cpp = _branch(bases, extract, context.multi and len(bases) > 1)
+    if context.multi and len(bases) > 1:
+        # ``_branch`` emits an ``if (xlen == 32_b) {...} else if (xlen == 64_b)
+        # {...}`` chain with no terminal ``else``. The C++ compiler cannot see
+        # that every path returns, so append a defensive tail return that
+        # yields a zero-extended ``PossiblyUnknownBits<MAX_POSSIBLE_XLEN>`` --
+        # a legal ``extract`` result that matches the behavior of the single-
+        # xlen branches for an all-zero field.
+        extract_cpp = f"{extract_cpp}\nreturn PossiblyUnknownBits<MAX_POSSIBLE_XLEN>{{0_b}};"
     write_cpp = _branch(
         bases, lambda base: f"m_value = value & 0x{(1 << field.width(base)) - 1:x}_b;", dynamic
     )
@@ -163,10 +262,19 @@ def _field_impl(context, record, field):
         try:
             value = field.type(base)
         except IdlValueUnknown:
-            return context.field_body(record.name, field.name, "type()", base).cpp()
+            body = context.field_body(record.name, field.name, "type()", base)
+            # ``type()`` must yield a ``CsrFieldType`` on every path. Fall back
+            # to the most restrictive value if the pruned IDL body cannot be
+            # proven exhaustive by the C++ compiler.
+            return _with_tail_return(body.cpp(), body.ast, "CsrFieldType::RO")
         return "return CsrFieldType::" + value.replace("-", "") + ";"
 
     type_cpp = _branch(bases, access, context.multi and len(bases) > 1)
+    if context.multi and len(bases) > 1:
+        # ``_branch`` emits a chain of ``if (xlen == 32_b) {...} else if ...``
+        # with no final else, so the compiler cannot see that every path
+        # returns. Guard the function with a defensive tail return.
+        type_cpp = f"{type_cpp}\nreturn CsrFieldType::RO;"
     extra = ", m_hart->xlen().to_defined()" if _field_dynamic(context, field) else ""
     try:
         reset = field.reset_value
@@ -178,7 +286,13 @@ def _field_impl(context, record, field):
     except IdlValueUnknown:
         body = context.field_body(record.name, field.name, "reset_value()", bases[0])
         width = max(field.width(base) for base in bases)
-        reset_cpp = f"auto value = [this]() -> PossiblyUnknownBits<{width + 1}> {{\n{body.cpp()}\n}}();\n_hw_write(value{extra});"
+        reset_body_cpp = _with_tail_return(
+            body.cpp(), body.ast, f"PossiblyUnknownBits<{width + 1}>{{}}"
+        )
+        reset_cpp = (
+            f"auto value = [this]() -> PossiblyUnknownBits<{width + 1}> {{\n"
+            f"{reset_body_cpp}\n}}();\n_hw_write(value{extra});"
+        )
     return f"""
 template <SocModel SocType>
 CsrFieldType {name}<SocType>::type(const Bits<8>& xlen) const {{ {type_cpp} }}
@@ -260,6 +374,13 @@ def _csr_header(context, record, csr, fields):
             terms.append(f"({value}.template widening_sll<{field.location(base).start}>())")
         return "return " + (" | ".join(terms) or "0_b") + ";"
 
+    hw_read_body = _branch(bases, read, dynamic)
+    if dynamic:
+        # ``_branch`` emits an ``if (xlen == 32_b) {...} else if (xlen == 64_b)
+        # {...}`` chain with no terminal ``else``. Append a defensive tail
+        # return of a zero-initialized ``ValueType`` so the inline
+        # ``_hw_read`` is value-returning on every path.
+        hw_read_body = f"{hw_read_body}\nreturn ValueType{{0_b}};"
     defined = condition_cpp(context.condition(record), context, parent="m_parent")
     return f"""
 template <SocModel SocType>
@@ -280,7 +401,7 @@ public:
   bool defined() override {{ return {defined}; }}
   void reset() override {{ if (defined()) {{ {" ".join(resets)} }} }}
   PossiblyUnknownBits<MAX_POSSIBLE_XLEN> hw_read(const Bits<8>& xlen) const override {{ return _hw_read({call}); }}
-  ValueType _hw_read({xlen_param}) const {{ {_branch(bases, read, dynamic)} }}
+  ValueType _hw_read({xlen_param}) const {{ {hw_read_body} }}
   PossiblyUnknownBits<MAX_POSSIBLE_XLEN> sw_read(const Bits<8>& xlen) const override {{ return _sw_read({call}); }}
   ValueType _sw_read({xlen_param}) const;
   void hw_write(const PossiblyUnknownBits<MAX_POSSIBLE_XLEN>& value, const Bits<8>& xlen) override {{ _hw_write(value{extra}); }}
@@ -303,11 +424,16 @@ def _csr_impl(context, record, csr, fields):
     bases = _bases(context, csr)
     xlen_param = "const Bits<8>& xlen" if dynamic else ""
     init = ", ".join(["m_parent(parent)", *(f"m_{field.name}(parent)" for field in fields)])
+    hw_read_call = "return _hw_read(" + ("xlen" if dynamic else "") + ");"
 
     def read(base):
         if "sw_read()" in record:
-            return context.csr_body(record.name, base).cpp()
-        return "return _hw_read(" + ("xlen" if dynamic else "") + ");"
+            body = context.csr_body(record.name, base)
+            # If the IDL ``sw_read()`` body can fall through after pruning,
+            # fall back to the raw hardware value so the C++ ``_sw_read``
+            # always returns a defined ``ValueType``.
+            return _with_tail_return(body.cpp(), body.ast, f"_hw_read({'xlen' if dynamic else ''})")
+        return hw_read_call
 
     def hw_write(base):
         out = []
@@ -328,18 +454,34 @@ def _csr_impl(context, record, csr, fields):
             extra = ", xlen" if _field_dynamic(context, field) else ""
             if "sw_write(csr_value)" in record["fields"][field.name]:
                 body = context.field_body(record.name, field.name, "sw_write(csr_value)", base)
+                # The lambda has a non-void return type (``PossiblyUnknownBits<N>``);
+                # pruning can leave branches that the C++ compiler cannot
+                # prove exhaustive, so fall back to the current field value
+                # (an "unchanged" write) when control reaches the end.
+                lambda_body = _with_tail_return(
+                    body.cpp(),
+                    body.ast,
+                    f"PossiblyUnknownBits<{field.width(base)}>(csr_value.{field.name})",
+                )
                 out.append(
-                    f"{{ auto wr_val = [this, &csr_value = std::as_const(csr_value)]() -> PossiblyUnknownBits<{field.width(base)}> {{\n{body.cpp()}\n}}(); m_{field.name}._hw_write(wr_val{extra}); }}"
+                    f"{{ auto wr_val = [this, &csr_value = std::as_const(csr_value)]() -> PossiblyUnknownBits<{field.width(base)}> {{\n{lambda_body}\n}}(); m_{field.name}._hw_write(wr_val{extra}); }}"
                 )
             else:
                 out.append(f"m_{field.name}._hw_write(csr_value.{field.name}{extra});")
         return "\n".join(out)
 
+    # ``_sw_read`` returns ``ValueType`` on every path. ``_branch`` for
+    # multi-xlen CSRs emits an ``if (xlen == 32_b) {...} else if (xlen == 64_b)
+    # {...}`` chain the compiler cannot prove exhaustive, so append a
+    # defensive fallback that delegates to ``_hw_read``.
+    sw_read_body = _branch(bases, read, dynamic)
+    if dynamic:
+        sw_read_body = f"{sw_read_body}\n{hw_read_call}"
     return f"""
 template <SocModel SocType>
 {scope}::{name}({hart}<SocType>* parent) : CsrBase(), {init} {{}}
 template <SocModel SocType>
-typename {scope}::ValueType {scope}::_sw_read({xlen_param}) const {{ {_branch(bases, read, dynamic)} }}
+typename {scope}::ValueType {scope}::_sw_read({xlen_param}) const {{ {sw_read_body} }}
 template <SocModel SocType>
 void {scope}::_hw_write(const ValueType& value{", const PossiblyUnknownBits<8>& xlen" if dynamic else ""}) {{ {_branch(bases, hw_write, dynamic)} }}
 template <SocModel SocType>
