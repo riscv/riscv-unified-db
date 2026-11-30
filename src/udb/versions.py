@@ -11,8 +11,9 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import total_ordering
 from itertools import pairwise
-from types import MappingProxyType
 from typing import Any, Self
+
+from udb.frozen import freeze
 
 _VERSION_RE = re.compile(r"^\s*([0-9]+)(?:\.([0-9]+)(?:\.([0-9]+)(-pre)?)?)?\s*$")
 _REQUIREMENT_RE = re.compile(r"^\s*(>=|>|~>|<=|<|!=|=)?\s*(.*?)\s*$")
@@ -224,16 +225,6 @@ def parse_version_requirements(
     )
 
 
-def _freeze(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
-    if isinstance(value, list | tuple):
-        return tuple(_freeze(item) for item in value)
-    if isinstance(value, set | frozenset):
-        return frozenset(_freeze(item) for item in value)
-    return value
-
-
 @total_ordering
 @dataclass(frozen=True, slots=True, eq=False)
 class ExtensionVersion:
@@ -256,7 +247,7 @@ class ExtensionVersion:
         if not isinstance(self.breaking, bool):
             raise TypeError("ExtensionVersion.breaking must be a boolean")
         object.__setattr__(self, "changes", tuple(self.changes))
-        object.__setattr__(self, "metadata", _freeze(self.metadata))
+        object.__setattr__(self, "metadata", freeze(self.metadata))
 
     @classmethod
     def from_metadata(cls, extension: str, value: Mapping[str, Any]) -> Self:

@@ -21,6 +21,7 @@ from referencing.jsonschema import DRAFT7
 
 from udb.database.schema import _BASE_URI, SchemaStore
 from udb.errors import DataError
+from udb.frozen import thaw
 
 DomainValue = bool | int | str | tuple["DomainValue", ...]
 
@@ -148,7 +149,7 @@ class ParameterDomain:
         if cls is not ParameterDomain:
             raise TypeError("ParameterDomain.from_schema() must be called on ParameterDomain")
         frozen = _freeze_schema(schema, source=source)
-        plain = _thaw(frozen)
+        plain = thaw(frozen)
         try:
             Draft7Validator.check_schema(plain)
         except JsonSchemaError as error:
@@ -184,8 +185,8 @@ class ParameterDomain:
         ):
             raise DomainError("Cannot intersect domains backed by different SchemaStore instances")
         store = self._schema_store or other._schema_store
-        schema = {"allOf": [_thaw(self.schema), _thaw(other.schema)]}
-        expanded = {"allOf": [_thaw(self._expanded_schema), _thaw(other._expanded_schema)]}
+        schema = {"allOf": [thaw(self.schema), thaw(other.schema)]}
+        expanded = {"allOf": [thaw(self._expanded_schema), thaw(other._expanded_schema)]}
         return _DomainParser(
             schema,
             expanded_schema=expanded,
@@ -1325,7 +1326,7 @@ def _root_resolver(
         loaded = schema_store._registry
         assert loaded is not None
         registry = loaded
-    rooted = _thaw(schema)
+    rooted = thaw(schema)
     if not isinstance(rooted.get("$id"), str):
         rooted["$id"] = f"{_BASE_URI}parameter-domain-root.json"
     try:
@@ -1422,14 +1423,6 @@ def _freeze_schema(value: Any, *, source: str, _active: set[int] | None = None) 
     if value is None or isinstance(value, bool | int | float | str):
         return value
     raise DomainError(f"{source}: schema value {value!r} is not JSON-compatible")
-
-
-def _thaw(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return {key: _thaw(item) for key, item in value.items()}
-    if isinstance(value, tuple):
-        return [_thaw(item) for item in value]
-    return value
 
 
 __all__ = [

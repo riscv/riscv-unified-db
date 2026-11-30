@@ -12,6 +12,7 @@ from types import MappingProxyType
 from typing import Any
 
 from udb.errors import DataError
+from udb.frozen import freeze, thaw
 from udb.versions import (
     ExtensionVersionSet,
     Version,
@@ -286,7 +287,7 @@ class ParameterTerm(Condition):
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "_value_identity", _json_identity(self.value))
-        object.__setattr__(self, "value", _freeze_value(self.value))
+        object.__setattr__(self, "value", freeze(self.value))
         selector_count = sum((self.index is not None, self.size, self.bit_range is not None))
         if selector_count > 1:
             raise ConditionError(f"parameter {self.name!r} has multiple selectors")
@@ -354,7 +355,7 @@ class ParameterTerm(Condition):
             term["size"] = True
         elif self.bit_range is not None:
             term["range"] = f"{self.bit_range[0]}-{self.bit_range[1]}"
-        term[self.operator.value] = _mutable_value(self.value)
+        term[self.operator.value] = thaw(self.value)
         if self.reason is not None:
             term["reason"] = self.reason
         return {"param": term}
@@ -532,7 +533,7 @@ def _parse_parameter(value: Any, source: str | None, path: tuple[str | int, ...]
     if reason is not None and not isinstance(reason, str):
         raise _error(source, (*path, "reason"), "condition reason must be a string")
     bit_range = _parse_range(value.get("range"), source, (*path, "range"))
-    comparison_value = _freeze_value(value[operators[0].value])
+    comparison_value = freeze(value[operators[0].value])
     if operators[0] is ParameterOperator.ONE_OF and (
         not isinstance(comparison_value, tuple) or len(comparison_value) < 2
     ):
@@ -763,22 +764,6 @@ def _terms(condition: Condition) -> Iterator[Condition]:
 
 def _contains_unresolved(condition: Condition) -> bool:
     return any(isinstance(node, UnresolvedIdlCondition) for node in _terms(condition))
-
-
-def _freeze_value(value: Any) -> Any:
-    if isinstance(value, (list, tuple)):
-        return tuple(_freeze_value(item) for item in value)
-    if isinstance(value, Mapping):
-        return MappingProxyType({key: _freeze_value(item) for key, item in value.items()})
-    return value
-
-
-def _mutable_value(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return {key: _mutable_value(item) for key, item in value.items()}
-    if isinstance(value, tuple):
-        return [_mutable_value(item) for item in value]
-    return value
 
 
 def _json_equal(left: Any, right: Any) -> bool:

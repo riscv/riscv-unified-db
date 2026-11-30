@@ -42,10 +42,10 @@ from udb.database.database import (
     Instruction,
     InterruptCode,
     Record,
-    _freeze,
 )
 from udb.database.schema import SchemaStore
 from udb.errors import DataError, ObjectNotFoundError
+from udb.frozen import freeze
 from udb.idl.errors import IdlError
 from udb.source import SourceMap
 from udb.versions import ExtensionVersion, VersionRequirement, parse_version_requirements
@@ -112,7 +112,7 @@ class CsrField:
     condition: Condition = field(repr=False)
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "data", _freeze(self.data))
+        object.__setattr__(self, "data", freeze(self.data))
 
 
 @dataclass(frozen=True, slots=True)

@@ -28,8 +28,8 @@ YAML files ──► database ──► architecture (with conditions) ──►
 
 The modules at the top of the package are used by all packages: `errors` (the error
 classes), `versions` (RISC-V versions and requirements), `source` (YAML parsing with source
-locations), `resources` (the location of the bundled data), and `progress` (progress
-events).
+locations), `resources` (the location of the bundled data), `progress` (progress
+events), and `frozen` (immutable copies of YAML data).
 
 ## Rules
 

@@ -30,6 +30,7 @@ from udb.errors import (
     ResolutionError,
     UnknownKindError,
 )
+from udb.frozen import freeze, thaw
 from udb.resources import package_data_root
 from udb.source import (
     IdlSourceProvider,
@@ -85,40 +86,6 @@ _ALIASES = {
 }
 
 
-def _freeze(value: Any, active: set[int] | None = None) -> Any:
-    if active is None:
-        active = set()
-    if isinstance(value, Mapping):
-        identity = id(value)
-        if identity in active:
-            raise DataError("Recursive YAML aliases are not supported")
-        active.add(identity)
-        try:
-            return MappingProxyType({key: _freeze(item, active) for key, item in value.items()})
-        finally:
-            active.remove(identity)
-    if isinstance(value, list | tuple):
-        identity = id(value)
-        if identity in active:
-            raise DataError("Recursive YAML aliases are not supported")
-        active.add(identity)
-        try:
-            return tuple(_freeze(item, active) for item in value)
-        finally:
-            active.remove(identity)
-    if isinstance(value, set):
-        return frozenset(_freeze(item, active) for item in value)
-    return value
-
-
-def _thaw(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return {key: _thaw(item) for key, item in value.items()}
-    if isinstance(value, tuple | frozenset):
-        return [_thaw(item) for item in value]
-    return value
-
-
 @dataclass(frozen=True, slots=True)
 class Record(Mapping[Any, Any]):
     """One top-level UDB YAML document.
@@ -144,7 +111,7 @@ class Record(Mapping[Any, Any]):
             raise DataError(
                 f"Record kind {self.kind!r} does not match data kind {self.data.get('kind')!r}"
             )
-        object.__setattr__(self, "data", _freeze(self.data))
+        object.__setattr__(self, "data", freeze(self.data))
 
     def __getitem__(self, key: Any) -> Any:
         return self.data[key]
@@ -157,7 +124,7 @@ class Record(Mapping[Any, Any]):
 
     def to_dict(self) -> dict[Any, Any]:
         """Return a mutable copy of this record's YAML data."""
-        return _thaw(self.data)
+        return thaw(self.data)
 
     def source_at(self, *path: str | int) -> SourceSpan | None:
         """Return the exact original YAML span defining a field."""
@@ -187,7 +154,7 @@ class _Defined(Record):
         value = self.data.get("definedBy", True)
         if isinstance(value, str):
             value = {"extension": {"name": value}}
-        return parse_condition(_thaw(value))
+        return parse_condition(thaw(value))
 
 
 class Extension(Record):
@@ -676,7 +643,7 @@ class SourceDatabase(_Records):
             data = parsed.value
             if not allow_non_mapping and not isinstance(data, Mapping):
                 raise DataError(f"UDB document {relative_path} must contain a mapping")
-            documents[path] = _thaw(_freeze(data))
+            documents[path] = thaw(freeze(data))
             sources[path] = parsed.sources
         return documents, sources
 
@@ -758,7 +725,7 @@ class Database(_Records):
         for path, document in documents.items():
             if not isinstance(document, Mapping):
                 raise ResolutionError(f"Resolved YAML document {path} is not a mapping")
-            copied[path] = _freeze(document)
+            copied[path] = freeze(document)
         self._resolved_documents = MappingProxyType(copied)
         self._resolved_sources = MappingProxyType(
             {
@@ -970,7 +937,7 @@ class Database(_Records):
             relative_path = PurePosixPath(path)
             if not relative_path.parts or relative_path.parts[0] != directory:
                 continue
-            data = _thaw(frozen_data)
+            data = thaw(frozen_data)
             record = self._record_from_data(
                 data,
                 relative_path,
