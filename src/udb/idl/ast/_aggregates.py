@@ -9,9 +9,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from ..errors import IdlValueUnknown
-from ..symbols import SymbolTable
-from ..types import (
+from udb.idl.ast._assignments import invalidate_binding
+from udb.idl.ast._base import RESERVED_WORDS, Node, _check_kind, _idl_join, _source_and_span, from_h
+from udb.idl.ast._leaves import UnknownLiteral
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.symbols import SymbolTable
+from udb.idl.types import (
     POSSIBLY_UNKNOWN_BITS1_TYPE,
     WIDTH_UNKNOWN,
     BitfieldType,
@@ -22,9 +25,6 @@ from ..types import (
     Type,
     TypeKind,
 )
-from ._assignments import invalidate_binding
-from ._base import RESERVED_WORDS, Node, _check_kind, _idl_join, _source_and_span, from_h
-from ._leaves import UnknownLiteral
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -704,7 +704,7 @@ class FunctionCallExpression(Node):
         return self.value(symtab)
 
     def nullify_assignments(self, symtab: SymbolTable) -> None:
-        from ._effects import invalidate_call
+        from udb.idl.ast._effects import invalidate_call
 
         invalidate_call(self, symtab)
 

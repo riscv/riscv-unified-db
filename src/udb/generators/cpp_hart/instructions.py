@@ -5,6 +5,7 @@
 
 import json
 
+from udb.generators.cpp_hart.conditions import condition_cpp
 from udb.idl.errors import IdlValueUnknown
 from udb.idl.parser import parse_expression
 from udb.idl.passes import (
@@ -15,8 +16,6 @@ from udb.idl.passes import (
     destination_registers,
     source_registers,
 )
-
-from .conditions import condition_cpp
 
 
 def macros(context, *, parent="m_parent", hart=False):

@@ -3,6 +3,6 @@
 
 """The ``udb`` command line."""
 
-from .root import app, main
+from udb.cli.root import app, main
 
 __all__ = ["app", "main"]

@@ -17,16 +17,10 @@ from importlib.resources import files
 from pathlib import Path
 from uuid import uuid4
 
-from ...progress import (
-    ProgressCallback,
-    report_progress,
-)
-from .model import ExtensionDocumentError
-from .render_assets import (
-    HIGHLIGHT_ROLES,
-    prepare_render_source,
-)
-from .source_assets import expand_render_includes
+from udb.generators.extension_docs.model import ExtensionDocumentError
+from udb.generators.extension_docs.render_assets import HIGHLIGHT_ROLES, prepare_render_source
+from udb.generators.extension_docs.source_assets import expand_render_includes
+from udb.progress import ProgressCallback, report_progress
 
 
 class PdfRenderError(ExtensionDocumentError):

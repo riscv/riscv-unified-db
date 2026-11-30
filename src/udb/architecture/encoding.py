@@ -12,18 +12,12 @@ from itertools import combinations
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any
 
-from ..conditions.expressions import (
-    XlenTerm,
-    all_of,
-)
-from ..database.database import (
-    Csr,
-    Instruction,
-)
-from ..errors import DataError
+from udb.conditions.expressions import XlenTerm, all_of
+from udb.database.database import Csr, Instruction
+from udb.errors import DataError
 
 if TYPE_CHECKING:
-    from .configured import ConfiguredArchitecture
+    from udb.architecture.configured import ConfiguredArchitecture
 
 
 class OverlapKind(StrEnum):
@@ -115,7 +109,7 @@ def instruction_overlaps(
     architecture: ConfiguredArchitecture,
     instructions: Iterable[Instruction],
 ) -> tuple[InstructionOverlap, ...]:
-    from .configured import QueryPresence
+    from udb.architecture.configured import QueryPresence
 
     encoded = {
         instruction.name: instruction_encodings(architecture, instruction)
@@ -158,7 +152,7 @@ def csr_address_overlaps(
     architecture: ConfiguredArchitecture,
     csrs: Iterable[Csr],
 ) -> tuple[CsrAddressOverlap, ...]:
-    from .configured import QueryPresence
+    from udb.architecture.configured import QueryPresence
 
     by_key: dict[CsrAddressKey, list[Csr]] = {}
     for csr in csrs:

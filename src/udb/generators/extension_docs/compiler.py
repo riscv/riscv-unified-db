@@ -5,14 +5,11 @@
 
 from __future__ import annotations
 
-from ...architecture.idl.compile import ArchitectureCompiler
-from ...conditions.expressions import parse_condition
-from ...idl.ast import (
-    FunctionCallExpression,
-    FunctionDef,
-)
-from ...idl.parser import parse_function_body
-from ...idl.types import FunctionType
+from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.conditions.expressions import parse_condition
+from udb.idl.ast import FunctionCallExpression, FunctionDef
+from udb.idl.parser import parse_function_body
+from udb.idl.types import FunctionType
 
 
 class _QueryMemo:

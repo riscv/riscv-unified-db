@@ -3,8 +3,8 @@
 
 """Human reports and structured fixed-bit instruction queries."""
 
-from .formatting import ReportError
-from .matching import (
+from udb.cli.reports.formatting import ReportError
+from udb.cli.reports.matching import (
     DecodedVariable,
     DisassemblyReport,
     InstructionMatch,
@@ -16,7 +16,7 @@ from .matching import (
     parse_encoding,
     possible_xlens,
 )
-from .reports import (
+from udb.cli.reports.reports import (
     ExtensionReport,
     ParameterListReport,
     ParameterReport,

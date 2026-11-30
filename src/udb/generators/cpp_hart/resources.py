@@ -8,9 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from udb.generators.cpp_hart.types import CppGenerationError
 from udb.resources import package_data_root
-
-from .types import CppGenerationError
 
 __all__ = ["RuntimeResources", "renode_repl", "standalone_cmake"]
 

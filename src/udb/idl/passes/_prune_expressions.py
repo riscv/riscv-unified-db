@@ -8,14 +8,14 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from .. import ast
-from ..errors import IdlValueUnknown
-from ..parser import parse
-from ..source import IdlSource
-from ..symbols import SymbolTable
-from ..types import WIDTH_UNKNOWN, Type, TypeKind
-from ._tree import rebuild
-from ._walk import walk
+from udb.idl import ast
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.parser import parse
+from udb.idl.passes._tree import rebuild
+from udb.idl.passes._walk import walk
+from udb.idl.source import IdlSource
+from udb.idl.symbols import SymbolTable
+from udb.idl.types import WIDTH_UNKNOWN, Type, TypeKind
 
 UNKNOWN = object()
 

@@ -5,8 +5,8 @@
 
 from dataclasses import replace
 
-from ..ast import Node
-from ..symbols import SymbolTable
+from udb.idl.ast import Node
+from udb.idl.symbols import SymbolTable
 
 
 def rebuild(node: Node, children: tuple[Node, ...]) -> Node:

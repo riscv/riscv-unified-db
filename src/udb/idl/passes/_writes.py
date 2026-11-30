@@ -7,11 +7,11 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from .. import ast
-from ..symbols import SymbolTable, Var
-from ._prune_expressions import UNKNOWN, known
-from ._tree import clone, isolated_symtab
-from ._walk import walk
+from udb.idl import ast
+from udb.idl.passes._prune_expressions import UNKNOWN, known
+from udb.idl.passes._tree import clone, isolated_symtab
+from udb.idl.passes._walk import walk
+from udb.idl.symbols import SymbolTable, Var
 
 Key = tuple[int, str]
 

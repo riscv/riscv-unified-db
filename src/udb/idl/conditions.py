@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Any
 
-from ..conditions.expressions import (
+from udb.conditions.expressions import (
     FALSE,
     TRUE,
     AllOf,
@@ -35,18 +35,11 @@ from ..conditions.expressions import (
     implies,
     negate,
 )
-from ..versions import parse_version_requirements
-from . import (
-    IdlSource,
-    ast,
-    parse_constraint_body,
-)
-from .errors import IdlValueUnknown
-from .symbols import (
-    SymbolTable,
-    Var,
-)
-from .types import FunctionType
+from udb.idl import IdlSource, ast, parse_constraint_body
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import FunctionType
+from udb.versions import parse_version_requirements
 
 __all__ = ["compile_idl_condition", "resolve_idl_conditions"]
 

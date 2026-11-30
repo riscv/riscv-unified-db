@@ -3,22 +3,18 @@
 
 """Extension document source generation."""
 
-from .documents import (
+from udb.generators.extension_docs.documents import (
     generate_extension_document,
     render_extension_document,
 )
-from .model import (
+from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionDocumentError,
     ProseProvider,
     select_extensions,
 )
-from .pdf import (
-    PdfOptions,
-    PdfRenderError,
-    render_extension_pdf,
-)
-from .xqci import xqci_selectors
+from udb.generators.extension_docs.pdf import PdfOptions, PdfRenderError, render_extension_pdf
+from udb.generators.extension_docs.xqci import xqci_selectors
 
 __all__ = [
     "DocumentOptions",

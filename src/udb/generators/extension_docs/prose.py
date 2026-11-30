@@ -7,11 +7,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from ...architecture.configured import ConfiguredArchitecture
-from .model import (
-    ExtensionDocumentError,
-    ProseProvider,
-)
+from udb.architecture.configured import ConfiguredArchitecture
+from udb.generators.extension_docs.model import ExtensionDocumentError, ProseProvider
 
 
 def needs_configured_prose(value: object) -> bool:
@@ -26,12 +23,7 @@ def needs_configured_prose(value: object) -> bool:
 
 def configured_prose_provider(architecture: ConfiguredArchitecture) -> ProseProvider:
     try:
-        from ..prose import (
-            CapturedProse,
-            ProseInputs,
-            prose_values,
-            render_prose,
-        )
+        from udb.generators.prose import CapturedProse, ProseInputs, prose_values, render_prose
     except ModuleNotFoundError as error:
         raise ExtensionDocumentError(
             "Configured prose provider required: integrate configured-prose23's "

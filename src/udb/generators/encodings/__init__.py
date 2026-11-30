@@ -10,10 +10,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
-from .c import generate_c_encoding
-from .go import generate_go
-from .inputs import GO_EXTENSIONS, EncodingGeneratorError, ExceptionRecord
-from .systemverilog import generate_sv_decode
+from udb.generators.encodings.c import generate_c_encoding
+from udb.generators.encodings.go import generate_go
+from udb.generators.encodings.inputs import GO_EXTENSIONS, EncodingGeneratorError, ExceptionRecord
+from udb.generators.encodings.systemverilog import generate_sv_decode
 
 type EncodingFormat = Literal["c-encoding", "sv-decode", "go-encoding"]
 

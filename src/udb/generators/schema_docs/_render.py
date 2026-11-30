@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from ._examples import (
+from udb.generators.schema_docs._examples import (
     SUMMARY,
     details,
     full_examples,
@@ -16,10 +16,7 @@ from ._examples import (
     quick_start,
     value_text,
 )
-from ._types import (
-    TypeFormatter,
-    truth,
-)
+from udb.generators.schema_docs._types import TypeFormatter, truth
 
 TABLE = (
     "| Property | Type | Required | Description |\n|----------|------|----------|-------------|\n"

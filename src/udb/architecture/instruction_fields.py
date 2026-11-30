@@ -10,29 +10,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, NoReturn
 
-from ..conditions.expressions import (
-    XlenTerm,
-    all_of,
-)
-from ..database.database import (
-    Database,
-    Instruction,
-)
-from ..database.references import (
-    DataReference,
-    ResolvedNode,
-)
-from ..errors import (
-    DataError,
-    ObjectNotFoundError,
-)
-from ..source import SourceSpan
-from .configuration import Configuration
-from .configured import (
-    ConfiguredArchitecture,
-    QueryPresence,
-)
-from .idl.condition_binding import IdlConditionBinding
+from udb.architecture.configuration import Configuration
+from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
+from udb.architecture.idl.condition_binding import IdlConditionBinding
+from udb.conditions.expressions import XlenTerm, all_of
+from udb.database.database import Database, Instruction
+from udb.database.references import DataReference, ResolvedNode
+from udb.errors import DataError, ObjectNotFoundError
+from udb.source import SourceSpan
 
 type ArchitectureSource = Database | ConfiguredArchitecture
 type FieldPath = tuple[str | int, ...]

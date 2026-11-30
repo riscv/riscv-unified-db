@@ -9,14 +9,14 @@ change without notice.
 
 from importlib.metadata import PackageNotFoundError, version
 
-from .architecture.configuration import (
+from udb.architecture.configuration import (
     Configuration,
     ConfigurationError,
     ConfigurationKind,
     ExtensionSelection,
     Presence,
 )
-from .architecture.configured import (
+from udb.architecture.configured import (
     ArchitectureCheck,
     ArchitectureCheckStatus,
     ArchitectureDiagnostic,
@@ -25,16 +25,16 @@ from .architecture.configured import (
     CsrField,
     QueryPresence,
 )
-from .architecture.encoding import CsrAddressOverlap, InstructionOverlap, OverlapKind
-from .conditions.domains import DomainError, ParameterDomain
-from .conditions.expressions import (
+from udb.architecture.encoding import CsrAddressOverlap, InstructionOverlap, OverlapKind
+from udb.conditions.domains import DomainError, ParameterDomain
+from udb.conditions.expressions import (
     Condition,
     ConditionError,
     EvaluationContext,
     TruthValue,
     parse_condition,
 )
-from .database.database import (
+from udb.database.database import (
     Csr,
     Database,
     ExceptionCode,
@@ -50,9 +50,9 @@ from .database.database import (
     Record,
     RegisterFile,
 )
-from .database.schema import SchemaError
-from .errors import DataError, ObjectNotFoundError, UdbError
-from .versions import ExtensionVersion, Version, VersionRequirement
+from udb.database.schema import SchemaError
+from udb.errors import DataError, ObjectNotFoundError, UdbError
+from udb.versions import ExtensionVersion, Version, VersionRequirement
 
 try:
     __version__ = version("riscv-udb")

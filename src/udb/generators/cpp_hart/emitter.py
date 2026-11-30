@@ -9,17 +9,12 @@ This consumer only chooses native representations and writes C++.
 
 from __future__ import annotations
 
+from udb.generators.cpp_hart.types import CppGenerationError, cpp_type, literal
 from udb.idl import ast
 from udb.idl.errors import IdlValueUnknown
 from udb.idl.passes import constexpr
 from udb.idl.symbols import SymbolTable, Var
 from udb.idl.types import WIDTH_UNKNOWN, RegFileElementType, TypeKind
-
-from .types import (
-    CppGenerationError,
-    cpp_type,
-    literal,
-)
 
 
 class Emitter:

@@ -9,10 +9,10 @@ from collections.abc import Hashable, MutableMapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from .. import ast
-from ..errors import IdlValueUnknown
-from ..symbols import SymbolTable, Var
-from ._tree import clone, isolated_symtab, merge_names
+from udb.idl import ast
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.passes._tree import clone, isolated_symtab, merge_names
+from udb.idl.symbols import SymbolTable, Var
 
 _UNKNOWN = object()
 
@@ -189,7 +189,7 @@ class _Graph:
                 )
                 self.visit(action, isolated_symtab(symtab) if value is _UNKNOWN else symtab, vertex)
                 if value is _UNKNOWN:
-                    from .pruning import _nullify
+                    from udb.idl.passes.pruning import _nullify
 
                     _nullify(action, symtab)
         elif isinstance(node, ast.ForLoop):
@@ -204,7 +204,7 @@ class _Graph:
             _execute(node.init, local)
             if isinstance(local.get(node.init.lhs.name), Var):
                 local.get(node.init.lhs.name).value = None
-            from .pruning import _nullify
+            from udb.idl.passes.pruning import _nullify
 
             _nullify(node, local, loop_carried=True)
             for child in node.children:

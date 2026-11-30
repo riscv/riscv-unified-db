@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from .. import ast
-from ._base import (
+from udb.idl import ast
+from udb.idl.parser._base import (
     _ALNUM_ASCII,
     _BINARY_DIGITS,
     _BUILTIN_TYPE_NAMES,

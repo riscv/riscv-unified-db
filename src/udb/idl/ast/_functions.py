@@ -9,12 +9,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from ..errors import IdlValueUnknown
-from ..symbols import SymbolTable, Var
-from ..types import VOID_TYPE, FunctionType, Type, TypeKind
-from ._base import RESERVED_WORDS, Node, _check_kind, _idl_join, _source_and_span, from_h
-from ._effects import invalidate_expressions
-from ._statements import _uniq
+from udb.idl.ast._base import RESERVED_WORDS, Node, _check_kind, _idl_join, _source_and_span, from_h
+from udb.idl.ast._effects import invalidate_expressions
+from udb.idl.ast._statements import _uniq
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import VOID_TYPE, FunctionType, Type, TypeKind
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

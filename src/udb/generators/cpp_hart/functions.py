@@ -3,11 +3,10 @@
 
 """Reachable global IDL function declarations and template definitions."""
 
+from udb.generators.cpp_hart.emitter import Emitter
+from udb.generators.cpp_hart.instructions import macros
 from udb.idl.passes import constexpr, written
 from udb.idl.types import WIDTH_UNKNOWN, TypeKind
-
-from .emitter import Emitter
-from .instructions import macros
 
 
 def _signature(context, function, compiled, *, definition):

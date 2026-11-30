@@ -40,9 +40,9 @@ from collections.abc import Callable, Hashable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
 
-from .errors import IdlError, IdlInternalError
-from .source import IdlSource
-from .types import (
+from udb.idl.errors import IdlError, IdlInternalError
+from udb.idl.source import IdlSource
+from udb.idl.types import (
     BOOL_TYPE,
     CsrLike,
     EnumerationType,

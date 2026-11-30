@@ -23,15 +23,9 @@ from __future__ import annotations
 from functools import singledispatch
 from typing import Any, Final, Literal
 
-from .ast import (
-    BinaryExpression,
-    Id,
-    Node,
-    ParenExpression,
-    TernaryOperatorExpression,
-)
-from .errors import IdlInternalError, IdlValueUnknown
-from .symbols import SymbolTable
+from udb.idl.ast import BinaryExpression, Id, Node, ParenExpression, TernaryOperatorExpression
+from udb.idl.errors import IdlInternalError, IdlValueUnknown
+from udb.idl.symbols import SymbolTable
 
 __all__ = ["UNKNOWN", "Unknown", "max_value", "min_value"]
 

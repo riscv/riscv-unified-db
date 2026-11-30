@@ -13,29 +13,14 @@ from importlib.resources import files as package_files
 from pathlib import Path, PurePosixPath
 
 from udb.architecture.configured import ConfiguredArchitecture
+from udb.generators.cpp_hart import c_api, csrs, functions, hart, instructions, shared
+from udb.generators.cpp_hart.catalog import Catalog
+from udb.generators.cpp_hart.context import Context
+from udb.generators.cpp_hart.resources import RuntimeResources, renode_repl, standalone_cmake
+from udb.generators.cpp_hart.types import CppGenerationError, identifier
 from udb.generators.files import (
     AuthoringPlan,
     GeneratedFile,
-)
-
-from . import (
-    c_api,
-    csrs,
-    functions,
-    hart,
-    instructions,
-    shared,
-)
-from .catalog import Catalog
-from .context import Context
-from .resources import (
-    RuntimeResources,
-    renode_repl,
-    standalone_cmake,
-)
-from .types import (
-    CppGenerationError,
-    identifier,
 )
 
 OWNER = "cpp-hart-source"

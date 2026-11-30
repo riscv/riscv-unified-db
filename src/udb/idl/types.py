@@ -77,7 +77,7 @@ from typing import (
     runtime_checkable,
 )
 
-from .errors import IdlInternalError
+from udb.idl.errors import IdlInternalError
 
 __all__ = [
     "BITS1_TYPE",
@@ -1084,8 +1084,8 @@ class FunctionType(Type):
         call_site_symtab: SymbolTableLike,
         func_call_ast: FunctionCallLike,
     ) -> list[tuple[bool, object]]:
-        from .errors import IdlValueUnknown
-        from .symbols import Var  # local import: symbols.py imports types.py
+        from udb.idl.errors import IdlValueUnknown
+        from udb.idl.symbols import Var  # local import: symbols.py imports types.py
 
         values: list[tuple[bool, object]] = []
         for index in range(self.num_args):
@@ -1110,7 +1110,7 @@ class FunctionType(Type):
     ) -> list[object] | None:
         """Return every argument's compile-time value, or ``None`` if any is unknown."""
 
-        from .errors import IdlValueUnknown
+        from udb.idl.errors import IdlValueUnknown
 
         values: list[object] = []
         arguments = self.func_def_ast.semantic_arguments(symtab)
@@ -1145,9 +1145,9 @@ class FunctionType(Type):
         call_site_symtab: SymbolTableLike,
         func_call_ast: FunctionCallLike,
     ) -> object:
-        from .ast._effects import mutated_parameters
-        from .errors import IdlValueUnknown
-        from .symbols import binding_state, value_key
+        from udb.idl.ast._effects import mutated_parameters
+        from udb.idl.errors import IdlValueUnknown
+        from udb.idl.symbols import binding_state, value_key
 
         symtab = self._symtab.global_clone()
         symtab.push(func_call_ast)
@@ -1204,8 +1204,8 @@ class FunctionType(Type):
     ) -> Type | None:
         if index >= self.func_def_ast.num_args():
             return None
-        from .errors import IdlValueUnknown
-        from .symbols import Var
+        from udb.idl.errors import IdlValueUnknown
+        from udb.idl.symbols import Var
 
         symtab = self._symtab.global_clone()
         symtab.push(func_call_ast)

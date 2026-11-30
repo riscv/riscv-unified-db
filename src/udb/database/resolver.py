@@ -11,12 +11,8 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Any
 
-from ..errors import ResolutionError
-from ..source import (
-    SourceMap,
-    SourceSpan,
-    synthetic_source_map,
-)
+from udb.errors import ResolutionError
+from udb.source import SourceMap, SourceSpan, synthetic_source_map
 
 _PROVENANCE_KEYS = frozenset(("$child_of", "$parent_of"))
 _MISSING = object()

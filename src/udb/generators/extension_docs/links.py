@@ -7,15 +7,9 @@ from __future__ import annotations
 
 import re
 
-from ...architecture.configuration import (
-    Configuration,
-    ConfigurationKind,
-)
-from ...architecture.configured import (
-    ConfiguredArchitecture,
-    QueryPresence,
-)
-from .model import ExtensionDocumentError
+from udb.architecture.configuration import Configuration, ConfigurationKind
+from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
+from udb.generators.extension_docs.model import ExtensionDocumentError
 
 _KINDS = {
     "inst": "insn",

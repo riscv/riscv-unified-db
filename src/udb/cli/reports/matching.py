@@ -10,33 +10,17 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ...architecture.configuration import (
-    Configuration,
-    ConfigurationKind,
-)
-from ...architecture.configured import (
-    ConfiguredArchitecture,
-    QueryPresence,
-)
-from ...architecture.idl.condition_binding import IdlConditionBinding
-from ...architecture.instruction_fields import (
+from udb.architecture.configuration import Configuration, ConfigurationKind
+from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
+from udb.architecture.idl.condition_binding import IdlConditionBinding
+from udb.architecture.instruction_fields import (
     DecodeField,
     InstructionFieldBuilder,
     InstructionFields,
 )
-from ...conditions.expressions import (
-    XlenTerm,
-    all_of,
-    implies,
-)
-from ...database.database import (
-    Database,
-    Record,
-)
-from ...errors import (
-    DataError,
-    ObjectNotFoundError,
-)
+from udb.conditions.expressions import XlenTerm, all_of, implies
+from udb.database.database import Database, Record
+from udb.errors import DataError, ObjectNotFoundError
 
 
 class MatchingError(DataError, ValueError):

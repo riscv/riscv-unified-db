@@ -14,8 +14,8 @@ external consumer step using an already installed Asciidoctor/official PDF
 renderer; no renderer is bundled here.
 """
 
-from .adoc import to_adoc, to_option_adoc
-from .decode_tree import (
+from udb.idl.passes.adoc import to_adoc, to_option_adoc
+from udb.idl.passes.decode_tree import (
     DecodeEncoding,
     DecodeGenerator,
     DecodeNodeKind,
@@ -25,16 +25,16 @@ from .decode_tree import (
     decode_variable_allowed_condition,
     extract_decode_variable,
 )
-from .discovery import (
+from udb.idl.passes.discovery import (
     RegisterRef,
     destination_registers,
     referenced_csrs,
     source_registers,
 )
-from .hart import constexpr, control_flow, written
-from .pruning import prune
-from .reachability import reachable_exceptions, reachable_functions
-from .returns import ConditionalReturnValue, return_values
+from udb.idl.passes.hart import constexpr, control_flow, written
+from udb.idl.passes.pruning import prune
+from udb.idl.passes.reachability import reachable_exceptions, reachable_functions
+from udb.idl.passes.returns import ConditionalReturnValue, return_values
 
 __all__ = [
     "ConditionalReturnValue",

@@ -5,7 +5,7 @@
 
 from collections.abc import Sequence
 
-from .inputs import (
+from udb.generators.encodings.inputs import (
     EncodingGeneratorError,
     EncodingSource,
     ExceptionRecord,
@@ -14,7 +14,7 @@ from .inputs import (
     causes,
     identifier,
 )
-from .inputs import exception_records as resolve_exception_records
+from udb.generators.encodings.inputs import exception_records as resolve_exception_records
 
 # These masks are a fixed public interface, not an instruction descriptor.
 # Variables are not extracted, so the header always exposes these common

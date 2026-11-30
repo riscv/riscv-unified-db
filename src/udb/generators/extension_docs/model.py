@@ -12,15 +12,9 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Protocol
 
-from ...architecture.configuration import (
-    Configuration,
-    ConfigurationKind,
-)
-from ...architecture.configured import (
-    ConfiguredArchitecture,
-    QueryPresence,
-)
-from ...conditions.expressions import (
+from udb.architecture.configuration import Configuration, ConfigurationKind
+from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
+from udb.conditions.expressions import (
     AllOf,
     AnyOf,
     Condition,
@@ -38,16 +32,9 @@ from ...conditions.expressions import (
     any_of,
     parse_condition,
 )
-from ...database.database import (
-    Extension,
-    Record,
-)
-from ...errors import DataError
-from ...versions import (
-    ExtensionVersion,
-    VersionRequirement,
-    parse_version_requirements,
-)
+from udb.database.database import Extension, Record
+from udb.errors import DataError
+from udb.versions import ExtensionVersion, VersionRequirement, parse_version_requirements
 
 
 class ExtensionDocumentError(DataError):

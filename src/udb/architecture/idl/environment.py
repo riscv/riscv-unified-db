@@ -50,44 +50,22 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-from ...conditions.expressions import (
-    AnyOf,
-    ExtensionTerm,
-    parse_condition,
-)
-from ...idl import value_bounds
-from ...idl.ast import ReturnStatement
-from ...idl.errors import IdlInternalError
-from ...idl.parser import parse_function_body
-from ...idl.symbols import (
-    BuiltinFunctionCallbacks,
-    EnumDef,
-    IdlEnvironment,
-    SymbolTable,
-    Var,
-)
-from ...idl.types import (
-    Type,
-    TypeKind,
-)
-from ...versions import VersionRequirement
-from ..configuration import (
-    ConfigurationKind,
-    Presence,
-)
-from . import csrs as _csr_environment
-from .csrs import (
-    _CsrAdapter,
-    _StructuralBases,
-)
+from udb.architecture.configuration import ConfigurationKind, Presence
+from udb.architecture.idl import csrs as _csr_environment
+from udb.architecture.idl.csrs import _CsrAdapter, _StructuralBases
+from udb.conditions.expressions import AnyOf, ExtensionTerm, parse_condition
+from udb.idl import value_bounds
+from udb.idl.ast import ReturnStatement
+from udb.idl.errors import IdlInternalError
+from udb.idl.parser import parse_function_body
+from udb.idl.symbols import BuiltinFunctionCallbacks, EnumDef, IdlEnvironment, SymbolTable, Var
+from udb.idl.types import Type, TypeKind
+from udb.versions import VersionRequirement
 
 if TYPE_CHECKING:
-    from ...database.database import (
-        Database,
-        Record,
-    )
-    from ..configuration import ExtensionSelection
-    from ..configured import ConfiguredArchitecture
+    from udb.architecture.configuration import ExtensionSelection
+    from udb.architecture.configured import ConfiguredArchitecture
+    from udb.database.database import Database, Record
 
 __all__ = [
     "condition_symbol_table",
@@ -307,7 +285,7 @@ def _ext_literal(cfg_arch: ConfiguredArchitecture, name: str, version: str | Non
 
 def _ext_prohibited(cfg_arch: ConfiguredArchitecture, name: str) -> bool:
     """An extension is prohibited only when its entire requested condition is absent."""
-    from ..configured import QueryPresence
+    from udb.architecture.configured import QueryPresence
 
     if not any(extension.name == name for extension in cfg_arch.database.extensions):
         return True
@@ -334,7 +312,7 @@ def _implemented_version(cfg_arch: ConfiguredArchitecture) -> Callable[[str, str
 
 
 def _presence_value(presence: Any) -> bool | None:
-    from ..configured import QueryPresence
+    from udb.architecture.configured import QueryPresence
 
     if presence is QueryPresence.MANDATORY:
         return True
@@ -568,8 +546,8 @@ def _register_file_max_widths(
         register_file_max_widths={},
     )
     bootstrap_symtab = SymbolTable(bootstrap_env)
-    from .condition_environment import add_predicate_signatures
-    from .globals import global_ast
+    from udb.architecture.idl.condition_environment import add_predicate_signatures
+    from udb.architecture.idl.globals import global_ast
 
     globals_ast = global_ast(cfg_arch.database)
     if globals_ast is None:
@@ -640,11 +618,11 @@ def condition_symbol_table(resolved_database: Database) -> SymbolTable:
     are accessed. Generated predicate signatures use normal ``FunctionType`` symbols;
     parsing/type-checking/calls remain the responsibility of the IDL compiler.
     """
-    from ...database.database import Database
-    from .condition_environment import (
+    from udb.architecture.idl.condition_environment import (
         add_encoding_size_constant,
         add_predicate_signatures,
     )
+    from udb.database.database import Database
 
     if not isinstance(resolved_database, Database):
         raise TypeError("condition_symbol_table requires a resolved database")
@@ -681,8 +659,8 @@ def symbol_table(
         add_global_symbols: Optional additional post-construction hook, after
             genuine captured globals and includes have been registered.
     """
-    from .condition_environment import add_predicate_signatures
-    from .globals import global_ast
+    from udb.architecture.idl.condition_environment import add_predicate_signatures
+    from udb.architecture.idl.globals import global_ast
 
     env = idl_environment(cfg_arch, register_file_max_widths=register_file_max_widths)
     symtab = SymbolTable(env)

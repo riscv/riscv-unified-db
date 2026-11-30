@@ -10,8 +10,8 @@ table, the type system, and the passes are internal and can change.
 
 from __future__ import annotations
 
-from .ast import Node
-from .errors import (
+from udb.idl.ast import Node
+from udb.idl.errors import (
     IdlError,
     IdlInternalError,
     IdlSemanticError,
@@ -19,7 +19,7 @@ from .errors import (
     IdlTypeError,
     IdlValueUnknown,
 )
-from .parser import (
+from udb.idl.parser import (
     parse,
     parse_constraint_body,
     parse_expression,
@@ -28,7 +28,7 @@ from .parser import (
     parse_instruction_operation,
     parse_isa,
 )
-from .source import IdlSource
+from udb.idl.source import IdlSource
 
 __all__ = [
     "IdlError",

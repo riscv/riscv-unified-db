@@ -20,14 +20,11 @@ from ruamel.yaml.nodes import ScalarNode
 from ruamel.yaml.resolver import VersionedResolver
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
-from ..errors import SerializationError
-from .schema import (
-    SchemaError,
-    SchemaStore,
-)
+from udb.database.schema import SchemaError, SchemaStore
+from udb.errors import SerializationError
 
 if TYPE_CHECKING:
-    from .database import Database
+    from udb.database.database import Database
 
 SCHEMAS_BASE_URL = "https://riscv.github.io/riscv-unified-db/schemas"
 _OWNERSHIP_MANIFEST = ".udb-serialization.json"
@@ -355,7 +352,7 @@ def _version_document_schema(
 
 def write_resolved_database(database: Database, output_dir: str | Path) -> tuple[Path, ...]:
     """Write a resolved database as a deterministic YAML tree and indexes."""
-    from .database import Database
+    from udb.database.database import Database
 
     if not isinstance(database, Database):
         raise SerializationError("Only a resolved database can be serialized as resolved data")

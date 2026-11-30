@@ -5,7 +5,7 @@
 
 from collections.abc import Sequence
 
-from .inputs import (
+from udb.generators.encodings.inputs import (
     GO_EXTENSIONS,
     EncodingGeneratorError,
     EncodingSource,

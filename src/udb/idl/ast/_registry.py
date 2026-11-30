@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ._aggregates import (
+from udb.idl.ast._aggregates import (
     ArrayLiteral,
     AryElementAccess,
     AryRangeAccess,
@@ -19,7 +19,7 @@ from ._aggregates import (
     PostIncrementExpression,
     ReplicationExpression,
 )
-from ._assignments import (
+from udb.idl.ast._assignments import (
     AryElementAssignment,
     AryRangeAssignment,
     CsrFieldAssignment,
@@ -28,8 +28,8 @@ from ._assignments import (
     PcAssignment,
     VariableAssignment,
 )
-from ._base import Node
-from ._builtins import (
+from udb.idl.ast._base import Node
+from udb.idl.ast._builtins import (
     ArrayIncludes,
     ArraySize,
     BitsCast,
@@ -41,14 +41,14 @@ from ._builtins import (
     SignCast,
     WidthReveal,
 )
-from ._csr import (
+from udb.idl.ast._csr import (
     CsrFieldReadExpression,
     CsrFunctionCall,
     CsrReadExpression,
     CsrSoftwareWrite,
     CsrWrite,
 )
-from ._declarations import (
+from udb.idl.ast._declarations import (
     BitfieldDefinition,
     BitfieldFieldDefinition,
     BuiltinEnumDefinition,
@@ -60,8 +60,8 @@ from ._declarations import (
     VariableDeclaration,
     VariableDeclarationWithInitialization,
 )
-from ._functions import FunctionBody, FunctionDef
-from ._leaves import (
+from udb.idl.ast._functions import FunctionBody, FunctionDef
+from udb.idl.ast._leaves import (
     BuiltinTypeName,
     BuiltinVariable,
     Comment,
@@ -76,13 +76,13 @@ from ._leaves import (
     TrueExpression,
     UserTypeName,
 )
-from ._operators import (
+from udb.idl.ast._operators import (
     BinaryExpression,
     ParenExpression,
     TernaryOperatorExpression,
     UnaryOperatorExpression,
 )
-from ._statements import (
+from udb.idl.ast._statements import (
     ConditionalReturnStatement,
     ConditionalStatement,
     ElseIf,
@@ -94,7 +94,7 @@ from ._statements import (
     ReturnStatement,
     Statement,
 )
-from ._toplevel import (
+from udb.idl.ast._toplevel import (
     ConstraintBody,
     Fetch,
     IncludeStatement,

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..ast import (
+from udb.idl.ast import (
     ConditionalReturnStatement,
     ForLoop,
     FunctionBody,
@@ -19,8 +19,8 @@ from ..ast import (
     TernaryOperatorExpression,
     UnaryOperatorExpression,
 )
-from ..symbols import SymbolTable
-from ._tree import clone
+from udb.idl.passes._tree import clone
+from udb.idl.symbols import SymbolTable
 
 
 @dataclass(frozen=True)

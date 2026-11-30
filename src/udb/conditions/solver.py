@@ -12,17 +12,13 @@ from itertools import product
 from types import MappingProxyType
 from typing import Any
 
-from ..versions import (
-    ExtensionVersionSet,
-    Version,
-)
-from .domains import (
+from udb.conditions.domains import (
     ArrayDomain,
     EnumerationLimitError,
     InfiniteDomainError,
     ParameterDomain,
 )
-from .expressions import (
+from udb.conditions.expressions import (
     AllOf,
     AnyOf,
     Condition,
@@ -40,14 +36,17 @@ from .expressions import (
     XlenTerm,
     parse_condition,
 )
-from .solver_arrays import (
+from udb.conditions.solver_arrays import (
     MAX_INDEXED_SOLVER_RESOURCES,
     make_array,
     materializable_model,
     solve_witness,
 )
-from .solver_arrays import MAX_MATERIALIZED_ARRAY_ITEMS as _MAX_MATERIALIZED_ARRAY_ITEMS
-from .solver_arrays import ArraySymbol as _ArraySymbol
+from udb.conditions.solver_arrays import (
+    MAX_MATERIALIZED_ARRAY_ITEMS as _MAX_MATERIALIZED_ARRAY_ITEMS,
+)
+from udb.conditions.solver_arrays import ArraySymbol as _ArraySymbol
+from udb.versions import ExtensionVersionSet, Version
 
 
 class SolverError(RuntimeError):
@@ -382,7 +381,7 @@ class ConditionSolver:
 
     def _encode(self, condition: Condition) -> Any:
         z3 = self._z3
-        from .expressions import ConstantCondition
+        from udb.conditions.expressions import ConstantCondition
 
         if isinstance(condition, ConstantCondition):
             return z3.BoolVal(condition.value, ctx=self._z3_context)
@@ -425,7 +424,7 @@ class ConditionSolver:
         """Encode when a three-valued condition is definitely true or false."""
 
         z3 = self._z3
-        from .expressions import ConstantCondition
+        from udb.conditions.expressions import ConstantCondition
 
         if isinstance(condition, ConstantCondition):
             value = z3.BoolVal(condition.value, ctx=self._z3_context)
@@ -714,10 +713,7 @@ def implies(
     consequent: Condition | bool | Mapping[str, Any],
     context: SolverContext | None = None,
 ) -> bool:
-    from .expressions import (
-        all_of,
-        negate,
-    )
+    from udb.conditions.expressions import all_of, negate
 
     counterexample = all_of(antecedent, negate(consequent))
     finite_status = finite_check(counterexample, context)
@@ -743,11 +739,7 @@ def equivalent(
     right: Condition | bool | Mapping[str, Any],
     context: SolverContext | None = None,
 ) -> bool:
-    from .expressions import (
-        all_of,
-        any_of,
-        negate,
-    )
+    from udb.conditions.expressions import all_of, any_of, negate
 
     difference = any_of(all_of(left, negate(right)), all_of(negate(left), right))
     finite_status = finite_check(difference, context)

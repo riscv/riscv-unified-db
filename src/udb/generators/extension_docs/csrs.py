@@ -8,35 +8,14 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 
-from ...architecture.configured import (
-    ConfiguredArchitecture,
-    QueryPresence,
-)
-from ...architecture.idl.compile import ArchitectureCompiler
-from ...architecture.idl.environment import (
-    _multi_xlen_in_mode,
-    possible_xlens,
-)
-from ...conditions.expressions import ExtensionTerm
-from ...database.database import Csr
-from ...idl.errors import IdlValueUnknown
-from ...idl.passes import (
-    prune,
-    reachable_functions,
-    to_adoc,
-    to_option_adoc,
-)
-from ...versions import VersionRequirement
-from .instructions import (
-    CHECK,
-    diagram,
-)
-from .links import (
-    anchors,
-    identifier,
-    link,
-)
-from .model import (
+from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
+from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.idl.environment import _multi_xlen_in_mode, possible_xlens
+from udb.conditions.expressions import ExtensionTerm
+from udb.database.database import Csr
+from udb.generators.extension_docs.instructions import CHECK, diagram
+from udb.generators.extension_docs.links import anchors, identifier, link
+from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionDocumentError,
     ExtensionSelection,
@@ -46,6 +25,9 @@ from .model import (
     extension_terms,
     prose_text,
 )
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.passes import prune, reachable_functions, to_adoc, to_option_adoc
+from udb.versions import VersionRequirement
 
 _XLEN_FIELD = {
     "M": "CSR[misa].MXL",

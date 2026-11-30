@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from ..ast import Node
+from udb.idl.ast import Node
 
 
 def walk(node: Node) -> Iterator[Node]:

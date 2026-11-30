@@ -7,11 +7,11 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from .. import ast
-from ..errors import IdlValueUnknown
-from ..symbols import SymbolTable, Var
-from ._tree import clone, isolated_symtab, merge_names
-from ._writes import written_names
+from udb.idl import ast
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.passes._tree import clone, isolated_symtab, merge_names
+from udb.idl.passes._writes import written_names
+from udb.idl.symbols import SymbolTable, Var
 
 
 def _execute(node: ast.Node, table: SymbolTable) -> None:

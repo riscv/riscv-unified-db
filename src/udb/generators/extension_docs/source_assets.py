@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from importlib.resources import files
 from pathlib import Path
 
-from .model import ExtensionDocumentError
+from udb.generators.extension_docs.model import ExtensionDocumentError
 
 _INCLUDE = re.compile(r"(?m)^include::([^\[\r\n]+)\[([^\]\r\n]*)\]$")
 _IMAGE = re.compile(r"(?<![/\w])image::?([^\[\r\n]+)\[")

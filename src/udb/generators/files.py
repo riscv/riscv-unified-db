@@ -10,7 +10,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from ..errors import AuthoringError
+from udb.errors import AuthoringError
 
 
 @dataclass(frozen=True)

@@ -7,16 +7,10 @@ from __future__ import annotations
 
 import json
 
-from ...conditions.expressions import (
-    ConstantCondition,
-    parse_condition,
-)
-from ...database.database import Record
-from .links import (
-    anchors,
-    link,
-)
-from .model import (
+from udb.conditions.expressions import ConstantCondition, parse_condition
+from udb.database.database import Record
+from udb.generators.extension_docs.links import anchors, link
+from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionSelection,
     SelectionQueries,

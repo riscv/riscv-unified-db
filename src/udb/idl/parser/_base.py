@@ -8,9 +8,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .. import ast
-from ..errors import IdlSyntaxError
-from ..source import IdlSource
+from udb.idl import ast
+from udb.idl.errors import IdlSyntaxError
+from udb.idl.source import IdlSource
 
 _BUILTIN_TYPE_NAMES = ast._BUILTIN_TYPE_NAMES
 

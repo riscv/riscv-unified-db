@@ -14,23 +14,12 @@ from typing import Any
 
 from ruamel.yaml.error import YAMLError
 
-from ..database.database import (
-    _freeze,
-    _thaw,
-)
-from ..database.schema import SchemaStore
-from ..errors import DataError
-from ..resources import package_data_root
-from ..source import (
-    SourceMap,
-    parse_yaml,
-    synthetic_source_map,
-)
-from ..versions import (
-    Version,
-    VersionRequirement,
-    parse_version_requirements,
-)
+from udb.database.database import _freeze, _thaw
+from udb.database.schema import SchemaStore
+from udb.errors import DataError
+from udb.resources import package_data_root
+from udb.source import SourceMap, parse_yaml, synthetic_source_map
+from udb.versions import Version, VersionRequirement, parse_version_requirements
 
 
 class ConfigurationError(DataError):

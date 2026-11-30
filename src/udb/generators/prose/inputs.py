@@ -10,12 +10,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from ...architecture.configuration import (
-    Configuration,
-    ConfigurationKind,
-    Presence,
-)
-from ...conditions.expressions import (
+from udb.architecture.configuration import Configuration, ConfigurationKind, Presence
+from udb.conditions.expressions import (
     AllOf,
     AnyOf,
     Condition,
@@ -30,22 +26,13 @@ from ...conditions.expressions import (
     XlenTerm,
     parse_condition,
 )
-from ...database.database import (
-    Database,
-    Record,
-    _freeze,
-)
-from ...errors import DataError
-from ...source import SourceSpan
-from ...versions import (
-    ExtensionVersion,
-    ExtensionVersionSet,
-    Version,
-    parse_version_requirements,
-)
+from udb.database.database import Database, Record, _freeze
+from udb.errors import DataError
+from udb.source import SourceSpan
+from udb.versions import ExtensionVersion, ExtensionVersionSet, Version, parse_version_requirements
 
 if TYPE_CHECKING:
-    from ...architecture.configured import ConfiguredArchitecture
+    from udb.architecture.configured import ConfiguredArchitecture
 
 
 class ParameterState(Enum):
@@ -386,9 +373,9 @@ def all_exception_records(database: Database) -> tuple[CodeRecord, ...]:
         condition = parse_condition(raw, source=str(record.path), path=path)
         if not condition.has_unresolved:
             return condition
-        from ...architecture.idl.environment import condition_symbol_table
-        from ...idl.conditions import resolve_idl_conditions
-        from ...idl.yaml_source import idl_field_source
+        from udb.architecture.idl.environment import condition_symbol_table
+        from udb.idl.conditions import resolve_idl_conditions
+        from udb.idl.yaml_source import idl_field_source
 
         if symtab is None:
             # Translation-only, open-world environment: no config, solver,

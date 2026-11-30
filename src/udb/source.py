@@ -15,7 +15,7 @@ from typing import Any
 from ruamel.yaml import YAML
 from ruamel.yaml.nodes import MappingNode, Node, SequenceNode
 
-from .errors import DataError
+from udb.errors import DataError
 
 type PathPart = str | int
 type ValuePath = tuple[PathPart, ...]

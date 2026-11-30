@@ -11,14 +11,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
-from ..architecture.instruction_fields import (
+from udb.architecture.instruction_fields import (
     ArchitectureSource,
     DecodeField,
     EncodingFields,
     InstructionFieldBuilder,
     InstructionFields,
 )
-from ..database.database import Database
+from udb.database.database import Database
 
 _HEADER = """# SPDX-License-Identifier: BSD-3-Clause-Clear
 #

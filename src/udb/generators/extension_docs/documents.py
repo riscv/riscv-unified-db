@@ -13,25 +13,12 @@ from pathlib import Path
 from string import Template
 from textwrap import dedent
 
-from ...architecture.configured import ConfiguredArchitecture
-from ...conditions.expressions import ConstantCondition
-from ...idl.ast import FunctionDef
-from ...idl.passes import to_adoc
-from ...progress import (
-    ProgressCallback,
-    report_progress,
-)
-from .compiler import DocumentCompiler
-from .instructions import (
-    InstructionSections,
-    instruction_summary,
-)
-from .links import (
-    LinkResolver,
-    anchor,
-    anchors,
-)
-from .model import (
+from udb.architecture.configured import ConfiguredArchitecture
+from udb.conditions.expressions import ConstantCondition
+from udb.generators.extension_docs.compiler import DocumentCompiler
+from udb.generators.extension_docs.instructions import InstructionSections, instruction_summary
+from udb.generators.extension_docs.links import LinkResolver, anchor, anchors
+from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionDocumentError,
     ExtensionSelection,
@@ -41,18 +28,12 @@ from .model import (
     prose_text,
     select_extensions,
 )
-from .parameters import (
-    parameter_sections,
-    parameters_for,
-)
-from .prose import (
-    configured_prose_provider,
-    needs_configured_prose,
-)
-from .source_assets import (
-    source_asset_closure,
-    write_source_assets,
-)
+from udb.generators.extension_docs.parameters import parameter_sections, parameters_for
+from udb.generators.extension_docs.prose import configured_prose_provider, needs_configured_prose
+from udb.generators.extension_docs.source_assets import source_asset_closure, write_source_assets
+from udb.idl.ast import FunctionDef
+from udb.idl.passes import to_adoc
+from udb.progress import ProgressCallback, report_progress
 
 _REVISION = {
     "ratified": (
@@ -345,10 +326,7 @@ def render_extension_document(
     progress: ProgressCallback | None = None,
 ) -> str:
     """Generate complete AsciiDoc in Python; renderer/source checkout not needed."""
-    from .csrs import (
-        CsrSections,
-        csr_summary,
-    )
+    from udb.generators.extension_docs.csrs import CsrSections, csr_summary
 
     options = options or DocumentOptions()
     selections = select_extensions(architecture, selectors)

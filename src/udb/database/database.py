@@ -20,15 +20,18 @@ from typing import TYPE_CHECKING, Any, Self
 
 from ruamel.yaml.error import YAMLError
 
-from ..errors import (
+from udb.database.references import Reference, ResolvedNode, classify_reference
+from udb.database.resolver import YamlResolver
+from udb.database.schema import SchemaError, SchemaStore
+from udb.errors import (
     DataError,
     ObjectNotFoundError,
     ReferenceError,
     ResolutionError,
     UnknownKindError,
 )
-from ..resources import package_data_root
-from ..source import (
+from udb.resources import package_data_root
+from udb.source import (
     IdlSourceProvider,
     ParsedYaml,
     SourceMap,
@@ -37,27 +40,13 @@ from ..source import (
     merge_patch_with_sources,
     parse_yaml,
 )
-from ..versions import (
-    ExtensionVersion,
-    ExtensionVersionSet,
-    VersionLike,
-)
-from .references import (
-    Reference,
-    ResolvedNode,
-    classify_reference,
-)
-from .resolver import YamlResolver
-from .schema import (
-    SchemaError,
-    SchemaStore,
-)
+from udb.versions import ExtensionVersion, ExtensionVersionSet, VersionLike
 
 if TYPE_CHECKING:
-    from ..architecture.configuration import Configuration
-    from ..architecture.configured import ConfiguredArchitecture
-    from ..conditions.expressions import Condition
-    from ..progress import ProgressCallback
+    from udb.architecture.configuration import Configuration
+    from udb.architecture.configured import ConfiguredArchitecture
+    from udb.conditions.expressions import Condition
+    from udb.progress import ProgressCallback
 
 _KIND_DIRECTORIES = {
     "csr": "csr",
@@ -193,7 +182,7 @@ class _Defined(Record):
     @property
     def defined_by(self) -> Condition:
         """The condition under which this record exists."""
-        from ..conditions.expressions import parse_condition
+        from udb.conditions.expressions import parse_condition
 
         value = self.data.get("definedBy", True)
         if isinstance(value, str):
@@ -551,7 +540,7 @@ class SourceDatabase(_Records):
         Schema validation is optional and never inserts defaults or rewrites
         declared schema URIs.
         """
-        from ..progress import report_progress
+        from udb.progress import report_progress
 
         total = len(overlays) + 3
         completed = 0
@@ -925,7 +914,7 @@ class Database(_Records):
 
     def validate(self, *, progress: ProgressCallback | None = None) -> None:
         """Validate every resolved document against its declared schema."""
-        from ..progress import report_progress
+        from udb.progress import report_progress
 
         if self._schemas_root is None:
             raise SchemaError("Resolved database has no schema directory")
@@ -951,8 +940,8 @@ class Database(_Records):
         (``_``, ``rv32``, ``rv64``), or the path of a configuration file.
         """
 
-        from ..architecture.configuration import Configuration
-        from ..architecture.configured import ConfiguredArchitecture
+        from udb.architecture.configuration import Configuration
+        from udb.architecture.configured import ConfiguredArchitecture
 
         if not isinstance(configuration, Configuration):
             store = SchemaStore(self._schemas_root) if self._schemas_root is not None else None
@@ -979,7 +968,7 @@ class Database(_Records):
 
     def write(self, output_dir: str | Path) -> tuple[Path, ...]:
         """Write this database as a deterministic, version-stamped YAML tree."""
-        from .serialization import write_resolved_database
+        from udb.database.serialization import write_resolved_database
 
         return write_resolved_database(self, output_dir)
 

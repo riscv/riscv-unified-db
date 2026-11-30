@@ -4,12 +4,7 @@
 """Lower ordinary condition trees to Boolean or three-valued native guards."""
 
 from udb.conditions import expressions as c
-
-from .types import (
-    CppGenerationError,
-    cpp_type,
-    literal,
-)
+from udb.generators.cpp_hart.types import CppGenerationError, cpp_type, literal
 
 
 def condition_cpp(condition, context, *, parent="this", parameter_result=False):

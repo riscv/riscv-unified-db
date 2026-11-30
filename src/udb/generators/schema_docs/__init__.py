@@ -9,23 +9,13 @@ import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from ...database.schema import SchemaStore
-from ...database.serialization import dumps_json
-from ..files import (
-    AuthoringPlan,
-    GeneratedFile,
-)
-from ._input import (
-    ProjectionNotice,
-    snapshot,
-    validate_projection,
-)
-from ._render import (
-    PageRenderer,
-    render_index,
-)
-from ._types import SchemaDocsError
-from ._usage import ProjectionUsage
+from udb.database.schema import SchemaStore
+from udb.database.serialization import dumps_json
+from udb.generators.files import AuthoringPlan, GeneratedFile
+from udb.generators.schema_docs._input import ProjectionNotice, snapshot, validate_projection
+from udb.generators.schema_docs._render import PageRenderer, render_index
+from udb.generators.schema_docs._types import SchemaDocsError
+from udb.generators.schema_docs._usage import ProjectionUsage
 
 __all__ = [
     "ProjectionNotice",

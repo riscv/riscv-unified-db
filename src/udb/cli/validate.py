@@ -13,18 +13,8 @@ from typing import Annotated
 
 import typer
 
-from ..progress import (
-    ProgressCallback,
-    report_progress,
-)
-from .common import (
-    CliError,
-    CliState,
-    View,
-    load_architecture,
-    load_database,
-    run_action,
-)
+from udb.cli.common import CliError, CliState, View, load_architecture, load_database, run_action
+from udb.progress import ProgressCallback, report_progress
 
 
 class XlenSelection(str, Enum):
@@ -134,11 +124,11 @@ def run_validation(
     progress: ProgressCallback | None = None,
     **options: object,
 ) -> int:
-    from ..architecture.configuration import ConfigurationKind
-    from ..architecture.configured import ArchitectureCheckStatus
-    from ..architecture.diagnostics import format_check_diagnostics
-    from ..architecture.encoding import OverlapKind
-    from ..database.database import Database
+    from udb.architecture.configuration import ConfigurationKind
+    from udb.architecture.configured import ArchitectureCheckStatus
+    from udb.architecture.diagnostics import format_check_diagnostics
+    from udb.architecture.encoding import OverlapKind
+    from udb.database.database import Database
 
     if state.view is View.RAW:
         raise CliError("--view raw is only accepted by list and show")
@@ -258,12 +248,8 @@ def _validate_idl(architecture, progress: ProgressCallback | None) -> None:
 
 
 def _resolved_contents(database) -> dict[PurePosixPath, bytes]:
-    from ..database.schema import SchemaStore
-    from ..database.serialization import (
-        _version_document_schema,
-        dumps_json,
-        dumps_yaml,
-    )
+    from udb.database.schema import SchemaStore
+    from udb.database.serialization import _version_document_schema, dumps_json, dumps_yaml
 
     store = SchemaStore(database.schemas_root) if database.schemas_root is not None else None
     contents: dict[PurePosixPath, bytes] = {}
@@ -289,8 +275,8 @@ def _resolved_contents(database) -> dict[PurePosixPath, bytes]:
 
 
 def _compiled_idl_contents(database) -> dict[PurePosixPath, bytes]:
-    from ..database.serialization import dumps_yaml
-    from ..idl import parse
+    from udb.database.serialization import dumps_yaml
+    from udb.idl import parse
 
     result: dict[PurePosixPath, bytes] = {}
     for name, source in sorted(database.idl_sources.items()):
@@ -308,7 +294,7 @@ def run_resolve(
     check: bool,
     progress: ProgressCallback | None = None,
 ) -> int:
-    from ..database.database import Database
+    from udb.database.database import Database
 
     if state.view is View.RAW:
         raise CliError("--view raw is only accepted by list and show")

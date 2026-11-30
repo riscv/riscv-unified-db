@@ -18,15 +18,11 @@ from typing import TYPE_CHECKING, Any
 
 import typer
 
-from ..progress import (
-    ProgressCallback,
-    ProgressEvent,
-    report_progress,
-)
+from udb.progress import ProgressCallback, ProgressEvent, report_progress
 
 if TYPE_CHECKING:
-    from ..architecture.configuration import Configuration
-    from ..database.database import Database, SourceDatabase
+    from udb.architecture.configuration import Configuration
+    from udb.database.database import Database, SourceDatabase
 
 
 class View(str, Enum):
@@ -182,8 +178,8 @@ def run_action(
         print_error(str(error))
         raise typer.Exit(error.status) from error
     except Exception as error:
-        from ..errors import UdbError
-        from ..idl.errors import IdlError
+        from udb.errors import UdbError
+        from udb.idl.errors import IdlError
 
         if isinstance(error, (IdlError, UdbError, OSError, UnicodeError, ValueError, KeyError)):
             print_error(str(error))
@@ -204,7 +200,7 @@ def load_database(
 ) -> Database | SourceDatabase:
     """Load the selected database. With ``resolve=False``, return the source tree."""
 
-    from ..database.database import Database, SourceDatabase
+    from udb.database.database import Database, SourceDatabase
 
     report_progress(progress, "database", "Loading database", completed=0, total=2)
     if resolve and state.database is None and state.schema_dir is None:
@@ -234,8 +230,8 @@ def load_configuration(
 ) -> Configuration:
     """Load a bundled or explicit configuration."""
 
-    from ..architecture.configuration import Configuration
-    from ..database.schema import SchemaStore
+    from udb.architecture.configuration import Configuration
+    from udb.database.schema import SchemaStore
 
     schema_store = None
     if database is not None and database.schemas_root is not None:
@@ -251,7 +247,7 @@ def load_architecture(
 ):
     """Resolve and configure the selected architecture once."""
 
-    from ..database.database import Database
+    from udb.database.database import Database
 
     database = load_database(state, progress=progress)
     assert isinstance(database, Database)

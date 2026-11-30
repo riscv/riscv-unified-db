@@ -10,14 +10,8 @@ from dataclasses import dataclass
 from typing import Any, ClassVar
 from weakref import WeakSet
 
-from ..source import IdlSource
-from ..symbols import SymbolTable
-from ..types import (
-    Type,
-    TypeKind,
-)
-from ._base import Node, _check_kind, _idl_join, _source_and_span, from_h
-from ._declarations import (
+from udb.idl.ast._base import Node, _check_kind, _idl_join, _source_and_span, from_h
+from udb.idl.ast._declarations import (
     BitfieldDefinition,
     BuiltinEnumDefinition,
     EnumDefinition,
@@ -25,8 +19,11 @@ from ._declarations import (
     GlobalWithInitialization,
     StructDefinition,
 )
-from ._functions import FunctionBody, FunctionDef
-from ._leaves import StringLiteral
+from udb.idl.ast._functions import FunctionBody, FunctionDef
+from udb.idl.ast._leaves import StringLiteral
+from udb.idl.source import IdlSource
+from udb.idl.symbols import SymbolTable
+from udb.idl.types import Type, TypeKind
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

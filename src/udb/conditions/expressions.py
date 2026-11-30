@@ -11,8 +11,8 @@ from enum import Enum
 from types import MappingProxyType
 from typing import Any
 
-from ..errors import DataError
-from ..versions import (
+from udb.errors import DataError
+from udb.versions import (
     ExtensionVersionSet,
     Version,
     VersionRequirement,

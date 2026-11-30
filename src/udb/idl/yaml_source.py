@@ -19,9 +19,9 @@ file, not in the snippet.
 
 from __future__ import annotations
 
-from ..source import SourceSpan
-from .errors import IdlInternalError
-from .source import IdlSource
+from udb.idl.errors import IdlInternalError
+from udb.idl.source import IdlSource
+from udb.source import SourceSpan
 
 __all__ = ["UnsupportedYamlIdlStyle", "idl_field_source"]
 

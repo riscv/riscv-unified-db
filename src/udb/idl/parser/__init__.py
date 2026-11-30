@@ -114,7 +114,7 @@ Entry points (``root=`` argument to :func:`parse`)
 
 from __future__ import annotations
 
-from ._api import (
+from udb.idl.parser._api import (
     ROOTS,
     parse,
     parse_constraint_body,

@@ -10,10 +10,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from ..errors import IdlValueUnknown
-from ..source import IdlSource
-from ..symbols import SymbolTable, Var
-from ..types import (
+from udb.idl.ast._base import RESERVED_WORDS, Node, _check_kind, _source_and_span, from_h
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.source import IdlSource
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import (
     BITS32_TYPE,
     BITS64_TYPE,
     BOOL_TYPE,
@@ -24,7 +25,6 @@ from ..types import (
     Type,
     TypeKind,
 )
-from ._base import RESERVED_WORDS, Node, _check_kind, _source_and_span, from_h
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

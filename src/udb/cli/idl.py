@@ -17,17 +17,12 @@ from typing import TYPE_CHECKING, Annotated
 
 import typer
 
-from .common import (
-    CliError,
-    CliState,
-    reject_database_options,
-    run_action,
-)
-from .output import write_generated_source
+from udb.cli.common import CliError, CliState, reject_database_options, run_action
+from udb.cli.output import write_generated_source
 
 if TYPE_CHECKING:
-    from ..idl import IdlSource
-    from ..idl.symbols import SymbolTable
+    from udb.idl import IdlSource
+    from udb.idl.symbols import SymbolTable
 
 
 class IdlRoot(str, Enum):
@@ -157,8 +152,8 @@ def _decode_binding(text: str) -> tuple[str, int]:
 
 
 def _symbols(definitions: Sequence[tuple[str, str]]) -> SymbolTable:
-    from ..idl import parse_expression
-    from ..idl.symbols import IdlEnvironment, SymbolTable, Var
+    from udb.idl import parse_expression
+    from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
 
     symbols = SymbolTable(IdlEnvironment(register_files=(_XRegisters(),)))
     for name, value in dict(definitions).items():
@@ -171,9 +166,9 @@ def _symbols(definitions: Sequence[tuple[str, str]]) -> SymbolTable:
 def _read_source(path: str, key: str | None = None) -> IdlSource:
     from ruamel.yaml.error import YAMLError
 
-    from ..idl import IdlSource
-    from ..idl.yaml_source import idl_field_source
-    from ..source import parse_yaml
+    from udb.idl import IdlSource
+    from udb.idl.yaml_source import idl_field_source
+    from udb.source import parse_yaml
 
     if path == "-":
         raw = getattr(sys.stdin, "buffer", sys.stdin).read()
@@ -200,7 +195,7 @@ def _read_source(path: str, key: str | None = None) -> IdlSource:
 
 
 def _value_text(value: object) -> str:
-    from ..idl import IdlInternalError
+    from udb.idl import IdlInternalError
 
     if isinstance(value, (list, tuple)):
         return "".join(_value_text(element) for element in value)
@@ -216,7 +211,7 @@ def _value_text(value: object) -> str:
 def _compile_text(source: IdlSource, root: str, format_: str) -> str:
     from ruamel.yaml import YAML
 
-    from ..idl import parse
+    from udb.idl import parse
 
     tree = parse(source.text, root=root, source=source).to_h()
     if format_ == "json":
@@ -234,9 +229,9 @@ def _write(text: str, output: object) -> None:
 
 
 def run_idl(command: str, **options: object) -> int:
-    from ..idl import parse_expression, parse_instruction_operation
-    from ..idl.symbols import Var
-    from ..idl.types import Type, TypeKind
+    from udb.idl import parse_expression, parse_instruction_operation
+    from udb.idl.symbols import Var
+    from udb.idl.types import Type, TypeKind
 
     if command == "compile":
         source = _read_source(str(options["file"]))

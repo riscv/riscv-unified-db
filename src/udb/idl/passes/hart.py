@@ -5,10 +5,10 @@
 
 from __future__ import annotations
 
-from .. import ast
-from ..symbols import SymbolTable, Var
-from ..types import Type
-from .reachability import function_definition
+from udb.idl import ast
+from udb.idl.passes.reachability import function_definition
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import Type
 
 
 def constexpr(node: ast.Node, symtab: SymbolTable) -> bool:

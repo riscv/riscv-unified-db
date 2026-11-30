@@ -3,7 +3,7 @@
 
 """Configured prose rendering."""
 
-from .inputs import (
+from udb.generators.prose.inputs import (
     CapturedFailure,
     CapturedProse,
     CodeRecord,
@@ -11,7 +11,7 @@ from .inputs import (
     ProseInputs,
     all_exception_records,
 )
-from .render import (
+from udb.generators.prose.render import (
     ProseDiagnostic,
     ProseError,
     prose_values,

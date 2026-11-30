@@ -14,20 +14,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from ..source import (
-    SourceMap,
-    SourceSpan,
-    ValuePath,
-)
-from .configuration import (
-    ConfigurationKind,
-    Presence,
-)
-from .configured import (
+from udb.architecture.configuration import ConfigurationKind, Presence
+from udb.architecture.configured import (
     ArchitectureCheck,
     ArchitectureCheckStatus,
     ConfiguredArchitecture,
 )
+from udb.source import SourceMap, SourceSpan, ValuePath
 
 _MAX_TEXT = 240
 _MAX_ARRAY_INDICES = 8

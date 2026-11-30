@@ -7,14 +7,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ...idl.ast import GlobalWithInitialization
-from ...idl.parser import parse_isa
-from ...idl.source import IdlSource
-from ...idl.symbols import SymbolTable
-from .globals import global_ast
+from udb.architecture.idl.globals import global_ast
+from udb.idl.ast import GlobalWithInitialization
+from udb.idl.parser import parse_isa
+from udb.idl.source import IdlSource
+from udb.idl.symbols import SymbolTable
 
 if TYPE_CHECKING:
-    from ...database.database import Database
+    from udb.database.database import Database
 
 _PREDICATE_SIGNATURES = """%version: 1.0
 generated function implemented? {

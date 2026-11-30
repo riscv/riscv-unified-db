@@ -20,22 +20,16 @@ from importlib import metadata
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from ..errors import LayoutError
-from ..progress import (
-    ProgressCallback,
-    report_progress,
-)
-from ..resources import package_data_root
-from .files import (
-    AuthoringPlan,
-    GeneratedFile,
-)
-from .layout_collections import (
+from udb.errors import LayoutError
+from udb.generators.files import AuthoringPlan, GeneratedFile
+from udb.generators.layout_collections import (
     LayoutCollection,
     LayoutJob,
     _relative_path,
     get_layout_collection,
 )
+from udb.progress import ProgressCallback, report_progress
+from udb.resources import package_data_root
 
 _OPENING_TAG = re.compile(r"{{|{%|{#")
 _MAX_NESTING = 64

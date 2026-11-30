@@ -11,21 +11,18 @@ from typing import Any
 
 from ruamel.yaml.scalarstring import LiteralScalarString
 
-from ..architecture.configuration import Configuration
-from ..architecture.configured import (
+from udb.architecture.configuration import Configuration
+from udb.architecture.configured import (
     ArchitectureCheckStatus,
     ConfiguredArchitecture,
     QueryPresence,
 )
-from ..architecture.diagnostics import format_check_diagnostics
-from ..database.database import Database
-from ..database.serialization import dumps_yaml
-from ..errors import DataError
-from ..versions import parse_version_requirements
-from .files import (
-    AuthoringPlan,
-    GeneratedFile,
-)
+from udb.architecture.diagnostics import format_check_diagnostics
+from udb.database.database import Database
+from udb.database.serialization import dumps_yaml
+from udb.errors import DataError
+from udb.generators.files import AuthoringPlan, GeneratedFile
+from udb.versions import parse_version_requirements
 
 # REUSE-IgnoreStart
 _BANNER = """# SPDX-License-Identifier: CC0-1.0

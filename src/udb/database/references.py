@@ -12,11 +12,11 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote, urlsplit
 
-from ..errors import ReferenceError
-from ..source import SourceSpan
+from udb.errors import ReferenceError
+from udb.source import SourceSpan
 
 if TYPE_CHECKING:
-    from .database import Database
+    from udb.database.database import Database
 
 type PathPart = str | int
 _ARRAY_INDEX = re.compile(r"0|[1-9][0-9]*")

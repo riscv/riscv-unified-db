@@ -14,19 +14,9 @@ from typing import Annotated
 
 import typer
 
-from ..progress import (
-    ProgressCallback,
-    report_progress,
-)
-from .common import (
-    CliError,
-    CliState,
-    View,
-    load_architecture,
-    load_database,
-    run_action,
-)
-from .output import write_generated_source
+from udb.cli.common import CliError, CliState, View, load_architecture, load_database, run_action
+from udb.cli.output import write_generated_source
+from udb.progress import ProgressCallback, report_progress
 
 
 class ArchSelection(str, Enum):
@@ -330,16 +320,10 @@ def _apply(plan, output: Path, *, check: bool) -> int:
 
 
 def _schema_bundle(state: CliState, output: Path, *, check: bool) -> int:
-    from ..database.database import SourceDatabase
-    from ..database.schema import SchemaStore
-    from ..database.serialization import (
-        SCHEMAS_BASE_URL,
-        dumps_json,
-    )
-    from ..generators.files import (
-        AuthoringPlan,
-        GeneratedFile,
-    )
+    from udb.database.database import SourceDatabase
+    from udb.database.schema import SchemaStore
+    from udb.database.serialization import SCHEMAS_BASE_URL, dumps_json
+    from udb.generators.files import AuthoringPlan, GeneratedFile
 
     schema_root = state.schema_dir or SourceDatabase.bundled().schemas_root
     if schema_root is None:
@@ -381,7 +365,7 @@ def _generate_encoding(
     options: dict[str, object],
     progress: ProgressCallback | None,
 ) -> int:
-    from ..generators.encodings import render_encoding
+    from udb.generators.encodings import render_encoding
 
     architecture = load_architecture(state, str(options["config"]), progress=progress)
     output = options.get("output")
@@ -420,18 +404,11 @@ def _extension_document(
     options: dict[str, object],
     progress: ProgressCallback | None,
 ) -> int:
-    from ..generators.extension_docs.documents import render_extension_document
-    from ..generators.extension_docs.model import (
-        DocumentOptions,
-        basename_for,
-        select_extensions,
-    )
-    from ..generators.extension_docs.source_assets import source_asset_closure
-    from ..generators.extension_docs.xqci import xqci_selectors
-    from ..generators.files import (
-        AuthoringPlan,
-        GeneratedFile,
-    )
+    from udb.generators.extension_docs.documents import render_extension_document
+    from udb.generators.extension_docs.model import DocumentOptions, basename_for, select_extensions
+    from udb.generators.extension_docs.source_assets import source_asset_closure
+    from udb.generators.extension_docs.xqci import xqci_selectors
+    from udb.generators.files import AuthoringPlan, GeneratedFile
 
     architecture = load_architecture(state, str(options["config"]), progress=progress)
     selectors = list(options.get("extension") or ())
@@ -512,10 +489,10 @@ def _extension_document(
 
 
 def _schema_docs(state: CliState, options: dict[str, object]) -> int:
-    from ..database.schema import SchemaStore
-    from ..database.serialization import dumps_json
-    from ..errors import UdbError
-    from ..generators.schema_docs import SchemaDocumentation
+    from udb.database.schema import SchemaStore
+    from udb.database.serialization import dumps_json
+    from udb.errors import UdbError
+    from udb.generators.schema_docs import SchemaDocumentation
 
     try:
         store = SchemaStore(state.schema_dir) if state.schema_dir is not None else None
@@ -594,13 +571,10 @@ def _cpp_hart(
     options: dict[str, object],
     progress: ProgressCallback | None,
 ) -> int:
-    from ..architecture.configuration import Configuration
-    from ..database.database import SourceDatabase
-    from ..database.schema import SchemaStore
-    from ..generators.cpp_hart import (
-        CppHartGenerator,
-        RuntimeResources,
-    )
+    from udb.architecture.configuration import Configuration
+    from udb.database.database import SourceDatabase
+    from udb.database.schema import SchemaStore
+    from udb.generators.cpp_hart import CppHartGenerator, RuntimeResources
 
     selectors = list(options.get("config") or ())
     all_configs = bool(options.get("all_configs"))
@@ -680,7 +654,7 @@ def run_generation(
     progress: ProgressCallback | None = None,
     **options: object,
 ) -> int:
-    from ..database.database import Database
+    from udb.database.database import Database
 
     if generator == "schema-bundle":
         return _schema_bundle(state, options["output"], check=bool(options.get("check")))
@@ -693,7 +667,7 @@ def run_generation(
     if generator == "cpp-hart":
         return _cpp_hart(state, options, progress)
     if generator == "profile-configs":
-        from ..generators.profile_configs import profile_configuration_plan
+        from udb.generators.profile_configs import profile_configuration_plan
 
         database = load_database(state, progress=progress)
         assert isinstance(database, Database)
@@ -708,7 +682,7 @@ def run_generation(
         return _extension_document(state, options, progress)
     architecture = load_architecture(state, str(options["config"]), progress=progress)
     if generator == "instruction-table":
-        from ..generators.instruction_table import render_instruction_table
+        from udb.generators.instruction_table import render_instruction_table
 
         text = render_instruction_table(architecture, file_name=options.get("output"))
         return _single_file(
@@ -717,7 +691,7 @@ def run_generation(
             "instruction table",
             check=bool(options.get("check")),
         )
-    from ..generators.config_headers import generate_config_header
+    from udb.generators.config_headers import generate_config_header
 
     language = "c" if generator == "config-c-header" else "svh"
     text = generate_config_header(architecture, language)

@@ -10,13 +10,8 @@ from typing import Annotated
 
 import typer
 
-from ..progress import ProgressCallback
-from .common import (
-    CliState,
-    ExternalToolError,
-    reject_database_options,
-    run_action,
-)
+from udb.cli.common import CliState, ExternalToolError, reject_database_options, run_action
+from udb.progress import ProgressCallback
 
 render_app = typer.Typer(help="Render generated source artifacts.", no_args_is_help=True)
 
@@ -69,11 +64,7 @@ def run_render(
     timeout: float,
     progress: ProgressCallback | None = None,
 ) -> int:
-    from ..generators.extension_docs.pdf import (
-        PdfOptions,
-        PdfRenderError,
-        render_extension_pdf,
-    )
+    from udb.generators.extension_docs.pdf import PdfOptions, PdfRenderError, render_extension_pdf
 
     try:
         render_extension_pdf(

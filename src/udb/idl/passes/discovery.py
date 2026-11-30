@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..ast import (
+from udb.idl.ast import (
     AryElementAccess,
     AryElementAssignment,
     AryRangeAssignment,
@@ -17,11 +17,11 @@ from ..ast import (
     IntLiteral,
     Node,
 )
-from ..errors import IdlError, IdlValueUnknown
-from ..symbols import SymbolTable
-from ..types import RegFileElementType, Type, TypeKind
-from ._register_walk import register_nodes
-from ._walk import walk
+from udb.idl.errors import IdlError, IdlValueUnknown
+from udb.idl.passes._register_walk import register_nodes
+from udb.idl.passes._walk import walk
+from udb.idl.symbols import SymbolTable
+from udb.idl.types import RegFileElementType, Type, TypeKind
 
 
 @dataclass(frozen=True, slots=True)

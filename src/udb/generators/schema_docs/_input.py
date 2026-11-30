@@ -12,9 +12,9 @@ from urllib.parse import unquote, urlsplit
 
 from jsonschema import Draft7Validator
 
-from ...database.schema import SchemaStore
-from ...resources import package_data_root
-from ._types import SchemaDocsError
+from udb.database.schema import SchemaStore
+from udb.generators.schema_docs._types import SchemaDocsError
+from udb.resources import package_data_root
 
 _MAPS = {"properties", "$defs", "patternProperties"}
 _SINGLE = {

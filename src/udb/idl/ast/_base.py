@@ -10,12 +10,10 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, ClassVar, NoReturn
 
-from ..errors import IdlInternalError, IdlTypeError, IdlValueUnknown
-from ..source import IdlSource
-from ..symbols import SymbolTable
-from ..types import (
-    Type,
-)
+from udb.idl.errors import IdlInternalError, IdlTypeError, IdlValueUnknown
+from udb.idl.source import IdlSource
+from udb.idl.symbols import SymbolTable
+from udb.idl.types import Type
 
 #: Sentinel used as a ``return_value``/``return_values`` element for a ``void``-returning
 #: function.
@@ -234,9 +232,7 @@ class Node:
         return type; if there is none (e.g. an isolated ``function_body``
         test case), falls back to ``symtab.get("__expected_return_type")``.
         """
-        from ._functions import (
-            FunctionDef,  # avoid import cycle: _declarations imports _statements
-        )
+        from udb.idl.ast._functions import FunctionDef
 
         func_def = self.find_ancestor(FunctionDef)
         if func_def is None:
@@ -273,7 +269,7 @@ class Node:
             if signed and value < 0 and (~value).bit_length() < width:
                 return value
         else:
-            from ._leaves import UnknownLiteral
+            from udb.idl.ast._leaves import UnknownLiteral
 
             if (
                 isinstance(value, UnknownLiteral)
@@ -422,6 +418,6 @@ def from_h(data: Mapping[str, Any], sources: Mapping[str, str]) -> Node:
     import below is local (rather than module-level) specifically to break
     that cycle.
     """
-    from ._registry import from_h as _dispatch
+    from udb.idl.ast._registry import from_h as _dispatch
 
     return _dispatch(data, sources)

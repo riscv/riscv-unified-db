@@ -80,9 +80,13 @@ markers = [
 [tool.coverage.run]
 source = ["udb"]
 
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
 [tool.ruff.lint]
 extend-select = [
     "A005",   # flake8-builtins: stdlib module shadowing
+    "TID252", # flake8-tidy-imports: relative imports
     "B007",   # flake8-bugbear: unused loop control variable
     "B011",   # flake8-bugbear: assert False
     "B034",   # flake8-bugbear: regex positional args
@@ -107,3 +111,7 @@ extend-select = [
     "RUF104", # ruff: unmatched suppression comment
     "W191",   # pycodestyle: tabs in indentation
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Test packages share helpers with relative imports.
+"tests/**" = ["TID252"]

@@ -9,24 +9,17 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from ...conditions.expressions import (
-    Condition,
-    UnresolvedIdlCondition,
-    parse_condition,
-)
-from ...errors import DataError
-from ...idl.conditions import resolve_idl_conditions
-from ...idl.source import IdlSource
-from ...idl.symbols import SymbolTable
-from ...idl.yaml_source import idl_field_source
-from ...source import SourceMap
+from udb.conditions.expressions import Condition, UnresolvedIdlCondition, parse_condition
+from udb.errors import DataError
+from udb.idl.conditions import resolve_idl_conditions
+from udb.idl.source import IdlSource
+from udb.idl.symbols import SymbolTable
+from udb.idl.yaml_source import idl_field_source
+from udb.source import SourceMap
 
 if TYPE_CHECKING:
-    from ...database.database import (
-        Database,
-        Record,
-    )
-    from ..configuration import Configuration
+    from udb.architecture.configuration import Configuration
+    from udb.database.database import Database, Record
 
 
 @dataclass(slots=True)
@@ -52,7 +45,7 @@ class IdlConditionBinding:
         if not condition.has_unresolved:
             return condition
         if self._symtab is None:
-            from .environment import condition_symbol_table
+            from udb.architecture.idl.environment import condition_symbol_table
 
             self._symtab = condition_symbol_table(self.database)
 

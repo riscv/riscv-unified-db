@@ -11,7 +11,7 @@ import unicodedata
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from ...conditions.expressions import (
+from udb.conditions.expressions import (
     AllOf,
     AnyOf,
     ConstantCondition,
@@ -25,8 +25,8 @@ from ...conditions.expressions import (
     XlenTerm,
     parse_condition,
 )
-from ...errors import DataError
-from ...versions import VersionRequirement
+from udb.errors import DataError
+from udb.versions import VersionRequirement
 
 
 class ReportError(DataError):

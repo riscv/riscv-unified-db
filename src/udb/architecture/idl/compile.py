@@ -9,45 +9,24 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ...errors import DataError
-from ...idl.ast import (
-    FunctionBody,
-    FunctionDef,
-    Node,
-)
-from ...idl.errors import (
-    IdlError,
-    IdlInternalError,
-    IdlValueUnknown,
-)
-from ...idl.parser import parse_function_body
-from ...idl.passes._tree import clone
-from ...idl.passes._walk import walk
-from ...idl.source import IdlSource
-from ...idl.symbols import (
-    SymbolTable,
-    Var,
-)
-from ...idl.types import (
-    VOID_TYPE,
-    BitfieldType,
-    FunctionType,
-    Qualifier,
-    Type,
-    TypeKind,
-)
-from ...idl.yaml_source import idl_field_source
-from ..configured import QueryPresence
-from ..encoding import instruction_encodings
-from .environment import (
-    possible_xlens,
-    symbol_table,
-)
-from .globals import global_ast
+from udb.architecture.configured import QueryPresence
+from udb.architecture.encoding import instruction_encodings
+from udb.architecture.idl.environment import possible_xlens, symbol_table
+from udb.architecture.idl.globals import global_ast
+from udb.errors import DataError
+from udb.idl.ast import FunctionBody, FunctionDef, Node
+from udb.idl.errors import IdlError, IdlInternalError, IdlValueUnknown
+from udb.idl.parser import parse_function_body
+from udb.idl.passes._tree import clone
+from udb.idl.passes._walk import walk
+from udb.idl.source import IdlSource
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import VOID_TYPE, BitfieldType, FunctionType, Qualifier, Type, TypeKind
+from udb.idl.yaml_source import idl_field_source
 
 if TYPE_CHECKING:
-    from ...database.database import Record
-    from ..configured import ConfiguredArchitecture
+    from udb.architecture.configured import ConfiguredArchitecture
+    from udb.database.database import Record
 
 
 @dataclass(frozen=True, slots=True)

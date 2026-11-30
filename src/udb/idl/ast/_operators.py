@@ -10,17 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from ..errors import IdlValueUnknown
-from ..symbols import SymbolTable
-from ..types import (
-    BOOL_TYPE,
-    CONST_BOOL_TYPE,
-    WIDTH_UNKNOWN,
-    Qualifier,
-    Type,
-    TypeKind,
-)
-from ._base import (
+from udb.idl.ast._base import (
     Node,
     _check_kind,
     _shift_left,
@@ -30,7 +20,10 @@ from ._base import (
     _values_disjoint,
     from_h,
 )
-from ._leaves import UnknownLiteral
+from udb.idl.ast._leaves import UnknownLiteral
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.symbols import SymbolTable
+from udb.idl.types import BOOL_TYPE, CONST_BOOL_TYPE, WIDTH_UNKNOWN, Qualifier, Type, TypeKind
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

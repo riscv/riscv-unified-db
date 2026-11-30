@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 
-from ..errors import LayoutError
+from udb.errors import LayoutError
 
 
 def _relative_path(value: PurePosixPath, *, root: bool = False) -> PurePosixPath:
@@ -102,7 +102,7 @@ def get_layout_collection(name: str) -> LayoutCollection:
     """Return a built-in recipe collection, without consulting a checkout."""
 
     if name == "standard":
-        from .layouts import iter_layout_jobs
+        from udb.generators.layouts import iter_layout_jobs
 
         prefix = PurePosixPath("spec/std/isa")
         jobs = tuple(

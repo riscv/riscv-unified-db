@@ -8,8 +8,8 @@ from __future__ import annotations
 from functools import cache
 from typing import TYPE_CHECKING
 
-from ...errors import DataError
-from ...idl.ast import (
+from udb.errors import DataError
+from udb.idl.ast import (
     BitfieldDefinition,
     BuiltinEnumDefinition,
     EnumDefinition,
@@ -19,13 +19,13 @@ from ...idl.ast import (
     StructDefinition,
     UserTypeName,
 )
-from ...idl.parser import parse_isa
-from ...idl.passes._tree import clone
-from ...idl.source import IdlSource
+from udb.idl.parser import parse_isa
+from udb.idl.passes._tree import clone
+from udb.idl.source import IdlSource
 
 if TYPE_CHECKING:
-    from ...database.database import Database
-    from ...source import SourceText
+    from udb.database.database import Database
+    from udb.source import SourceText
 
 
 def global_ast(database: Database, *, entrypoint: str = "isa/globals.isa") -> Isa | None:

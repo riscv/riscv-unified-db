@@ -9,10 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from ..errors import IdlValueUnknown
-from ..symbols import SymbolTable, Var
-from ..types import BITS1_TYPE, WIDTH_UNKNOWN, Type, TypeKind
-from ._base import (
+from udb.idl.ast._base import (
     Node,
     _check_kind,
     _idl_join,
@@ -21,6 +18,9 @@ from ._base import (
     from_h,
     write_back_nested,
 )
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import BITS1_TYPE, WIDTH_UNKNOWN, Type, TypeKind
 
 
 def invalidate_binding(target: Node, symtab: SymbolTable) -> None:

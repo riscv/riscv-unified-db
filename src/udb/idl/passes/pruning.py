@@ -5,18 +5,18 @@
 
 from __future__ import annotations
 
-from .. import ast
-from ..errors import IdlValueUnknown
-from ..symbols import SymbolTable, Var
-from ..types import Type
-from ._prune_expressions import UNKNOWN, expression, known
-from ._tree import clone, isolated_symtab, rebuild
-from ._walk import walk
-from ._writes import WriteAnalysis
+from udb.idl import ast
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.passes._prune_expressions import UNKNOWN, expression, known
+from udb.idl.passes._tree import clone, isolated_symtab, rebuild
+from udb.idl.passes._walk import walk
+from udb.idl.passes._writes import WriteAnalysis
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import Type
 
 
 def _noop() -> ast.Noop:
-    from ..source import IdlSource
+    from udb.idl.source import IdlSource
 
     return ast.Noop(source=IdlSource("", label="<pruned>"), start=0, end=0)
 

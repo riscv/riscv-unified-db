@@ -11,16 +11,9 @@ from typing import Annotated
 
 import typer
 
-from ..progress import ProgressCallback
-from .common import (
-    CliError,
-    CliState,
-    View,
-    load_architecture,
-    load_database,
-    run_action,
-)
-from .output import write_generated_source
+from udb.cli.common import CliError, CliState, View, load_architecture, load_database, run_action
+from udb.cli.output import write_generated_source
+from udb.progress import ProgressCallback
 
 
 class RecordKind(str, Enum):
@@ -252,10 +245,7 @@ def run_list(
     *,
     progress: ProgressCallback | None = None,
 ) -> int:
-    from ..database.serialization import (
-        dumps_json,
-        dumps_yaml,
-    )
+    from udb.database.serialization import dumps_json, dumps_yaml
 
     database = load_database(state, resolve=state.view is View.RESOLVED, progress=progress)
     names = sorted(record.name for record in database.objects(_kind(kind)))
@@ -278,10 +268,7 @@ def run_show(
     *,
     progress: ProgressCallback | None = None,
 ) -> int:
-    from ..database.serialization import (
-        dumps_json,
-        dumps_yaml,
-    )
+    from udb.database.serialization import dumps_json, dumps_yaml
 
     database = load_database(state, resolve=state.view is View.RESOLVED, progress=progress)
     value = database.get(_kind(kind), name).to_dict()
@@ -298,12 +285,9 @@ def run_inspect(
     progress: ProgressCallback | None = None,
     **options: object,
 ) -> int:
-    from .reports.formatting import ReportError
-    from .reports.matching import (
-        InstructionMatcher,
-        parse_encoding,
-    )
-    from .reports.reports import (
+    from udb.cli.reports.formatting import ReportError
+    from udb.cli.reports.matching import InstructionMatcher, parse_encoding
+    from udb.cli.reports.reports import (
         ReportBuilder,
         render_extension,
         render_names,

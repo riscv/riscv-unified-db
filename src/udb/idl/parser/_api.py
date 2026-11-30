@@ -11,13 +11,13 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from .. import ast
-from ..source import IdlSource
-from ._base import _ParserBase
-from ._definitions import _DefinitionRules
-from ._expressions import _ExpressionRules
-from ._lexical import _LexicalRules
-from ._statements import _StatementRules
+from udb.idl import ast
+from udb.idl.parser._base import _ParserBase
+from udb.idl.parser._definitions import _DefinitionRules
+from udb.idl.parser._expressions import _ExpressionRules
+from udb.idl.parser._lexical import _LexicalRules
+from udb.idl.parser._statements import _StatementRules
+from udb.idl.source import IdlSource
 
 #: Entry points exposed by :func:`parse`.
 ROOTS: tuple[str, ...] = (

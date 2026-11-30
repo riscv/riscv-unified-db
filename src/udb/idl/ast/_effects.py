@@ -7,21 +7,21 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from ..symbols import SymbolTable, Var
-from ..types import FunctionType, TypeKind
-from ._assignments import (
+from udb.idl.ast._assignments import (
     AryElementAssignment,
     AryRangeAssignment,
     FieldAssignment,
     MultiVariableAssignment,
     VariableAssignment,
 )
-from ._base import Node, extract_base_var_name
-from ._declarations import (
+from udb.idl.ast._base import Node, extract_base_var_name
+from udb.idl.ast._declarations import (
     MultiVariableDeclaration,
     VariableDeclaration,
     VariableDeclarationWithInitialization,
 )
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import FunctionType, TypeKind
 
 _PURE_GENERATED = frozenset({"implemented?", "implemented_version?", "implemented_csr?", "xlen"})
 _ALIASED_TYPES = frozenset({TypeKind.ARRAY, TypeKind.STRUCT})

@@ -11,12 +11,8 @@ from typing import Annotated
 
 import typer
 
-from ..progress import ProgressCallback
-from .common import (
-    CliState,
-    reject_database_options,
-    run_action,
-)
+from udb.cli.common import CliState, reject_database_options, run_action
+from udb.progress import ProgressCallback
 
 
 class LayoutCollection(str, Enum):
@@ -69,8 +65,8 @@ def run_author(
     check: bool,
     progress: ProgressCallback | None = None,
 ) -> int:
-    from ..generators.layout_collections import get_layout_collection
-    from ..generators.layouts import generate_layouts
+    from udb.generators.layout_collections import get_layout_collection
+    from udb.generators.layouts import generate_layouts
 
     names = collections or ["standard"]
     selected = tuple(get_layout_collection("qc_iu" if name == "qc-iu" else name) for name in names)

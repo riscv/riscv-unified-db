@@ -10,7 +10,7 @@ import json
 import re
 from pathlib import Path
 
-from .model import ExtensionDocumentError
+from udb.generators.extension_docs.model import ExtensionDocumentError
 
 _TOKEN = re.compile(
     r"(xref:#[^\[\n]+\[[^\]\n]*\]|pass:\[[^\]\n]*\]|\+\+\+.*?\+\+\+)"

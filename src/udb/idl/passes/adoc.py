@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from .. import ast
+from udb.idl import ast
 
 
 def _link(kind: str, target: str, label: str) -> str:

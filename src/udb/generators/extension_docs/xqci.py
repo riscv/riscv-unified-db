@@ -7,12 +7,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from ...database.database import Database
-from ...versions import (
-    Version,
-    VersionRequirement,
-)
-from .model import ExtensionDocumentError
+from udb.database.database import Database
+from udb.generators.extension_docs.model import ExtensionDocumentError
+from udb.versions import Version, VersionRequirement
 
 
 def xqci_selectors(database: Database, version: str = "latest") -> tuple[str, ...]:

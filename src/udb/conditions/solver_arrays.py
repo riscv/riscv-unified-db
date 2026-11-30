@@ -13,10 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .domains import (
-    ArrayDomain,
-    ParameterDomain,
-)
+from udb.conditions.domains import ArrayDomain, ParameterDomain
 
 MAX_MATERIALIZED_ARRAY_ITEMS = 4096
 MAX_EXPLICIT_ARRAY_ITEMS = 64
@@ -61,12 +58,7 @@ class ArraySymbol:
 def make_array(owner: Any, name: str, domain: ArrayDomain | None, value_hint: Any) -> ArraySymbol:
     # Imported at call time to avoid a module cycle and keep all scalar encodings
     # identical to the main solver's.
-    from .solver import (
-        SolverError,
-        _domain_kind,
-        _make_scalar,
-        _safe_name,
-    )
+    from udb.conditions.solver import SolverError, _domain_kind, _make_scalar, _safe_name
 
     z3, context = owner._z3, owner._z3_context
     minimum = int(getattr(domain, "min_items", 0) or 0)
@@ -217,7 +209,7 @@ def solve_witness(owner: Any, arrays: list[ArraySymbol]) -> Any:
 
 def materializable_model(owner: Any, assertions: tuple[Any, ...]) -> Any:
     """Find a small model of the last actual query without changing its theory."""
-    from .solver import SolverUnknownError
+    from udb.conditions.solver import SolverUnknownError
 
     z3 = owner._z3
     arrays = [

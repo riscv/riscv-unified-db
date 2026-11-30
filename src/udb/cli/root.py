@@ -14,24 +14,10 @@ from typing import Annotated
 import typer
 from typer._click.core import ParameterSource
 
-from . import (
-    author,
-    idl,
-    query,
-    render,
-)
-from . import (
-    generate as generation,
-)
-from . import (
-    validate as validation,
-)
-from .common import (
-    CliState,
-    View,
-    print_error,
-    version_callback,
-)
+from udb.cli import author, idl, query, render
+from udb.cli import generate as generation
+from udb.cli import validate as validation
+from udb.cli.common import CliState, View, print_error, version_callback
 
 _CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
 

@@ -9,30 +9,14 @@ import json
 import re
 from collections.abc import Sequence
 
-from ...architecture.configured import ConfiguredArchitecture
-from ...architecture.idl.compile import ArchitectureCompiler
-from ...architecture.idl.environment import possible_xlens
-from ...architecture.instruction_fields import (
-    DecodeField,
-    EncodingFields,
-    InstructionFieldBuilder,
-)
-from ...conditions.expressions import (
-    ExtensionTerm,
-    any_of,
-)
-from ...database.database import Instruction
-from ...idl.passes import (
-    prune,
-    reachable_functions,
-    to_adoc,
-)
-from ...versions import VersionRequirement
-from .links import (
-    anchors,
-    link,
-)
-from .model import (
+from udb.architecture.configured import ConfiguredArchitecture
+from udb.architecture.idl.compile import ArchitectureCompiler
+from udb.architecture.idl.environment import possible_xlens
+from udb.architecture.instruction_fields import DecodeField, EncodingFields, InstructionFieldBuilder
+from udb.conditions.expressions import ExtensionTerm, any_of
+from udb.database.database import Instruction
+from udb.generators.extension_docs.links import anchors, link
+from udb.generators.extension_docs.model import (
     DocumentOptions,
     ExtensionSelection,
     SelectionQueries,
@@ -42,6 +26,8 @@ from .model import (
     prose_text,
     version_subset_pretty,
 )
+from udb.idl.passes import prune, reachable_functions, to_adoc
+from udb.versions import VersionRequirement
 
 CHECK = "&#x2713;"
 

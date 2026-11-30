@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .. import ast
+from udb.idl import ast
 
 
 class _DefinitionRules:

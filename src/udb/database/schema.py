@@ -20,8 +20,8 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT7
 
-from ..errors import DataError
-from ..source import SourceMap
+from udb.errors import DataError
+from udb.source import SourceMap
 
 _BASE_URI = "https://schemas.udb.invalid/"
 _DRAFT7_URI = "http://json-schema.org/draft-07/schema#"

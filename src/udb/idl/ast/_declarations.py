@@ -9,9 +9,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any, ClassVar
 
-from ..errors import IdlValueUnknown
-from ..symbols import SymbolTable, Var
-from ..types import (
+from udb.idl.ast._base import RESERVED_WORDS, Node, _check_kind, _idl_join, _source_and_span, from_h
+from udb.idl.ast._leaves import BuiltinTypeName, Id, IntLiteral, UserTypeName
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import (
     WIDTH_UNKNOWN,
     BitfieldType,
     EnumerationType,
@@ -20,8 +22,6 @@ from ..types import (
     Type,
     TypeKind,
 )
-from ._base import RESERVED_WORDS, Node, _check_kind, _idl_join, _source_and_span, from_h
-from ._leaves import BuiltinTypeName, Id, IntLiteral, UserTypeName
 
 
 def _wrap_array_decl_type(type_name: Node, ary_size: Node | None) -> dict[str, Any]:

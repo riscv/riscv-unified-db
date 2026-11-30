@@ -9,13 +9,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from ..errors import IdlValueUnknown
-from ..source import IdlSource
-from ..symbols import SymbolTable
-from ..types import VOID_TYPE, Type, TypeKind
-from ._base import VOID_RETURN, Node, _check_kind, _idl_join, _source_and_span, from_h
-from ._builtins import ImplicationExpression
-from ._effects import invalidate_expressions, invalidate_statements
+from udb.idl.ast._base import VOID_RETURN, Node, _check_kind, _idl_join, _source_and_span, from_h
+from udb.idl.ast._builtins import ImplicationExpression
+from udb.idl.ast._effects import invalidate_expressions, invalidate_statements
+from udb.idl.errors import IdlValueUnknown
+from udb.idl.source import IdlSource
+from udb.idl.symbols import SymbolTable
+from udb.idl.types import VOID_TYPE, Type, TypeKind
 
 
 def _uniq(values: list[Any]) -> list[Any]:
@@ -187,9 +187,7 @@ class ReturnExpression(Node):
 
     @property
     def enclosing_function(self) -> Node | None:
-        from ._functions import (
-            FunctionDef,  # avoid import cycle: _declarations imports _statements
-        )
+        from udb.idl.ast._functions import FunctionDef
 
         return self.find_ancestor(FunctionDef)
 

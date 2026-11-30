@@ -13,36 +13,15 @@ from typing import Any
 
 from ruamel.yaml import YAML
 
-from ...architecture.configuration import (
-    Configuration,
-    ConfigurationKind,
-)
-from ...architecture.configured import (
-    ConfiguredArchitecture,
-    QueryPresence,
-)
-from ...architecture.idl.condition_binding import IdlConditionBinding
-from ...conditions.expressions import (
-    ExtensionTerm,
-    all_of,
-    any_of,
-    implies,
-    parse_condition,
-)
-from ...database.database import (
-    Database,
-    Extension,
-    Record,
-)
-from ...errors import ObjectNotFoundError
-from ...versions import parse_version_requirements
-from .formatting import (
-    ReportError,
-    ascii_table,
-    condition_text,
-    schema_text,
-)
-from .matching import catalog_order
+from udb.architecture.configuration import Configuration, ConfigurationKind
+from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
+from udb.architecture.idl.condition_binding import IdlConditionBinding
+from udb.cli.reports.formatting import ReportError, ascii_table, condition_text, schema_text
+from udb.cli.reports.matching import catalog_order
+from udb.conditions.expressions import ExtensionTerm, all_of, any_of, implies, parse_condition
+from udb.database.database import Database, Extension, Record
+from udb.errors import ObjectNotFoundError
+from udb.versions import parse_version_requirements
 
 
 def catalog_names(database: Database, kind: str) -> tuple[str, ...]:

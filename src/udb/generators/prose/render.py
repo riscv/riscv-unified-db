@@ -12,17 +12,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from ...database.database import (
-    Database,
-    _freeze,
-)
-from ...errors import (
-    DataError,
-    LayoutError,
-)
-from ...source import SourceSpan
-from .. import layouts
-from .inputs import (
+from udb.database.database import Database, _freeze
+from udb.errors import DataError, LayoutError
+from udb.generators import layouts
+from udb.generators.prose.inputs import (
     CapturedFailure,
     CapturedProse,
     CodeRecord,
@@ -30,6 +23,7 @@ from .inputs import (
     ProseInputs,
     all_exception_records,
 )
+from udb.source import SourceSpan
 
 _TEMPLATE_DELIMITERS = ("{{", "{%", "{#")
 _ALLOWED_AST = (

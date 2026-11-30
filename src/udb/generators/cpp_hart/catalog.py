@@ -5,9 +5,8 @@
 
 from types import SimpleNamespace
 
+from udb.generators.cpp_hart.types import CppGenerationError
 from udb.idl.types import EnumerationType
-
-from .types import CppGenerationError
 
 
 class Catalog:

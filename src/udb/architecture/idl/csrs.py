@@ -8,24 +8,13 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-from ...conditions.expressions import (
-    Condition,
-    XlenTerm,
-    parse_condition,
-)
-from ...conditions.solver import (
-    ConditionSolver,
-    SolverContext,
-    SolverStatus,
-)
-from ...idl.errors import (
-    IdlInternalError,
-    IdlValueUnknown,
-)
+from udb.conditions.expressions import Condition, XlenTerm, parse_condition
+from udb.conditions.solver import ConditionSolver, SolverContext, SolverStatus
+from udb.idl.errors import IdlInternalError, IdlValueUnknown
 
 if TYPE_CHECKING:
-    from ...database.database import Record
-    from ..configured import ConfiguredArchitecture
+    from udb.architecture.configured import ConfiguredArchitecture
+    from udb.database.database import Record
 
 
 class _StructuralBases:
@@ -58,7 +47,7 @@ class _StructuralBases:
     @property
     def compiler(self):
         if self._compiler is None:
-            from .compile import ArchitectureCompiler
+            from udb.architecture.idl.compile import ArchitectureCompiler
 
             self._compiler = ArchitectureCompiler(self._cfg_arch)
         return self._compiler
@@ -142,7 +131,7 @@ class _CsrFieldAdapter:
     def dynamic_location(self) -> bool:
         if self._data.get("location") is not None or self._parent is None:
             return False
-        from .environment import _multi_xlen_in_mode
+        from udb.architecture.idl.environment import _multi_xlen_in_mode
 
         return any(
             _multi_xlen_in_mode(self._parent._cfg_arch, mode)
@@ -199,7 +188,7 @@ class _CsrFieldAdapter:
 
     @property
     def exists(self) -> bool:
-        from ..configured import QueryPresence
+        from udb.architecture.configured import QueryPresence
 
         if self._parent is None:
             raise IdlInternalError("CSR field presence requires its parent descriptor")
@@ -217,7 +206,7 @@ class _CsrFieldAdapter:
         )
 
     def _compiled_reset_value(self) -> object:
-        from ...idl.ast import Id
+        from udb.idl.ast import Id
 
         compiled = self._parent._bases.compiler.compile_field(
             self._parent.name, self.name, "reset_value()"
@@ -306,7 +295,7 @@ class _CsrAdapter:
         raise IdlInternalError(f"Unexpected length field for CSR {self.name!r}: {raw!r}")
 
     def _extension_possible(self, name: str) -> bool:
-        from ..configured import QueryPresence
+        from udb.architecture.configured import QueryPresence
 
         if not any(ext.name == name for ext in self._cfg_arch.database.extensions):
             return False
@@ -342,7 +331,7 @@ class _CsrAdapter:
         raise IdlInternalError(f"Unexpected length field for CSR {self.name!r}: {raw!r}")
 
     def dynamic_length(self) -> bool:
-        from .environment import _multi_xlen_in_mode
+        from udb.architecture.idl.environment import _multi_xlen_in_mode
 
         raw = self._record.data.get("length")
         config = self._cfg_arch.configuration

@@ -3,14 +3,14 @@
 
 """Offline C++ hart/ISS source generation; native builds remain a separate step."""
 
-from .generator import (
+from udb.generators.cpp_hart.generator import (
     BUILD_TYPES,
     CONFIG_ARTIFACTS,
     SHARED_ARTIFACTS,
     CppHartGenerator,
 )
-from .resources import RuntimeResources
-from .types import CppGenerationError
+from udb.generators.cpp_hart.resources import RuntimeResources
+from udb.generators.cpp_hart.types import CppGenerationError
 
 __all__ = [
     "BUILD_TYPES",

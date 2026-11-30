@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from ..errors import UdbError
+from udb.errors import UdbError
 
 
 def _write_stream(payload: bytes, *, artifact: str) -> None:

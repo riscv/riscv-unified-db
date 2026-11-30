@@ -11,11 +11,10 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Self
 
-from ..conditions.domains import (
-    DomainError,
-    ParameterDomain,
-)
-from ..conditions.expressions import (
+from udb.architecture.configuration import Configuration, ConfigurationKind, Presence
+from udb.architecture.idl.condition_binding import IdlConditionBinding
+from udb.conditions.domains import DomainError, ParameterDomain
+from udb.conditions.expressions import (
     Condition,
     EvaluationContext,
     ExtensionTerm,
@@ -27,7 +26,7 @@ from ..conditions.expressions import (
     negate,
     parse_condition,
 )
-from ..conditions.solver import (
+from udb.conditions.solver import (
     ConditionModel,
     ConditionSolver,
     SolverContext,
@@ -35,7 +34,7 @@ from ..conditions.solver import (
     SolverStatus,
     SolverUnknownError,
 )
-from ..database.database import (
+from udb.database.database import (
     Csr,
     Database,
     ExceptionCode,
@@ -45,27 +44,14 @@ from ..database.database import (
     Record,
     _freeze,
 )
-from ..database.schema import SchemaStore
-from ..errors import (
-    DataError,
-    ObjectNotFoundError,
-)
-from ..idl.errors import IdlError
-from ..source import SourceMap
-from ..versions import (
-    ExtensionVersion,
-    VersionRequirement,
-    parse_version_requirements,
-)
-from .configuration import (
-    Configuration,
-    ConfigurationKind,
-    Presence,
-)
-from .idl.condition_binding import IdlConditionBinding
+from udb.database.schema import SchemaStore
+from udb.errors import DataError, ObjectNotFoundError
+from udb.idl.errors import IdlError
+from udb.source import SourceMap
+from udb.versions import ExtensionVersion, VersionRequirement, parse_version_requirements
 
 if TYPE_CHECKING:
-    from .idl.compile import CompiledIdl
+    from udb.architecture.idl.compile import CompiledIdl
 
 
 class ArchitectureError(DataError):
@@ -590,7 +576,7 @@ class ConfiguredArchitecture:
     ) -> CompiledIdl:
         """Compile an instruction operation with explicit effective XLEN and captured source."""
 
-        from .idl.compile import ArchitectureCompiler
+        from udb.architecture.idl.compile import ArchitectureCompiler
 
         self._ensure_queryable()
         return ArchitectureCompiler(self).compile_instruction(
@@ -607,7 +593,7 @@ class ConfiguredArchitecture:
     ) -> CompiledIdl:
         """Compile a CSR behavior in its owned source, XLEN, and expected-return context."""
 
-        from .idl.compile import ArchitectureCompiler
+        from udb.architecture.idl.compile import ArchitectureCompiler
 
         self._ensure_queryable()
         return ArchitectureCompiler(self).compile_csr(
@@ -615,13 +601,13 @@ class ConfiguredArchitecture:
         )
 
     def encoding_overlaps(self, instructions: Iterable[Instruction] | None = None):
-        from .encoding import instruction_overlaps
+        from udb.architecture.encoding import instruction_overlaps
 
         records = tuple(instructions) if instructions is not None else self.possible_instructions
         return instruction_overlaps(self, records)
 
     def csr_address_overlaps(self, csrs: Iterable[Csr] | None = None):
-        from .encoding import csr_address_overlaps
+        from udb.architecture.encoding import csr_address_overlaps
 
         records = tuple(csrs) if csrs is not None else self.possible_csrs
         return csr_address_overlaps(self, records)
@@ -1001,14 +987,7 @@ def _exact(version: str) -> tuple[VersionRequirement, ...]:
 
 
 def _mentions_extension(condition: Condition, name: str) -> bool:
-    from ..conditions.expressions import (
-        AllOf,
-        AnyOf,
-        ExactlyOne,
-        Implies,
-        NoneOf,
-        Not,
-    )
+    from udb.conditions.expressions import AllOf, AnyOf, ExactlyOne, Implies, NoneOf, Not
 
     if isinstance(condition, ExtensionTerm):
         return condition.name == name

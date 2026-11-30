@@ -19,11 +19,8 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT7
 
-from ..database.schema import (
-    _BASE_URI,
-    SchemaStore,
-)
-from ..errors import DataError
+from udb.database.schema import _BASE_URI, SchemaStore
+from udb.errors import DataError
 
 DomainValue = bool | int | str | tuple["DomainValue", ...]
 
