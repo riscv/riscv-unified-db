@@ -71,7 +71,7 @@ def database():
         ),
         "param/Q.yaml": parameter("Q", ext("C"), {"type": "boolean"}),
         "inst/i_a.yaml": instruction(
-            "i_a", ext("A"), "0000------------0011", **{"operation()": "Bits<8> value = 1;"}
+            "i_a", ext("A"), "0" * 16 + "0011", **{"operation()": "Bits<8> value = 1;"}
         ),
         "inst/i_b.yaml": instruction("i_b", ext("B"), "0001------------0011"),
         "inst/i_32.yaml": instruction(
@@ -322,10 +322,12 @@ def encoding_database():
         {"name": "upper", "location": "31-4", "not": 0}
     ]
     documents["inst/split.yaml"]["encoding"]["variables"] = [
-        {"name": "split", "location": "7|5-4", "not": 1}
+        {"name": "split", "location": "7|5-4", "not": 1},
+        {"name": "rest", "location": "31-8|6"},
     ]
     documents["inst/shifted.yaml"]["encoding"]["variables"] = [
-        {"name": "shifted", "location": "7-4", "left_shift": 2, "not": 4}
+        {"name": "shifted", "location": "7-4", "left_shift": 2, "not": 4},
+        {"name": "rest", "location": "31-8"},
     ]
     return Database(documents)
 

@@ -342,11 +342,7 @@ def _instruction_xlens(architecture, record):
     from udb.architecture.encoding import instruction_encodings
 
     encoding_xlens = {encoding.xlen for encoding in instruction_encodings(architecture, record)}
-    return tuple(
-        xlen
-        for xlen in possible_xlens(architecture)
-        if xlen in encoding_xlens and record.data.get("base") in (None, xlen)
-    )
+    return tuple(xlen for xlen in possible_xlens(architecture) if xlen in encoding_xlens)
 
 
 def analyze_real_sample(

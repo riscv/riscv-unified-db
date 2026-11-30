@@ -35,7 +35,7 @@ def _architecture(*, sources=None, operation="Bits<16> enc = $encoding; g = imm;
             "name": "inc",
             "definedBy": {"extension": {"name": "I"}},
             "encoding": {
-                "match": "----------------",
+                "match": "00000000--------",
                 "variables": [
                     {"name": "imm", "location": "7-0", "sign_extend": True},
                 ],

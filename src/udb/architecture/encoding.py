@@ -10,8 +10,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from itertools import combinations
 from pathlib import PurePosixPath
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
+from udb.architecture.instruction_fields import EncodingFields, encoding_fields
 from udb.conditions.expressions import XlenTerm, all_of
 from udb.database.database import Csr, Instruction
 from udb.errors import DataError
@@ -64,44 +65,34 @@ class CsrAddressOverlap:
 def instruction_encodings(
     architecture: ConfiguredArchitecture, instruction: Instruction
 ) -> tuple[InstructionEncoding, ...]:
-    """Return the encodings for both XLENs, from the `encoding` or the `format` data."""
+    """Return the declared encodings of *instruction* for RV32 and RV64."""
+    result = []
+    for xlen in (32, 64):
+        fields = encoding_fields(architecture.database, instruction, xlen)
+        if fields is not None:
+            result.append(_instruction_encoding(instruction, fields))
+    return tuple(result)
 
-    if "encoding" in instruction.data:
-        raw = instruction.data["encoding"]
-        if not isinstance(raw, Mapping):
-            raise DataError(f"{instruction.path}#/encoding must be a mapping")
-        if "match" in raw:
-            return tuple(_match_encoding(instruction, raw, xlen) for xlen in (32, 64))
-        result = []
-        for key, xlen in (("RV32", 32), ("RV64", 64)):
-            encoding = raw.get(key)
-            if isinstance(encoding, Mapping):
-                result.append(_match_encoding(instruction, encoding, xlen))
-        return tuple(result)
 
-    raw_format = instruction.data.get("format")
-    if not isinstance(raw_format, Mapping):
-        return ()
-    length = _format_length(architecture, raw_format)
-    mask = 0
-    value = 0
-    opcodes = raw_format.get("opcodes", {})
-    if not isinstance(opcodes, Mapping):
-        raise DataError(f"{instruction.path}#/format/opcodes must be a mapping")
-    for name, opcode in opcodes.items():
-        if not isinstance(opcode, Mapping):
-            raise DataError(f"{instruction.path}#/format/opcodes/{name} must be a mapping")
-        field_mask, positions = _location_mask(opcode.get("location"))
-        opcode_value = _opcode_value(architecture, opcode.get("value"))
-        encoded = _place_value(opcode_value, positions)
-        if mask & field_mask and ((value ^ encoded) & (mask & field_mask)):
-            raise DataError(f"{instruction.path} has contradictory format opcode bits")
-        mask |= field_mask
-        value |= encoded
-
-    exclusions = _format_exclusions(raw_format)
-    return tuple(
-        InstructionEncoding(instruction, xlen, length, mask, value, exclusions) for xlen in (32, 64)
+def _instruction_encoding(instruction: Instruction, fields: EncodingFields) -> InstructionEncoding:
+    mask = int(fields.match.replace("0", "1").replace("-", "0"), 2)
+    value = int(fields.match.replace("-", "0"), 2)
+    exclusions = []
+    for variable in fields.variables:
+        positions = variable.bits[::-1]
+        variable_mask = sum(1 << bit for bit in positions)
+        for excluded in variable.exclusions:
+            if excluded < 0 or excluded >> variable.width:
+                raise DataError(
+                    f"{instruction.path}: {variable.name} exclusion {excluded} does not fit"
+                )
+            if excluded & ((1 << variable.left_shift) - 1):
+                continue
+            encoded = excluded >> variable.left_shift
+            placed = sum(1 << bit for index, bit in enumerate(positions) if encoded >> index & 1)
+            exclusions.append((variable_mask, placed))
+    return InstructionEncoding(
+        instruction, fields.xlen, fields.length, mask, value, tuple(exclusions)
     )
 
 
@@ -180,148 +171,6 @@ def csr_address_overlaps(
                     kind = OverlapKind.CONFLICT
                 result.append(CsrAddressOverlap(left, right, xlen, key, kind))
     return tuple(result)
-
-
-def _match_encoding(
-    instruction: Instruction, encoding: Mapping[str, Any], xlen: int
-) -> InstructionEncoding:
-    match = encoding.get("match")
-    if not isinstance(match, str) or not match or any(bit not in "01-" for bit in match):
-        raise DataError(f"{instruction.path} has an invalid encoding match")
-    mask = 0
-    value = 0
-    for bit, character in enumerate(reversed(match)):
-        if character != "-":
-            mask |= 1 << bit
-            if character == "1":
-                value |= 1 << bit
-    exclusions: list[tuple[int, int]] = []
-    variables = encoding.get("variables", ())
-    if isinstance(variables, Sequence) and not isinstance(variables, (str, bytes)):
-        for variable in variables:
-            if not isinstance(variable, Mapping) or "not" not in variable:
-                continue
-            variable_mask, positions = _location_mask(variable.get("location"))
-            rejected = variable["not"]
-            values = (
-                rejected
-                if isinstance(rejected, Sequence) and not isinstance(rejected, str)
-                else (rejected,)
-            )
-            left_shift = variable.get("left_shift", 0)
-            if not isinstance(left_shift, int) or isinstance(left_shift, bool) or left_shift < 0:
-                raise DataError(f"{instruction.path} has an invalid encoding left_shift")
-            for item in values:
-                if not isinstance(item, int) or isinstance(item, bool):
-                    raise DataError(f"{instruction.path} has a non-integer encoding exclusion")
-                encoded = _excluded_value(item, positions, left_shift)
-                if encoded is not None:
-                    exclusions.append((variable_mask, encoded))
-    return InstructionEncoding(instruction, xlen, len(match), mask, value, tuple(exclusions))
-
-
-def _format_length(architecture: ConfiguredArchitecture, raw_format: Mapping[str, Any]) -> int:
-    type_ref = raw_format.get("type")
-    if isinstance(type_ref, Mapping) and isinstance(type_ref.get("$ref"), str):
-        path = type_ref["$ref"].split("#", 1)[0]
-        name = PurePosixPath(path).stem
-        try:
-            value = architecture.database.get("instruction_type", name).data.get("length")
-            if isinstance(value, int) and not isinstance(value, bool):
-                return value
-        except DataError:
-            pass
-    maximum = 31
-    for group_name in ("opcodes", "variables"):
-        group = raw_format.get(group_name, {})
-        if not isinstance(group, Mapping):
-            continue
-        for item in group.values():
-            if isinstance(item, Mapping):
-                _, positions = _location_mask(item.get("location"))
-                if positions:
-                    maximum = max(maximum, *positions)
-    return maximum + 1
-
-
-def _opcode_value(architecture: ConfiguredArchitecture, value: Any) -> int:
-    if isinstance(value, int) and not isinstance(value, bool):
-        return value
-    if isinstance(value, Mapping) and isinstance(value.get("$ref"), str):
-        path = value["$ref"].split("#", 1)[0]
-        name = PurePosixPath(path).stem
-        record = architecture.database.get("instruction_opcode", name)
-        resolved = record.data.get("data", {}).get("value")
-        if isinstance(resolved, int) and not isinstance(resolved, bool):
-            return resolved
-    raise DataError(f"cannot resolve instruction opcode value {value!r}")
-
-
-def _format_exclusions(raw_format: Mapping[str, Any]) -> tuple[tuple[int, int], ...]:
-    result = []
-    variables = raw_format.get("variables", {})
-    if not isinstance(variables, Mapping):
-        return ()
-    for variable in variables.values():
-        if not isinstance(variable, Mapping) or "not" not in variable:
-            continue
-        mask, positions = _location_mask(variable.get("location"))
-        rejected = variable["not"]
-        values = (
-            rejected
-            if isinstance(rejected, Sequence) and not isinstance(rejected, str)
-            else (rejected,)
-        )
-        left_shift = variable.get("left_shift", 0)
-        if not isinstance(left_shift, int) or isinstance(left_shift, bool) or left_shift < 0:
-            raise DataError("format variable has an invalid encoding left_shift")
-        for value in values:
-            if isinstance(value, int) and not isinstance(value, bool):
-                encoded = _excluded_value(value, positions, left_shift)
-                if encoded is not None:
-                    result.append((mask, encoded))
-    return tuple(result)
-
-
-def _location_mask(location: Any) -> tuple[int, tuple[int, ...]]:
-    if isinstance(location, int) and not isinstance(location, bool):
-        if location < 0:
-            raise DataError(f"negative encoding location {location}")
-        return 1 << location, (location,)
-    if not isinstance(location, str):
-        raise DataError(f"invalid encoding location {location!r}")
-    positions: list[int] = []
-    for part in reversed(location.split("|")):
-        if "-" in part:
-            high_text, low_text = part.split("-", 1)
-            high, low = int(high_text), int(low_text)
-            if high < low:
-                raise DataError(f"invalid encoding location {location!r}")
-            positions.extend(range(low, high + 1))
-        else:
-            positions.append(int(part))
-    if len(set(positions)) != len(positions):
-        raise DataError(f"overlapping encoding location {location!r}")
-    mask = sum(1 << bit for bit in positions)
-    return mask, tuple(positions)
-
-
-def _place_value(value: int, positions: Sequence[int]) -> int:
-    if value < 0 or value >= 1 << len(positions):
-        raise DataError(f"value {value} does not fit in {len(positions)} encoding bits")
-    result = 0
-    for source_bit, destination_bit in enumerate(positions):
-        if value & (1 << source_bit):
-            result |= 1 << destination_bit
-    return result
-
-
-def _excluded_value(value: int, positions: Sequence[int], left_shift: int) -> int | None:
-    if value < 0:
-        raise DataError(f"negative encoding exclusion {value}")
-    if left_shift and value & ((1 << left_shift) - 1):
-        return None
-    return _place_value(value >> left_shift, positions)
 
 
 def _encodings_overlap(left: InstructionEncoding, right: InstructionEncoding) -> bool:

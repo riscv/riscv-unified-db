@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from udb.architecture.compiler.environment import possible_xlens, symbol_table
 from udb.architecture.compiler.globals import global_ast
 from udb.architecture.configured import QueryPresence
-from udb.architecture.encoding import instruction_encodings
+from udb.architecture.instruction_fields import encoding_fields
 from udb.errors import DataError
 from udb.idl.ast import FunctionBody, FunctionDef, Node
 from udb.idl.errors import IdlError, IdlInternalError, IdlValueUnknown
@@ -184,62 +184,21 @@ class ArchitectureCompiler:
         if effective_xlen is None:
             raise ValueError("instruction compilation requires an explicit effective XLEN")
         record = self.database.instruction(name)
-        if record.data.get("base") not in (None, effective_xlen):
-            raise DataError(f"Instruction {name} is not defined for RV{effective_xlen}")
         source, ast = self._parse(record, ("operation()",))
-        encoding = next(
-            (
-                item
-                for item in instruction_encodings(self.architecture, record)
-                if item.xlen == effective_xlen
-            ),
-            None,
-        )
+        encoding = encoding_fields(self.database, record, effective_xlen)
         if encoding is None:
             raise DataError(f"Instruction {name} has no RV{effective_xlen} encoding")
         table = self._scope(ast, effective_xlen, VOID_TYPE, encoding.length)
-        raw = record.data.get("encoding", record.data.get("format"))
-        if not isinstance(raw, Mapping):
-            raise DataError(f"Instruction {name} has no encoding definition")
-        raw = raw if "match" in raw or "length" in raw else raw.get(f"RV{effective_xlen}")
-        if not isinstance(raw, Mapping):
-            raise DataError(f"Instruction {name} has no RV{effective_xlen} decoder definition")
-        variables = raw.get("variables", {})
-        variables = (
-            ({**data, "name": var_name} for var_name, data in variables.items())
-            if isinstance(variables, Mapping)
-            else variables
-        )
-        for variable in variables:
-            width = self._decode_width(variable.get("location")) + variable.get("left_shift", 0)
-            dtype = Type(TypeKind.BITS, width=width, qualifiers=(Qualifier.CONST,))
-            if variable.get("sign_extend", False):
+        for variable in encoding.variables:
+            dtype = Type(TypeKind.BITS, width=variable.width, qualifiers=(Qualifier.CONST,))
+            if variable.sign_extend:
                 dtype = dtype.qualify(Qualifier.SIGNED)
-            table.add_unique(variable["name"], Var(variable["name"], dtype, decode_var=True))
-            alias = variable.get("alias")
-            if isinstance(alias, str):
-                table.add_unique(alias, Var(alias, dtype, decode_var=True))
+            for var_name in (variable.name, variable.alias):
+                if var_name is not None:
+                    table.add_unique(var_name, Var(var_name, dtype, decode_var=True))
         if type_check:
             ast.type_check(table)
         return CompiledIdl(ast, table, source, effective_xlen, VOID_TYPE)
-
-    @staticmethod
-    def _decode_width(location: object) -> int:
-        if isinstance(location, int):
-            return 1
-        if not isinstance(location, str):
-            raise DataError(f"Unsupported decode-variable location: {location!r}")
-        width = 0
-        for part in location.split("|"):
-            bits = part.split("-")
-            if len(bits) == 1:
-                int(bits[0])
-                width += 1
-            elif len(bits) == 2 and int(bits[0]) >= int(bits[1]):
-                width += int(bits[0]) - int(bits[1]) + 1
-            else:
-                raise DataError(f"Invalid decode-variable location: {location!r}")
-        return width
 
     def compile_function(
         self, name: str, *, effective_xlen: int | None = None, type_check: bool = True
@@ -380,8 +339,6 @@ class ArchitectureCompiler:
             if self.architecture.object_presence(instruction) is QueryPresence.ABSENT:
                 continue
             for xlen in possible_xlens(self.architecture):
-                if instruction.data.get("base") not in (None, xlen):
-                    continue
                 context = f"instruction {instruction.name}/RV{xlen}"
                 if "operation()" not in instruction.data:
                     unavailable.append(
