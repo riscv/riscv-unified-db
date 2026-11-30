@@ -40,8 +40,11 @@ See [Develop UDB](README.md#develop-udb) to set up a checkout. Then:
   gives the task name (`mise-tasks/test/hart` is `test:hart`).
 - CI is in `.github/workflows/regress.yml`. Its jobs call the same mise tasks that you run
   locally. The `CI complete` job is the required check.
-- In the merge queue and on `main`, CI also builds the artifacts that
-  `.github/workflows/pages.yml` publishes to GitHub Pages.
+- CI runs every task of `mise run check`, `check:idl` for every configuration in `cfgs/`, and
+  every slow test file. `tests/python/test_ci.py` fails if a new check task, configuration, or
+  slow test file is not in CI.
+- CI also builds the artifacts that `.github/workflows/pages.yml` publishes to GitHub Pages. It
+  uploads them only on `main`.
 
 ### Releases
 

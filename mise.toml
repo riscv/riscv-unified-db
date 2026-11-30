@@ -60,8 +60,11 @@ run = "uv run udb validate csrs"
 
 [tasks."check:idl"]
 description = "Type-check IDL for one configuration"
-usage = 'flag "-c --config <config>" help="Configuration name or path" default="_"'
-run = 'uv run udb validate idl -c "${usage_config}"'
+usage = """
+flag "-c --config <config>" help="Configuration name or path" default="_"
+flag "--overlay <dir>" help="Overlay directory, for a configuration with arch_overlay"
+"""
+run = 'uv run udb ${usage_overlay:+--overlay "$usage_overlay"} validate idl -c "${usage_config}"'
 
 [tasks."check:generated"]
 description = "Check committed generated files for drift"

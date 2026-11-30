@@ -60,6 +60,45 @@ jobs:
       - uses: ./.github/actions/mise-setup
       - run: mise run lint
 
+  checks:
+    name: Check (${{ matrix.task }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        task:
+          - check:data
+          - check:encodings
+          - check:generated
+          - check:idl -c cfgs/_.yaml
+          - check:idl -c cfgs/example_rv64_with_overlay.yaml --overlay spec/custom/isa/example
+          - check:idl -c cfgs/MC100-32.yaml
+          - check:idl -c cfgs/mc100-32-full-example.yaml
+          - check:idl -c cfgs/prm_demo_rv32.yaml
+          - check:idl -c cfgs/qc_iu.yaml --overlay spec/custom/isa/qc_iu
+          - check:idl -c cfgs/regress.yaml --overlay spec/custom/isa/regress
+          - check:idl -c cfgs/rv32.yaml
+          - check:idl -c cfgs/rv32-riscv-tests.yaml
+          - check:idl -c cfgs/rv32-vector.yaml
+          - check:idl -c cfgs/rv64.yaml
+          - check:idl -c cfgs/rv64-riscv-tests.yaml
+          - check:idl -c cfgs/rv64-vector.yaml
+          - check:idl -c cfgs/profile/RVA20S64.yaml
+          - check:idl -c cfgs/profile/RVA20U64.yaml
+          - check:idl -c cfgs/profile/RVA22S64.yaml
+          - check:idl -c cfgs/profile/RVA22U64.yaml
+          - check:idl -c cfgs/profile/RVA23S64.yaml
+          - check:idl -c cfgs/profile/RVA23U64.yaml
+          - check:idl -c cfgs/profile/RVB23S64.yaml
+          - check:idl -c cfgs/profile/RVB23U64.yaml
+          - check:idl -c cfgs/profile/RVI20U32.yaml
+          - check:idl -c cfgs/profile/RVI20U64.yaml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/mise-setup
+      - run: mise run ${{ matrix.task }}
+
   slow:
     name: Slow tests (${{ matrix.name }})
     runs-on: ubuntu-latest
@@ -68,14 +107,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: IDL _
-            args: tests/python/architecture/test_idl_architecture_real.py --config _
-          - name: IDL rv32
-            args: tests/python/architecture/test_idl_architecture_real.py --config rv32
-          - name: IDL rv64
-            args: tests/python/architecture/test_idl_architecture_real.py --config rv64
-          - name: IDL qc_iu
-            args: tests/python/architecture/test_idl_architecture_real.py --config qc_iu
           - name: IDL passes and conditions
             args: tests/python/idl/test_passes_real.py tests/python/idl/test_conditions.py
           - name: IDL environment
@@ -193,13 +224,10 @@ jobs:
       - run: mise run check:schema-versions
       - run: uv run udb generate schema-docs -o website/docs/schemas --check
 
-  # Build the artifacts that pages.yml deploys.
+  # Build the artifacts that pages.yml deploys. Upload them only on a push to main.
   artifacts:
     name: Deployment artifacts
     runs-on: ubuntu-latest
-    if: >-
-      github.event_name == 'merge_group' ||
-      (github.event_name == 'push' && github.ref_name == 'main')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/mise-setup
@@ -227,7 +255,7 @@ jobs:
     name: CI complete
     runs-on: ubuntu-latest
     if: always()
-    needs: [test, lint, slow, native, llvm, java, vscode, schema, artifacts]
+    needs: [test, lint, checks, slow, native, llvm, java, vscode, schema, artifacts]
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
