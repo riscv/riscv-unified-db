@@ -12,9 +12,6 @@ from udb.idl import ast
 from udb.idl.errors import IdlSyntaxError
 from udb.idl.source import IdlSource
 
-_BUILTIN_TYPE_NAMES = ast._BUILTIN_TYPE_NAMES
-
-
 # ---------------------------------------------------------------------------
 # Terminal regexes (all compiled with re.ASCII-agnostic default; IDL source is
 # ASCII, so plain \w-free character classes are used throughout).

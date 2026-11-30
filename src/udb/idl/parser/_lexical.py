@@ -8,10 +8,10 @@ from __future__ import annotations
 from typing import Any
 
 from udb.idl import ast
+from udb.idl.ast._leaves import _BUILTIN_TYPE_NAMES
 from udb.idl.parser._base import (
     _ALNUM_ASCII,
     _BINARY_DIGITS,
-    _BUILTIN_TYPE_NAMES,
     _CSR_FIELD_NAME_RE,
     _CSR_NAME_RE,
     _DECIMAL_DIGITS,
