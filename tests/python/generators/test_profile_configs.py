@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database, ResolvedDatabase
+from udb import Configuration, Database
 from udb.generators.profile_configs import (
     profile_configuration,
     profile_configuration_plan,
@@ -30,7 +30,7 @@ def canonical_configuration(data):
 
 @pytest.fixture(scope="module")
 def database():
-    return Database.bundled().resolve()
+    return Database.bundled()
 
 
 def test_every_profile_configuration_matches_golden(database, golden):
@@ -49,7 +49,7 @@ def test_every_profile_configuration_matches_golden(database, golden):
 def test_tracked_profile_configuration_matches_strict_generation(database, name):
     before = database.profile(name).to_dict()
     strict = profile_configuration(database, name, strict=True)
-    tracked = Configuration.from_file(ROOT / "cfgs/profile" / f"{name}.yaml")
+    tracked = Configuration.load(ROOT / "cfgs/profile" / f"{name}.yaml")
     assert canonical_configuration(tracked.to_dict()) == canonical_configuration(strict.to_dict())
     assert database.profile(name).to_dict() == before
 
@@ -84,7 +84,7 @@ def synthetic(*, extensions=None, requirements=None, profiles=None):
         records["profile/P.yaml"]["requirements"] = requirements
     if profiles:
         records.update(profiles)
-    return ResolvedDatabase(records)
+    return Database(records)
 
 
 def test_strict_expansion_anchors_at_lowest_satisfiable_version():
@@ -138,10 +138,7 @@ def test_plan_is_deterministic_and_nonmutating_in_check_mode(tmp_path):
     assert plan.apply(tmp_path) == plan.owned_paths
     generated = tmp_path / "P.yaml"
     first = generated.read_bytes()
-    assert (
-        Configuration.from_file(generated).to_dict()
-        == profile_configuration(database, "P").to_dict()
-    )
+    assert Configuration.load(generated).to_dict() == profile_configuration(database, "P").to_dict()
     assert profile_configuration_plan(database).apply(tmp_path, check=True) == ()
     assert generated.read_bytes() == first
 
@@ -188,7 +185,7 @@ def test_minimum_compatible_versions_must_be_jointly_consistent():
             ]
         },
     }
-    database = ResolvedDatabase(documents)
+    database = Database(documents)
     from udb import ArchitectureCheckStatus
 
     assert (
@@ -205,13 +202,13 @@ def test_idl_requirements_survive_plan_write_and_reload(tmp_path):
     plan.apply(tmp_path)
     text = (tmp_path / "P.yaml").read_text(encoding="utf-8")
     assert "idl(): |" in text
-    assert Configuration.from_file(tmp_path / "P.yaml").requirements == {
+    assert Configuration.load(tmp_path / "P.yaml").requirements == {
         "idl()": "-> implemented?(ExtensionName::B);\n"
     }
     from udb import ArchitectureCheckStatus
 
     assert (
-        database.configure(Configuration.from_file(tmp_path / "P.yaml")).check().status
+        database.configure(Configuration.load(tmp_path / "P.yaml")).check().status
         is ArchitectureCheckStatus.VALID
     )
 
@@ -260,7 +257,7 @@ def test_plan_refuses_to_overwrite_source_profiles(cli_database, check):
     root = cli_database / "profile"
     source = root / "P.yaml"
     before = source.read_bytes()
-    database = Database.from_path(cli_database).resolve()
+    database = Database.from_path(cli_database)
     with pytest.raises(AuthoringError, match="refusing to overwrite"):
         profile_configuration_plan(database).apply(root, check=check)
     assert source.read_bytes() == before
@@ -288,7 +285,7 @@ def test_plan_preserves_lossless_unicode_in_valid_idl(tmp_path):
     database = synthetic(requirements={"idl()": "# comment\u2028\n-> true;\n"})
     expected = profile_configuration(database, "P")
     profile_configuration_plan(database).apply(tmp_path)
-    assert Configuration.from_file(tmp_path / "P.yaml").to_dict() == expected.to_dict()
+    assert Configuration.load(tmp_path / "P.yaml").to_dict() == expected.to_dict()
 
 
 def test_unknown_presence_cannot_be_silently_omitted(monkeypatch):

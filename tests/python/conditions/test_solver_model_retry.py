@@ -8,7 +8,7 @@ import z3
 
 import udb.architecture.configured as architecture_api
 import udb.conditions.solver_arrays as array_encoding
-from udb import ArchitectureCheckStatus, Configuration, ResolvedDatabase
+from udb import ArchitectureCheckStatus, Configuration, Database
 from udb.conditions.domains import ParameterDomain
 from udb.conditions.expressions import (
     EvaluationContext,
@@ -99,7 +99,7 @@ def test_resource_budgets_are_deterministic_and_witness_is_cheap(monkeypatch):
 
 
 def architecture():
-    database = ResolvedDatabase({})
+    database = Database({})
     configuration = Configuration(
         {
             "$schema": "config_schema.json#",

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database, DataError, ResolvedDatabase
+from udb import Configuration, Database, DataError
 from udb.architecture.idl.compile import ArchitectureCompiler
 from udb.architecture.idl.environment import possible_xlens
 from udb.idl.errors import IdlTypeError, IdlValueUnknown
@@ -99,9 +99,7 @@ def _conditional_architecture(*, csr_base=None, field_base=None, mxlen=None, res
             "params": {} if mxlen is None else {"MXLEN": mxlen},
         }
     )
-    return ResolvedDatabase(documents, idl_sources=original.database.idl_sources).configure(
-        configuration
-    )
+    return Database(documents, idl_sources=original.database.idl_sources).configure(configuration)
 
 
 @pytest.mark.parametrize("base", [32, 64])
@@ -182,9 +180,9 @@ def test_actual_dual_width_reset_request_retains_machine_mxlen_context():
             "params": {"MXLEN": 64, "SXLEN": [32, 64]},
         }
     )
-    architecture = ResolvedDatabase(
-        documents, idl_sources=architecture.database.idl_sources
-    ).configure(configuration)
+    architecture = Database(documents, idl_sources=architecture.database.idl_sources).configure(
+        configuration
+    )
     assert possible_xlens(architecture) == (32, 64)
     compiler = ArchitectureCompiler(architecture)
     machine = compiler.global_symbol_table.get("MXLEN")
@@ -214,7 +212,7 @@ def test_unknown_reset_results_and_conditions_are_not_undefined_sentinels(reset)
 def test_rooted_include_requires_actual_rootless_target_provenance():
     owner = SourceText("isa/globals.isa", '%version: 1.0\ninclude "helpers.idl"\n', "overlay[0]")
     target = SourceText("isa/helpers.idl", "%version: 1.0\n")
-    database = ResolvedDatabase(
+    database = Database(
         {},
         idl_sources={owner.source: owner, target.source: target},
         idl_source_roots={"overlay[0]": "/captured/custom"},
@@ -226,10 +224,8 @@ def test_rooted_include_requires_actual_rootless_target_provenance():
 @pytest.fixture(scope="module")
 def genuine_compiler():
     root = Path(__file__).resolve().parents[3]
-    database = Database.from_path(
-        root / "spec/std/isa", schemas_path=root / "spec/schemas"
-    ).resolve()
-    return ArchitectureCompiler(database.configure(Configuration.from_file(root / "cfgs/_.yaml")))
+    database = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas")
+    return ArchitectureCompiler(database.configure(Configuration.load(root / "cfgs/_.yaml")))
 
 
 @pytest.mark.parametrize("number", range(1, 16, 2))
@@ -273,7 +269,7 @@ def _restricted_compiler(*, field_only=False):
             "params": {},
         }
     )
-    database = ResolvedDatabase(documents, idl_sources=original.database.idl_sources)
+    database = Database(documents, idl_sources=original.database.idl_sources)
     return ArchitectureCompiler(database.configure(configuration))
 
 
@@ -321,7 +317,7 @@ def test_real_undefined_reset_declarations_normalize_both_sentinels(sentinel):
     fields = dict(csr["fields"])
     fields["F"] = {**fields["F"], "reset_value()": f"return {sentinel};"}
     csr["fields"] = fields
-    database = ResolvedDatabase(documents, idl_sources=architecture.database.idl_sources)
+    database = Database(documents, idl_sources=architecture.database.idl_sources)
     compiler = ArchitectureCompiler(database.configure(architecture.configuration))
     field = compiler.global_symbol_table.csr_hash["demo"].fields[0]
     assert field.reset_value == "UNDEFINED_LEGAL"

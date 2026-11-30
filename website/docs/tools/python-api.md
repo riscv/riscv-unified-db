@@ -64,7 +64,7 @@ print(resolved.profile("RVI20U64")["extensions"]["I"]["presence"])
 custom = db.resolve(overlays=["my-isa-overlay"])
 ```
 
-The result is an immutable `ResolvedDatabase` with the same query methods. Overlay files can be
+The result is an immutable `Database` with the same query methods. Overlay files can be
 partial records. Overlays apply in the given order with JSON Merge Patch: maps merge, arrays and
 scalars replace, and null removes a key. Inheritance then expands `$inherits`, merges parents in
 order and then child overrides, and applies `$remove`. Null in an inheritance override stays null.
@@ -119,9 +119,9 @@ Configuration declarations are immutable values, separate from architecture solv
 ```python
 from udb import Configuration
 
-rv64 = Configuration.builtin("rv64")
+rv64 = Configuration.load("rv64")
 assert rv64.mxlen == 64
-custom = Configuration.from_file("my-config.yaml")
+custom = Configuration.load("my-config.yaml")
 for selection in custom.extensions:
     print(selection.name, selection.presence, selection.requirements)
 ```
@@ -138,13 +138,13 @@ it.
 
 ## Configured architectures
 
-`ResolvedDatabase.configure(configuration)` makes an immutable `ConfiguredArchitecture`:
+`Database.configure(configuration)` makes an immutable `ConfiguredArchitecture`:
 
 ```python
 from udb import Configuration, Database, QueryPresence
 
-db = Database.bundled().resolve()
-arch = db.configure(Configuration.builtin("rv64"))
+db = Database.bundled()
+arch = db.configure(Configuration.load("rv64"))
 
 assert arch.extension_presence("I") is QueryPresence.MANDATORY
 check = arch.check()

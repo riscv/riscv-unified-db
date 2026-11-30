@@ -37,7 +37,7 @@ def test_configuration_keeps_original_yaml_for_idl_mapping() -> None:
 def test_configuration_source_snapshot_survives_removed_file(tmp_path: Path) -> None:
     path = tmp_path / "custom.yaml"
     path.write_text(TEXT, encoding="utf-8")
-    config = Configuration.from_file(path)
+    config = Configuration.load(path)
     path.unlink()
     assert config.source_text == TEXT
     assert config.sources.document == str(path)
@@ -56,7 +56,7 @@ def test_source_text_is_immutable_nonsemantic_metadata() -> None:
 
 @pytest.mark.parametrize("name", ["_", "rv32", "rv64"])
 def test_bundled_configuration_retains_its_source(name: str) -> None:
-    config = Configuration.builtin(name)
+    config = Configuration.load(name)
     assert isinstance(config.source_text, str)
     assert config.source_text
     assert config.sources.document == f"configs/{name}.yaml"

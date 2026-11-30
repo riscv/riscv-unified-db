@@ -26,7 +26,7 @@ FIXTURES = Path(__file__).parent / "data/encodings"
 
 @pytest.fixture(scope="module")
 def database():
-    return Database.from_path("spec/std/isa", schemas_path="spec/schemas").resolve()
+    return Database.from_path("spec/std/isa", schemas_path="spec/schemas")
 
 
 @pytest.fixture

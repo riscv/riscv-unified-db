@@ -148,14 +148,14 @@ def test_cli_reports_missing_or_malformed_configuration(inputs, capsys, malforme
 
 def test_cli_accepts_bundled_configuration_name(inputs, capsys, monkeypatch):
     source, config = inputs
-    configuration = Configuration.from_file(config)
+    configuration = Configuration.load(config)
     names = []
 
-    def builtin(name):
+    def load(name, **kwargs):
         names.append(name)
         return configuration
 
-    monkeypatch.setattr(Configuration, "builtin", builtin)
+    monkeypatch.setattr(Configuration, "load", load)
     assert main(["--database", str(source), "validate", "cfg", "-c", "rv32"]) == 0
     assert names == ["rv32"]
     assert capsys.readouterr().out == "example: valid\n"

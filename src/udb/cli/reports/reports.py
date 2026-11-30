@@ -31,8 +31,8 @@ from ...conditions.expressions import (
 )
 from ...database.database import (
     Database,
-    DatabaseObject,
     Extension,
+    Record,
 )
 from ...errors import ObjectNotFoundError
 from ...versions import parse_version_requirements
@@ -137,13 +137,13 @@ class ReportBuilder:
         self.architecture = architecture
         self.database = architecture.database
         self._structural: ConfiguredArchitecture | None = None
-        self._binding = IdlConditionBinding(self.database, Configuration.builtin("_"))
-        self._direct: dict[tuple[str, str], tuple[DatabaseObject, ...]] = {}
+        self._binding = IdlConditionBinding(self.database, Configuration.load("_"))
+        self._direct: dict[tuple[str, str], tuple[Record, ...]] = {}
 
     @property
     def structural(self) -> ConfiguredArchitecture:
         if self._structural is None:
-            self._structural = self.database.configure(Configuration.builtin("_"))
+            self._structural = self.database.configure(Configuration.load("_"))
         return self._structural
 
     def extension(self, name: str) -> ExtensionReport | None:
@@ -244,7 +244,7 @@ class ReportBuilder:
             )
         )
 
-    def _definition_text(self, record: DatabaseObject, *, pretty: bool = False) -> str:
+    def _definition_text(self, record: Record, *, pretty: bool = False) -> str:
         raw = record.get("definedBy", True)
         if isinstance(raw, str):
             raw = {"extension": {"name": raw}}
@@ -252,7 +252,7 @@ class ReportBuilder:
             raw = self._binding.resolve_record(raw, record, ("definedBy",))
         return condition_text(raw, pretty=pretty)
 
-    def _direct_objects(self, kind: str, extension: Extension) -> tuple[DatabaseObject, ...]:
+    def _direct_objects(self, kind: str, extension: Extension) -> tuple[Record, ...]:
         key = (kind, extension.name)
         if key in self._direct:
             return self._direct[key]
@@ -308,7 +308,7 @@ class ReportBuilder:
         )
 
     @staticmethod
-    def _text(record: DatabaseObject, field: str) -> str:
+    def _text(record: Record, field: str) -> str:
         value = record.get(field, "")
         if not isinstance(value, str):
             raise ReportError(f"{record.path}: {field} must be a string")

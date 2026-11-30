@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 @pytest.fixture(scope="module")
 def database():
-    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").resolve()
+    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
 
 
 @pytest.mark.parametrize(
@@ -32,9 +32,7 @@ def database():
 def test_constexpr_uses_actual_architectural_parameter_properties(
     database, configuration, name, value, known
 ):
-    architecture = database.configure(
-        Configuration.from_file(ROOT / "cfgs" / f"{configuration}.yaml")
-    )
+    architecture = database.configure(Configuration.load(ROOT / "cfgs" / f"{configuration}.yaml"))
     symtab = ArchitectureCompiler(architecture).global_symbol_table
     parameter = symtab.param(name)
     assert parameter is not None

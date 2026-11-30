@@ -330,7 +330,7 @@ def _apply(plan, output: Path, *, check: bool) -> int:
 
 
 def _schema_bundle(state: CliState, output: Path, *, check: bool) -> int:
-    from ..database.database import Database
+    from ..database.database import SourceDatabase
     from ..database.schema import SchemaStore
     from ..database.serialization import (
         SCHEMAS_BASE_URL,
@@ -341,7 +341,7 @@ def _schema_bundle(state: CliState, output: Path, *, check: bool) -> int:
         GeneratedFile,
     )
 
-    schema_root = state.schema_dir or Database.bundled().schemas_root
+    schema_root = state.schema_dir or SourceDatabase.bundled().schemas_root
     if schema_root is None:
         raise CliError("selected database has no schema directory")
     store = SchemaStore(schema_root)
@@ -595,7 +595,7 @@ def _cpp_hart(
     progress: ProgressCallback | None,
 ) -> int:
     from ..architecture.configuration import Configuration
-    from ..database.database import Database
+    from ..database.database import SourceDatabase
     from ..database.schema import SchemaStore
     from ..generators.cpp_hart import (
         CppHartGenerator,
@@ -618,22 +618,22 @@ def _cpp_hart(
         raise CliError("repeat --config instead of using comma-separated values")
 
     database = (
-        Database.from_path(state.database, schemas_path=state.schema_dir)
+        SourceDatabase.from_path(state.database, schemas_path=state.schema_dir)
         if state.database is not None
-        else Database.bundled()
+        else SourceDatabase.bundled()
     )
     if state.schema_dir is not None and state.database is None:
-        database = Database(database.isa_root, schemas_root=state.schema_dir)
+        database = SourceDatabase(database.isa_root, schemas_root=state.schema_dir)
     schema_store = SchemaStore(database.schemas_root) if database.schemas_root is not None else None
     configurations = []
     for selector in selectors:
         if selector in {"_", "rv32", "rv64"} and config_dir is None:
-            configurations.append(Configuration.builtin(selector))
+            configurations.append(Configuration.load(selector))
             continue
         path = Path(selector)
         if config_dir is not None and not path.is_file():
             path = Path(config_dir) / f"{selector}.yaml"
-        configurations.append(Configuration.from_file(path, schema_store=schema_store))
+        configurations.append(Configuration.load(path, schema_store=schema_store))
 
     overlay_groups = _configuration_overlays(configurations, state.overlays)
     resolved_databases = {}
@@ -680,7 +680,7 @@ def run_generation(
     progress: ProgressCallback | None = None,
     **options: object,
 ) -> int:
-    from ..database.database import ResolvedDatabase
+    from ..database.database import Database
 
     if generator == "schema-bundle":
         return _schema_bundle(state, options["output"], check=bool(options.get("check")))
@@ -696,7 +696,7 @@ def run_generation(
         from ..generators.profile_configs import profile_configuration_plan
 
         database = load_database(state, progress=progress)
-        assert isinstance(database, ResolvedDatabase)
+        assert isinstance(database, Database)
         return _apply(
             profile_configuration_plan(database, options.get("profile") or None),
             options["output"],

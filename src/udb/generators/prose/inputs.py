@@ -31,8 +31,8 @@ from ...conditions.expressions import (
     parse_condition,
 )
 from ...database.database import (
-    DatabaseObject,
-    ResolvedDatabase,
+    Database,
+    Record,
     _freeze,
 )
 from ...errors import DataError
@@ -100,9 +100,7 @@ class CapturedProse:
         object.__setattr__(self, "path", tuple(self.path))
 
     @classmethod
-    def from_record(
-        cls, database: ResolvedDatabase, record: DatabaseObject, *path: str | int
-    ) -> CapturedProse:
+    def from_record(cls, database: Database, record: Record, *path: str | int) -> CapturedProse:
         value: object = record.data
         try:
             for item in path:
@@ -224,7 +222,7 @@ class ProseInputs:
         return cls.from_database(architecture.database, architecture.configuration)
 
     @classmethod
-    def from_database(cls, database: ResolvedDatabase, configuration: Configuration) -> ProseInputs:
+    def from_database(cls, database: Database, configuration: Configuration) -> ProseInputs:
         """Capture source conditions with existing version/condition machinery.
 
         Deliberately does not validate architectural consistency or infer additional
@@ -278,7 +276,7 @@ class ProseInputs:
             xlen=configuration.mxlen,
         )
 
-        def available(record: DatabaseObject) -> bool:
+        def available(record: Record) -> bool:
             condition = parse_condition(record.data.get("definedBy", True))
             if condition.has_unresolved:
                 raise DataError(f"{record.path}: unresolved IDL in prose input condition")
@@ -371,7 +369,7 @@ def _defining_extensions(value: object) -> tuple[str, ...]:
     return tuple(sorted(names))
 
 
-def all_exception_records(database: ResolvedDatabase) -> tuple[CodeRecord, ...]:
+def all_exception_records(database: Database) -> tuple[CodeRecord, ...]:
     """All-code, extension-major wrapper selection, independent of configuration.
 
     The extension wrapper enumerates expanded condition mentions, including
@@ -383,7 +381,7 @@ def all_exception_records(database: ResolvedDatabase) -> tuple[CodeRecord, ...]:
     parameters = {parameter.name: parameter for parameter in database.objects("parameter")}
     symtab = None
 
-    def condition_for(record: DatabaseObject, raw: object, *path: str | int) -> Condition:
+    def condition_for(record: Record, raw: object, *path: str | int) -> Condition:
         nonlocal symtab
         condition = parse_condition(raw, source=str(record.path), path=path)
         if not condition.has_unresolved:
@@ -407,7 +405,7 @@ def all_exception_records(database: ResolvedDatabase) -> tuple[CodeRecord, ...]:
 
         return resolve_idl_conditions(condition, symtab, source_for=source_for)
 
-    def mentions(record: DatabaseObject) -> set[str]:
+    def mentions(record: Record) -> set[str]:
         names: set[str] = set()
         touched: set[Condition] = set()
         has_xlen = False

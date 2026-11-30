@@ -342,17 +342,17 @@ def test_typed_tail_predicates_share_membership_and_domains(items, value, wrong)
 
 def test_shipped_configuration_solver_construction_and_queries():
     root = Path(__file__).resolve().parents[3]
-    raw = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas")
-    standard = raw.resolve()
+    paths = {"path": root / "spec/std/isa", "schemas_path": root / "spec/schemas"}
+    standard = Database.from_path(**paths)
     for name, expected in [
         ("_", QueryPresence.POSSIBLE),
         ("rv32", QueryPresence.MANDATORY),
         ("rv64", QueryPresence.MANDATORY),
         ("qc_iu", QueryPresence.MANDATORY),
     ]:
-        config = Configuration.from_file(root / "cfgs" / f"{name}.yaml")
+        config = Configuration.load(root / "cfgs" / f"{name}.yaml")
         database = (
-            raw.resolve(overlays=[root / "spec/custom/isa" / config.overlay])
+            Database.from_path(**paths, overlays=[root / "spec/custom/isa" / config.overlay])
             if name == "qc_iu"
             else standard
         )

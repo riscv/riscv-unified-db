@@ -17,11 +17,13 @@ ROOT = Path(__file__).resolve().parents[3]
 def runtime_architecture(request):
     if request.param == "qc_iu":
         database = Database.from_path(
-            ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas"
-        ).resolve(overlays=(ROOT / "spec/custom/isa/qc_iu",))
+            ROOT / "spec/std/isa",
+            schemas_path=ROOT / "spec/schemas",
+            overlays=(ROOT / "spec/custom/isa/qc_iu",),
+        )
     else:
-        database = Database.bundled().resolve()
-    return database.configure(Configuration.from_file(ROOT / "cfgs" / f"{request.param}.yaml"))
+        database = Database.bundled()
+    return database.configure(Configuration.load(ROOT / "cfgs" / f"{request.param}.yaml"))
 
 
 @pytest.mark.slow

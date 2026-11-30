@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from udb import ArchitectureCheckStatus, Configuration, QueryPresence, ResolvedDatabase
+from udb import ArchitectureCheckStatus, Configuration, Database, QueryPresence
 from udb.architecture.idl.environment import symbol_table
 from udb.conditions.expressions import (
     AllOf,
@@ -253,7 +253,7 @@ def _configuration(**changes):
 
 
 def _database(*, owner_requirement=None, parameter_requirement=None, versions=None):
-    return ResolvedDatabase(
+    return Database(
         {
             "ext/Xbase.yaml": _extension("Xbase"),
             "ext/Xowner.yaml": _extension(
@@ -354,7 +354,7 @@ def test_architecture_uses_captured_overlay_source_for_nested_requirements():
     parsed = parse_yaml(text, source="ext/Xowner.yaml", layer="overlay[0]")
     documents = dict(_database().documents)
     documents["ext/Xowner.yaml"] = parsed.value
-    database = ResolvedDatabase(
+    database = Database(
         documents,
         sources={"ext/Xowner.yaml": parsed.sources},
         source_texts={("overlay[0]", "ext/Xowner.yaml"): text},
@@ -386,7 +386,7 @@ def test_architecture_uses_captured_configuration_source_offsets(monkeypatch):
     def no_database_source(*args, **kwargs):
         pytest.fail("configuration IDL must use its own captured YAML text")
 
-    monkeypatch.setattr(ResolvedDatabase, "source_text", no_database_source)
+    monkeypatch.setattr(Database, "source_text", no_database_source)
     architecture = database.configure(configuration)
     check = architecture.check()
     assert check.status is ArchitectureCheckStatus.UNSAT
@@ -416,9 +416,7 @@ def test_configured_array_runtime_translation_remains_symbolic():
             "maxItems": 2,
         },
     }
-    architecture = ResolvedDatabase(documents).configure(
-        _configuration(params={"EN": [False, True]})
-    )
+    architecture = Database(documents).configure(_configuration(params={"EN": [False, True]}))
     table = symbol_table(architecture)
     before = table.snapshot_values()
     condition = compile_idl_condition("-> EN[0] || EN[1];", table)

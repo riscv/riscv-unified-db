@@ -95,7 +95,7 @@ delete_me: null
 """,
     )
 
-    resolved = Database.from_path(base).resolve(overlays=(overlay,))
+    resolved = Database.from_path(base, overlays=(overlay,))
     child = resolved.extension("Child")
 
     assert child["nested"] == {
@@ -124,7 +124,7 @@ def test_inheritance_errors_point_to_original_yaml_field(tmp_path: Path) -> None
     )
 
     with pytest.raises(ResolutionError, match=r"ext/Bad\.yaml:4:14.*#/node/\$inherits"):
-        Database.from_path(tmp_path).resolve()
+        Database.from_path(tmp_path)
 
 
 def test_multiple_inheritance_parent_links_retain_each_reference_span(tmp_path: Path) -> None:
@@ -136,7 +136,7 @@ def test_multiple_inheritance_parent_links_retain_each_reference_span(tmp_path: 
         "kind: extension\nname: Child\n$inherits:\n  - ext/A.yaml#\n  - ext/B.yaml#\n",
     )
 
-    resolved = Database.from_path(tmp_path).resolve()
+    resolved = Database.from_path(tmp_path)
     first = resolved.source_at("ext/A.yaml", "$parent_of")
     second = resolved.source_at("ext/B.yaml", "$parent_of")
     assert first is not None and (first.start_line, first.start_column) == (4, 5)
@@ -236,7 +236,7 @@ def test_duplicate_identities_fail_during_resolution(tmp_path: Path) -> None:
         )
 
     with pytest.raises(ResolutionError, match=r"duplicate 'extension' identity 'Same'"):
-        Database.from_path(tmp_path).resolve()
+        Database.from_path(tmp_path)
 
 
 def test_schema_error_uses_the_overlay_field_span(tmp_path: Path) -> None:
@@ -273,7 +273,7 @@ def test_schema_error_uses_the_overlay_field_span(tmp_path: Path) -> None:
     _write(overlay, "ext/X.yaml", "count: wrong\n")
 
     with pytest.raises(SchemaError, match=r"overlay\[0\]:ext/X\.yaml:1:8.*\$\.count"):
-        Database.from_path(base, schemas_path=schemas).resolve(overlays=(overlay,), validate=True)
+        Database.from_path(base, schemas_path=schemas, overlays=(overlay,)).validate()
 
 
 def test_data_references_are_lazy_typed_and_allow_cycles(tmp_path: Path) -> None:
@@ -297,7 +297,7 @@ items:
   - back: { $ref: profile/A.yaml# }
 """,
     )
-    resolved = Database.from_path(tmp_path).resolve()
+    resolved = Database.from_path(tmp_path)
 
     peer = resolved.reference_at("profile/A.yaml", "peer")
     schema = resolved.reference_at("profile/A.yaml", "schema_value")
@@ -321,7 +321,7 @@ def test_data_reference_json_pointer_and_invalid_array_indexes(tmp_path: Path) -
         "profile/Origin.yaml",
         "kind: profile\nname: Origin\nlink: { $ref: 'profile/Target.yaml#/values/0/a~1b/~0key' }\n",
     )
-    resolved = Database.from_path(tmp_path).resolve()
+    resolved = Database.from_path(tmp_path)
     reference = resolved.reference_at("profile/Origin.yaml", "link")
     assert isinstance(reference, DataReference)
     assert reference.target.value == "hit"
@@ -331,7 +331,7 @@ def test_data_reference_json_pointer_and_invalid_array_indexes(tmp_path: Path) -
         "profile/Origin.yaml",
         "kind: profile\nname: Origin\nlink: { $ref: 'profile/Target.yaml#/values/\u0660' }\n",
     )
-    invalid = Database.from_path(tmp_path).resolve().reference_at("profile/Origin.yaml", "link")
+    invalid = Database.from_path(tmp_path).reference_at("profile/Origin.yaml", "link")
     with pytest.raises(ReferenceError, match="missing value"):
         assert isinstance(invalid, DataReference)
         _ = invalid.target
@@ -349,7 +349,7 @@ def test_reference_pointer_percent_decoding_and_node_boundaries(tmp_path: Path) 
         "profile/Origin.yaml",
         "kind: profile\nname: Origin\nlink: { $ref: 'profile/Target.yaml#/a%2Fb' }\n",
     )
-    resolved = Database.from_path(tmp_path).resolve()
+    resolved = Database.from_path(tmp_path)
     reference = resolved.reference_at("profile/Origin.yaml", "link")
     assert isinstance(reference, DataReference)
     assert reference.target.value == "nested"
@@ -360,7 +360,7 @@ def test_reference_pointer_percent_decoding_and_node_boundaries(tmp_path: Path) 
         "empty: { $ref: 'profile/Target.yaml#/' }\n"
         "escaped_once: { $ref: 'profile/Target.yaml#/~01' }\n",
     )
-    pointer_cases = Database.from_path(tmp_path).resolve()
+    pointer_cases = Database.from_path(tmp_path)
     empty = pointer_cases.reference_at("profile/Origin.yaml", "empty")
     escaped_once = pointer_cases.reference_at("profile/Origin.yaml", "escaped_once")
     assert isinstance(empty, DataReference) and empty.target.value == "empty"
@@ -371,7 +371,7 @@ def test_reference_pointer_percent_decoding_and_node_boundaries(tmp_path: Path) 
         "kind: profile\nname: Origin\nlink: { $ref: 'profile/Target.yaml#/bad%2' }\n",
     )
     with pytest.raises(ReferenceError, match="percent escape"):
-        Database.from_path(tmp_path).resolve().reference_at("profile/Origin.yaml", "link")
+        Database.from_path(tmp_path).reference_at("profile/Origin.yaml", "link")
     with pytest.raises(ObjectNotFoundError):
         resolved.node("profile/Target.yaml", "items", -1)
     with pytest.raises(ObjectNotFoundError):
@@ -384,7 +384,7 @@ def test_malformed_reference_uri_reports_the_ref_value_span(tmp_path: Path) -> N
         "profile/Origin.yaml",
         "kind: profile\nname: Origin\nlink:\n  $ref: 'http://['\n",
     )
-    resolved = Database.from_path(tmp_path).resolve()
+    resolved = Database.from_path(tmp_path)
 
     with pytest.raises(
         ReferenceError,
@@ -397,7 +397,7 @@ def test_malformed_reference_uri_reports_the_ref_value_span(tmp_path: Path) -> N
         "profile/Origin.yaml",
         "kind: profile\nname: Origin\nlink:\n  $ref: '\\bad.yaml#'\n",
     )
-    invalid_path = Database.from_path(tmp_path).resolve()
+    invalid_path = Database.from_path(tmp_path)
     with pytest.raises(
         ReferenceError,
         match=r"profile/Origin\.yaml:4:9: data reference path must use POSIX separators",
@@ -412,22 +412,22 @@ def test_embedded_parameter_schema_refs_are_not_data_refs(tmp_path: Path) -> Non
         "kind: parameter\nname: P\nschema:\n  $defs: { local: { type: integer } }\n"
         "  allOf:\n    - { $ref: '#/$defs/local' }\n",
     )
-    resolved = Database.from_path(tmp_path).resolve()
+    resolved = Database.from_path(tmp_path)
     reference = resolved.reference_at("param/P.yaml", "schema", "allOf", 0)
     assert isinstance(reference, SchemaReference)
 
 
 def test_nodes_from_different_databases_are_not_equal(tmp_path: Path) -> None:
     _write(tmp_path, "profile/A.yaml", "kind: profile\nname: A\n")
-    first = Database.from_path(tmp_path).resolve()
-    second = Database.from_path(tmp_path).resolve()
+    first = Database.from_path(tmp_path)
+    second = Database.from_path(tmp_path)
     assert first.node("profile/A.yaml") != second.node("profile/A.yaml")
 
 
 def test_all_standard_data_references_resolve_and_schema_refs_stay_distinct() -> None:
     resolved = Database.from_path(
         REPO_ROOT / "spec" / "std" / "isa", schemas_path=REPO_ROOT / "spec" / "schemas"
-    ).resolve()
+    )
     references = resolved.references()
 
     data = [reference for reference in references if isinstance(reference, DataReference)]

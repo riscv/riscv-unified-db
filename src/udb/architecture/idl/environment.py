@@ -83,8 +83,8 @@ from .csrs import (
 
 if TYPE_CHECKING:
     from ...database.database import (
-        DatabaseObject,
-        ResolvedDatabase,
+        Database,
+        Record,
     )
     from ..configuration import ExtensionSelection
     from ..configured import ConfiguredArchitecture
@@ -163,7 +163,7 @@ class _ParameterAdapter:
 
     __slots__ = ("_record", "_value")
 
-    def __init__(self, record: DatabaseObject, value: object = _UNSET) -> None:
+    def __init__(self, record: Record, value: object = _UNSET) -> None:
         self._record = record
         self._value = value
 
@@ -226,7 +226,7 @@ def _param_var(param: _ParameterAdapter) -> Var:
 # ---------------------------------------------------------------------------
 
 
-def _builtin_enums(database: ResolvedDatabase) -> tuple[EnumDef, ...]:
+def _builtin_enums(database: Database) -> tuple[EnumDef, ...]:
     """Builtin enums ``ExtensionName``, ``ExceptionCode``, and ``InterruptCode``.
 
     All three are built from the *entire* unfiltered database (not just what's
@@ -351,7 +351,7 @@ def _implemented_csr_callback(cfg_arch: ConfiguredArchitecture) -> Callable[[int
     config kinds, so it returns ``True`` or ``False`` when presence is
     decidable and ``None`` when it is not.
     """
-    csrs_by_address: dict[int, list[DatabaseObject]] = {}
+    csrs_by_address: dict[int, list[Record]] = {}
     for record in cfg_arch.database.objects("csr"):
         address = record.data.get("address")
         if isinstance(address, int):
@@ -457,7 +457,7 @@ class _RegisterFileAdapter:
 
     __slots__ = ("_record",)
 
-    def __init__(self, record: DatabaseObject) -> None:
+    def __init__(self, record: Record) -> None:
         self._record = record
 
     @property
@@ -633,19 +633,20 @@ def idl_environment(
     )
 
 
-def condition_symbol_table(resolved_database: ResolvedDatabase) -> SymbolTable:
+def condition_symbol_table(resolved_database: Database) -> SymbolTable:
     """Build an isolated symbolic table for condition translation.
 
     No configuration, solver, register files, CSR evaluation or specialized globals
     are accessed. Generated predicate signatures use normal ``FunctionType`` symbols;
     parsing/type-checking/calls remain the responsibility of the IDL compiler.
     """
+    from ...database.database import Database
     from .condition_environment import (
         add_encoding_size_constant,
         add_predicate_signatures,
     )
 
-    if not resolved_database.is_resolved:
+    if not isinstance(resolved_database, Database):
         raise TypeError("condition_symbol_table requires a resolved database")
     params = tuple(_ParameterAdapter(record) for record in resolved_database.objects("parameter"))
     callbacks = BuiltinFunctionCallbacks(

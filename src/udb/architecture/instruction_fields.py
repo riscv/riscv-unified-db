@@ -17,7 +17,6 @@ from ..conditions.expressions import (
 from ..database.database import (
     Database,
     Instruction,
-    ResolvedDatabase,
 )
 from ..database.references import (
     DataReference,
@@ -134,10 +133,10 @@ class InstructionFieldBuilder:
     def __init__(self, source: ArchitectureSource) -> None:
         database = source.database if isinstance(source, ConfiguredArchitecture) else source
         self._source_database = database
-        self.database = database if isinstance(database, ResolvedDatabase) else database.resolve()
+        self.database = database
         self._structural: ConfiguredArchitecture | None = None
         self._bases: dict[str, tuple[int, ...]] = {}
-        self._binding = IdlConditionBinding(self.database, Configuration.builtin("_"))
+        self._binding = IdlConditionBinding(self.database, Configuration.load("_"))
 
     def describe(self, instruction: Instruction | str) -> InstructionFields:
         if isinstance(instruction, str):
@@ -187,7 +186,7 @@ class InstructionFieldBuilder:
         key = repr(condition)
         if key not in self._bases:
             if self._structural is None:
-                self._structural = self.database.configure(Configuration.builtin("_"))
+                self._structural = self.database.configure(Configuration.load("_"))
             presence = tuple(
                 self._structural.condition_presence(all_of(condition, XlenTerm(xlen)))
                 for xlen in (32, 64)

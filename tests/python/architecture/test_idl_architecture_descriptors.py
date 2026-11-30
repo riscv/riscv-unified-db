@@ -5,7 +5,7 @@
 
 import pytest
 
-from udb import ResolvedDatabase
+from udb import Database
 from udb.architecture.idl.compile import ArchitectureCompiler
 from udb.architecture.idl.environment import (
     idl_environment,
@@ -33,7 +33,7 @@ def _field_architecture(*, condition=True, access="RO", reset=7):
         "reset_value": reset,
     }
     csr["fields"] = fields
-    return ResolvedDatabase(documents, idl_sources=architecture.database.idl_sources).configure(
+    return Database(documents, idl_sources=architecture.database.idl_sources).configure(
         architecture.configuration
     )
 
@@ -92,9 +92,9 @@ def test_explicit_sw_write_uses_source_defined_bitfield_even_for_absent_fields()
     field = dict(csr["fields"]["F"])
     field["sw_write(csr_value)"] = "return csr_value.F;"
     csr["fields"] = {"F": field}
-    architecture = ResolvedDatabase(
-        documents, idl_sources=architecture.database.idl_sources
-    ).configure(architecture.configuration)
+    architecture = Database(documents, idl_sources=architecture.database.idl_sources).configure(
+        architecture.configuration
+    )
     compiler = ArchitectureCompiler(architecture)
     assert compiler.global_symbol_table.csr_hash["demo"].fields[0].exists is False
     result = compiler.compile_field("demo", "F", "sw_write(csr_value)", effective_xlen=32)

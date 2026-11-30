@@ -16,7 +16,7 @@ from ..errors import ReferenceError
 from ..source import SourceSpan
 
 if TYPE_CHECKING:
-    from .database import ResolvedDatabase
+    from .database import Database
 
 type PathPart = str | int
 _ARRAY_INDEX = re.compile(r"0|[1-9][0-9]*")
@@ -68,7 +68,7 @@ class ResolvedNode:
 
     document: str
     path: tuple[PathPart, ...]
-    _database: ResolvedDatabase = field(repr=False)
+    _database: Database = field(repr=False)
 
     @property
     def pointer(self) -> str:

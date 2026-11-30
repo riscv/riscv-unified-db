@@ -27,14 +27,15 @@ def golden_path(config_name: str) -> Path:
 @pytest.fixture(scope="module", params=DOCUMENT["configs"])
 def configured_architecture(request):
     name = request.param
-    configuration = Configuration.from_file(ROOT / "cfgs" / f"{name}.yaml")
+    configuration = Configuration.load(ROOT / "cfgs" / f"{name}.yaml")
     overlays = ()
     if configuration.overlay is not None:
         overlays = (ROOT / "spec" / "custom" / "isa" / configuration.overlay,)
     database = Database.from_path(
         ROOT / "spec" / "std" / "isa",
         schemas_path=ROOT / "spec" / "schemas",
-    ).resolve(overlays=overlays)
+        overlays=overlays,
+    )
     architecture = database.configure(configuration)
     return name, architecture
 

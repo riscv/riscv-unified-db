@@ -24,7 +24,7 @@ CORPUS = json.loads((Path(__file__).with_name("data") / "conditions.json").read_
 
 @pytest.fixture(scope="module")
 def condition_symbols():
-    return condition_symbol_table(Database.bundled().resolve())
+    return condition_symbol_table(Database.bundled())
 
 
 @pytest.mark.parametrize("case", CORPUS["cases"], ids=lambda case: case["id"])

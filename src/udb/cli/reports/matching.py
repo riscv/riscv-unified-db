@@ -31,7 +31,7 @@ from ...conditions.expressions import (
 )
 from ...database.database import (
     Database,
-    DatabaseObject,
+    Record,
 )
 from ...errors import (
     DataError,
@@ -178,7 +178,7 @@ class DisassemblyReport:
         )
 
 
-def catalog_order(records: Iterable[DatabaseObject]) -> tuple[DatabaseObject, ...]:
+def catalog_order(records: Iterable[Record]) -> tuple[Record, ...]:
     """Return records in recursive, sorted path order."""
     return tuple(sorted(records, key=lambda item: item.path.as_posix()))
 
@@ -200,7 +200,7 @@ class InstructionMatcher:
         self.database = self.builder.database
         self._descriptors: tuple[InstructionFields, ...] | None = None
         configuration = (
-            self.architecture.configuration if self.architecture else Configuration.builtin("_")
+            self.architecture.configuration if self.architecture else Configuration.load("_")
         )
         self._binding = IdlConditionBinding(self.database, configuration)
 

@@ -90,7 +90,7 @@ def test_schema_adapter_array_to_idl_type() -> None:
 
 
 class _FakeRecord:
-    """Minimal ``DatabaseObject``-shaped stand-in for ``_ParameterAdapter`` tests."""
+    """Minimal ``Record``-shaped stand-in for ``_ParameterAdapter`` tests."""
 
     def __init__(self, name: str, schema: dict) -> None:
         self.name = name
@@ -504,12 +504,14 @@ def test_selection_matches_no_version_query_ignores_version() -> None:
 
 
 def _build_cfg_arch(name: str):
-    database = Database.from_path(
-        REPOSITORY_ROOT / "spec/std/isa", schemas_path=REPOSITORY_ROOT / "spec/schemas"
-    )
-    cfg = Configuration.from_file(REPOSITORY_ROOT / "cfgs" / f"{name}.yaml")
+    cfg = Configuration.load(REPOSITORY_ROOT / "cfgs" / f"{name}.yaml")
     overlays = [REPOSITORY_ROOT / "spec/custom/isa" / cfg.overlay] if cfg.overlay else []
-    return database.resolve(overlays=overlays).configure(cfg)
+    database = Database.from_path(
+        REPOSITORY_ROOT / "spec/std/isa",
+        schemas_path=REPOSITORY_ROOT / "spec/schemas",
+        overlays=overlays,
+    )
+    return database.configure(cfg)
 
 
 @pytest.mark.slow

@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
+from os import PathLike
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +60,9 @@ class ExtensionSelection:
             raise ConfigurationError("Extension selection name must be a non-empty string")
         object.__setattr__(self, "requirements", parse_version_requirements(self.requirements))
         object.__setattr__(self, "presence", Presence(self.presence))
+
+
+BUNDLED_CONFIGURATIONS = ("_", "rv32", "rv64")
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -191,26 +195,21 @@ class Configuration:
             raise ConfigurationError(f"{source}: cannot parse configuration: {error}") from error
 
     @classmethod
-    def from_file(
-        cls, path: str | Path, *, schema_store: SchemaStore | None = None
+    def load(
+        cls, source: str | PathLike[str], *, schema_store: SchemaStore | None = None
     ) -> Configuration:
-        path = Path(path)
-        try:
+        """Load a bundled configuration (``_``, ``rv32``, ``rv64``) or a configuration file."""
+        if isinstance(source, str) and source in BUNDLED_CONFIGURATIONS:
             return cls.from_yaml(
-                path.read_text(encoding="utf-8"), source=str(path), schema_store=schema_store
+                package_data_root().joinpath("cfgs", f"{source}.yaml").read_text(encoding="utf-8"),
+                source=f"configs/{source}.yaml",
             )
+        path = Path(source)
+        try:
+            text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as error:
             raise ConfigurationError(f"{path}: cannot read configuration: {error}") from error
-
-    @classmethod
-    def builtin(cls, name: str = "_") -> Configuration:
-        """Load one of the bundled generic configurations: ``_``, ``rv32``, ``rv64``."""
-        if name not in ("_", "rv32", "rv64"):
-            raise ConfigurationError(f"Unknown bundled configuration {name!r}")
-        return cls.from_yaml(
-            package_data_root().joinpath("cfgs", f"{name}.yaml").read_text(encoding="utf-8"),
-            source=f"configs/{name}.yaml",
-        )
+        return cls.from_yaml(text, source=str(path), schema_store=schema_store)
 
     @property
     def mxlen(self) -> int | None:

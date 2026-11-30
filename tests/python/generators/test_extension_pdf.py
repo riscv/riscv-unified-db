@@ -276,10 +276,8 @@ def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
     root = Path(__file__).parents[3]
     fixtures = Path(__file__).parent / "data/extension_docs"
     manifest = json.loads((fixtures / "manifest.json").read_text())
-    arch = (
-        Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas")
-        .resolve()
-        .configure(Configuration.builtin("_"))
+    arch = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas").configure(
+        Configuration.load("_")
     )
     generated = generate_extension_document(
         arch,
@@ -382,12 +380,14 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
     fixtures = root / "tests/python/generators/data/extension_docs"
     manifest = json.loads((fixtures / "manifest.json").read_text())
     case = next(item for item in manifest["outcomes"] if item["id"] == "qcicsr")
-    configuration = Configuration.from_file(
+    configuration = Configuration.load(
         root / "cfgs/qc_iu.yaml", schema_store=SchemaStore(root / "spec/schemas")
     )
     database = Database.from_path(
-        root / "spec/std/isa", schemas_path=root / "spec/schemas"
-    ).resolve(overlays=(root / "spec/custom/isa" / configuration.overlay,))
+        root / "spec/std/isa",
+        schemas_path=root / "spec/schemas",
+        overlays=(root / "spec/custom/isa" / configuration.overlay,),
+    )
     architecture = database.configure(configuration)
     generated = generate_extension_document(
         architecture,

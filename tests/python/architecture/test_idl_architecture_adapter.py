@@ -5,7 +5,7 @@
 
 import pytest
 
-from udb import Configuration, DataError, ResolvedDatabase
+from udb import Configuration, Database, DataError
 from udb.architecture.idl.compile import ArchitectureCompiler
 from udb.architecture.idl.environment import (
     condition_symbol_table,
@@ -76,7 +76,7 @@ def _architecture(*, sources=None, operation="Bits<16> enc = $encoding; g = imm;
         ),
         **(sources or {}),
     }
-    database = ResolvedDatabase(documents, idl_sources=sources)
+    database = Database(documents, idl_sources=sources)
     configuration = Configuration(
         {
             "$schema": "config_schema.json#",
@@ -201,7 +201,7 @@ def test_include_missing_cycle_and_escape_are_explicit(target):
 def test_missing_entrypoint_never_substitutes_bundled_globals():
     with pytest.raises(DataError, match=r"globals\.isa"):
         global_ast(
-            ResolvedDatabase(
+            Database(
                 {},
                 idl_sources={
                     "isa/helpers.idl": SourceText("isa/helpers.idl", "%version: 1.0\n"),
@@ -215,7 +215,7 @@ def test_yaml_diagnostics_use_captured_overlay_source_columns():
     text = "kind: instruction\nname: inc\noperation(): |\n    g = unknown;\n"
     parsed = parse_yaml(text, source="inst/inc.yaml", layer="overlay[1]")
     original = architecture.database.documents
-    database = ResolvedDatabase(
+    database = Database(
         original,
         sources={"inst/inc.yaml": parsed.sources},
         source_texts={("overlay[1]", "inst/inc.yaml"): text},

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database, ResolvedDatabase
+from udb import Configuration, Database
 from udb.architecture.configured import ConfiguredArchitecture
 from udb.generators.prose import (
     CapturedProse,
@@ -38,23 +38,23 @@ pytestmark = pytest.mark.slow
 
 def configuration(name: str) -> Configuration:
     if name in BUILTIN_CONFIGURATIONS:
-        return Configuration.from_file(ROOT / "cfgs" / f"{name}.yaml")
-    return Configuration.from_file(DATA / "configs" / f"{name}.yaml")
+        return Configuration.load(ROOT / "cfgs" / f"{name}.yaml")
+    return Configuration.load(DATA / "configs" / f"{name}.yaml")
 
 
 @cache
-def database(overlay: str | None = None) -> ResolvedDatabase:
+def database(overlay: str | None = None) -> Database:
     overlays = (ROOT / "spec/custom/isa" / overlay,) if overlay else ()
-    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").resolve(
-        overlays=overlays
+    return Database.from_path(
+        ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas", overlays=overlays
     )
 
 
-def database_for(config: Configuration) -> ResolvedDatabase:
+def database_for(config: Configuration) -> Database:
     return database(config.overlay)
 
 
-def prose_fields(db: ResolvedDatabase) -> list[CapturedProse]:
+def prose_fields(db: Database) -> list[CapturedProse]:
     """All configured-prose scalars. IDL fields (names that end in ``()``) are not prose."""
     fields = []
 
@@ -160,7 +160,7 @@ def test_templated_exception_names_render_from_configuration():
             data["name"] = templates[data["name"]]
             path = f"exception_code/{data['name']}.yaml"
         documents[path] = data
-    templated = ResolvedDatabase(documents)
+    templated = Database(documents)
 
     def names(config_name: str) -> set[str]:
         rows = resolve_all_exception_records(templated, inputs_for(config_name))
@@ -173,7 +173,7 @@ def test_templated_exception_names_render_from_configuration():
 
 
 def test_from_architecture_is_the_declaration_projection():
-    config = Configuration.builtin("rv64")
+    config = Configuration.load("rv64")
     architecture = ConfiguredArchitecture(database(), config)
     assert ProseInputs.from_architecture(architecture) == ProseInputs.from_database(
         database(), config

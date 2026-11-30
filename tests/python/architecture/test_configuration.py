@@ -55,8 +55,8 @@ def test_public_extension_selections_detach_caller_sequences():
 @pytest.mark.parametrize("name,width", [("_", None), ("rv32", 32), ("rv64", 64)])
 def test_generic_configs_match_repository(name, width):
     root = Path(__file__).parents[3]
-    bundled = Configuration.builtin(name)
-    assert bundled.to_dict() == Configuration.from_file(root / "cfgs" / f"{name}.yaml").to_dict()
+    bundled = Configuration.load(name)
+    assert bundled.to_dict() == Configuration.load(root / "cfgs" / f"{name}.yaml").to_dict()
     assert bundled.mxlen == width
 
 

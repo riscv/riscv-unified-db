@@ -18,7 +18,7 @@ from ..architecture.configured import (
     QueryPresence,
 )
 from ..architecture.diagnostics import format_check_diagnostics
-from ..database.database import ResolvedDatabase
+from ..database.database import Database
 from ..database.serialization import dumps_yaml
 from ..errors import DataError
 from ..versions import parse_version_requirements
@@ -45,13 +45,11 @@ def _check(architecture: ConfiguredArchitecture, source: str) -> None:
         raise DataError(f"{source}: profile configuration is {checked.status.value}:\n{reasons}")
 
 
-def profile_configuration(
-    database: ResolvedDatabase, name: str, *, strict: bool = True
-) -> Configuration:
+def profile_configuration(database: Database, name: str, *, strict: bool = True) -> Configuration:
     """Return a profile's declared or solver-expanded partial configuration."""
 
-    if not isinstance(database, ResolvedDatabase):
-        raise TypeError("profile_configuration requires a ResolvedDatabase")
+    if not isinstance(database, Database):
+        raise TypeError("profile_configuration requires a Database")
     profile = database.profile(name)
     declared = profile.to_dict()
     extensions = declared.get("extensions", {})
@@ -160,7 +158,7 @@ def _literal_idl(value: Any) -> Any:
 
 
 def profile_configuration_plan(
-    database: ResolvedDatabase, names: Sequence[str] | None = None
+    database: Database, names: Sequence[str] | None = None
 ) -> AuthoringPlan:
     """Plan deterministic profile YAML output without modifying the input database."""
 

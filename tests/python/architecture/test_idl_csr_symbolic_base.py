@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database, ResolvedDatabase
+from udb import Configuration, Database
 from udb.architecture.idl.compile import ArchitectureCompiler
 from udb.idl.errors import IdlValueUnknown
 from udb.idl.parser import parse_expression
@@ -26,7 +26,7 @@ def test_symbolic_native_read_uses_only_structurally_applicable_access_types(bas
     field.pop("reset_value()")
     field["reset_value"] = 7
     csr["fields"] = {"F": field}
-    database = ResolvedDatabase(documents, idl_sources=original.database.idl_sources)
+    database = Database(documents, idl_sources=original.database.idl_sources)
     compiler = ArchitectureCompiler(database.configure(original.configuration))
     table = compiler.global_symbol_table
     assert table.possible_xlens == (32, 64)
@@ -41,10 +41,8 @@ def test_symbolic_native_read_uses_only_structurally_applicable_access_types(bas
 
 def test_genuine_symbolic_xlen_function_checks_without_forcing_rv32_only_fields():
     root = Path(__file__).resolve().parents[3]
-    database = Database.from_path(
-        root / "spec/std/isa", schemas_path=root / "spec/schemas"
-    ).resolve()
-    architecture = database.configure(Configuration.from_file(root / "cfgs/_.yaml"))
+    database = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas")
+    architecture = database.configure(Configuration.load(root / "cfgs/_.yaml"))
     compiled = ArchitectureCompiler(architecture).compile_function("xlen")
     assert compiled.effective_xlen is None
     assert compiled.symtab.get("MXLEN").value is None

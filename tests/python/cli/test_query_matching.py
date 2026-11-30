@@ -5,7 +5,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from udb import Configuration, ResolvedDatabase
+from udb import Configuration, Database
 from udb.cli.reports import (
     InstructionMatcher,
     MatchingError,
@@ -15,7 +15,7 @@ from udb.cli.reports import (
 
 
 def small_database():
-    return ResolvedDatabase(
+    return Database(
         {
             "ext/I.yaml": {"kind": "extension", "name": "I", "versions": [{"version": "1.0"}]},
             "ext/X.yaml": {"kind": "extension", "name": "X", "versions": [{"version": "1.0"}]},
@@ -171,7 +171,7 @@ def test_effective_privilege_xlens_not_just_mxlen():
                     "items": {"type": "integer", "enum": [32, 64]},
                 },
             }
-    database = ResolvedDatabase(documents)
+    database = Database(documents)
 
     def config(kind, *, extensions=None, params=None, **extra):
         return Configuration(

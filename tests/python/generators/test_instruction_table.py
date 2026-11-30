@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import pytest
 
-from udb import Configuration, ConfiguredArchitecture, Database, QueryPresence, ResolvedDatabase
+from udb import Configuration, ConfiguredArchitecture, Database, QueryPresence
 from udb.architecture.instruction_fields import (
     BitRange,
     DecodeField,
@@ -34,7 +34,7 @@ FIXTURES = Path(__file__).parent / "data/instruction_table"
 
 
 def database(*instructions, extra=None):
-    return ResolvedDatabase(
+    return Database(
         {
             **{
                 f"inst/{item['name']}.yaml": {"kind": "instruction", **item}
@@ -106,7 +106,7 @@ def test_describe_rejects_foreign_record_even_when_name_and_data_agree(name, mat
     source = database(inst())
     item = inst(name, match=match)
     path = f"inst/{name}.yaml"
-    foreign = ResolvedDatabase(
+    foreign = Database(
         {path: {"kind": "instruction", **item}},
         sources={
             path: SourceMap(
@@ -156,7 +156,7 @@ def test_describe_rejects_distinct_equal_record_to_preserve_source_identity():
 )
 def test_ambiguous_instruction_names_fail_with_original_source(name):
     path = f"inst/{name}.yaml"
-    source = ResolvedDatabase(
+    source = Database(
         {path: {"kind": "instruction", **inst(name)}},
         sources={
             path: SourceMap(
@@ -401,7 +401,7 @@ def test_different_instruction_directory_does_not_change_order_or_bytes():
     first = inst("a")
     second = inst("z")
     expected = render_instruction_table(database(first, second))
-    moved = ResolvedDatabase(
+    moved = Database(
         {
             "inst/Z/a.yaml": {"kind": "instruction", **first},
             "inst/A/z.yaml": {"kind": "instruction", **second},
@@ -417,7 +417,7 @@ def test_captured_error_source_points_to_original_scalar(output_dir):
         "kind: instruction\nname: test\nencoding:\n  match: 1--0\n"
         "  variables:\n    - name: x\n      location: 2-1\n      left_shift: -1\n"
     )
-    source = Database.from_path(output_dir / "isa").resolve()
+    source = Database.from_path(output_dir / "isa")
     shutil.rmtree(output_dir / "isa")
     with pytest.raises(InstructionFieldError) as error:
         instruction_fields(source, "test")
@@ -431,7 +431,7 @@ def test_captured_source_metadata_after_input_is_removed(output_dir):
         "kind: instruction\nname: test\nencoding:\n  match: 1--0\n"
         "  variables:\n    - name: x\n      location: 2-1\n"
     )
-    source = Database.from_path(output_dir / "isa").resolve()
+    source = Database.from_path(output_dir / "isa")
     shutil.rmtree(output_dir / "isa")
     descriptor = instruction_fields(source, "test")
     assert descriptor.encoding(32).variables[0].source.start_line == 6

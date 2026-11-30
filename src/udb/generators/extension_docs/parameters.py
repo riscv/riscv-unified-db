@@ -11,7 +11,7 @@ from ...conditions.expressions import (
     ConstantCondition,
     parse_condition,
 )
-from ...database.database import DatabaseObject
+from ...database.database import Record
 from .links import (
     anchors,
     link,
@@ -39,7 +39,7 @@ def parameters_for(selection: ExtensionSelection, queries: SelectionQueries):
 
 
 def render_parameter(
-    record: DatabaseObject,
+    record: Record,
     queries: SelectionQueries,
     options: DocumentOptions,
 ) -> str:

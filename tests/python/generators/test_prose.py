@@ -10,7 +10,6 @@ import pytest
 from udb import (
     Configuration,
     Database,
-    ResolvedDatabase,
 )
 from udb.errors import DataError
 from udb.generators import layouts
@@ -73,7 +72,7 @@ def test_captured_source_survives_deleted_tree(tmp_path):
     text = "kind: csr\nname: a\ndescription: |\n  x{% if extensions.H %}H{% endif %}\n"
     path = root / "csr/a.yaml"
     path.write_text(text)
-    database = Database.from_path(root).resolve()
+    database = Database.from_path(root)
     prose = CapturedProse.from_record(database, database.csr("a"), "description")
     path.unlink()
     (root / "csr").rmdir()
@@ -90,7 +89,7 @@ def test_invalid_capture_paths_raise_repository_errors(tmp_path, path):
     root = tmp_path / "spec"
     (root / "csr").mkdir(parents=True)
     (root / "csr/a.yaml").write_text("kind: csr\nname: a\ndescription: text\nnames: [a]\n")
-    database = Database.from_path(root).resolve()
+    database = Database.from_path(root)
     with pytest.raises(DataError, match=r"csr/a\.yaml.*invalid prose field path") as raised:
         CapturedProse.from_record(database, database.csr("a"), *path)
     assert isinstance(raised.value.__cause__, (KeyError, IndexError, TypeError))
@@ -100,13 +99,13 @@ def test_capture_does_not_swallow_source_load_errors(tmp_path, monkeypatch):
     root = tmp_path / "spec"
     (root / "csr").mkdir(parents=True)
     (root / "csr/a.yaml").write_text("kind: csr\nname: a\ndescription: text\n")
-    database = Database.from_path(root).resolve()
+    database = Database.from_path(root)
     missing = DataError("No captured YAML source source:csr/a.yaml")
 
     def source_failure(self, source, *, layer):
         raise missing
 
-    monkeypatch.setattr(ResolvedDatabase, "source_text", source_failure)
+    monkeypatch.setattr(Database, "source_text", source_failure)
     with pytest.raises(DataError, match=r"cannot capture prose field.*description") as raised:
         CapturedProse.from_record(database, database.csr("a"), "description")
     assert "csr/a.yaml:3" in str(raised.value)
@@ -135,7 +134,7 @@ def test_all_code_database_names_render_offline_without_source_or_subprocess(tmp
     (root / "exception_code" / f"{template}.yaml").write_text(
         f"kind: exception_code\nname: '{template}'\nnum: 3\ndefinedBy: {{extension: {{name: B}}}}\n"
     )
-    database = Database.from_path(root).resolve()
+    database = Database.from_path(root)
     inputs = ProseInputs("no-implemented-extensions", {"MXLEN": 64})
 
     def forbidden(*args, **kwargs):
@@ -153,7 +152,7 @@ def test_all_code_database_names_render_offline_without_source_or_subprocess(tmp
 
 
 def test_xlen_relations_add_direct_mentions_without_reexpanding_requirements():
-    database = ResolvedDatabase(
+    database = Database(
         {
             "ext/A.yaml": {
                 "kind": "extension",
@@ -206,13 +205,13 @@ def test_malformed_derived_operands_raise_integer_diagnostics():
 
 
 def test_input_projection_does_not_claim_satisfiability():
-    database = ResolvedDatabase(
+    database = Database(
         {
             "ext/A.yaml": {"kind": "extension", "name": "A", "versions": [{"version": "1.0.0"}]},
             "param/MXLEN.yaml": {"kind": "parameter", "name": "MXLEN", "definedBy": True},
         }
     )
-    config = Configuration.builtin("_")
+    config = Configuration.load("_")
     inputs = ProseInputs.from_database(database, config)
     assert inputs.parameters["MXLEN"] is ParameterState.UNKNOWN
     assert inputs.extension("A") is False
@@ -235,7 +234,7 @@ def test_parameter_source_and_configuration_text_are_retained():
         "description: prose test\nmandatory_extensions: []\nparams:\n  CACHE_BLOCK_SIZE: bad\n",
         source="captured-config.yaml",
     )
-    database = ResolvedDatabase(
+    database = Database(
         {
             "param/CACHE_BLOCK_SIZE.yaml": {
                 "kind": "parameter",
@@ -302,7 +301,7 @@ def test_missing_version_facts_and_restricted_partial_scopes_are_explicit():
         prose = CapturedProse("{% if extension_queries.S_gt_1_9_1 %}S{% endif %}")
         inputs = ProseInputs("test", extensions={"S": True})
         render_prose(prose, prose_values(prose, inputs))
-    database = ResolvedDatabase({})
+    database = Database({})
     config = Configuration(
         {
             "$schema": "config_schema.json#",

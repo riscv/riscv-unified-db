@@ -39,8 +39,8 @@ from ...conditions.expressions import (
     parse_condition,
 )
 from ...database.database import (
-    DatabaseObject,
     Extension,
+    Record,
 )
 from ...errors import DataError
 from ...versions import (
@@ -59,7 +59,7 @@ class ProseProvider(Protocol):
         self,
         text: str,
         *,
-        record: DatabaseObject,
+        record: Record,
         field_path: tuple[str | int, ...],
         architecture: ConfiguredArchitecture,
     ) -> str: ...
@@ -155,7 +155,7 @@ class SelectionQueries:
         self.selection_architecture = (
             architecture
             if architecture.kind is ConfigurationKind.UNCONFIGURED
-            else architecture.database.configure(Configuration.builtin("_"))
+            else architecture.database.configure(Configuration.load("_"))
         )
         self.cache: dict[Condition, QueryPresence] = {}
         self.configured_cache: dict[Condition, QueryPresence] = {}
@@ -182,9 +182,7 @@ class SelectionQueries:
     def implies(self, premise: Condition, conclusion: Condition) -> bool:
         return self.impossible(premise & ~conclusion)
 
-    def records(
-        self, kind: str, selections: Sequence[ExtensionSelection]
-    ) -> tuple[DatabaseObject, ...]:
+    def records(self, kind: str, selections: Sequence[ExtensionSelection]) -> tuple[Record, ...]:
         names = any_of(*(ExtensionTerm(selection.name) for selection in selections))
         versions = any_of(*(selection.condition for selection in selections))
         return tuple(
@@ -197,14 +195,14 @@ class SelectionQueries:
         )
 
 
-def defined_by(record: DatabaseObject) -> Condition:
+def defined_by(record: Record) -> Condition:
     return parse_condition(record.data.get("definedBy", True))
 
 
 def prose_text(
     architecture: ConfiguredArchitecture,
     options: DocumentOptions,
-    record: DatabaseObject,
+    record: Record,
     *path: str | int,
 ) -> str:
     value: object = record.data

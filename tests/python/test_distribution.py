@@ -4,7 +4,7 @@
 import importlib.util
 from pathlib import Path
 
-from udb import Database
+from udb.database.database import SourceDatabase
 from udb.generators.cpp_hart.resources import (
     RUNTIME_SOURCE,
     RuntimeResources,
@@ -23,9 +23,9 @@ DATA_PATHS = BUILD_HOOK.DATA_PATHS
 
 def test_checkout_reads_repository_data_directly() -> None:
     assert package_data_root() == REPOSITORY_ROOT
-    database = Database.bundled()
-    assert database.isa_root == REPOSITORY_ROOT / "spec/std/isa"
-    assert database.extension("Zvkg").name == "Zvkg"
+    source = SourceDatabase.bundled()
+    assert source.isa_root == REPOSITORY_ROOT / "spec/std/isa"
+    assert source.extension("Zvkg").name == "Zvkg"
 
 
 def test_wheel_data_paths_exist() -> None:

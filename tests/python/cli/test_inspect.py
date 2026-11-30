@@ -25,7 +25,7 @@ def invoke(*arguments: str):
 
 @pytest.fixture
 def small_architecture(monkeypatch):
-    architecture = small_database().configure(Configuration.builtin("_"))
+    architecture = small_database().configure(Configuration.load("_"))
     monkeypatch.setattr(
         "udb.cli.query.load_architecture", lambda state, config, progress=None: architecture
     )

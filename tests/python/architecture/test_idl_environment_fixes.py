@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database, ResolvedDatabase
+from udb import Configuration, Database
 from udb.architecture.idl.environment import (
     _CsrFieldAdapter,
     condition_symbol_table,
@@ -40,7 +40,7 @@ def _parameter(name, schema):
 
 
 def _database(extra=None):
-    return ResolvedDatabase(
+    return Database(
         {
             "ext/A.yaml": _extension("A"),
             "ext/B.yaml": _extension("B"),
@@ -149,7 +149,7 @@ def test_bootstrap_reads_genuine_encoding_constant_but_does_not_specialize_other
         "%version: 1.0\nU32 INSTR_ENC_SIZE = 16 `+ 24;\nBits<MXLEN> UNDEFINED_LEGAL;\n",
         "overlay[0]",
     )
-    database = ResolvedDatabase(_database().documents, idl_sources={"isa/globals.isa": source})
+    database = Database(_database().documents, idl_sources={"isa/globals.isa": source})
     symtab = condition_symbol_table(database)
     assert symtab.get("INSTR_ENC_SIZE").value == 40
     assert symtab.get("INSTR_ENC_SIZE").type.width == 32
@@ -162,9 +162,7 @@ def test_bootstrap_reads_genuine_encoding_constant_but_does_not_specialize_other
 @pytest.mark.slow
 def test_real_bootstrap_has_genuine_encoding_size_and_resource_safe_symbolic_arrays(monkeypatch):
     root = Path(__file__).resolve().parents[3]
-    database = Database.from_path(
-        root / "spec/std/isa", schemas_path=root / "spec/schemas"
-    ).resolve()
+    database = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas")
 
     def forbidden(*args, **kwargs):
         raise AssertionError("condition bootstrap called a solver")
@@ -477,13 +475,11 @@ def _nodes(tree):
 
 def _real_architecture(name):
     root = Path(__file__).resolve().parents[3]
-    configuration = Configuration.from_file(root / "cfgs" / f"{name}.yaml")
+    configuration = Configuration.load(root / "cfgs" / f"{name}.yaml")
     overlays = [root / "spec/custom/isa" / configuration.overlay] if configuration.overlay else []
-    return (
-        Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas")
-        .resolve(overlays=overlays)
-        .configure(configuration)
-    )
+    return Database.from_path(
+        root / "spec/std/isa", schemas_path=root / "spec/schemas", overlays=overlays
+    ).configure(configuration)
 
 
 def _csr_semantics(environment):

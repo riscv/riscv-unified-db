@@ -20,8 +20,7 @@ from udb.architecture.configured import ConfiguredArchitecture
 from udb.architecture.instruction_fields import InstructionFieldBuilder
 from udb.database.database import (
     Database,
-    DatabaseObject,
-    ResolvedDatabase,
+    Record,
 )
 from udb.errors import DataError
 
@@ -137,14 +136,14 @@ def _legacy_filter(specification: Any, enabled: tuple[str, ...]) -> bool:
     return True
 
 
-def resolved_database(source: EncodingSource) -> ResolvedDatabase:
+def resolved_database(source: EncodingSource) -> Database:
     database = source.database if isinstance(source, ConfiguredArchitecture) else source
     if not isinstance(database, Database):
         raise TypeError("source must be a Database or ConfiguredArchitecture")
-    return database if isinstance(database, ResolvedDatabase) else database.resolve()
+    return database
 
 
-def _error(record: DatabaseObject, field: str, message: str) -> EncodingGeneratorError:
+def _error(record: Record, field: str, message: str) -> EncodingGeneratorError:
     span = record.source_at(field)
     return EncodingGeneratorError(f"{span.label if span else record.path}#/{field}: {message}")
 

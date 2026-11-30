@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from udb import Configuration, Database, ResolvedDatabase
+from udb import Configuration, Database
 from udb.cli import main
 from udb.database.serialization import dumps_json
 from udb.generators.config_headers import ConfigHeaderError, generate_config_header
@@ -56,7 +56,7 @@ def configured(params=None, *, versions=None, name="Header -- demo"):
             for key, value in values.items()
         },
     }
-    return ResolvedDatabase(documents).configure(
+    return Database(documents).configure(
         Configuration(
             {
                 "$schema": "config_schema.json#",
@@ -73,10 +73,8 @@ def configured(params=None, *, versions=None, name="Header -- demo"):
 
 @pytest.fixture(scope="module")
 def full_architecture():
-    return (
-        Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
-        .resolve()
-        .configure(Configuration.from_file(CONFIG))
+    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").configure(
+        Configuration.load(CONFIG)
     )
 
 
@@ -163,7 +161,7 @@ def test_prerelease_version_macro_is_explicitly_unsupported(language):
     documents["ext/Xdemo.yaml"]["versions"] = [{"version": "1.0.0-pre", "state": "development"}]
     data = architecture.configuration.to_dict()
     data["implemented_extensions"] = [["Xdemo", "1.0.0-pre"]]
-    architecture = ResolvedDatabase(documents).configure(Configuration(data))
+    architecture = Database(documents).configure(Configuration(data))
     assert architecture.check().valid
     with pytest.raises(ConfigHeaderError, match="XDEMO1P0P0-PRE_SUPPORTED"):
         generate_config_header(architecture, language)
@@ -186,7 +184,7 @@ def test_extensions_are_explicit_case_insensitive_sorted_and_exact():
     }
     data = architecture.configuration.to_dict()
     data["implemented_extensions"] = [["Xdemo", "1.0.0"], ["Xalpha", "= 2.0"]]
-    output = generate_config_header(ResolvedDatabase(documents).configure(Configuration(data)), "c")
+    output = generate_config_header(Database(documents).configure(Configuration(data)), "c")
     lines = output.split("/* Implemented extensions */\n")[1].split("\n\n")[0].splitlines()
     assert lines == [
         "#define XALPHA_SUPPORTED",
@@ -196,7 +194,7 @@ def test_extensions_are_explicit_case_insensitive_sorted_and_exact():
     ]
     data["implemented_extensions"] = [["Xdemo", "99.0"]]
     with pytest.raises(ConfigHeaderError, match="no version matching"):
-        generate_config_header(ResolvedDatabase(documents).configure(Configuration(data)), "c")
+        generate_config_header(Database(documents).configure(Configuration(data)), "c")
 
 
 def test_guards_do_not_use_string_sanitization():
@@ -207,7 +205,7 @@ def test_guards_do_not_use_string_sanitization():
 
 @pytest.mark.parametrize("name", ["_", "rv32", "rv64"])
 def test_partial_and_unconfigured_are_explicitly_unsupported(name):
-    architecture = ResolvedDatabase({}).configure(Configuration.builtin(name))
+    architecture = Database({}).configure(Configuration.load(name))
     with pytest.raises(ConfigHeaderError, match="Only fully configured configs are supported"):
         generate_config_header(architecture, "c")
 
@@ -243,9 +241,7 @@ def test_invalid_and_incomplete_configuration_are_errors(full_architecture):
     documents = {key: dict(value) for key, value in configured().database.documents.items()}
     documents["ext/Xdemo.yaml"]["requirements"] = False
     with pytest.raises(ConfigHeaderError, match="unsat"):
-        generate_config_header(
-            ResolvedDatabase(documents).configure(configured().configuration), "c"
-        )
+        generate_config_header(Database(documents).configure(configured().configuration), "c")
 
 
 def test_cli_stdout_and_file_are_identical(tmp_path, capsys):
@@ -482,7 +478,7 @@ def test_snapshot_generation_does_not_reopen_source(tmp_path):
         path = source / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(dumps_json(document))
-    architecture = Database.from_path(source).resolve().configure(original.configuration)
+    architecture = Database.from_path(source).configure(original.configuration)
     expected = generate_config_header(architecture, "svh")
     shutil.rmtree(source)
     assert generate_config_header(architecture, "svh") == expected
@@ -505,8 +501,8 @@ def test_invalid_macros_are_explicitly_rejected():
 
 @pytest.mark.parametrize("configuration", ["_", "rv32", "rv64"])
 def test_only_fully_configured_architectures_are_supported(configuration):
-    database = Database.bundled().resolve()
-    architecture = database.configure(Configuration.builtin(configuration))
+    database = Database.bundled()
+    architecture = database.configure(Configuration.load(configuration))
     with pytest.raises(ConfigHeaderError, match="fully configured"):
         generate_config_header(architecture, "c")
 

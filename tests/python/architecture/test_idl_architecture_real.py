@@ -20,13 +20,15 @@ ROOT = Path(__file__).resolve().parents[3]
 @pytest.mark.slow
 @pytest.mark.parametrize("name", ["_", "rv32", "rv64", "qc_iu"])
 def test_actual_architecture_bodies_and_unavailable_coverage(name, tmp_path):
-    configuration = Configuration.from_file(ROOT / "cfgs" / f"{name}.yaml")
+    configuration = Configuration.load(ROOT / "cfgs" / f"{name}.yaml")
     overlays = (
         () if configuration.overlay is None else (ROOT / "spec/custom/isa" / configuration.overlay,)
     )
     database = Database.from_path(
-        ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas"
-    ).resolve(overlays=overlays)
+        ROOT / "spec/std/isa",
+        schemas_path=ROOT / "spec/schemas",
+        overlays=overlays,
+    )
     architecture = database.configure(configuration)
     result = ArchitectureCompiler(architecture).type_check()
     source_epoch = hashlib.sha256(

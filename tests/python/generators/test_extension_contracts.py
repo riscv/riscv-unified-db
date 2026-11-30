@@ -52,12 +52,14 @@ def test_parameter_selectors_are_not_silently_discarded(selector, expected):
 
 
 def test_xqci_selection_matches_original_script():
-    configuration = Configuration.from_file(
+    configuration = Configuration.load(
         ROOT / "cfgs/qc_iu.yaml", schema_store=SchemaStore(ROOT / "spec/schemas")
     )
     database = Database.from_path(
-        ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas"
-    ).resolve(overlays=(ROOT / "spec/custom/isa" / configuration.overlay,))
+        ROOT / "spec/std/isa",
+        schemas_path=ROOT / "spec/schemas",
+        overlays=(ROOT / "spec/custom/isa" / configuration.overlay,),
+    )
     manifest = json.loads(
         (ROOT / "tests/python/generators/data/extension_docs/manifest.json").read_text()
     )
@@ -72,12 +74,10 @@ def test_xqci_selection_matches_original_script():
 def test_full_config_uses_native_open_instruction_but_closed_csr_and_extension_links():
     from udb.generators.extension_docs.links import LinkResolver
 
-    configuration = Configuration.from_file(
+    configuration = Configuration.load(
         ROOT / "cfgs/mc100-32-full-example.yaml", schema_store=SchemaStore(ROOT / "spec/schemas")
     )
-    database = Database.from_path(
-        ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas"
-    ).resolve()
+    database = Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
     resolver = LinkResolver(database.configure(configuration))
     assert resolver.resolve("`F` `fcsr` `fld` `c.fld` `satp`") == (
         "`F` `fcsr` xref:#udb-insn-fld[`fld`] xref:#udb-insn-c_fld[`c.fld`] `satp`"

@@ -26,10 +26,7 @@ from ..progress import (
 
 if TYPE_CHECKING:
     from ..architecture.configuration import Configuration
-    from ..database.database import (
-        Database,
-        ResolvedDatabase,
-    )
+    from ..database.database import Database, SourceDatabase
 
 
 class View(str, Enum):
@@ -204,60 +201,46 @@ def load_database(
     *,
     resolve: bool = True,
     progress: ProgressCallback | None = None,
-) -> Database:
-    """Load the selected database without checkout discovery."""
+) -> Database | SourceDatabase:
+    """Load the selected database. With ``resolve=False``, return the source tree."""
 
-    from ..database.database import Database
+    from ..database.database import Database, SourceDatabase
 
     report_progress(progress, "database", "Loading database", completed=0, total=2)
-    database = (
-        Database.from_path(state.database, schemas_path=state.schema_dir)
-        if state.database is not None
-        else Database.bundled()
-    )
-    if state.schema_dir is not None and state.database is None:
-        database = Database(database.isa_root, schemas_root=state.schema_dir)
-    report_progress(progress, "database", "Loading database", completed=1, total=2)
-    if not resolve:
-        if state.overlays:
-            raise CliError("--overlay is invalid with --view raw")
-        report_progress(
-            progress,
-            "database",
-            "Loading database",
-            completed=2,
-            total=2,
-            finished=True,
+    if resolve and state.database is None and state.schema_dir is None:
+        database = Database.bundled(overlays=state.overlays, progress=progress)
+    else:
+        source = (
+            SourceDatabase.from_path(state.database, schemas_path=state.schema_dir)
+            if state.database is not None
+            else SourceDatabase.bundled()
         )
-        return database
-    resolved = database.resolve(overlays=state.overlays, progress=progress)
-    report_progress(
-        progress,
-        "database",
-        "Resolving database",
-        completed=2,
-        total=2,
-        finished=True,
-    )
-    return resolved
+        if state.schema_dir is not None and state.database is None:
+            source = SourceDatabase(source.isa_root, schemas_root=state.schema_dir)
+        if not resolve:
+            if state.overlays:
+                raise CliError("--overlay is invalid with --view raw")
+            database = source
+        else:
+            database = source.resolve(overlays=state.overlays, progress=progress)
+    report_progress(progress, "database", "Loading database", completed=2, total=2, finished=True)
+    return database
 
 
 def load_configuration(
     selector: str,
     *,
-    database: ResolvedDatabase | None = None,
+    database: Database | None = None,
 ) -> Configuration:
     """Load a bundled or explicit configuration."""
 
     from ..architecture.configuration import Configuration
     from ..database.schema import SchemaStore
 
-    if selector in ("_", "rv32", "rv64"):
-        return Configuration.builtin(selector)
     schema_store = None
     if database is not None and database.schemas_root is not None:
         schema_store = SchemaStore(database.schemas_root)
-    return Configuration.from_file(selector, schema_store=schema_store)
+    return Configuration.load(selector, schema_store=schema_store)
 
 
 def load_architecture(
@@ -268,10 +251,10 @@ def load_architecture(
 ):
     """Resolve and configure the selected architecture once."""
 
-    from ..database.database import ResolvedDatabase
+    from ..database.database import Database
 
     database = load_database(state, progress=progress)
-    assert isinstance(database, ResolvedDatabase)
+    assert isinstance(database, Database)
     configuration = load_configuration(selector, database=database)
     declaration = configuration.to_dict().get("arch_overlay")
     if declaration is not None:

@@ -66,7 +66,7 @@ def database() -> Database:
 
 @pytest.fixture(scope="session")
 def resolved(database: Database):
-    return database.resolve()
+    return database
 
 
 @pytest.fixture(scope="session")
@@ -74,9 +74,9 @@ def configured(resolved) -> Callable[[str], object]:
     @cache
     def load(name: str):
         configuration = (
-            Configuration.from_file(ROOT / "cfgs/mc100-32-full-example.yaml")
+            Configuration.load(ROOT / "cfgs/mc100-32-full-example.yaml")
             if name == "full"
-            else Configuration.builtin(name)
+            else Configuration.load(name)
         )
         return resolved.configure(configuration)
 
@@ -87,11 +87,11 @@ def configured(resolved) -> Callable[[str], object]:
 def configured_custom() -> Callable[[str], object]:
     @cache
     def load(name: str):
-        configuration = Configuration.from_file(ROOT / "cfgs" / f"{name}.yaml")
+        configuration = Configuration.load(ROOT / "cfgs" / f"{name}.yaml")
         if configuration.overlay is None:
-            database = Database.bundled().resolve()
+            database = Database.bundled()
         else:
-            database = Database.bundled().resolve(
+            database = Database.bundled(
                 overlays=(ROOT / "spec/custom/isa" / configuration.overlay,)
             )
         return database.configure(configuration)

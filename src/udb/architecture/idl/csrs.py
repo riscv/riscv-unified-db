@@ -24,7 +24,7 @@ from ...idl.errors import (
 )
 
 if TYPE_CHECKING:
-    from ...database.database import DatabaseObject
+    from ...database.database import Record
     from ..configured import ConfiguredArchitecture
 
 
@@ -240,7 +240,7 @@ class _CsrAdapter:
     def __init__(
         self,
         cfg_arch: ConfiguredArchitecture,
-        record: DatabaseObject,
+        record: Record,
         bases: _StructuralBases | None = None,
     ) -> None:
         self._cfg_arch = cfg_arch

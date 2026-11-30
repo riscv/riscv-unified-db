@@ -5,7 +5,7 @@ from copy import deepcopy
 
 import pytest
 
-from udb import ResolvedDatabase
+from udb import Database
 from udb.architecture.instruction_fields import (
     InstructionFieldError,
     instruction_fields,
@@ -62,7 +62,7 @@ def documents():
 
 
 def test_reference_format_uses_subtype_order_and_merges_adjacent_opcodes():
-    source = ResolvedDatabase(documents())
+    source = Database(documents())
     descriptor = instruction_fields(source, "test")
     assert descriptor.assembly == "rd, imm"
     assert descriptor.encoding(32).match == "0111----------10"
@@ -77,7 +77,7 @@ def test_equivalent_format_local_annotations_are_validated():
     data["inst/test.yaml"]["format"]["variables"] = deepcopy(
         data["inst_subtype/T/Sub.yaml"]["data"]["variables"]
     )
-    assert instruction_fields(ResolvedDatabase(data), "test").encoding(64).length == 16
+    assert instruction_fields(Database(data), "test").encoding(64).length == 16
 
 
 def test_per_xlen_type_widths_and_formats():
@@ -92,7 +92,7 @@ def test_per_xlen_type_widths_and_formats():
         "length": 24,
     }
     data["inst/test.yaml"]["format"] = {"RV32": raw, "RV64": rv64}
-    source = ResolvedDatabase(data)
+    source = Database(data)
     assert instruction_fields(source, "test").encoding(64).length == 24
     assert render_instruction_table(source).splitlines()[-2:] == [
         "test common,32 0111<12|10<0 imm~!0<1=11-8|7-4 rs=3-2",
@@ -125,7 +125,7 @@ def test_format_errors_have_source_and_pointer(path, value, message):
         current = current[token]
     current[path[-1]] = value
     with pytest.raises(InstructionFieldError, match=message) as error:
-        instruction_fields(ResolvedDatabase(data), "test")
+        instruction_fields(Database(data), "test")
     assert ".yaml#/" in str(error.value)
 
 
@@ -133,4 +133,4 @@ def test_missing_reference_never_falls_back_to_bundled_data():
     data = documents()
     del data["inst_type/T.yaml"]
     with pytest.raises(ReferenceError, match="missing document"):
-        instruction_fields(ResolvedDatabase(data), "test")
+        instruction_fields(Database(data), "test")

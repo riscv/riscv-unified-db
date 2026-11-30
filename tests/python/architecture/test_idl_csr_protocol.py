@@ -5,7 +5,7 @@
 
 import pytest
 
-from udb import ResolvedDatabase
+from udb import Database
 from udb.architecture.idl.compile import ArchitectureCompiler
 
 from .test_idl_architecture_adapter import _architecture
@@ -24,7 +24,7 @@ def _compiler(*, dynamic_reset=False, present=True):
         field["reset_value"] = 7
     field["definedBy"] = present
     csr["fields"] = {"F": field}
-    database = ResolvedDatabase(documents, idl_sources=original.database.idl_sources)
+    database = Database(documents, idl_sources=original.database.idl_sources)
     return ArchitectureCompiler(database.configure(original.configuration))
 
 

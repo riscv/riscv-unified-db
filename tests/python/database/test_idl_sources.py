@@ -9,7 +9,6 @@ import pytest
 from udb import Database, DataError
 from udb.architecture.idl.environment import condition_symbol_table
 from udb.architecture.idl.globals import global_ast
-from udb.database.database import ResolvedDatabase
 from udb.source import SourceText
 
 
@@ -28,7 +27,7 @@ def test_resolution_captures_custom_idl_includes_and_yaml(tmp_path: Path) -> Non
     _write(root, "isa/globals.isa", isa)
     _write(root, "isa/helpers.idl", helper)
 
-    resolved = Database.from_path(root).resolve()
+    resolved = Database.from_path(root)
     assert set(resolved.idl_sources) == {"isa/globals.isa", "isa/helpers.idl"}
     assert resolved.idl_sources["isa/globals.isa"] == SourceText("isa/globals.isa", isa)
     assert resolved.idl_sources["isa/helpers.idl"].text == helper
@@ -44,7 +43,7 @@ def test_global_ast_calls_never_share_node_caches(tmp_path: Path) -> None:
     root = tmp_path / "custom"
     _write(root, "isa/globals.isa", '%version: 1.0\ninclude "helpers.idl"\nBits<8> TOP = 1;\n')
     _write(root, "isa/helpers.idl", "%version: 1.0\nBits<8> CUSTOM = 3;\n")
-    resolved = Database.from_path(root).resolve()
+    resolved = Database.from_path(root)
 
     first, second = global_ast(resolved), global_ast(resolved)
     assert first is not None and second is not None
@@ -56,7 +55,6 @@ def test_global_ast_calls_never_share_node_caches(tmp_path: Path) -> None:
         assert one.parent is first and other.parent is second
     first.globals[0]._cache["architecture"] = "rv32"
     assert "architecture" not in second.globals[0]._cache
-    assert resolved.resolve() is resolved
 
 
 def test_overlay_sources_preserve_layered_yaml_and_replace_idl(tmp_path: Path) -> None:
@@ -72,7 +70,7 @@ def test_overlay_sources_preserve_layered_yaml_and_replace_idl(tmp_path: Path) -
     _write(first, "isa/helpers.idl", "Bits<8> CUSTOM = 2;\n")
     _write(second, "isa/helpers.idl", "Bits<8> CUSTOM = 3;\n")
 
-    resolved = Database.from_path(base).resolve(overlays=(first, second))
+    resolved = Database.from_path(base, overlays=(first, second))
     span = resolved.source_at("ext/Xcustom.yaml", "operation()")
     assert span is not None
     assert span.layer == "overlay[0]"
@@ -88,7 +86,7 @@ def test_overlay_sources_preserve_layered_yaml_and_replace_idl(tmp_path: Path) -
 def test_captured_sources_are_immutable_and_do_not_alias_input_maps() -> None:
     texts = {("source", "ext/X.yaml"): "name: X\n"}
     idl = {"isa/globals.isa": SourceText("isa/globals.isa", "%version: 1.0\n")}
-    resolved = ResolvedDatabase({}, source_texts=texts, idl_sources=idl)
+    resolved = Database({}, source_texts=texts, idl_sources=idl)
     texts[("source", "ext/X.yaml")] = "changed\n"
     idl.clear()
     assert resolved.source_text("ext/X.yaml") == "name: X\n"
@@ -98,7 +96,7 @@ def test_captured_sources_are_immutable_and_do_not_alias_input_maps() -> None:
 
 
 def test_missing_original_yaml_source_is_explicit() -> None:
-    resolved = ResolvedDatabase({})
+    resolved = Database({})
     assert not resolved.idl_sources
     with pytest.raises(DataError, match=r"No captured YAML source source:missing\.yaml"):
         resolved.source_text("missing.yaml")
@@ -106,7 +104,7 @@ def test_missing_original_yaml_source_is_explicit() -> None:
 
 def test_explicit_idl_source_path_must_match_its_origin() -> None:
     with pytest.raises(DataError, match="paths matching"):
-        ResolvedDatabase({}, idl_sources={"wrong.idl": SourceText("actual.idl", "")})
+        Database({}, idl_sources={"wrong.idl": SourceText("actual.idl", "")})
 
 
 @pytest.mark.parametrize(
@@ -120,7 +118,7 @@ def test_explicit_idl_source_path_must_match_its_origin() -> None:
 )
 def test_invalid_explicit_source_texts_are_rejected(texts) -> None:
     with pytest.raises(DataError, match="Source texts require"):
-        ResolvedDatabase({}, source_texts=texts)
+        Database({}, source_texts=texts)
 
 
 def test_invalid_idl_encoding_reports_the_source(tmp_path: Path) -> None:
@@ -128,7 +126,7 @@ def test_invalid_idl_encoding_reports_the_source(tmp_path: Path) -> None:
     _write(root, "isa/globals.isa", "")
     (root / "isa/globals.isa").write_bytes(b"\xff")
     with pytest.raises(DataError, match=r"Cannot read UDB IDL source isa/globals\.isa"):
-        Database.from_path(root).resolve()
+        Database.from_path(root)
 
 
 def _cross_root_database(tmp_path: Path, *, base_include: str = "helpers.idl"):
@@ -146,7 +144,7 @@ def _cross_root_database(tmp_path: Path, *, base_include: str = "helpers.idl"):
         '%version: 1.0\ninclude "../../../../std/isa/isa/globals.isa"\nU32 CUSTOM = 19;\n',
     )
     _write(overlay, "isa/helpers.idl", "%version: 1.0\nU32 BASE = 99;\n")
-    return Database.from_path(base).resolve(overlays=(overlay,))
+    return Database.from_path(base, overlays=(overlay,))
 
 
 def test_cross_root_include_retains_base_identity_and_nested_source_origin(tmp_path: Path) -> None:
@@ -217,7 +215,7 @@ def test_layered_snapshot_and_root_maps_are_independent_and_immutable() -> None:
     )
     layers = {("source", original.source): original}
     roots = {"source": "/captured/base", "overlay[0]": "/captured/custom"}
-    resolved = ResolvedDatabase(
+    resolved = Database(
         {},
         idl_sources={overlay.source: overlay},
         idl_source_layers=layers,
@@ -242,12 +240,12 @@ def test_layered_snapshot_and_root_maps_are_independent_and_immutable() -> None:
 )
 def test_invalid_explicit_layered_sources_are_rejected(layers) -> None:
     with pytest.raises(DataError, match="Layered IDL sources require"):
-        ResolvedDatabase({}, idl_source_layers=layers)
+        Database({}, idl_source_layers=layers)
 
 
 def test_conflicting_effective_and_layered_source_is_rejected() -> None:
     with pytest.raises(DataError, match="Conflicting captured IDL source"):
-        ResolvedDatabase(
+        Database(
             {},
             idl_sources={"x.idl": SourceText("x.idl", "original")},
             idl_source_layers={("source", "x.idl"): SourceText("x.idl", "changed")},
@@ -257,12 +255,12 @@ def test_conflicting_effective_and_layered_source_is_rejected() -> None:
 @pytest.mark.parametrize("roots", [{"source": "relative"}, {"": "/absolute"}, {"source": 7}])
 def test_invalid_explicit_source_roots_are_rejected(roots) -> None:
     with pytest.raises(DataError, match="absolute POSIX paths"):
-        ResolvedDatabase({}, idl_source_roots=roots)
+        Database({}, idl_source_roots=roots)
 
 
 def test_rootless_sources_cannot_escape_or_use_an_uncaptured_owner() -> None:
     owner = SourceText("isa/globals.isa", "%version: 1.0\n")
-    resolved = ResolvedDatabase({}, idl_sources={owner.source: owner})
+    resolved = Database({}, idl_sources={owner.source: owner})
     with pytest.raises(DataError, match="escapes"):
         resolved.resolve_idl_include(owner, "../../outside.idl")
     with pytest.raises(DataError, match="owner must be a captured"):
@@ -273,7 +271,7 @@ def test_same_physical_include_in_multiple_captured_layers_is_explicitly_ambiguo
     owner = SourceText("isa/globals.isa", "", "custom")
     first = SourceText("isa/globals.isa", "", "base-first")
     second = SourceText("isa/globals.isa", "", "base-second")
-    resolved = ResolvedDatabase(
+    resolved = Database(
         {},
         idl_sources={owner.source: owner},
         idl_source_layers={
@@ -292,9 +290,7 @@ def test_same_physical_include_in_multiple_captured_layers_is_explicitly_ambiguo
 
 def test_genuine_qc_iu_globals_keep_standard_includes_and_encoding_constant() -> None:
     root = Path(__file__).resolve().parents[3]
-    resolved = Database.from_path(root / "spec/std/isa").resolve(
-        overlays=(root / "spec/custom/isa/qc_iu",)
-    )
+    resolved = Database.from_path(root / "spec/std/isa", overlays=(root / "spec/custom/isa/qc_iu",))
     ast = global_ast(resolved)
     assert ast is not None
     functions = {function.name: function for function in ast.functions}

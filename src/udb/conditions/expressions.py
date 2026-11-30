@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from types import MappingProxyType
@@ -89,6 +89,18 @@ class Condition:
         """Whether this expression contains an unresolved IDL condition."""
 
         return _contains_unresolved(self)
+
+    @property
+    def extension_names(self) -> frozenset[str]:
+        """The names of all extensions that this condition refers to."""
+
+        return frozenset(node.name for node in _terms(self) if isinstance(node, ExtensionTerm))
+
+    @property
+    def parameter_names(self) -> frozenset[str]:
+        """The names of all parameters that this condition refers to."""
+
+        return frozenset(node.name for node in _terms(self) if isinstance(node, ParameterTerm))
 
     def evaluate(self, context: EvaluationContext) -> TruthValue:
         raise NotImplementedError
@@ -727,18 +739,30 @@ def partial_evaluate(condition: ConditionLike, context: EvaluationContext) -> Co
     return parsed
 
 
-def _contains_unresolved(condition: Condition) -> bool:
-    if isinstance(condition, UnresolvedIdlCondition):
-        return True
+def _children(condition: Condition) -> tuple[Condition, ...]:
     if isinstance(condition, (AllOf, AnyOf, ExactlyOne, NoneOf)):
-        return any(_contains_unresolved(child) for child in condition.children)
+        return condition.children
     if isinstance(condition, Not):
-        return _contains_unresolved(condition.child)
+        return (condition.child,)
     if isinstance(condition, Implies):
-        return _contains_unresolved(condition.antecedent) or _contains_unresolved(
-            condition.consequent
-        )
-    return False
+        return (condition.antecedent, condition.consequent)
+    return ()
+
+
+def _terms(condition: Condition) -> Iterator[Condition]:
+    """Yield the leaves of *condition*."""
+    stack = [condition]
+    while stack:
+        node = stack.pop()
+        children = _children(node)
+        if children:
+            stack.extend(children)
+        else:
+            yield node
+
+
+def _contains_unresolved(condition: Condition) -> bool:
+    return any(isinstance(node, UnresolvedIdlCondition) for node in _terms(condition))
 
 
 def _freeze_value(value: Any) -> Any:

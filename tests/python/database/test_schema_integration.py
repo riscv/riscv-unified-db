@@ -10,6 +10,7 @@ import pytest
 
 from udb import Database, SchemaError
 from udb.cli import main
+from udb.database.database import SourceDatabase
 from udb.database.schema import SchemaStore
 
 
@@ -48,11 +49,10 @@ count: 1
 
 
 def test_bundled_database_resolves_and_validates_every_document() -> None:
-    source = Database.bundled()
-    source_paths = {record.path.as_posix() for record in source.objects()}
-    resolved = source.resolve(validate=True)
+    source_paths = {record.path.as_posix() for record in SourceDatabase.bundled().objects()}
+    resolved = Database.bundled()
+    resolved.validate()
 
-    assert resolved.is_resolved is True
     assert source_paths
     assert set(resolved.documents) == source_paths
 
@@ -61,7 +61,7 @@ def test_validation_is_opt_in_and_requires_schemas_and_declarations(tmp_path: Pa
     source = tmp_path / "source"
     write_extension(source, "kind: extension\nname: Demo\n")
 
-    resolved = Database.from_path(source).resolve()
+    resolved = Database.from_path(source)
 
     assert resolved.extension("Demo").name == "Demo"
     with pytest.raises(SchemaError, match="no schema directory"):
@@ -69,7 +69,7 @@ def test_validation_is_opt_in_and_requires_schemas_and_declarations(tmp_path: Pa
 
     schemas = tmp_path / "schemas"
     write_extension_schema(schemas)
-    resolved_with_schemas = Database.from_path(source, schemas_path=schemas).resolve()
+    resolved_with_schemas = Database.from_path(source, schemas_path=schemas)
     with pytest.raises(SchemaError, match=r"ext/Demo\.yaml.*missing.*\$schema"):
         resolved_with_schemas.validate()
 
@@ -79,10 +79,10 @@ def test_validation_preserves_documents_and_does_not_apply_defaults(tmp_path: Pa
     schemas = tmp_path / "schemas"
     write_extension(source, valid_extension())
     write_extension_schema(schemas)
-    resolved = Database.from_path(source, schemas_path=schemas).resolve()
+    resolved = Database.from_path(source, schemas_path=schemas)
     original = resolved.extension("Demo").to_dict()
 
-    assert resolved.resolve(validate=True) is resolved
+    resolved.validate()
 
     document = resolved.extension("Demo").to_dict()
     assert document == original
@@ -99,11 +99,11 @@ def test_invalid_overlay_reports_the_resolved_source_path(tmp_path: Path) -> Non
     write_extension_schema(schemas)
     write_extension(overlay, "count: 0\n")
 
-    database = Database.from_path(source, schemas_path=schemas)
+    database = Database.from_path(source, schemas_path=schemas, overlays=(overlay,))
     with pytest.raises(SchemaError, match=r"ext/Demo\.yaml.*\$\.count"):
-        database.resolve(overlays=(overlay,), validate=True)
+        database.validate()
 
-    assert database.extension("Demo")["count"] == 1
+    assert Database.from_path(source, schemas_path=schemas).extension("Demo")["count"] == 1
 
 
 def test_cli_validation_contract_and_custom_schema_root(tmp_path: Path, capsys) -> None:

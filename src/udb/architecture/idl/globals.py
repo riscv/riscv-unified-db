@@ -24,11 +24,11 @@ from ...idl.passes._tree import clone
 from ...idl.source import IdlSource
 
 if TYPE_CHECKING:
-    from ...database.database import ResolvedDatabase
+    from ...database.database import Database
     from ...source import SourceText
 
 
-def global_ast(database: ResolvedDatabase, *, entrypoint: str = "isa/globals.isa") -> Isa | None:
+def global_ast(database: Database, *, entrypoint: str = "isa/globals.isa") -> Isa | None:
     """Flatten includes in source order, retaining each declaration's own span.
 
     Each call returns an independent tree: analyses memoize architecture-specific
@@ -39,7 +39,7 @@ def global_ast(database: ResolvedDatabase, *, entrypoint: str = "isa/globals.isa
 
 
 @cache
-def _parsed_global_ast(database: ResolvedDatabase, entrypoint: str) -> Isa | None:
+def _parsed_global_ast(database: Database, entrypoint: str) -> Isa | None:
     """Parse once per database; callers receive clones and never see this tree."""
     if not database.idl_sources:
         return None

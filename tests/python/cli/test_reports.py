@@ -5,7 +5,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from udb import Configuration, ResolvedDatabase
+from udb import Configuration, Database
 from udb.cli.reports import (
     ParameterListReport,
     ReportBuilder,
@@ -34,7 +34,7 @@ def configuration(**extra):
 
 @pytest.fixture
 def database():
-    return ResolvedDatabase(
+    return Database(
         {
             "ext/A.yaml": {
                 "kind": "extension",
@@ -76,7 +76,7 @@ def database():
 
 
 def test_filtered_parameters_direct_not_implied_or_conditionally_applicable(database):
-    report = ReportBuilder(database.configure(Configuration.builtin("_")))
+    report = ReportBuilder(database.configure(Configuration.load("_")))
     assert [row.name for row in report.parameters(["A"]).rows] == ["P"]
     assert [row.name for row in report.parameters(["A", "B", "A", "missing"]).rows] == ["P", "Q"]
     assert report.parameters([]) == ParameterListReport(())
@@ -111,12 +111,11 @@ def test_configured_order_and_extension_filter_availability(database):
     assert [row.name for row in ordered.parameters().rows] == ["Q", "P"]
 
 
-def test_raw_catalog_names_never_resolve_or_configure(database, monkeypatch):
+def test_catalog_names_never_configure(database, monkeypatch):
     def forbidden(*args, **kwargs):
-        raise AssertionError("catalog query must not resolve/configure")
+        raise AssertionError("catalog query must not configure")
 
-    monkeypatch.setattr(ResolvedDatabase, "resolve", forbidden)
-    monkeypatch.setattr(ResolvedDatabase, "configure", forbidden)
+    monkeypatch.setattr(Database, "configure", forbidden)
     assert catalog_names(database, "csr") == ("a", "z")
     with pytest.raises(TypeError, match="configure explicitly"):
         ReportBuilder(database)
@@ -198,8 +197,8 @@ def test_idl_defined_parameter_uses_accepted_condition_binding(database):
         "schema": {"type": "boolean"},
         "description": "IDL-derived parameter availability",
     }
-    source = ResolvedDatabase(documents)
-    builder = ReportBuilder(source.configure(Configuration.builtin("_")))
+    source = Database(documents)
+    builder = ReportBuilder(source.configure(Configuration.load("_")))
     report = builder.parameter("IDL")
     assert report.defined_by == "(P==true)"
     assert report.defined_by_pretty == "Paremeter  equals true"

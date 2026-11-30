@@ -37,10 +37,12 @@ from ..conditions.solver import (
 )
 from ..database.database import (
     Csr,
-    DatabaseObject,
+    Database,
+    ExceptionCode,
     Extension,
     Instruction,
-    ResolvedDatabase,
+    InterruptCode,
+    Record,
     _freeze,
 )
 from ..database.schema import SchemaStore
@@ -135,7 +137,7 @@ class ConfiguredArchitecture:
     are shared between configured architectures.
     """
 
-    database: ResolvedDatabase
+    database: Database
     configuration: Configuration
     parameter_domains: Mapping[str, ParameterDomain] = field(init=False, repr=False)
     _catalog: Mapping[str, Any] = field(init=False, repr=False, compare=False)
@@ -151,8 +153,8 @@ class ConfiguredArchitecture:
     )
 
     def __post_init__(self) -> None:
-        if not isinstance(self.database, ResolvedDatabase):
-            raise TypeError("ConfiguredArchitecture requires a ResolvedDatabase")
+        if not isinstance(self.database, Database):
+            raise TypeError("ConfiguredArchitecture requires a Database")
         if not isinstance(self.configuration, Configuration):
             raise TypeError("ConfiguredArchitecture requires an explicit Configuration")
         object.__setattr__(
@@ -192,7 +194,7 @@ class ConfiguredArchitecture:
         object.__setattr__(self, "_base_status", base_status)
 
     @classmethod
-    def create(cls, database: ResolvedDatabase, configuration: Configuration) -> Self:
+    def create(cls, database: Database, configuration: Configuration) -> Self:
         return cls(database, configuration)
 
     @property
@@ -322,7 +324,7 @@ class ConfiguredArchitecture:
         return self.parameter_domain(name).accepts(value)
 
     @property
-    def parameters_with_values(self) -> tuple[DatabaseObject, ...]:
+    def parameters_with_values(self) -> tuple[Record, ...]:
         return tuple(
             parameter
             for parameter in self.database.objects("parameter")
@@ -330,7 +332,7 @@ class ConfiguredArchitecture:
         )
 
     @property
-    def parameters_without_values(self) -> tuple[DatabaseObject, ...]:
+    def parameters_without_values(self) -> tuple[Record, ...]:
         return tuple(
             parameter
             for parameter in self.database.objects("parameter")
@@ -340,20 +342,18 @@ class ConfiguredArchitecture:
         )
 
     @property
-    def out_of_scope_parameters(self) -> tuple[DatabaseObject, ...]:
+    def out_of_scope_parameters(self) -> tuple[Record, ...]:
         return tuple(
             parameter
             for parameter in self.database.objects("parameter")
             if self.condition_presence(self._defined_by(parameter)) is QueryPresence.ABSENT
         )
 
-    def object_presence(self, record: DatabaseObject | CsrField) -> QueryPresence:
+    def object_presence(self, record: Record | CsrField) -> QueryPresence:
         condition = record.condition if isinstance(record, CsrField) else self._defined_by(record)
         return self.condition_presence(condition)
 
-    def objects_with_presence(
-        self, kind: str, *presences: QueryPresence
-    ) -> tuple[DatabaseObject, ...]:
+    def objects_with_presence(self, kind: str, *presences: QueryPresence) -> tuple[Record, ...]:
         accepted = set(presences) or {QueryPresence.MANDATORY, QueryPresence.POSSIBLE}
         return tuple(
             record
@@ -361,13 +361,13 @@ class ConfiguredArchitecture:
             if self.object_presence(record) in accepted
         )
 
-    def possible_objects(self, kind: str) -> tuple[DatabaseObject, ...]:
+    def possible_objects(self, kind: str) -> tuple[Record, ...]:
         return self.objects_with_presence(kind, QueryPresence.MANDATORY, QueryPresence.POSSIBLE)
 
-    def mandatory_objects(self, kind: str) -> tuple[DatabaseObject, ...]:
+    def mandatory_objects(self, kind: str) -> tuple[Record, ...]:
         return self.objects_with_presence(kind, QueryPresence.MANDATORY)
 
-    def absent_objects(self, kind: str) -> tuple[DatabaseObject, ...]:
+    def absent_objects(self, kind: str) -> tuple[Record, ...]:
         return self.objects_with_presence(kind, QueryPresence.ABSENT)
 
     @property
@@ -395,12 +395,12 @@ class ConfiguredArchitecture:
         return self.absent_objects("csr")  # type: ignore[return-value]
 
     @property
-    def possible_exception_codes(self) -> tuple[DatabaseObject, ...]:
-        return self.possible_objects("exception_code")
+    def possible_exception_codes(self) -> tuple[ExceptionCode, ...]:
+        return self.possible_objects("exception_code")  # type: ignore[return-value]
 
     @property
-    def possible_interrupt_codes(self) -> tuple[DatabaseObject, ...]:
-        return self.possible_objects("interrupt_code")
+    def possible_interrupt_codes(self) -> tuple[InterruptCode, ...]:
+        return self.possible_objects("interrupt_code")  # type: ignore[return-value]
 
     def csr_fields(self, csr: str | Csr) -> tuple[CsrField, ...]:
         record = self.database.csr(csr) if isinstance(csr, str) else csr
@@ -439,7 +439,7 @@ class ConfiguredArchitecture:
             if self.object_presence(item) is QueryPresence.ABSENT
         )
 
-    def direct_objects_for_extension(self, kind: str, extension: str) -> tuple[DatabaseObject, ...]:
+    def direct_objects_for_extension(self, kind: str, extension: str) -> tuple[Record, ...]:
         """Return possible records whose declared condition names *extension*."""
 
         self._require_extension(extension)
@@ -449,9 +449,7 @@ class ConfiguredArchitecture:
             if _mentions_extension(self._defined_by(record), extension)
         )
 
-    def implied_objects_for_extension(
-        self, kind: str, extension: str
-    ) -> tuple[DatabaseObject, ...]:
+    def implied_objects_for_extension(self, kind: str, extension: str) -> tuple[Record, ...]:
         """Return records necessarily present whenever *extension* is selected."""
 
         self._require_extension(extension)
@@ -462,9 +460,7 @@ class ConfiguredArchitecture:
                 result.append(record)
         return tuple(result)
 
-    def possible_objects_for_extension(
-        self, kind: str, extension: str
-    ) -> tuple[DatabaseObject, ...]:
+    def possible_objects_for_extension(self, kind: str, extension: str) -> tuple[Record, ...]:
         self._require_extension(extension)
         trigger = ExtensionTerm(extension)
         return tuple(
@@ -485,7 +481,7 @@ class ConfiguredArchitecture:
             is QueryPresence.MANDATORY
         )
 
-    def profile_condition(self, profile: str | DatabaseObject) -> Condition:
+    def profile_condition(self, profile: str | Record) -> Condition:
         record = self.database.profile(profile) if isinstance(profile, str) else profile
         conditions: list[Condition] = []
         base = record.data.get("base")
@@ -509,7 +505,7 @@ class ConfiguredArchitecture:
         )
         return all_of(*conditions)
 
-    def profile_presence(self, profile: str | DatabaseObject) -> QueryPresence:
+    def profile_presence(self, profile: str | Record) -> QueryPresence:
         return self.condition_presence(self.profile_condition(profile))
 
     def manual_version_extensions(self, manual_version: str) -> tuple[ExtensionVersion, ...]:
@@ -528,7 +524,7 @@ class ConfiguredArchitecture:
                 found.append(self.database.extension(name).version(version))
         return tuple(found)
 
-    def manual_versions_for_extension(self, extension: str) -> tuple[DatabaseObject, ...]:
+    def manual_versions_for_extension(self, extension: str) -> tuple[Record, ...]:
         self._require_extension(extension)
         return tuple(
             record
@@ -867,7 +863,7 @@ class ConfiguredArchitecture:
 
     def _defined_by(
         self,
-        record: DatabaseObject,
+        record: Record,
         *,
         diagnostics: list[ArchitectureDiagnostic] | None = None,
     ) -> Condition:
@@ -891,7 +887,7 @@ class ConfiguredArchitecture:
     def _condition(
         self,
         raw: Any,
-        record: DatabaseObject,
+        record: Record,
         path: Sequence[str | int] = ("definedBy",),
     ) -> Condition:
         return self._condition_binding.resolve_record(raw, record, path)

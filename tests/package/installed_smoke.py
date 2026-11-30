@@ -64,10 +64,10 @@ def check_api() -> None:
     assert shutil.which("ruby") is None
     database = udb.Database.bundled()
     assert database.extension("Zvkg").name == "Zvkg"
-    resolved = database.resolve(validate=True)
-    architecture = resolved.configure(udb.Configuration.builtin("rv32"))
+    database.validate()
+    architecture = database.configure("rv32")
     assert architecture.check().status is udb.ArchitectureCheckStatus.VALID
-    assert resolved.profile("RVI20U64")["extensions"]["I"]["presence"] == "mandatory"
+    assert database.profile("RVI20U64")["extensions"]["I"]["presence"] == "mandatory"
 
 
 def check_qc_layout(root: Path) -> None:

@@ -15,10 +15,8 @@ ROOT = Path(__file__).resolve().parents[3]
 
 @pytest.fixture(scope="module")
 def compiler():
-    database = Database.from_path(
-        ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas"
-    ).resolve()
-    return ArchitectureCompiler(database.configure(Configuration.from_file(ROOT / "cfgs/_.yaml")))
+    database = Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
+    return ArchitectureCompiler(database.configure(Configuration.load(ROOT / "cfgs/_.yaml")))
 
 
 @pytest.mark.parametrize("xlen", [32, 64])

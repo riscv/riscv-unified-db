@@ -27,7 +27,7 @@ from .schema import (
 )
 
 if TYPE_CHECKING:
-    from .database import ResolvedDatabase
+    from .database import Database
 
 SCHEMAS_BASE_URL = "https://riscv.github.io/riscv-unified-db/schemas"
 _OWNERSHIP_MANIFEST = ".udb-serialization.json"
@@ -353,9 +353,11 @@ def _version_document_schema(
     return copied
 
 
-def write_resolved_database(database: ResolvedDatabase, output_dir: str | Path) -> tuple[Path, ...]:
+def write_resolved_database(database: Database, output_dir: str | Path) -> tuple[Path, ...]:
     """Write a resolved database as a deterministic YAML tree and indexes."""
-    if not database.is_resolved:
+    from .database import Database
+
+    if not isinstance(database, Database):
         raise SerializationError("Only a resolved database can be serialized as resolved data")
 
     root = Path(output_dir)

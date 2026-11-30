@@ -14,7 +14,7 @@ from udb import (
     ArchitectureCheckStatus,
     ArchitectureDiagnostic,
     Configuration,
-    ResolvedDatabase,
+    Database,
 )
 from udb.architecture.diagnostics import (
     explain_conflict,
@@ -109,7 +109,7 @@ def captured_database(documents, directory):
         sources[relative] = parsed.sources
         texts[("fixture", str(path))] = text
         data[relative] = parsed.value
-    return ResolvedDatabase(data, sources=sources, source_texts=texts)
+    return Database(data, sources=sources, source_texts=texts)
 
 
 @pytest.fixture
@@ -153,7 +153,7 @@ def reduced(tmp_path):
         ),
         encoding="utf-8",
     )
-    return database.configure(Configuration.from_file(path)), tmp_path
+    return database.configure(Configuration.load(path)), tmp_path
 
 
 def test_captured_generic_conflict_preserves_exact_core(reduced):
@@ -294,7 +294,7 @@ def test_real_standard_captured_counter_requirement(tmp_path):
 def test_scalar_assignments_are_distinct_from_definition_constraints(
     value, required, schema, display
 ):
-    database = ResolvedDatabase(
+    database = Database(
         {
             "ext/Xscalar.yaml": extension(
                 "Xscalar", requirements={"param": {"name": "VALUE", "equal": required}}
@@ -364,7 +364,7 @@ def test_version_and_nested_idl_provenance(tmp_path):
 
 
 def test_selection_group_provenance_is_not_overwritten():
-    database = ResolvedDatabase({"ext/Xchoice.yaml": extension("Xchoice")})
+    database = Database({"ext/Xchoice.yaml": extension("Xchoice")})
     config = Configuration.from_yaml(
         "$schema: config_schema.json#\n"
         "kind: architecture configuration\n"
@@ -386,7 +386,7 @@ def test_selection_group_provenance_is_not_overwritten():
 
 
 def test_invalid_idl_remains_an_error_not_a_requirement_explanation():
-    database = ResolvedDatabase(
+    database = Database(
         {
             "ext/Xinvalid.yaml": extension(
                 "Xinvalid",
@@ -468,7 +468,7 @@ def test_real_standard_local_extension_requirement(tmp_path, capsys):
     )
     config = tmp_path / "cfg.yaml"
     config.write_text(json.dumps(data), encoding="utf-8")
-    architecture = database.configure(Configuration.from_file(config))
+    architecture = database.configure(Configuration.load(config))
     result = architecture.check()
     assert result.status is ArchitectureCheckStatus.UNSAT
     assert result.conflict == (
@@ -488,7 +488,7 @@ def test_real_standard_local_extension_requirement(tmp_path, capsys):
 
 
 def test_nested_local_extension_anyof():
-    database = ResolvedDatabase(
+    database = Database(
         {
             "ext/Xlocal.yaml": extension(
                 "Xlocal",
@@ -562,7 +562,7 @@ def test_nested_local_extension_anyof():
     ],
 )
 def test_local_parameter_expressions_preserve_context(expression, display):
-    database = ResolvedDatabase(
+    database = Database(
         {
             "ext/Xlocal.yaml": extension("Xlocal", requirements={"param": expression}),
             "param/VALUE.yaml": parameter(
@@ -612,7 +612,7 @@ def test_real_unsat_preserves_literal_whitespace_in_values_and_rules(tmp_path, i
         ),
         encoding="utf-8",
     )
-    architecture = database.configure(Configuration.from_file(config))
+    architecture = database.configure(Configuration.load(config))
     result = architecture.check()
     assert result.status is ArchitectureCheckStatus.UNSAT
     assert set(result.conflict) == {

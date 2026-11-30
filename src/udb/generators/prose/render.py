@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import cast
 
 from ...database.database import (
-    ResolvedDatabase,
+    Database,
     _freeze,
 )
 from ...errors import (
@@ -409,7 +409,7 @@ def resolved_exception_names(inputs: ProseInputs) -> tuple[Mapping[str, object],
 
 
 def resolve_all_exception_records(
-    database: ResolvedDatabase, inputs: ProseInputs
+    database: Database, inputs: ProseInputs
 ) -> tuple[Mapping[str, object], ...]:
     """Database-derived all-code rows for generator wrappers.
 

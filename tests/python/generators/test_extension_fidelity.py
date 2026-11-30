@@ -39,19 +39,17 @@ def test_complete_artifact_matches_golden(case_id, golden):
     case = next(case for case in MANIFEST["outcomes"] if case["id"] == case_id)
     schemas = SchemaStore(ROOT / "spec/schemas")
     configuration = (
-        Configuration.builtin(case["cfg"])
+        Configuration.load(case["cfg"])
         if case["cfg"] in {"_", "rv32", "rv64"}
-        else Configuration.from_file(
+        else Configuration.load(
             ROOT / "cfgs" / ("qc_iu.yaml" if case["cfg"] == "qc_iu" else Path(case["cfg"]).name),
             schema_store=schemas,
         )
     )
     overlays = (ROOT / "spec/custom/isa" / configuration.overlay,) if configuration.overlay else ()
-    architecture = (
-        Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
-        .resolve(overlays=overlays)
-        .configure(configuration)
-    )
+    architecture = Database.from_path(
+        ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas", overlays=overlays
+    ).configure(configuration)
     actual = render_extension_document(
         architecture,
         selectors_for(case),

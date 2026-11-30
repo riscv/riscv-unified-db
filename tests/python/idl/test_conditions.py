@@ -161,16 +161,18 @@ def test_compilation_is_deterministic_and_isolated():
 
 @pytest.fixture(scope="module")
 def database():
-    return Database.bundled().resolve()
+    return Database.bundled()
 
 
 @pytest.fixture(scope="module", params=CONFIGS)
 def architecture(request, database):
-    config = Configuration.from_file(ROOT / "cfgs" / f"{request.param}.yaml")
+    config = Configuration.load(ROOT / "cfgs" / f"{request.param}.yaml")
     if request.param == "qc_iu":
         database = Database.from_path(
-            ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas"
-        ).resolve(overlays=(ROOT / "spec/custom/isa/qc_iu",))
+            ROOT / "spec/std/isa",
+            schemas_path=ROOT / "spec/schemas",
+            overlays=(ROOT / "spec/custom/isa/qc_iu",),
+        )
     return database.configure(config)
 
 
@@ -186,13 +188,13 @@ def test_configured_translation_case(case, architecture):
 
 def test_generic_configurations_have_no_idl_deferrals(database):
     for name in ("_", "rv32", "rv64"):
-        arch = database.configure(Configuration.builtin(name))
+        arch = database.configure(Configuration.load(name))
         check = arch.check()
         assert check.status.name == "VALID"
         assert not any(item.code == "idl-deferred" for item in check.diagnostics)
 
 
 def test_rv32_sxlen_invariant_closes_supervisor_presence_gap(database):
-    arch = database.configure(Configuration.builtin("rv32"))
+    arch = database.configure(Configuration.load("rv32"))
     for name in ("Sv39", "Sv48", "Sv57", "Svnapot", "Svpbmt", "Svrsw60t59b", "Svukte"):
         assert arch.extension_presence(name) is QueryPresence.ABSENT

@@ -7,16 +7,17 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from udb import Csr, Database, DataError, Extension, Instruction, ObjectNotFoundError, Profile
+from udb import Csr, DataError, Extension, Instruction, ObjectNotFoundError, Profile
 from udb.cli import main
+from udb.database.database import SourceDatabase
 from udb.errors import UnknownKindError
 
 REPO_ROOT = Path(__file__).parents[3]
 
 
 @pytest.fixture(scope="module")
-def real_database() -> Database:
-    return Database.from_path(REPO_ROOT / "spec" / "std" / "isa")
+def real_database() -> SourceDatabase:
+    return SourceDatabase.from_path(REPO_ROOT / "spec" / "std" / "isa")
 
 
 def write_record(root: Path, directory: str, name: str, body: str) -> Path:
@@ -26,7 +27,7 @@ def write_record(root: Path, directory: str, name: str, body: str) -> Path:
     return path
 
 
-def test_real_database_lists_typed_records_in_name_order(real_database: Database) -> None:
+def test_real_database_lists_typed_records_in_name_order(real_database: SourceDatabase) -> None:
     assert len(real_database.extensions) > 100
     assert all(isinstance(record, Extension) for record in real_database.extensions)
     assert [record.name for record in real_database.extensions] == sorted(
@@ -38,13 +39,13 @@ def test_real_database_lists_typed_records_in_name_order(real_database: Database
     assert isinstance(real_database.profile("RVA23U64"), Profile)
 
 
-def test_real_database_loads_generated_records(real_database: Database) -> None:
+def test_real_database_loads_generated_records(real_database: SourceDatabase) -> None:
     generated = real_database.csr("mhpmcounter3")
     assert generated.path == Path("csr/Zihpm/mhpmcounter3.yaml")
     assert generated["name"] == "mhpmcounter3"
 
 
-def test_all_standard_yaml_records_are_accessible(real_database: Database) -> None:
+def test_all_standard_yaml_records_are_accessible(real_database: SourceDatabase) -> None:
     isa_root = REPO_ROOT / "spec" / "std" / "isa"
     expected_paths = {path.relative_to(isa_root).as_posix() for path in isa_root.rglob("*.yaml")}
     actual_paths = {record.path.as_posix() for record in real_database.objects()}
@@ -70,7 +71,7 @@ nested:
 """,
     )
 
-    record = Database.from_path(tmp_path).extension("Xdemo")
+    record = SourceDatabase.from_path(tmp_path).extension("Xdemo")
     assert record["enabled"] is True
     assert record["absent"] is None
     assert record["count"] == 16
@@ -114,7 +115,7 @@ def test_public_record_constructor_enforces_identity_fields() -> None:
 
 def test_data_is_loaded_lazily(tmp_path: Path) -> None:
     bad_path = write_record(tmp_path, "csr", "bad", "kind: [not, valid\n")
-    database = Database.from_path(tmp_path)
+    database = SourceDatabase.from_path(tmp_path)
 
     assert database.objects("extension") == ()
     with pytest.raises(DataError, match="Cannot parse"):
@@ -128,7 +129,7 @@ def test_relative_source_path_survives_working_directory_change(
     isa_root = tmp_path / "isa"
     write_record(isa_root, "ext", "Xrelative", "kind: extension\nname: Xrelative\n")
     monkeypatch.chdir(tmp_path)
-    database = Database.from_path("isa")
+    database = SourceDatabase.from_path("isa")
 
     monkeypatch.chdir(tmp_path.parent)
 
@@ -149,7 +150,7 @@ def test_malformed_documents_are_descriptive(
 ) -> None:
     write_record(tmp_path, directory, name, body)
     with pytest.raises(DataError, match=message):
-        Database.from_path(tmp_path).objects("extension")
+        SourceDatabase.from_path(tmp_path).objects("extension")
 
 
 def test_duplicate_names_are_rejected(tmp_path: Path) -> None:
@@ -157,7 +158,7 @@ def test_duplicate_names_are_rejected(tmp_path: Path) -> None:
     write_record(tmp_path, "ext/b", "Same", "kind: extension\nname: Same\n")
 
     with pytest.raises(DataError, match="Duplicate 'extension' name 'Same'"):
-        _ = Database.from_path(tmp_path).extensions
+        _ = SourceDatabase.from_path(tmp_path).extensions
 
 
 def test_recursive_yaml_alias_is_rejected(tmp_path: Path) -> None:
@@ -169,7 +170,7 @@ def test_recursive_yaml_alias_is_rejected(tmp_path: Path) -> None:
     )
 
     with pytest.raises(DataError, match=r"ext/Recursive\.yaml.*Recursive YAML aliases"):
-        _ = Database.from_path(tmp_path).extensions
+        _ = SourceDatabase.from_path(tmp_path).extensions
 
 
 def test_unsafe_python_yaml_tags_are_rejected_with_source_path(tmp_path: Path) -> None:
@@ -181,20 +182,17 @@ def test_unsafe_python_yaml_tags_are_rejected_with_source_path(tmp_path: Path) -
     )
 
     with pytest.raises(DataError, match=r"ext/Unsafe\.yaml"):
-        _ = Database.from_path(tmp_path).extensions
+        _ = SourceDatabase.from_path(tmp_path).extensions
 
 
-def test_unknown_kind_and_name_are_descriptive(real_database: Database) -> None:
+def test_unknown_kind_and_name_are_descriptive(real_database: SourceDatabase) -> None:
     with pytest.raises(UnknownKindError, match="Unknown object kind"):
         real_database.objects("frobnicator")
     with pytest.raises(ObjectNotFoundError, match="No 'extension' object named 'NotReal'"):
         real_database.extension("NotReal")
 
 
-def test_cli_lists_and_shows_bundled_records(monkeypatch, capsys) -> None:
-    database = Database.from_path(REPO_ROOT / "spec" / "std" / "isa")
-    monkeypatch.setattr(Database, "bundled", classmethod(lambda cls: database))
-
+def test_cli_lists_and_shows_bundled_records(capsys) -> None:
     assert main(["list", "extension"]) == 0
     assert "Zvkg" in capsys.readouterr().out.splitlines()
 

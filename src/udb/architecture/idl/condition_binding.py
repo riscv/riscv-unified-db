@@ -23,8 +23,8 @@ from ...source import SourceMap
 
 if TYPE_CHECKING:
     from ...database.database import (
-        DatabaseObject,
-        ResolvedDatabase,
+        Database,
+        Record,
     )
     from ..configuration import Configuration
 
@@ -33,13 +33,11 @@ if TYPE_CHECKING:
 class IdlConditionBinding:
     """Keep each architecture's translation-only context independent and lazy."""
 
-    database: ResolvedDatabase
+    database: Database
     configuration: Configuration
     _symtab: SymbolTable | None = field(default=None, init=False, repr=False)
 
-    def resolve_record(
-        self, raw: Any, record: DatabaseObject, path: Sequence[str | int]
-    ) -> Condition:
+    def resolve_record(self, raw: Any, record: Record, path: Sequence[str | int]) -> Condition:
         return self.resolve(
             parse_condition(raw, source=str(record.path), path=path), sources=record.sources
         )

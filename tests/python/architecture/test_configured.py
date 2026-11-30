@@ -14,7 +14,6 @@ from udb import (
     Database,
     OverlapKind,
     QueryPresence,
-    ResolvedDatabase,
 )
 from udb.architecture.encoding import instruction_encodings
 
@@ -117,7 +116,7 @@ def database():
             "volumes": [{"extensions": [{"name": "A", "version": "1.0.0"}]}],
         },
     }
-    return ResolvedDatabase(documents)
+    return Database(documents)
 
 
 def config(kind="partially configured", **changes):
@@ -135,14 +134,14 @@ def config(kind="partially configured", **changes):
 
 
 def test_generic_repository_configurations(database):
-    real = Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").resolve()
+    real = Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
     expected = {
         "_": QueryPresence.POSSIBLE,
         "rv32": QueryPresence.MANDATORY,
         "rv64": QueryPresence.MANDATORY,
     }
     for name, add_presence in expected.items():
-        architecture = real.configure(Configuration.from_file(ROOT / "cfgs" / f"{name}.yaml"))
+        architecture = real.configure(Configuration.load(ROOT / "cfgs" / f"{name}.yaml"))
         assert architecture.check().status is ArchitectureCheckStatus.VALID
         assert architecture.object_presence(real.instruction("add")) is add_presence
 
@@ -328,7 +327,7 @@ def encoding_database():
     documents["inst/shifted.yaml"]["encoding"]["variables"] = [
         {"name": "shifted", "location": "7-4", "left_shift": 2, "not": 4}
     ]
-    return ResolvedDatabase(documents)
+    return Database(documents)
 
 
 def test_encoding_exclusions_hints_aliases_and_format():
@@ -360,7 +359,7 @@ def test_encoding_exclusions_hints_aliases_and_format():
 
 def test_csr_direct_virtual_and_indirect_conflict_keys(database):
     ext_a = {"extension": {"name": "A"}}
-    records = ResolvedDatabase(
+    records = Database(
         {
             "ext/A.yaml": extension("A"),
             "param/MXLEN.yaml": parameter("MXLEN", True, {"type": "integer", "enum": [32, 64]}),

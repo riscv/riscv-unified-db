@@ -59,12 +59,12 @@ def interface(text, *, prefix):
 
 @pytest.fixture(scope="module")
 def database():
-    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").resolve()
+    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
 
 
 @pytest.fixture(scope="module")
 def architecture(database):
-    return database.configure(Configuration.from_file(FIXTURES / "cpp-smoke.yaml"))
+    return database.configure(Configuration.load(FIXTURES / "cpp-smoke.yaml"))
 
 
 @pytest.fixture(scope="module")
@@ -305,10 +305,10 @@ def test_csr_reset_order_collapses_cycles_deterministically():
 
 
 def test_configuration_overlays_apply_only_to_declaring_configuration(tmp_path):
-    overlay_data = Configuration.builtin("rv32").to_dict()
+    overlay_data = Configuration.load("rv32").to_dict()
     overlay_data["name"] = "with-overlay"
     overlay_data["arch_overlay"] = "example"
-    configs = (Configuration(overlay_data), Configuration.builtin("rv64"))
+    configs = (Configuration(overlay_data), Configuration.load("rv64"))
     example = tmp_path / "example"
     assert _configuration_overlays(configs, [example]) == ((example,), (example,))
     with pytest.raises(CliError, match="missing --overlay"):
@@ -418,7 +418,7 @@ def test_shared_and_csr_class_interfaces(plan, golden):
 
 
 def test_catalog_shares_parameter_definitions_across_full_and_partial(database, architecture):
-    other = database.configure(Configuration.builtin("rv32"))
+    other = database.configure(Configuration.load("rv32"))
     first = Context(architecture)
     second = Context(other)
     shared = Catalog([first, second])
@@ -489,7 +489,7 @@ def test_real_configuration_namespace_collisions_are_rejected(database, architec
 
 @pytest.mark.parametrize(("selector", "count"), [("_", 22), ("rv32", 11), ("rv64", 22)])
 def test_genuine_unavailable_operations_retain_configuration_attribution(database, selector, count):
-    context = Context(database.configure(Configuration.builtin(selector)))
+    context = Context(database.configure(Configuration.load(selector)))
     for instruction in context.instructions:
         if "operation()" in instruction.instruction:
             continue
@@ -530,7 +530,7 @@ def test_csr_field_compilation_is_cached_per_semantic_context(architecture, monk
 
 
 def test_real_partial_function_enum_cast_is_native_source(database):
-    context = Context(database.configure(Configuration.builtin("rv32")))
+    context = Context(database.configure(Configuration.load("rv32")))
     definition = context.table.get("canonical_gpaddr?").func_def_ast
     _, body = context.function(definition)
     text = body.cpp()

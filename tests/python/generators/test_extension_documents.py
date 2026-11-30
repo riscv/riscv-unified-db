@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from udb import Configuration, Database
-from udb.database.database import DatabaseObject
+from udb.database.database import Record
 from udb.generators.extension_docs import (
     DocumentOptions,
     ExtensionDocumentError,
@@ -32,12 +32,12 @@ FIXTURES = Path(__file__).parent / "data/extension_docs"
 
 @pytest.fixture(scope="module")
 def database():
-    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").resolve()
+    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
 
 
 @pytest.fixture(scope="module")
 def architecture(database):
-    return database.configure(Configuration.builtin("_"))
+    return database.configure(Configuration.load("_"))
 
 
 def test_complete_zba_artifact_matches_golden(architecture, golden):
@@ -88,7 +88,7 @@ def test_source_output_symlink_never_overwrites_caller_input(architecture, tmp_p
 
 
 def test_partial_rv64_latest_generates_complete_source_with_configured_idl(database):
-    architecture = database.configure(Configuration.builtin("rv64"))
+    architecture = database.configure(Configuration.load("rv64"))
     text = render_extension_document(
         architecture, ["Zba@latest"], options=DocumentOptions(revision="explicit")
     )
@@ -136,13 +136,13 @@ def test_configured_prose_dependency_has_no_silent_fallback(database, monkeypatc
     import sys
 
     monkeypatch.setitem(sys.modules, "udb.generators.prose", None)
-    arch = database.configure(Configuration.builtin("_"))
+    arch = database.configure(Configuration.load("_"))
     with pytest.raises(ExtensionDocumentError, match=r"[Cc]onfigured prose provider required"):
         render_extension_document(arch, ["Zicsr"])
 
 
 def test_provider_binding_and_native_csr_content(database):
-    arch = database.configure(Configuration.builtin("_"))
+    arch = database.configure(Configuration.load("_"))
     provider = configured_prose_provider(arch)
     text = render_extension_document(arch, ["Zicsr"], options=DocumentOptions(prose=provider))
     assert "<%" not in text and "%%UDB_DOC_LINK" not in text
@@ -160,7 +160,7 @@ def test_provider_binding_renders_native_syntax_from_captured_scalar(monkeypatch
         classmethod(lambda cls, architecture: ProseInputs("test", {"MXLEN": 64}, {"H": True})),
     )
     arch = SimpleNamespace(database=object())
-    record = DatabaseObject(
+    record = Record(
         "native-prose",
         "test",
         PurePosixPath("test/native-prose.yaml"),

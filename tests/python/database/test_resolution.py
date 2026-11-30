@@ -345,11 +345,8 @@ description: overlay-only record
 """,
     )
 
-    source = Database.from_path(base)
-    resolved = source.resolve(overlays=(first_overlay, second_overlay))
+    resolved = Database.from_path(base, overlays=(first_overlay, second_overlay))
 
-    assert source.is_resolved is False
-    assert resolved.is_resolved is True
     assert resolved.extension("Xbase").to_dict() == {
         "kind": "extension",
         "name": "Xbase",

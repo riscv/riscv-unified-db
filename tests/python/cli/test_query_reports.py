@@ -28,7 +28,7 @@ FIXTURES = Path(__file__).parent / "data/query_reports"
 
 @pytest.fixture(scope="module")
 def database():
-    return Database.bundled().resolve()
+    return Database.bundled()
 
 
 @pytest.fixture(scope="module")
@@ -36,9 +36,9 @@ def builders(database):
     return {
         name: ReportBuilder(
             database.configure(
-                Configuration.from_file(ROOT / "cfgs/mc100-32-full-example.yaml")
+                Configuration.load(ROOT / "cfgs/mc100-32-full-example.yaml")
                 if name == "full"
-                else Configuration.builtin(name)
+                else Configuration.load(name)
             )
         )
         for name in ("_", "rv32", "rv64", "full")
@@ -158,10 +158,10 @@ def test_entire_fixed_bit_disassembly_corpus(matchers, golden, name, encoding, c
 
 
 def test_custom_overlay_ambiguity_and_rv32_structural_filter(golden):
-    database = Database.bundled().resolve(overlays=[FIXTURES / "overlay"])
+    database = Database.bundled(overlays=[FIXTURES / "overlay"])
     for label, configuration in [
-        ("ambiguous", Configuration.builtin("_")),
-        ("rv32", Configuration.builtin("rv32")),
+        ("ambiguous", Configuration.load("_")),
+        ("rv32", Configuration.load("rv32")),
     ]:
         report = InstructionMatcher(database.configure(configuration)).match("13")
         golden(native(f"disasm-custom-{label}"), report.render())

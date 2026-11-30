@@ -46,7 +46,7 @@ from .environment import (
 from .globals import global_ast
 
 if TYPE_CHECKING:
-    from ...database.database import DatabaseObject
+    from ...database.database import Record
     from ..configured import ConfiguredArchitecture
 
 
@@ -113,9 +113,7 @@ class ArchitectureCompiler:
         for csr in self._globals.csr_hash.values():
             csr._bases._compiler = self
         # Pristine parse trees per (record, IDL path); every compile gets a fresh copy.
-        self._parsed: dict[
-            tuple[int, tuple[str, ...]], tuple[DatabaseObject, IdlSource, FunctionBody]
-        ] = {}
+        self._parsed: dict[tuple[int, tuple[str, ...]], tuple[Record, IdlSource, FunctionBody]] = {}
 
     @property
     def global_symbol_table(self) -> SymbolTable:
@@ -129,7 +127,7 @@ class ArchitectureCompiler:
                 f"Effective XLEN RV{effective_xlen} is not defined for this architecture"
             )
 
-    def _source(self, record: DatabaseObject, path: tuple[str, ...]) -> IdlSource:
+    def _source(self, record: Record, path: tuple[str, ...]) -> IdlSource:
         value: object = record.data
         for part in path:
             if not isinstance(value, Mapping) or part not in value:
@@ -144,9 +142,7 @@ class ArchitectureCompiler:
         label = span.source if span.layer == "source" else f"{span.layer}:{span.source}"
         return idl_field_source(text, span, value, label=label)
 
-    def _parse(
-        self, record: DatabaseObject, path: tuple[str, ...]
-    ) -> tuple[IdlSource, FunctionBody]:
+    def _parse(self, record: Record, path: tuple[str, ...]) -> tuple[IdlSource, FunctionBody]:
         key = (id(record), path)
         cached = self._parsed.get(key)
         if cached is None or cached[0] is not record:
@@ -185,7 +181,7 @@ class ArchitectureCompiler:
 
     def _body(
         self,
-        record: DatabaseObject,
+        record: Record,
         path: tuple[str, ...],
         effective_xlen: int | None,
         expected: Type,

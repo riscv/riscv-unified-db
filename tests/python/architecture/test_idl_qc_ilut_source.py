@@ -12,10 +12,12 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_genuine_qc_ilut_compiles_with_runtime_double_entry_count():
-    configuration = Configuration.from_file(ROOT / "cfgs/qc_iu.yaml")
+    configuration = Configuration.load(ROOT / "cfgs/qc_iu.yaml")
     database = Database.from_path(
-        ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas"
-    ).resolve(overlays=(ROOT / "spec/custom/isa/qc_iu",))
+        ROOT / "spec/std/isa",
+        schemas_path=ROOT / "spec/schemas",
+        overlays=(ROOT / "spec/custom/isa/qc_iu",),
+    )
     compiler = ArchitectureCompiler(database.configure(configuration))
     compiled = compiler.compile_instruction("qc.cm.ilut", effective_xlen=32)
     assert compiled.effective_xlen == 32

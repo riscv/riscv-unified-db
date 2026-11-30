@@ -14,7 +14,7 @@ from ...idl.symbols import SymbolTable
 from .globals import global_ast
 
 if TYPE_CHECKING:
-    from ...database.database import ResolvedDatabase
+    from ...database.database import Database
 
 _PREDICATE_SIGNATURES = """%version: 1.0
 generated function implemented? {
@@ -46,7 +46,7 @@ def add_predicate_signatures(symtab: SymbolTable) -> None:
         function.add_symbol(symtab)
 
 
-def add_encoding_size_constant(database: ResolvedDatabase, symtab: SymbolTable) -> None:
+def add_encoding_size_constant(database: Database, symtab: SymbolTable) -> None:
     """Register only the translation constant from genuine captured globals."""
     isa = global_ast(database)
     if isa is None:

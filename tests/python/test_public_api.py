@@ -9,6 +9,14 @@ import udb
 import udb.idl
 
 UDB_API = {
+    "ExceptionCode",
+    "InterruptCode",
+    "Manual",
+    "ManualVersion",
+    "Parameter",
+    "ProfileFamily",
+    "ProfileRelease",
+    "RegisterFile",
     "ArchitectureCheck",
     "ArchitectureCheckStatus",
     "ArchitectureDiagnostic",
@@ -24,7 +32,7 @@ UDB_API = {
     "CsrField",
     "DataError",
     "Database",
-    "DatabaseObject",
+    "Record",
     "DomainError",
     "EvaluationContext",
     "Extension",
@@ -38,7 +46,6 @@ UDB_API = {
     "Presence",
     "Profile",
     "QueryPresence",
-    "ResolvedDatabase",
     "SchemaError",
     "TruthValue",
     "UdbError",

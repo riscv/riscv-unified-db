@@ -1,19 +1,19 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Read-only access to raw, unconfigured UnifiedDB records.
+"""UnifiedDB records and the databases that hold them.
 
-This module intentionally does not resolve ``$inherits``, apply architecture
-overlays, evaluate configuration conditions, or compile IDL. It exposes the
-bundled source records as immutable mappings so those later features can be
-added without implying semantics that are not implemented yet.
+``Database`` is the public, resolved database: overlays are applied and ``$inherits`` is
+expanded. ``SourceDatabase`` reads the source YAML tree. Only repository tools use it.
 """
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from importlib import metadata
+from os import PathLike
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Self
@@ -56,6 +56,7 @@ from .schema import (
 if TYPE_CHECKING:
     from ..architecture.configuration import Configuration
     from ..architecture.configured import ConfiguredArchitecture
+    from ..conditions.expressions import Condition
     from ..progress import ProgressCallback
 
 _KIND_DIRECTORIES = {
@@ -130,8 +131,12 @@ def _thaw(value: Any) -> Any:
 
 
 @dataclass(frozen=True, slots=True)
-class DatabaseObject(Mapping[Any, Any]):
-    """One raw top-level UDB YAML document."""
+class Record(Mapping[Any, Any]):
+    """One top-level UDB YAML document.
+
+    The typed properties cover the fields that most kinds share. Mapping access gives every
+    field of the YAML document.
+    """
 
     name: str
     kind: str
@@ -141,16 +146,14 @@ class DatabaseObject(Mapping[Any, Any]):
 
     def __post_init__(self) -> None:
         if not isinstance(self.data, Mapping):
-            raise DataError("DatabaseObject data must be a mapping")
+            raise DataError("Record data must be a mapping")
         if self.data.get("name") != self.name:
             raise DataError(
-                f"DatabaseObject name {self.name!r} does not match data name "
-                f"{self.data.get('name')!r}"
+                f"Record name {self.name!r} does not match data name {self.data.get('name')!r}"
             )
         if self.data.get("kind") != self.kind:
             raise DataError(
-                f"DatabaseObject kind {self.kind!r} does not match data kind "
-                f"{self.data.get('kind')!r}"
+                f"Record kind {self.kind!r} does not match data kind {self.data.get('kind')!r}"
             )
         object.__setattr__(self, "data", _freeze(self.data))
 
@@ -171,9 +174,35 @@ class DatabaseObject(Mapping[Any, Any]):
         """Return the exact original YAML span defining a field."""
         return None if self.sources is None else self.sources.at(*path)
 
+    @property
+    def long_name(self) -> str | None:
+        """The human-readable name, if the record has one."""
+        value = self.data.get("long_name")
+        return value if isinstance(value, str) else None
 
-class Extension(DatabaseObject):
-    """A raw extension record."""
+    @property
+    def description(self) -> str | None:
+        """The AsciiDoc description, if the record has a single text description."""
+        value = self.data.get("description")
+        return value if isinstance(value, str) else None
+
+
+class _Defined(Record):
+    """A record with a ``definedBy`` condition."""
+
+    @property
+    def defined_by(self) -> Condition:
+        """The condition under which this record exists."""
+        from ..conditions.expressions import parse_condition
+
+        value = self.data.get("definedBy", True)
+        if isinstance(value, str):
+            value = {"extension": {"name": value}}
+        return parse_condition(_thaw(value))
+
+
+class Extension(Record):
+    """An extension."""
 
     @property
     def version_set(self) -> ExtensionVersionSet:
@@ -229,34 +258,255 @@ class Extension(DatabaseObject):
         return self.ratified_versions[0] if self.ratified_versions else None
 
 
-class Instruction(DatabaseObject):
-    """A raw instruction record."""
+class Instruction(_Defined):
+    """An instruction."""
 
 
-class Csr(DatabaseObject):
-    """A raw CSR record."""
+class Csr(_Defined):
+    """A control and status register."""
 
 
-class Profile(DatabaseObject):
-    """A raw profile record."""
+class Parameter(_Defined):
+    """An architecture parameter."""
+
+    @property
+    def schema(self) -> Mapping[str, Any]:
+        """The JSON Schema of the parameter value."""
+        return self.data["schema"]
 
 
-_RECORD_TYPES: dict[str, type[DatabaseObject]] = {
+class _Code(_Defined):
+    @property
+    def number(self) -> int:
+        return self.data["num"]
+
+    @property
+    def display_name(self) -> str:
+        return self.data["display_name"]
+
+
+class ExceptionCode(_Code):
+    """A synchronous exception code."""
+
+
+class InterruptCode(_Code):
+    """An interrupt code."""
+
+
+class RegisterFile(_Defined):
+    """An architectural register file, for example the integer registers."""
+
+
+class Profile(Record):
+    """A profile."""
+
+
+class ProfileFamily(Record):
+    """A profile family."""
+
+
+class ProfileRelease(Record):
+    """A profile release."""
+
+
+class Manual(Record):
+    """A specification manual."""
+
+
+class ManualVersion(Record):
+    """One version of a specification manual."""
+
+
+_RECORD_TYPES: dict[str, type[Record]] = {
+    "csr": Csr,
+    "exception_code": ExceptionCode,
     "extension": Extension,
     "instruction": Instruction,
-    "csr": Csr,
+    "interrupt_code": InterruptCode,
+    "manual": Manual,
+    "manual version": ManualVersion,
+    "parameter": Parameter,
     "profile": Profile,
+    "profile family": ProfileFamily,
+    "profile release": ProfileRelease,
+    "register_file": RegisterFile,
 }
 
 
-class Database:
-    """A lazy, read-only collection of raw UDB ISA records."""
+_bundled: Database | None = None
+_bundled_lock = threading.Lock()
+
+
+class _Records:
+    """Record queries shared by the source and resolved databases."""
+
+    def __init__(self, *, schemas_root: Any | None = None) -> None:
+        self._schemas_root = schemas_root
+        self._objects: dict[str, tuple[Record, ...]] = {}
+        self._object_maps: dict[str, Mapping[str, Record]] = {}
+
+    @property
+    def schemas_root(self) -> Any | None:
+        """The schema resource or path associated with this database, if any."""
+        return self._schemas_root
+
+    @property
+    def kinds(self) -> tuple[str, ...]:
+        return tuple(sorted(_KIND_DIRECTORIES))
+
+    def objects(self, kind: str | None = None) -> tuple[Record, ...]:
+        """Return records of *kind*, or every record when *kind* is omitted."""
+        if kind is None:
+            return tuple(obj for known_kind in self.kinds for obj in self.objects(known_kind))
+
+        canonical_kind = self._canonical_kind(kind)
+        if canonical_kind not in self._objects:
+            self._load_kind(canonical_kind)
+        return self._objects[canonical_kind]
+
+    def get(self, kind: str, name: str) -> Record:
+        """Return a named record, raising a descriptive error when absent."""
+        canonical_kind = self._canonical_kind(kind)
+        if canonical_kind not in self._object_maps:
+            self._load_kind(canonical_kind)
+        try:
+            return self._object_maps[canonical_kind][name]
+        except KeyError as error:
+            raise ObjectNotFoundError(f"No {canonical_kind!r} object named {name!r}") from error
+
+    @property
+    def extensions(self) -> tuple[Extension, ...]:
+        return self.objects("extension")  # type: ignore[return-value]
+
+    @property
+    def instructions(self) -> tuple[Instruction, ...]:
+        return self.objects("instruction")  # type: ignore[return-value]
+
+    @property
+    def csrs(self) -> tuple[Csr, ...]:
+        return self.objects("csr")  # type: ignore[return-value]
+
+    @property
+    def parameters(self) -> tuple[Parameter, ...]:
+        return self.objects("parameter")  # type: ignore[return-value]
+
+    @property
+    def exception_codes(self) -> tuple[ExceptionCode, ...]:
+        return self.objects("exception_code")  # type: ignore[return-value]
+
+    @property
+    def interrupt_codes(self) -> tuple[InterruptCode, ...]:
+        return self.objects("interrupt_code")  # type: ignore[return-value]
+
+    @property
+    def register_files(self) -> tuple[RegisterFile, ...]:
+        return self.objects("register_file")  # type: ignore[return-value]
+
+    @property
+    def profiles(self) -> tuple[Profile, ...]:
+        return self.objects("profile")  # type: ignore[return-value]
+
+    @property
+    def profile_families(self) -> tuple[ProfileFamily, ...]:
+        return self.objects("profile family")  # type: ignore[return-value]
+
+    @property
+    def profile_releases(self) -> tuple[ProfileRelease, ...]:
+        return self.objects("profile release")  # type: ignore[return-value]
+
+    @property
+    def manuals(self) -> tuple[Manual, ...]:
+        return self.objects("manual")  # type: ignore[return-value]
+
+    @property
+    def manual_versions(self) -> tuple[ManualVersion, ...]:
+        return self.objects("manual version")  # type: ignore[return-value]
+
+    def extension(self, name: str) -> Extension:
+        return self.get("extension", name)  # type: ignore[return-value]
+
+    def instruction(self, name: str) -> Instruction:
+        return self.get("instruction", name)  # type: ignore[return-value]
+
+    def csr(self, name: str) -> Csr:
+        return self.get("csr", name)  # type: ignore[return-value]
+
+    def parameter(self, name: str) -> Parameter:
+        return self.get("parameter", name)  # type: ignore[return-value]
+
+    def exception_code(self, name: str) -> ExceptionCode:
+        return self.get("exception_code", name)  # type: ignore[return-value]
+
+    def interrupt_code(self, name: str) -> InterruptCode:
+        return self.get("interrupt_code", name)  # type: ignore[return-value]
+
+    def register_file(self, name: str) -> RegisterFile:
+        return self.get("register_file", name)  # type: ignore[return-value]
+
+    def profile(self, name: str) -> Profile:
+        return self.get("profile", name)  # type: ignore[return-value]
+
+    def profile_family(self, name: str) -> ProfileFamily:
+        return self.get("profile family", name)  # type: ignore[return-value]
+
+    def profile_release(self, name: str) -> ProfileRelease:
+        return self.get("profile release", name)  # type: ignore[return-value]
+
+    def manual(self, name: str) -> Manual:
+        return self.get("manual", name)  # type: ignore[return-value]
+
+    def manual_version(self, name: str) -> ManualVersion:
+        return self.get("manual version", name)  # type: ignore[return-value]
+
+    def _canonical_kind(self, kind: str) -> str:
+        normalized = kind.strip().lower().replace("-", "_")
+        normalized = _ALIASES.get(normalized, normalized)
+        if normalized not in _KIND_DIRECTORIES:
+            available = ", ".join(self.kinds)
+            raise UnknownKindError(f"Unknown object kind {kind!r}; available kinds: {available}")
+        return normalized
+
+    @staticmethod
+    def _record_from_data(
+        data: Mapping[Any, Any],
+        relative_path: PurePosixPath,
+        *,
+        expected_kind: str,
+        sources: SourceMap | None = None,
+    ) -> Record:
+        name = data.get("name")
+        kind = data.get("kind")
+        if not isinstance(name, str) or not name:
+            raise DataError(f"UDB document {relative_path} has no non-empty string 'name'")
+        if not isinstance(kind, str) or not kind:
+            raise DataError(f"UDB document {relative_path} has no non-empty string 'kind'")
+        if kind != expected_kind:
+            raise DataError(
+                f"UDB document {relative_path} declares kind {kind!r}; "
+                f"expected {expected_kind!r} for its directory"
+            )
+        if PurePosixPath(relative_path).stem != name:
+            raise DataError(
+                f"UDB document {relative_path} declares name {name!r}; "
+                "the name must match its filename"
+            )
+
+        record_type = _RECORD_TYPES.get(kind, Record)
+        try:
+            return record_type(name=name, kind=kind, path=relative_path, data=data, sources=sources)
+        except DataError as error:
+            raise DataError(f"Cannot load UDB YAML document {relative_path}: {error}") from error
+
+    def _load_kind(self, kind: str) -> None:
+        raise NotImplementedError
+
+
+class SourceDatabase(_Records):
+    """The source YAML tree before overlays and inheritance. Only repository tools use it."""
 
     def __init__(self, isa_root: Any, *, schemas_root: Any | None = None) -> None:
+        super().__init__(schemas_root=schemas_root)
         self._isa_root = isa_root
-        self._schemas_root = schemas_root
-        self._objects: dict[str, tuple[DatabaseObject, ...]] = {}
-        self._object_maps: dict[str, Mapping[str, DatabaseObject]] = {}
 
     @classmethod
     def bundled(cls) -> Self:
@@ -283,71 +533,9 @@ class Database:
         return cls(isa_root, schemas_root=schema_root)
 
     @property
-    def schemas_root(self) -> Any | None:
-        """The schema resource or path associated with this database, if any."""
-        return self._schemas_root
-
-    @property
     def isa_root(self) -> Any:
         """The source/resource root backing this database."""
         return self._isa_root
-
-    @property
-    def is_resolved(self) -> bool:
-        """Whether this database has completed YAML inheritance resolution."""
-        return False
-
-    @property
-    def kinds(self) -> tuple[str, ...]:
-        return tuple(sorted(_KIND_DIRECTORIES))
-
-    def objects(self, kind: str | None = None) -> tuple[DatabaseObject, ...]:
-        """Return records of *kind*, or every record when *kind* is omitted."""
-        if kind is None:
-            return tuple(obj for known_kind in self.kinds for obj in self.objects(known_kind))
-
-        canonical_kind = self._canonical_kind(kind)
-        if canonical_kind not in self._objects:
-            self._load_kind(canonical_kind)
-        return self._objects[canonical_kind]
-
-    def get(self, kind: str, name: str) -> DatabaseObject:
-        """Return a named record, raising a descriptive error when absent."""
-        canonical_kind = self._canonical_kind(kind)
-        if canonical_kind not in self._object_maps:
-            self._load_kind(canonical_kind)
-        try:
-            return self._object_maps[canonical_kind][name]
-        except KeyError as error:
-            raise ObjectNotFoundError(f"No {canonical_kind!r} object named {name!r}") from error
-
-    @property
-    def extensions(self) -> tuple[Extension, ...]:
-        return self.objects("extension")  # type: ignore[return-value]
-
-    @property
-    def instructions(self) -> tuple[Instruction, ...]:
-        return self.objects("instruction")  # type: ignore[return-value]
-
-    @property
-    def csrs(self) -> tuple[Csr, ...]:
-        return self.objects("csr")  # type: ignore[return-value]
-
-    @property
-    def profiles(self) -> tuple[Profile, ...]:
-        return self.objects("profile")  # type: ignore[return-value]
-
-    def extension(self, name: str) -> Extension:
-        return self.get("extension", name)  # type: ignore[return-value]
-
-    def instruction(self, name: str) -> Instruction:
-        return self.get("instruction", name)  # type: ignore[return-value]
-
-    def csr(self, name: str) -> Csr:
-        return self.get("csr", name)  # type: ignore[return-value]
-
-    def profile(self, name: str) -> Profile:
-        return self.get("profile", name)  # type: ignore[return-value]
 
     def resolve(
         self,
@@ -355,7 +543,7 @@ class Database:
         overlays: Sequence[str | Path] = (),
         validate: bool = False,
         progress: ProgressCallback | None = None,
-    ) -> ResolvedDatabase:
+    ) -> Database:
         """Resolve inheritance after applying overlay trees in order.
 
         Overlay files are matched to source documents by their POSIX path
@@ -432,7 +620,7 @@ class Database:
             total=total,
         )
         result = YamlResolver(documents, sources=source_maps).resolve_with_sources()
-        resolved = ResolvedDatabase(
+        resolved = Database(
             result.documents,
             schemas_root=self._schemas_root,
             sources=result.sources,
@@ -455,18 +643,10 @@ class Database:
         )
         return resolved
 
-    def _canonical_kind(self, kind: str) -> str:
-        normalized = kind.strip().lower().replace("-", "_")
-        normalized = _ALIASES.get(normalized, normalized)
-        if normalized not in _KIND_DIRECTORIES:
-            available = ", ".join(self.kinds)
-            raise UnknownKindError(f"Unknown object kind {kind!r}; available kinds: {available}")
-        return normalized
-
     def _load_kind(self, kind: str) -> None:
         directory = self._isa_root.joinpath(_KIND_DIRECTORIES[kind])
-        records: list[DatabaseObject] = []
-        by_name: dict[str, DatabaseObject] = {}
+        records: list[Record] = []
+        by_name: dict[str, Record] = {}
 
         if directory.is_dir():
             for resource, relative_path in sorted(
@@ -541,7 +721,7 @@ class Database:
 
     def _load_record(
         self, resource: Any, relative_path: PurePosixPath, *, expected_kind: str
-    ) -> DatabaseObject:
+    ) -> Record:
         parsed = self._parse_yaml(resource, relative_path)
         data = parsed.value
 
@@ -569,40 +749,9 @@ class Database:
         except (OSError, UnicodeError, YAMLError) as error:
             raise DataError(f"Cannot parse UDB YAML document {relative_path}: {error}") from error
 
-    @staticmethod
-    def _record_from_data(
-        data: Mapping[Any, Any],
-        relative_path: PurePosixPath,
-        *,
-        expected_kind: str,
-        sources: SourceMap | None = None,
-    ) -> DatabaseObject:
-        name = data.get("name")
-        kind = data.get("kind")
-        if not isinstance(name, str) or not name:
-            raise DataError(f"UDB document {relative_path} has no non-empty string 'name'")
-        if not isinstance(kind, str) or not kind:
-            raise DataError(f"UDB document {relative_path} has no non-empty string 'kind'")
-        if kind != expected_kind:
-            raise DataError(
-                f"UDB document {relative_path} declares kind {kind!r}; "
-                f"expected {expected_kind!r} for its directory"
-            )
-        if PurePosixPath(relative_path).stem != name:
-            raise DataError(
-                f"UDB document {relative_path} declares name {name!r}; "
-                "the name must match its filename"
-            )
 
-        record_type = _RECORD_TYPES.get(kind, DatabaseObject)
-        try:
-            return record_type(name=name, kind=kind, path=relative_path, data=data, sources=sources)
-        except DataError as error:
-            raise DataError(f"Cannot load UDB YAML document {relative_path}: {error}") from error
-
-
-class ResolvedDatabase(Database):
-    """An immutable database after overlays and YAML inheritance resolution."""
+class Database(_Records):
+    """The RISC-V data after overlays and inheritance. Records are immutable."""
 
     def __init__(
         self,
@@ -615,7 +764,7 @@ class ResolvedDatabase(Database):
         idl_source_layers: Mapping[tuple[str, str], SourceText] | None = None,
         idl_source_roots: Mapping[str, str] | None = None,
     ) -> None:
-        super().__init__(None, schemas_root=schemas_root)
+        super().__init__(schemas_root=schemas_root)
         copied: dict[str, Mapping[Any, Any]] = {}
         for path, document in documents.items():
             if not isinstance(document, Mapping):
@@ -645,9 +794,34 @@ class ResolvedDatabase(Database):
             idl_sources, layers=idl_source_layers, roots=idl_source_roots
         )
 
-    @property
-    def is_resolved(self) -> bool:
-        return True
+    @classmethod
+    def bundled(
+        cls, *, overlays: Sequence[str | Path] = (), progress: ProgressCallback | None = None
+    ) -> Database:
+        """Return the standard ISA data from the checkout or the installed wheel.
+
+        Without overlays, all calls in a process share one database.
+        """
+        global _bundled
+        if overlays:
+            return SourceDatabase.bundled().resolve(overlays=overlays, progress=progress)
+        with _bundled_lock:
+            if _bundled is None:
+                _bundled = SourceDatabase.bundled().resolve(progress=progress)
+            return _bundled
+
+    @classmethod
+    def from_path(
+        cls,
+        path: str | Path,
+        *,
+        schemas_path: str | Path | None = None,
+        overlays: Sequence[str | Path] = (),
+        progress: ProgressCallback | None = None,
+    ) -> Database:
+        """Read and resolve the ISA data in *path*, after the overlays in order."""
+        source = SourceDatabase.from_path(path, schemas_path=schemas_path)
+        return source.resolve(overlays=overlays, progress=progress)
 
     @property
     def documents(self) -> Mapping[str, Mapping[Any, Any]]:
@@ -749,19 +923,6 @@ class ResolvedDatabase(Database):
                 raise ObjectNotFoundError(f"No resolved value at {document}{pointer}")
         return value
 
-    def resolve(
-        self,
-        *,
-        overlays: Sequence[str | Path] = (),
-        validate: bool = False,
-        progress: ProgressCallback | None = None,
-    ) -> ResolvedDatabase:
-        if overlays:
-            raise ResolutionError("Cannot apply source overlays to an already resolved database")
-        if validate:
-            self.validate(progress=progress)
-        return self
-
     def validate(self, *, progress: ProgressCallback | None = None) -> None:
         """Validate every resolved document against its declared schema."""
         from ..progress import report_progress
@@ -781,14 +942,21 @@ class ResolvedDatabase(Database):
                 finished=completed == total,
             )
 
-    def configure(self, configuration: Configuration) -> ConfiguredArchitecture:
-        """Create an immutable configured view from an explicit declaration."""
+    def configure(
+        self, configuration: Configuration | str | PathLike[str]
+    ) -> ConfiguredArchitecture:
+        """Configure the architecture.
+
+        *configuration* is a ``Configuration``, the name of a bundled configuration
+        (``_``, ``rv32``, ``rv64``), or the path of a configuration file.
+        """
 
         from ..architecture.configuration import Configuration
         from ..architecture.configured import ConfiguredArchitecture
 
         if not isinstance(configuration, Configuration):
-            raise TypeError("ResolvedDatabase.configure() requires a Configuration")
+            store = SchemaStore(self._schemas_root) if self._schemas_root is not None else None
+            configuration = Configuration.load(configuration, schema_store=store)
         return ConfiguredArchitecture(self, configuration)
 
     def _validate_duplicate_identities(self) -> None:
@@ -817,8 +985,8 @@ class ResolvedDatabase(Database):
 
     def _load_kind(self, kind: str) -> None:
         directory = _KIND_DIRECTORIES[kind]
-        records: list[DatabaseObject] = []
-        by_name: dict[str, DatabaseObject] = {}
+        records: list[Record] = []
+        by_name: dict[str, Record] = {}
         for path, frozen_data in self._resolved_documents.items():
             relative_path = PurePosixPath(path)
             if not relative_path.parts or relative_path.parts[0] != directory:

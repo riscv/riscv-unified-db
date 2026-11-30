@@ -29,11 +29,11 @@ ROOT = Path(__file__).parents[3]
     ],
 )
 def test_bundled_complete_table_matches_golden(golden, config, fixture):
-    database = Database.bundled().resolve()
+    database = Database.bundled()
     configuration = (
-        Configuration.from_file(ROOT / config)
+        Configuration.load(ROOT / config)
         if config.endswith(".yaml")
-        else Configuration.builtin(config)
+        else Configuration.load(config)
     )
     architecture = database.configure(configuration)
     actual = render_instruction_table(architecture)
@@ -47,7 +47,7 @@ def test_bundled_complete_file_table_matches_golden(golden):
 
 
 def test_source_tree_complete_table_matches_bundled():
-    source = Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas").resolve()
+    source = Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
     actual = render_instruction_table(source, file_name="test_table.txt")
     assert actual.encode() == (FIXTURES / "all-file.txt").read_bytes()
 

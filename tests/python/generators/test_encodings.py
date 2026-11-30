@@ -15,7 +15,7 @@ from uuid import uuid4
 
 import pytest
 
-from udb import Configuration, Database, ResolvedDatabase
+from udb import Configuration, Database
 from udb.generators.encodings.c import generate_c_encoding
 from udb.generators.encodings.go import generate_go
 from udb.generators.encodings.inputs import (
@@ -38,14 +38,14 @@ INTERPOLATED_TEMPLATE = (
 
 @pytest.fixture(scope="module")
 def database():
-    return Database.from_path("spec/std/isa", schemas_path="spec/schemas").resolve()
+    return Database.from_path("spec/std/isa", schemas_path="spec/schemas")
 
 
 def configured(database, label):
     config = (
-        Configuration.from_file("cfgs/mc100-32-full-example.yaml")
+        Configuration.load("cfgs/mc100-32-full-example.yaml")
         if label == "full"
-        else Configuration.builtin("_" if label == "all" else label)
+        else Configuration.load("_" if label == "all" else label)
     )
     return database.configure(config)
 
@@ -118,7 +118,7 @@ def instruction(name="sample", match="0000000----------000-----0110011", **field
 
 
 def small_database(*instructions, csrs=(), extensions=()):
-    return ResolvedDatabase(
+    return Database(
         {
             **{f"inst/{row['name']}.yaml": row for row in instructions},
             **{f"csr/{row['name']}.yaml": {"kind": "csr", **row} for row in csrs},
@@ -382,10 +382,10 @@ def test_unsupported_address_and_exception_widths_are_explicit():
 
 
 def test_qc_iu_sv_rejects_wide_encodings_instead_of_truncating():
-    database = Database.from_path("spec/std/isa", schemas_path="spec/schemas").resolve(
-        overlays=("spec/custom/isa/qc_iu",)
+    database = Database.from_path(
+        "spec/std/isa", schemas_path="spec/schemas", overlays=("spec/custom/isa/qc_iu",)
     )
-    source = database.configure(Configuration.from_file("cfgs/qc_iu.yaml"))
+    source = database.configure(Configuration.load("cfgs/qc_iu.yaml"))
     with pytest.raises(
         EncodingGeneratorError,
         match=r"qc\.e\.addai: SystemVerilog decode needs a 16- or 32-bit encoding",
@@ -447,7 +447,7 @@ def test_cli_config_overlay_uses_only_explicit_caller_resources(output_dir):
     overlay = output_dir / "custom/my-overlay/inst"
     overlay.mkdir(parents=True)
     (overlay / "one.yaml").write_text("encoding:\n  match: '00000000000000000000000000000011'\n")
-    config = Configuration.builtin("_").to_dict()
+    config = Configuration.load("_").to_dict()
     config["arch_overlay"] = "my-overlay"
     config_path = output_dir / "config.yaml"
     config_path.write_text(json.dumps(config))

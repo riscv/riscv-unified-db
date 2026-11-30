@@ -7,7 +7,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from udb import DataError, ResolvedDatabase
+from udb import Database, DataError
 from udb.architecture.idl.compile import (
     ArchitectureCompiler,
     ArchitectureTypeCheckResult,
@@ -23,7 +23,7 @@ def _changed_instruction(**changes):
     instruction = documents["inst/inc.yaml"]
     instruction.pop("operation()")
     instruction.update(changes)
-    database = ResolvedDatabase(documents, idl_sources=original.database.idl_sources)
+    database = Database(documents, idl_sources=original.database.idl_sources)
     return ArchitectureCompiler(database.configure(original.configuration))
 
 
@@ -63,7 +63,7 @@ def _compiler(*, operation="g = imm;"):
     missing["name"] = "missing"
     missing.pop("operation()")
     documents["inst/missing.yaml"] = missing
-    database = ResolvedDatabase(documents, idl_sources=original.database.idl_sources)
+    database = Database(documents, idl_sources=original.database.idl_sources)
     return ArchitectureCompiler(database.configure(original.configuration))
 
 

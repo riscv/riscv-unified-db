@@ -9,8 +9,9 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from udb import Database, ResolvedDatabase
+from udb import Database
 from udb.cli import main
+from udb.database.database import SourceDatabase
 from udb.database.schema import SchemaStore
 from udb.database.serialization import dumps_json, dumps_yaml, write_config, write_resolved_schemas
 from udb.errors import SerializationError
@@ -118,7 +119,7 @@ def test_resolved_database_writes_versioned_portable_stable_tree(tmp_path: Path)
     output = tmp_path / "out"
     _write_source(source)
     _write_schema(schemas)
-    resolved = Database.from_path(source, schemas_path=schemas).resolve()
+    resolved = Database.from_path(source, schemas_path=schemas)
 
     written = resolved.write(output)
     first = {path.relative_to(output): path.read_bytes() for path in written}
@@ -135,7 +136,7 @@ def test_resolved_database_writes_versioned_portable_stable_tree(tmp_path: Path)
 
 def test_resolved_database_removes_only_stale_manifest_documents(tmp_path: Path) -> None:
     output = tmp_path / "out"
-    first = ResolvedDatabase(
+    first = Database(
         {
             "ext/Keep.yaml": {"kind": "extension", "name": "Keep"},
             "ext/Stale.yaml": {"kind": "extension", "name": "Stale"},
@@ -145,7 +146,7 @@ def test_resolved_database_removes_only_stale_manifest_documents(tmp_path: Path)
     unrelated = output / "notes.txt"
     unrelated.write_text("keep me", encoding="utf-8")
 
-    ResolvedDatabase({"ext/Keep.yaml": {"kind": "extension", "name": "Keep"}}).write(output)
+    Database({"ext/Keep.yaml": {"kind": "extension", "name": "Keep"}}).write(output)
 
     assert (output / "ext" / "Keep.yaml").is_file()
     assert not (output / "ext" / "Stale.yaml").exists()
@@ -154,7 +155,7 @@ def test_resolved_database_removes_only_stale_manifest_documents(tmp_path: Path)
 
 def test_resolved_database_refuses_to_remove_modified_stale_output(tmp_path: Path) -> None:
     output = tmp_path / "out"
-    first = ResolvedDatabase(
+    first = Database(
         {
             "ext/Keep.yaml": {"kind": "extension", "name": "Keep"},
             "ext/Stale.yaml": {"kind": "extension", "name": "Stale"},
@@ -165,18 +166,18 @@ def test_resolved_database_refuses_to_remove_modified_stale_output(tmp_path: Pat
     stale.write_text("user change\n", encoding="utf-8")
 
     with pytest.raises(SerializationError, match="modified stale output"):
-        ResolvedDatabase({"ext/Keep.yaml": {"kind": "extension", "name": "Keep"}}).write(output)
+        Database({"ext/Keep.yaml": {"kind": "extension", "name": "Keep"}}).write(output)
 
     assert stale.read_text(encoding="utf-8") == "user change\n"
 
 
 def test_resolved_database_preflights_every_document_before_writing(tmp_path: Path) -> None:
     output = tmp_path / "out"
-    ResolvedDatabase({"a.yaml": {"value": "old"}}).write(output)
+    Database({"a.yaml": {"value": "old"}}).write(output)
     old_document = (output / "a.yaml").read_bytes()
     old_index = (output / "index.json").read_bytes()
 
-    replacement = ResolvedDatabase(
+    replacement = Database(
         {
             "a.yaml": {"value": "new"},
             "z.yaml": {"unsupported": object()},
@@ -190,22 +191,20 @@ def test_resolved_database_preflights_every_document_before_writing(tmp_path: Pa
 
 
 def test_schema_stamping_requires_a_store_and_reports_logical_source(tmp_path: Path) -> None:
-    without_store = ResolvedDatabase({"ext/Demo.yaml": {"$schema": "demo_schema.json#"}})
+    without_store = Database({"ext/Demo.yaml": {"$schema": "demo_schema.json#"}})
     with pytest.raises(SerializationError, match=r"ext/Demo.yaml#/\$schema.*schema directory"):
         without_store.write(tmp_path / "missing-store")
 
     schemas = tmp_path / "schemas"
     _write_schema(schemas)
-    missing_schema = ResolvedDatabase(
-        {"ext/Demo.yaml": {"$schema": "missing.json#"}}, schemas_root=schemas
-    )
+    missing_schema = Database({"ext/Demo.yaml": {"$schema": "missing.json#"}}, schemas_root=schemas)
     with pytest.raises(SerializationError, match=r"ext/Demo.yaml#/\$schema.*Unknown schema"):
         missing_schema.write(tmp_path / "missing-schema")
 
 
 @pytest.mark.parametrize("path", [r"..\escape.yaml", "C:/escape.yaml", "dir/name:alt.yaml"])
 def test_resolved_document_paths_are_canonical_posix_paths(tmp_path: Path, path: str) -> None:
-    database = ResolvedDatabase({path: {"value": 1}})
+    database = Database({path: {"value": 1}})
 
     with pytest.raises(SerializationError, match="POSIX separators"):
         database.write(tmp_path / "out")
@@ -223,26 +222,26 @@ def test_resolved_database_rejects_output_path_ancestry_collisions(
     tmp_path: Path, documents: dict[str, dict[str, int]]
 ) -> None:
     with pytest.raises(SerializationError, match="Output path collision"):
-        ResolvedDatabase(documents).write(tmp_path)
+        Database(documents).write(tmp_path)
 
     assert not (tmp_path / "index.json").exists()
 
 
 def test_resolved_database_preflights_file_directory_transitions(tmp_path: Path) -> None:
     output = tmp_path / "out"
-    ResolvedDatabase({"a.yaml": {"value": 1}}).write(output)
+    Database({"a.yaml": {"value": 1}}).write(output)
     original = (output / "a.yaml").read_bytes()
 
     with pytest.raises(SerializationError, match="existing file"):
-        ResolvedDatabase({"a.yaml/child.yaml": {"value": 2}}).write(output)
+        Database({"a.yaml/child.yaml": {"value": 2}}).write(output)
 
     assert (output / "a.yaml").read_bytes() == original
 
     nested_output = tmp_path / "nested-out"
-    ResolvedDatabase({"a.yaml/child.yaml": {"value": 2}}).write(nested_output)
+    Database({"a.yaml/child.yaml": {"value": 2}}).write(nested_output)
     nested_original = (nested_output / "a.yaml" / "child.yaml").read_bytes()
     with pytest.raises(SerializationError, match="existing directory"):
-        ResolvedDatabase({"a.yaml": {"value": 1}}).write(nested_output)
+        Database({"a.yaml": {"value": 1}}).write(nested_output)
 
     assert (nested_output / "a.yaml" / "child.yaml").read_bytes() == nested_original
 
@@ -285,7 +284,7 @@ def test_schema_publication_preflights_all_targets_before_writing(tmp_path: Path
 
 
 def test_bundled_database_serializes_every_document(tmp_path: Path) -> None:
-    resolved = Database.bundled().resolve()
+    resolved = Database.bundled()
 
     written = resolved.write(tmp_path)
     yaml = YAML(typ="safe")
@@ -361,11 +360,11 @@ def test_schema_cli_reads_the_explicit_live_schema_root(tmp_path: Path) -> None:
 def test_only_resolved_databases_can_write_resolved_trees(tmp_path: Path) -> None:
     source = tmp_path / "source"
     _write_source(source)
-    database = Database.from_path(source)
+    database = SourceDatabase.from_path(source)
 
     with pytest.raises(AttributeError):
         database.write(tmp_path / "out")  # type: ignore[attr-defined]
 
-    direct = ResolvedDatabase({"bad.yaml": {"nested": {"value": object()}}})
+    direct = Database({"bad.yaml": {"nested": {"value": object()}}})
     with pytest.raises(SerializationError, match=r"bad.yaml#/nested/value"):
         direct.write(tmp_path / "bad")
