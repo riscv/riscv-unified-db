@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 from ruamel.yaml import YAML
@@ -13,8 +13,9 @@ from udb import Database
 from udb.cli import main
 from udb.database.database import SourceDatabase
 from udb.database.schema import SchemaStore
-from udb.database.serialization import dumps_json, dumps_yaml, write_config, write_resolved_schemas
+from udb.database.serialization import dumps_json, dumps_yaml
 from udb.errors import SerializationError
+from udb.generators import generate_schema_bundle
 
 REPOSITORY_ROOT = Path(__file__).parents[3]
 
@@ -95,22 +96,6 @@ def test_serialization_errors_include_document_and_pointer() -> None:
         dumps_yaml({"$source": r"C:cfg.yaml"}, source="cfg.yaml")
     with pytest.raises(SerializationError, match=r"cfg.yaml#/tool_path.*not portable"):
         dumps_yaml({"tool_path": Path("/checkout/tool")}, source="cfg.yaml")
-
-
-def test_config_serialization_is_stable_and_has_no_implicit_source(tmp_path: Path) -> None:
-    config = {"params": {"MXLEN": 64}, "name": "demo"}
-    first = write_config(config, tmp_path / "cfg.yaml")
-    initial = first.read_bytes()
-    write_config(dict(reversed(config.items())), first)
-
-    assert first.read_bytes() == initial
-    assert "$source" not in first.read_text(encoding="utf-8")
-    assert YAML(typ="safe").load(initial) == config
-
-    blocker = tmp_path / "blocker"
-    blocker.write_text("file", encoding="utf-8")
-    with pytest.raises(SerializationError, match="Cannot write"):
-        write_config(config, blocker / "cfg.yaml")
 
 
 def test_resolved_database_writes_versioned_portable_stable_tree(tmp_path: Path) -> None:
@@ -246,41 +231,19 @@ def test_resolved_database_preflights_file_directory_transitions(tmp_path: Path)
     assert (nested_output / "a.yaml" / "child.yaml").read_bytes() == nested_original
 
 
-def test_schema_publication_matches_versioned_contract(tmp_path: Path) -> None:
+def test_schema_bundle_matches_versioned_contract(tmp_path: Path) -> None:
     schemas = tmp_path / "schemas"
     output = tmp_path / "published"
     _write_schema(schemas)
 
-    written = write_resolved_schemas(SchemaStore(schemas), output)
+    written = generate_schema_bundle(output, schemas=schemas)
 
-    assert written == (output / "demo_schema.json" / "v1.2" / "demo_schema.json",)
-    published = json.loads(written[0].read_text(encoding="utf-8"))
+    assert written == (PurePosixPath("demo_schema.json/v1.2/demo_schema.json"),)
+    published = json.loads((output / written[0]).read_text(encoding="utf-8"))
     assert published["$id"] == (
         "https://riscv.github.io/riscv-unified-db/schemas/demo_schema.json/v1.2/demo_schema.json"
     )
     assert not (output / "json-schema-draft-07.json").exists()
-
-
-def test_schema_publication_preflights_all_targets_before_writing(tmp_path: Path) -> None:
-    schemas = tmp_path / "schemas"
-    output = tmp_path / "published"
-    _write_schema(schemas)
-    (schemas / "z_schema.json").write_bytes((schemas / "demo_schema.json").read_bytes())
-    store = SchemaStore(schemas)
-    written = write_resolved_schemas(store, output)
-    original = written[0].read_bytes()
-    written[-1].unlink()
-    written[-1].mkdir()
-    schema = json.loads((schemas / "demo_schema.json").read_text())
-    schema["description"] = "Changed but must not be published on failure"
-    (schemas / "demo_schema.json").write_text(json.dumps(schema))
-
-    with pytest.raises(SerializationError, match="existing directory"):
-        write_resolved_schemas(SchemaStore(schemas), output)
-
-    assert written[0].read_bytes() == original
-    assert written[-1].is_dir()
-    assert tuple(path for path in output.rglob("*") if path.is_file()) == (written[0],)
 
 
 def test_bundled_database_serializes_every_document(tmp_path: Path) -> None:

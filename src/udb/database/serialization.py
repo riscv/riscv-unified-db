@@ -13,7 +13,7 @@ import tempfile
 from collections.abc import Mapping, Sequence
 from io import StringIO
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any
 
 from ruamel.yaml import YAML
 from ruamel.yaml.nodes import ScalarNode
@@ -310,28 +310,6 @@ def _preflight_output_targets(
             parent = parent.parent
 
 
-def write_config(
-    config: Mapping[str, Any],
-    destination: str | Path,
-    *,
-    format: Literal["yaml", "json"] | None = None,
-) -> Path:
-    """Write a configuration mapping without embedding its checkout location."""
-    path = Path(destination)
-    selected_format = format
-    if selected_format is None:
-        selected_format = "json" if path.suffix.lower() == ".json" else "yaml"
-    if selected_format not in ("yaml", "json"):
-        raise SerializationError(f"Unknown serialization format {selected_format!r}")
-    contents = (
-        dumps_yaml(config, source=str(path))
-        if selected_format == "yaml"
-        else dumps_json(config, source=str(path))
-    )
-    _write_atomic(path, contents)
-    return path
-
-
 def _version_document_schema(
     document: Mapping[str, Any], store: SchemaStore | None, *, source: str
 ) -> dict[str, Any]:
@@ -435,28 +413,4 @@ def write_resolved_database(database: Database, output_dir: str | Path) -> tuple
         dumps_json(ownership, source=_OWNERSHIP_MANIFEST),
     )
     written.extend((yaml_index, json_index))
-    return tuple(written)
-
-
-def write_resolved_schemas(
-    store: SchemaStore,
-    output_dir: str | Path,
-    *,
-    base_url: str = SCHEMAS_BASE_URL,
-) -> tuple[Path, ...]:
-    """Publish schemas using the versioned path and identifier contract."""
-    root = Path(output_dir)
-    rendered = [
-        (
-            relative_path,
-            _output_path(root, relative_path),
-            dumps_json(schema, source=relative_path.as_posix(), sort_keys=False),
-        )
-        for relative_path, schema in store.resolved_schemas(base_url=base_url).items()
-    ]
-    _preflight_output_targets(root, [relative for relative, _, _ in rendered], [])
-    written: list[Path] = []
-    for _relative_path, output_path, contents in rendered:
-        _write_atomic(output_path, contents)
-        written.append(output_path)
     return tuple(written)
