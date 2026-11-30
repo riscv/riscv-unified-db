@@ -818,11 +818,6 @@ class Database(_Records):
         return self._resolved_documents
 
     @property
-    def source_maps(self) -> Mapping[str, SourceMap]:
-        """Field-level provenance keyed by resolved document path."""
-        return self._resolved_sources
-
-    @property
     def idl_sources(self) -> Mapping[str, SourceText]:
         """Captured `.isa`/`.idl` sources, with later overlay files replacing earlier ones."""
         return self._idl_source_provider.sources
@@ -831,11 +826,6 @@ class Database(_Records):
     def idl_source_layers(self) -> Mapping[tuple[str, str], SourceText]:
         """All captured IDL versions keyed by their original layer and relative path."""
         return self._idl_source_provider.layers
-
-    @property
-    def idl_source_roots(self) -> Mapping[str, str]:
-        """Captured root provenance, used lexically without reopening any directory."""
-        return self._idl_source_provider.roots
 
     def resolve_idl_include(self, owner: SourceText, filename: str) -> SourceText:
         """Resolve a relative include to an explicitly captured original source."""

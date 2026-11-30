@@ -226,8 +226,6 @@ def test_layered_snapshot_and_root_maps_are_independent_and_immutable() -> None:
     assert resolved.resolve_idl_include(overlay, "../../base/isa/globals.isa") is original
     with pytest.raises(TypeError):
         resolved.idl_source_layers[("source", "new.idl")] = original
-    with pytest.raises(TypeError):
-        resolved.idl_source_roots["source"] = "/changed"
 
 
 @pytest.mark.parametrize(
