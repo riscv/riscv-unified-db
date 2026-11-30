@@ -240,6 +240,15 @@ class ParsedYaml:
     sources: SourceMap
 
 
+def json_pointer(path: Sequence[str | int]) -> str:
+    """Return the JSON Pointer fragment of *path*, for example ``#/fields/0/name``.
+
+    An empty path gives ``#``.
+    """
+    tokens = (str(part).replace("~", "~0").replace("/", "~1") for part in path)
+    return "#/" + "/".join(tokens) if path else "#"
+
+
 def _comments(value: Any, *, max_line: int | None = None) -> tuple[str, ...]:
     found: list[str] = []
 

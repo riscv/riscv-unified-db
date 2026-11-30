@@ -22,19 +22,13 @@ from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
 from udb.database.schema import SchemaError, SchemaStore
 from udb.errors import SerializationError
+from udb.source import json_pointer
 
 if TYPE_CHECKING:
     from udb.database.database import Database
 
 SCHEMAS_BASE_URL = "https://riscv.github.io/riscv-unified-db/schemas"
 _OWNERSHIP_MANIFEST = ".udb-serialization.json"
-
-
-def _pointer(path: tuple[Any, ...]) -> str:
-    if not path:
-        return "#"
-    tokens = (str(part).replace("~", "~0").replace("/", "~1") for part in path)
-    return "#/" + "/".join(tokens)
 
 
 def _canonicalize(
@@ -53,7 +47,7 @@ def _canonicalize(
         identity = id(value)
         if identity in active:
             raise SerializationError(
-                f"{source}{_pointer(path)}: recursive mappings are unsupported"
+                f"{source}{json_pointer(path)}: recursive mappings are unsupported"
             )
         active.add(identity)
         try:
@@ -75,23 +69,23 @@ def _canonicalize(
                         normalized_key = json.dumps(key, allow_nan=False)
                     else:
                         raise SerializationError(
-                            f"{source}{_pointer(path)}: mapping key {key!r} is not "
+                            f"{source}{json_pointer(path)}: mapping key {key!r} is not "
                             "representable in JSON"
                         )
                     if normalized_key in result:
                         raise SerializationError(
-                            f"{source}{_pointer(path)}: mapping key {key!r} collides after "
+                            f"{source}{json_pointer(path)}: mapping key {key!r} collides after "
                             f"JSON normalization as {normalized_key!r}"
                         )
                 elif isinstance(key, str | bool | int | float) or key is None:
                     if isinstance(key, float) and not math.isfinite(key):
                         raise SerializationError(
-                            f"{source}{_pointer(path)}: non-finite mapping keys are unsupported"
+                            f"{source}{json_pointer(path)}: non-finite mapping keys are unsupported"
                         )
                     normalized_key = key
                 else:
                     raise SerializationError(
-                        f"{source}{_pointer(path)}: mapping key {key!r} is not a YAML scalar"
+                        f"{source}{json_pointer(path)}: mapping key {key!r} is not a YAML scalar"
                     )
                 if key == "$source" and isinstance(item, (str, PurePath)):
                     source_path = str(item)
@@ -103,7 +97,7 @@ def _canonicalize(
                         or "\\" in source_path
                     ):
                         raise SerializationError(
-                            f"{source}{_pointer((*path, key))}: absolute source paths are not "
+                            f"{source}{json_pointer((*path, key))}: absolute source paths are not "
                             "portable"
                         )
                 result[normalized_key] = _canonicalize(
@@ -122,7 +116,7 @@ def _canonicalize(
         identity = id(value)
         if identity in active:
             raise SerializationError(
-                f"{source}{_pointer(path)}: recursive sequences are unsupported"
+                f"{source}{json_pointer(path)}: recursive sequences are unsupported"
             )
         active.add(identity)
         try:
@@ -145,17 +139,19 @@ def _canonicalize(
     if isinstance(value, float):
         if math.isfinite(value):
             return value
-        raise SerializationError(f"{source}{_pointer(path)}: non-finite numbers are unsupported")
+        raise SerializationError(
+            f"{source}{json_pointer(path)}: non-finite numbers are unsupported"
+        )
     if isinstance(value, PurePath):
         if value.is_absolute() or (
             isinstance(value, PureWindowsPath) and (value.is_absolute() or value.drive)
         ):
             raise SerializationError(
-                f"{source}{_pointer(path)}: absolute path values are not portable"
+                f"{source}{json_pointer(path)}: absolute path values are not portable"
             )
         return value.as_posix()
     raise SerializationError(
-        f"{source}{_pointer(path)}: value of type {type(value).__name__} is not serializable"
+        f"{source}{json_pointer(path)}: value of type {type(value).__name__} is not serializable"
     )
 
 

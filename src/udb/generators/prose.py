@@ -30,6 +30,7 @@ from udb.conditions.expressions import EvaluationContext, TruthValue
 from udb.database.database import Record
 from udb.errors import DataError, LayoutError, ObjectNotFoundError
 from udb.generators.templates import Expression, For, If, parse, render
+from udb.source import json_pointer
 from udb.versions import ExtensionVersion, parse_version_requirements
 
 
@@ -82,8 +83,7 @@ def prose_label(record: Record, path: tuple[str | int, ...]) -> str:
     """Return the source location of a field, for example ``inst/add.yaml:10:14#/description``."""
     span = record.source_at(*path)
     origin = span.label if span is not None else str(record.path)
-    pointer = "/".join(str(item).replace("~", "~0").replace("/", "~1") for item in path)
-    return origin + (f"#/{pointer}" if pointer else "")
+    return origin + (json_pointer(path) if path else "")
 
 
 class _Lazy(Mapping[str, object]):

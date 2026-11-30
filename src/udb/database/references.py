@@ -13,20 +13,13 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote, urlsplit
 
 from udb.errors import ReferenceError
-from udb.source import SourceSpan
+from udb.source import SourceSpan, json_pointer
 
 if TYPE_CHECKING:
     from udb.database.database import Database
 
 type PathPart = str | int
 _ARRAY_INDEX = re.compile(r"0|[1-9][0-9]*")
-
-
-def _pointer(path: tuple[PathPart, ...]) -> str:
-    if not path:
-        return "#"
-    tokens = (str(part).replace("~", "~0").replace("/", "~1") for part in path)
-    return "#/" + "/".join(tokens)
 
 
 def _decode_pointer(pointer: str, *, reference: str, location: str) -> tuple[str, ...]:
@@ -72,7 +65,7 @@ class ResolvedNode:
 
     @property
     def pointer(self) -> str:
-        return _pointer(self.path)
+        return json_pointer(self.path)
 
     @property
     def value(self) -> Any:

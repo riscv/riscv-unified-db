@@ -17,7 +17,7 @@ from udb.conditions.expressions import XlenTerm, all_of
 from udb.database.database import Database, Instruction
 from udb.database.references import DataReference, ResolvedNode
 from udb.errors import DataError, ObjectNotFoundError
-from udb.source import SourceSpan
+from udb.source import SourceSpan, json_pointer
 
 type ArchitectureSource = Database | ConfiguredArchitecture
 type FieldPath = tuple[str | int, ...]
@@ -302,11 +302,8 @@ def _foreign_instruction(instruction: Instruction) -> NoReturn:
 
 def _fail(owner: ResolvedNode, path: FieldPath, message: str) -> None:
     span = _source(owner, path)
-    pointer = "/".join(
-        str(part).replace("~", "~0").replace("/", "~1") for part in (*owner.path, *path)
-    )
     origin = span.label if span is not None else owner.document
-    raise InstructionFieldError(f"{origin}#/{pointer}: {message}")
+    raise InstructionFieldError(f"{origin}{json_pointer((*owner.path, *path))}: {message}")
 
 
 def _source(owner: ResolvedNode, path: FieldPath) -> SourceSpan | None:
