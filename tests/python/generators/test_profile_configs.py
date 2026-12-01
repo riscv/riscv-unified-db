@@ -104,7 +104,7 @@ def test_optional_subcategories_and_independently_mandatory_extension(subcategor
 def test_invalid_profile_configuration_is_not_emitted():
     from udb.errors import DataError
 
-    with pytest.raises(DataError, match="profile configuration is unsat"):
+    with pytest.raises(DataError, match="the profile configuration is not valid"):
         profile_configuration(synthetic(requirements={"not": {"extension": {"name": "B"}}}), "P")
 
 
@@ -179,7 +179,7 @@ def test_minimum_compatible_versions_must_be_jointly_consistent():
         database.configure(profile_configuration(database, "P", strict=False)).check().status
         is ArchitectureCheckStatus.VALID
     )
-    with pytest.raises(DataError, match="profile configuration is unsat"):
+    with pytest.raises(DataError, match="the profile configuration is not valid"):
         profile_configuration(database, "P")
 
 

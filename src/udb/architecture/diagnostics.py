@@ -365,7 +365,7 @@ def explain_conflict(
 def format_check_diagnostics(
     architecture: ConfiguredArchitecture, result: ArchitectureCheck
 ) -> tuple[str, ...]:
-    """Format stderr lines; non-core and non-UNSAT diagnostics stay unchanged."""
+    """Format the diagnostics of *result* as lines for stderr."""
 
     explanations = explain_conflict(architecture, result)
     lines: list[str] = []
@@ -373,10 +373,9 @@ def format_check_diagnostics(
         location = diagnostic.source or diagnostic.label
         prefix = f"{location}: " if location else ""
         if diagnostic.code != "unsatisfiable" or not explanations:
-            lines.append(f"{prefix}{diagnostic.code}: {diagnostic.message}")
+            lines.append(f"{prefix}{diagnostic.message}")
             continue
-        lines.append(f"{prefix}unsatisfiable: the configuration is not valid")
-        lines.append("  These constraints conflict:")
+        lines.append("These settings conflict:")
         for explanation in explanations:
             location = f" [{explanation.source.label}]" if explanation.source else ""
             lines.append(f"  - {explanation.summary}{location}")

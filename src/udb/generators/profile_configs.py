@@ -39,7 +39,7 @@ def _check(architecture: ConfiguredArchitecture, source: str) -> None:
     checked = architecture.check()
     if checked.status is not ArchitectureCheckStatus.VALID:
         reasons = "\n".join(format_check_diagnostics(architecture, checked))
-        raise DataError(f"{source}: profile configuration is {checked.status.value}:\n{reasons}")
+        raise DataError(f"{source}: the profile configuration is not valid:\n{reasons}")
 
 
 def profile_configuration(database: Database, name: str, *, strict: bool = True) -> Configuration:

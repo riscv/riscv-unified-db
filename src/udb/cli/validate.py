@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import sys
 from enum import Enum
 from typing import Annotated
 
@@ -113,7 +114,6 @@ def run_validation(
     architecture = load_architecture(state, config, progress=progress)
     if validation == "cfg":
         result = architecture.check()
-        status = result.status.value
         incomplete = False
         if result.status is ArchitectureCheckStatus.VALID and options.get("strict_partial"):
             incomplete = architecture.kind is not ConfigurationKind.FULL and (
@@ -121,11 +121,17 @@ def run_validation(
                 or {item.name for item in architecture.possible_extensions}
                 != {item.name for item in architecture.mandatory_extensions}
             )
-            if incomplete:
-                status = "incomplete"
-        print(f"{architecture.name}: {status}")
+        if incomplete:
+            status = "is valid but not complete"
+        else:
+            status = {
+                ArchitectureCheckStatus.VALID: "is valid",
+                ArchitectureCheckStatus.UNSAT: "is not valid",
+                ArchitectureCheckStatus.DEFERRED: "could not be fully checked",
+            }[result.status]
+        print(f"Configuration {architecture.name} {status}", flush=True)
         for line in format_check_diagnostics(architecture, result):
-            print(line, file=__import__("sys").stderr)
+            print(line, file=sys.stderr)
         if incomplete or result.status is ArchitectureCheckStatus.UNSAT:
             return 1
         return 0 if result.status is ArchitectureCheckStatus.VALID else 2

@@ -63,7 +63,7 @@ def inputs(tmp_path: Path):
     return source, config
 
 
-@pytest.mark.parametrize("value, exit_code, status", [(1, 0, "valid"), (0, 1, "unsat")])
+@pytest.mark.parametrize("value, exit_code, status", [(1, 0, "is valid"), (0, 1, "is not valid")])
 def test_cli_checks_real_idl_constraints(inputs, capsys, value, exit_code, status):
     source, config = inputs
     data = json.loads(config.read_text(encoding="utf-8"))
@@ -74,8 +74,8 @@ def test_cli_checks_real_idl_constraints(inputs, capsys, value, exit_code, statu
     assert main(["--database", str(source), "validate", "cfg", "-c", str(config)]) == exit_code
 
     output = capsys.readouterr()
-    assert output.out == f"example: {status}\n"
-    assert ("unsatisfiable:" in output.err) is (exit_code == 1)
+    assert output.out == f"Configuration example {status}\n"
+    assert ("These settings conflict:" in output.err) is (exit_code == 1)
     assert config.read_bytes() == before
 
 
@@ -102,7 +102,7 @@ def test_cli_applies_explicit_overlay(inputs, tmp_path, capsys):
         )
         == 1
     )
-    assert capsys.readouterr().out == "example: unsat\n"
+    assert capsys.readouterr().out == "Configuration example is not valid\n"
 
 
 def test_cli_reports_invalid_idl(inputs, capsys):
@@ -114,7 +114,6 @@ def test_cli_reports_invalid_idl(inputs, capsys):
 
     assert main(["--database", str(source), "validate", "cfg", "-c", str(config)]) == 1
     output = capsys.readouterr()
-    assert "invalid-idl-condition:" in output.err
     assert "param/P.yaml" in output.err
     assert "missing_parameter" in output.err
 
@@ -131,8 +130,8 @@ def test_cli_never_treats_deferred_as_success(inputs, capsys, monkeypatch):
     )
     assert main(["--database", str(source), "validate", "cfg", "-c", str(config)]) == 2
     output = capsys.readouterr()
-    assert output.out == "example: deferred\n"
-    assert "solver-unknown: could not decide validity" in output.err
+    assert output.out == "Configuration example could not be fully checked\n"
+    assert "could not decide validity" in output.err
 
 
 @pytest.mark.parametrize("malformed", [False, True])
@@ -158,4 +157,4 @@ def test_cli_accepts_bundled_configuration_name(inputs, capsys, monkeypatch):
     monkeypatch.setattr(Configuration, "load", load)
     assert main(["--database", str(source), "validate", "cfg", "-c", "rv32"]) == 0
     assert names == ["rv32"]
-    assert capsys.readouterr().out == "example: valid\n"
+    assert capsys.readouterr().out == "Configuration example is valid\n"

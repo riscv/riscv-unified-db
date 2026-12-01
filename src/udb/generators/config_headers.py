@@ -10,6 +10,7 @@ from typing import Literal
 
 from udb.architecture.configuration import ConfigurationKind
 from udb.architecture.configured import ConfiguredArchitecture
+from udb.architecture.diagnostics import format_check_diagnostics
 from udb.errors import DataError
 from udb.versions import Version
 
@@ -50,12 +51,10 @@ def generate_config_header(architecture: ConfiguredArchitecture, format: HeaderF
         raise ConfigHeaderError("Configuration name cannot be represented in a header comment")
     check = architecture.check()
     if not check.valid:
-        details = "; ".join(diagnostic.message for diagnostic in check.diagnostics)
-        if check.conflict:
-            details += "; " + "; ".join(check.conflict)
+        details = "\n".join(format_check_diagnostics(architecture, check))
         raise ConfigHeaderError(
-            f"Config {configuration.name!r} cannot generate a header: {check.status.value}"
-            + (f": {details}" if details else "")
+            f"Configuration {configuration.name} is not valid, so it cannot generate a header:\n"
+            + details
         )
 
     directive = "#define" if format == "c" else "`define"

@@ -213,7 +213,7 @@ def test_extensions_are_explicit_case_insensitive_sorted_and_exact():
         "#define XDEMO1P0P0_SUPPORTED",
     ]
     data["implemented_extensions"] = [["Xdemo", "99.0"]]
-    with pytest.raises(ConfigHeaderError, match="no version matching"):
+    with pytest.raises(ConfigHeaderError, match="has no version"):
         generate_config_header(Database(documents).configure(Configuration(data)), "c")
 
 
@@ -248,7 +248,7 @@ def test_unsupported_values_do_not_produce_invalid_source(params, message):
 def test_invalid_and_incomplete_configuration_are_errors(full_architecture):
     data = full_architecture.configuration.to_dict()
     del data["params"]["MTVAL_WIDTH"]
-    with pytest.raises(ConfigHeaderError, match="omits defined parameter"):
+    with pytest.raises(ConfigHeaderError, match="Parameter MTVAL_WIDTH must have a value"):
         generate_config_header(full_architecture.database.configure(Configuration(data)), "c")
     data = full_architecture.configuration.to_dict()
     data["params"]["MTVAL_WIDTH"] = -1
@@ -256,11 +256,11 @@ def test_invalid_and_incomplete_configuration_are_errors(full_architecture):
         generate_config_header(full_architecture.database.configure(Configuration(data)), "c")
     data = full_architecture.configuration.to_dict()
     data["implemented_extensions"].append({"name": "Xunknown", "version": "1.0"})
-    with pytest.raises(ConfigHeaderError, match="unknown extension"):
+    with pytest.raises(ConfigHeaderError, match="Extension Xunknown does not exist"):
         generate_config_header(full_architecture.database.configure(Configuration(data)), "c")
     documents = {key: dict(value) for key, value in configured().database.documents.items()}
     documents["ext/Xdemo.yaml"]["requirements"] = False
-    with pytest.raises(ConfigHeaderError, match="unsat"):
+    with pytest.raises(ConfigHeaderError, match="is not valid"):
         generate_config_header(Database(documents).configure(configured().configuration), "c")
 
 
@@ -444,7 +444,7 @@ def test_explicit_custom_database_has_no_bundled_fallback(tmp_path, capsys):
     assert main(["--database", str(source), "generate", "config-header", "-c", str(config)]) == 0
     assert capsys.readouterr().out == expected
     assert main(["generate", "config-header", "-c", str(config)]) == 2
-    assert "unknown extension" in capsys.readouterr().err
+    assert "Extension Xdemo does not exist" in capsys.readouterr().err
     assert (
         main(
             [
@@ -488,7 +488,7 @@ def test_cli_overlay_and_output_errors_are_explicit(tmp_path, capsys):
         )
         == 2
     )
-    assert "unsat" in capsys.readouterr().err
+    assert "is not valid" in capsys.readouterr().err
     assert (
         main(
             [

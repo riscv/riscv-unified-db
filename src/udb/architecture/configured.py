@@ -168,11 +168,7 @@ class ConfiguredArchitecture:
                     solver.add(condition, label)
                 base_status = solver.check()
             except SolverError as error:
-                diagnostics.append(
-                    ArchitectureDiagnostic(
-                        "solver-error", str(error), source=self.configuration.name
-                    )
-                )
+                diagnostics.append(ArchitectureDiagnostic("solver-error", str(error)))
 
         object.__setattr__(self, "_constraints", tuple(constraints))
         object.__setattr__(self, "_static_diagnostics", tuple(diagnostics))
@@ -228,7 +224,11 @@ class ConfiguredArchitecture:
         if status is SolverStatus.UNKNOWN:
             return ArchitectureCheck(
                 ArchitectureCheckStatus.DEFERRED,
-                (ArchitectureDiagnostic("solver-unknown", "the solver could not decide validity"),),
+                (
+                    ArchitectureDiagnostic(
+                        "solver-unknown", "UDB could not decide whether the configuration is valid"
+                    ),
+                ),
             )
 
         return _checked_model(solver)
@@ -561,7 +561,7 @@ class ConfiguredArchitecture:
                 (
                     ArchitectureDiagnostic(
                         "solver-unknown",
-                        "the solver could not decide compatibility",
+                        "UDB could not decide whether the configurations are compatible",
                     ),
                 ),
             )
@@ -702,8 +702,8 @@ class ConfiguredArchitecture:
                 diagnostics.append(
                     ArchitectureDiagnostic(
                         "unknown-extension",
-                        f"configuration references unknown extension {selection.name!r}",
-                        source=self.configuration.name,
+                        f"Extension {selection.name} does not exist",
+                        source=self._extension_location(selection.name),
                     )
                 )
                 continue
@@ -713,8 +713,8 @@ class ConfiguredArchitecture:
                 diagnostics.append(
                     ArchitectureDiagnostic(
                         "unknown-extension-version",
-                        f"extension {selection.name!r} has no version matching {requirements}",
-                        source=self.configuration.name,
+                        f"Extension {selection.name} has no version {requirements}",
+                        source=self._extension_location(selection.name),
                     )
                 )
                 continue
@@ -740,8 +740,8 @@ class ConfiguredArchitecture:
                 diagnostics.append(
                     ArchitectureDiagnostic(
                         "unknown-parameter",
-                        f"configuration assigns unknown parameter {name!r}",
-                        source=self.configuration.name,
+                        f"Parameter {name} does not exist",
+                        source=self._config_location("params", name),
                     )
                 )
                 continue
@@ -749,8 +749,8 @@ class ConfiguredArchitecture:
                 diagnostics.append(
                     ArchitectureDiagnostic(
                         "parameter-domain",
-                        f"parameter {name!r} value {value!r} is outside its declared domain",
-                        source=self.configuration.name,
+                        f"Parameter {name} value {value!r} is outside its declared domain",
+                        source=self._config_location("params", name),
                     )
                 )
                 continue
@@ -789,7 +789,9 @@ class ConfiguredArchitecture:
         except DataError as error:
             diagnostics.append(
                 ArchitectureDiagnostic(
-                    "invalid-condition", str(error), source=self.configuration.name
+                    "invalid-condition",
+                    str(error),
+                    source=self._config_location("requirements"),
                 )
             )
 
@@ -809,11 +811,27 @@ class ConfiguredArchitecture:
                         diagnostics.append(
                             ArchitectureDiagnostic(
                                 "missing-parameter",
-                                f"fully configured architecture omits defined parameter "
-                                f"{parameter.name!r}",
-                                source=self.configuration.name,
+                                f"Parameter {parameter.name} must have a value in a full "
+                                "configuration",
                             )
                         )
+
+    def _config_location(self, *path: str | int) -> str | None:
+        span = self.configuration.sources.nearest(*path)
+        return None if span is None else span.label
+
+    def _extension_location(self, name: str) -> str | None:
+        data = self.configuration.to_dict()
+        for group in (
+            "implemented_extensions",
+            "mandatory_extensions",
+            "non_mandatory_extensions",
+            "prohibited_extensions",
+        ):
+            for index, item in enumerate(data.get(group, ())):
+                if item["name"] == name:
+                    return self._config_location(group, index)
+        return None
 
     def _add_requirement(
         self,
@@ -961,7 +979,11 @@ def _is_extension_choice(label: str) -> bool:
 
 def _checked_model(solver: ConditionSolver, *, compatibility: bool = False) -> ArchitectureCheck:
     """Recheck after temporary queries before requesting a concrete model."""
-    purpose = "compatibility" if compatibility else "validity"
+    purpose = (
+        "whether the configurations are compatible"
+        if compatibility
+        else "whether the configuration is valid"
+    )
     status = solver.check()
     if status is SolverStatus.UNSAT:
         return ArchitectureCheck(
@@ -980,7 +1002,7 @@ def _checked_model(solver: ConditionSolver, *, compatibility: bool = False) -> A
         except SolverUnknownError as error:
             message = str(error)
     else:
-        message = f"the solver could not decide {purpose}"
+        message = f"UDB could not decide {purpose}"
     return ArchitectureCheck(
         ArchitectureCheckStatus.DEFERRED,
         (ArchitectureDiagnostic("solver-unknown", message),),
