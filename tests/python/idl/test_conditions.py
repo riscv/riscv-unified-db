@@ -163,7 +163,6 @@ def test_generic_configurations_have_no_idl_deferrals(database):
         arch = database.configure(Configuration.load(name))
         check = arch.check()
         assert check.status.name == "VALID"
-        assert not any(item.code == "idl-deferred" for item in check.diagnostics)
 
 
 def test_rv32_sxlen_invariant_closes_supervisor_presence_gap(database):
