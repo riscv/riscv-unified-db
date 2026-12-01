@@ -39472,13 +39472,13 @@ None
 if pass:[(]xref:#udb-function-mode[mode]pass:[(]) == PrivilegeMode::M) {
   if pass:[(]CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-U[U] == 1 && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPRV[MPRV] == 1) {
     if pass:[(]CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPP[MPP] == 0b00) {
-      if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H) && CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1 && xref:#udb-function-mpv[mpv]pass:[(]) == 0b1) {
+      if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H) && CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1 && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] == 1) {
         return PrivilegeMode::VU;
       } else {
         return PrivilegeMode::U;
       }
     } else if pass:[(]CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-S[S] == 1 && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPP[MPP] == 0b01) {
-      if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H) && CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1 && xref:#udb-function-mpv[mpv]pass:[(]) == 0b1) {
+      if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H) && CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1 && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] == 1) {
         return PrivilegeMode::VS;
       } else {
         return PrivilegeMode::S;
@@ -40395,17 +40395,9 @@ if pass:[(]handling_mode == PrivilegeMode::M) {
     CSR[xref:#udb-csr-mtval2[mtval2]].xref:#udb-csrfield-mtval2-VALUE[VALUE] = 0;
     CSR[xref:#udb-csr-mtinst[mtinst]].xref:#udb-csrfield-mtinst-VALUE[VALUE] = 0;
     if pass:[(]from_mode == PrivilegeMode::VU || from_mode == PrivilegeMode::VS) {
-      if pass:[(]MXLEN == 32) {
-        CSR[xref:#udb-csr-mstatush[mstatush]].xref:#udb-csrfield-mstatush-MPV[MPV] = 1;
-      } else {
-        CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] = 1;
-      }
+      CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] = 1;
     } else {
-      if pass:[(]MXLEN == 32) {
-        CSR[xref:#udb-csr-mstatush[mstatush]].xref:#udb-csrfield-mstatush-MPV[MPV] = 0;
-      } else {
-        CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] = 0;
-      }
+      CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] = 0;
     }
   }
   CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPP[MPP] = $bits(from_mode);

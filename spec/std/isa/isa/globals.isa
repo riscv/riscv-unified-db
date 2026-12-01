@@ -665,11 +665,7 @@ function raise_guest_page_fault {
       CSR[mtval2].VALUE = write_gpa_in_tval ? (gpa >> 2) : 0;
       CSR[mtinst].VALUE = tinst_value;
       CSR[mstatus].MPP = $bits(from_mode)[1:0];
-      if (MXLEN == 64) {
-        CSR[mstatus].MPV = 1;
-      } else {
-        CSR[mstatush].MPV = 1;
-      }
+      CSR[mstatus].MPV = 1;
     }
 
     # abort the current instruction, and start to refetch from PC
@@ -725,17 +721,9 @@ function raise_precise {
         CSR[mtval2].VALUE = 0;
         CSR[mtinst].VALUE = 0;
         if (from_mode == PrivilegeMode::VU || from_mode == PrivilegeMode::VS) {
-          if (MXLEN == 32) {
-            CSR[mstatush].MPV = 1;
-          } else {
-            CSR[mstatus].MPV = 1;
-          }
+          CSR[mstatus].MPV = 1;
         } else {
-          if (MXLEN == 32) {
-            CSR[mstatush].MPV = 0;
-          } else {
-            CSR[mstatus].MPV = 0;
-          }
+          CSR[mstatus].MPV = 0;
         }
       }
       CSR[mstatus].MPP = $bits(from_mode);
@@ -1241,21 +1229,6 @@ function pmp_match {
   }
 }
 
-function mpv {
-  returns Bits<1>
-  description {
-    Returns the current value of CSR[mstatus].MPV (when MXLEN == 64) of CSR[mstatush].MPV (when MXLEN == 32)
-  }
-  body {
-    if (implemented?(ExtensionName::H)) {
-      return (MXLEN == 32) ? CSR[mstatush].MPV : CSR[mstatus].MPV;
-    } else {
-      assert(false, "TODO");
-      unreachable();
-    }
-  }
-}
-
 
 function effective_ldst_mode {
   returns PrivilegeMode
@@ -1269,13 +1242,13 @@ function effective_ldst_mode {
     if (mode() == PrivilegeMode::M) {
       if (CSR[misa].U == 1 && CSR[mstatus].MPRV == 1) {
         if (CSR[mstatus].MPP == 0b00) {
-          if (implemented?(ExtensionName::H) && CSR[misa].H == 1 && mpv() == 0b1) {
+          if (implemented?(ExtensionName::H) && CSR[misa].H == 1 && CSR[mstatus].MPV == 1) {
             return PrivilegeMode::VU;
           } else {
             return PrivilegeMode::U;
           }
         } else if (CSR[misa].S == 1 && CSR[mstatus].MPP == 0b01) {
-          if (implemented?(ExtensionName::H) && CSR[misa].H == 1 && mpv() == 0b1) {
+          if (implemented?(ExtensionName::H) && CSR[misa].H == 1 && CSR[mstatus].MPV == 1) {
             return PrivilegeMode::VS;
           } else {
             return PrivilegeMode::S;

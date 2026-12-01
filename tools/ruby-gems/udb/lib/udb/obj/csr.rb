@@ -362,9 +362,12 @@ module Udb
         "#{MODE_TO_XLEN_FIELD['S']} == #{encoding}"
       when "VSXLEN"
         "#{MODE_TO_XLEN_FIELD['VS']} == #{encoding}"
-      when "XLEN"
+      when "XLEN", Integer
+        # A fixed-width CSR only needs a condition when one of its fields moves with
+        # XLEN (e.g., mstatus.SD at bit 31 or 63). The location follows the effective
+        # XLEN of the modes that can access the CSR, just as for an XLEN-wide CSR.
         modes = modes_with_dynamic_xlen
-        raise "No mode with access to #{name} has a dynamic XLEN" if modes.empty?
+        raise "All modes with access to #{name} have a fixed XLEN" if modes.empty?
 
         modes.map { |mode|
           "(priv_mode() == PrivilegeMode::#{mode} && #{MODE_TO_XLEN_FIELD.fetch(mode)} == #{encoding})"

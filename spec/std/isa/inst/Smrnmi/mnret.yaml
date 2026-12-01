@@ -32,10 +32,24 @@ operation(): |
       CSR[mstatus].MPRV = 0;
     }
     if (implemented?(ExtensionName::Smdbltrp)) {
-      if (xlen() == 64) {
-        CSR[mstatus].MDT = 1'b0;
-      } else {
-        CSR[mstatush].MDT = 1'b0;
+      CSR[mstatus].MDT = 1'b0;
+    }
+    if (implemented?(ExtensionName::Ssdbltrp)) {
+      # The new privilege mode is not M here. If it is U, VS, or VU, clear
+      # sstatus.SDT. If it is VU, also clear vsstatus.SDT.
+      Bits<1> mnpv = 0;
+      if (implemented?(ExtensionName::H)) {
+        mnpv = CSR[mnstatus].MNPV;
+      }
+      if (CSR[mnstatus].MNPP == 2'b00 || mnpv == 1'b1) {
+        # The spec clears sstatus.SDT. UDB models sstatus as an alias of mstatus,
+        # so writing mstatus.SDT clears sstatus.SDT.
+        CSR[mstatus].SDT = 1'b0;
+      }
+      if (implemented?(ExtensionName::H)) {
+        if (CSR[mnstatus].MNPP == 2'b00 && mnpv == 1'b1) {
+          CSR[vsstatus].SDT = 1'b0;
+        }
       }
     }
   }
