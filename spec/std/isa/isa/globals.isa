@@ -1229,21 +1229,6 @@ function pmp_match {
   }
 }
 
-function mpv {
-  returns Bits<1>
-  description {
-    Returns the current value of CSR[mstatus].MPV
-  }
-  body {
-    if (implemented?(ExtensionName::H)) {
-      return CSR[mstatus].MPV;
-    } else {
-      assert(false, "TODO");
-      unreachable();
-    }
-  }
-}
-
 
 function effective_ldst_mode {
   returns PrivilegeMode
@@ -1257,13 +1242,13 @@ function effective_ldst_mode {
     if (mode() == PrivilegeMode::M) {
       if (CSR[misa].U == 1 && CSR[mstatus].MPRV == 1) {
         if (CSR[mstatus].MPP == 0b00) {
-          if (implemented?(ExtensionName::H) && CSR[misa].H == 1 && mpv() == 0b1) {
+          if (implemented?(ExtensionName::H) && CSR[misa].H == 1 && CSR[mstatus].MPV == 1) {
             return PrivilegeMode::VU;
           } else {
             return PrivilegeMode::U;
           }
         } else if (CSR[misa].S == 1 && CSR[mstatus].MPP == 0b01) {
-          if (implemented?(ExtensionName::H) && CSR[misa].H == 1 && mpv() == 0b1) {
+          if (implemented?(ExtensionName::H) && CSR[misa].H == 1 && CSR[mstatus].MPV == 1) {
             return PrivilegeMode::VS;
           } else {
             return PrivilegeMode::S;
