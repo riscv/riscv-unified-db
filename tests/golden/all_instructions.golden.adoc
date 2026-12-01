@@ -698,7 +698,7 @@ Encoding::
 
 Description::
 Uses the two 64-bit source registers to represent the entire AES state, and produces _half_ of the next
-round output, applying the Inverse ShiftRows, SubBytes and MixColumns steps.
+round output, applying the ShiftRows, SubBytes and MixColumns steps.
 
 
 Decode Variables::
@@ -13183,7 +13183,7 @@ c.lui xd, imm
 Encoding::
 [wavedrom, ,svg,subs='attributes',width="100%"]
 ....
-{"reg":[{"bits":2,"name": 0x1,"type":2},{"bits":5,"name": "imm[16:12]","type":4},{"bits":5,"name": "xd != {0,2}","type":4},{"bits":1,"name": "imm[17]","type":4},{"bits":3,"name": 0x3,"type":2}]}
+{"reg":[{"bits":2,"name": 0x1,"type":2},{"bits":5,"name": "imm != 0[16:12]","type":4},{"bits":5,"name": "xd != {0,2}","type":4},{"bits":1,"name": "imm != 0[17]","type":4},{"bits":3,"name": 0x3,"type":2}]}
 ....
 
 Description::
@@ -17536,7 +17536,7 @@ This instruction requires the following:
 == fadd.h
 
 Synopsis::
-No synopsis available
+Floating-Point Add Half-Precision
 
 Base::
 
@@ -17558,7 +17558,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fadd_h.adoc#udb:doc:inst:fadd_h[fadd.h] instruction performs half-precision floating-point addition of _fs1_ and _fs2_
+and writes the final result to _fd_.
 
 
 Decode Variables::
@@ -17759,7 +17760,7 @@ This instruction requires the following:
 == fclass.h
 
 Synopsis::
-No synopsis available
+Floating-Point Classify Half-Precision
 
 Base::
 
@@ -17781,7 +17782,28 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fclass_h.adoc#udb:doc:inst:fclass_h[fclass.h] instruction examines the half-precision value in floating-point register _fs1_ and writes to integer register _xd_
+a 10-bit mask that indicates the class of the floating-point number.
+
+The format of the mask is described in the table below. The corresponding bit in _xd_ will be set if the property
+is true and clear otherwise. All other bits in _xd_ are cleared. Note that exactly one bit in _xd_ will be set.
+xref:insts:fclass_h.adoc#udb:doc:inst:fclass_h[fclass.h] does not set the floating-point exception flags.
+
+.Format of result of `fclass` instruction.
+[%autowidth,float="center",align="center",cols="^,<",options="header",]
+|===
+|_xd_ bit |Meaning
+|0 |_fs1_ is latexmath:[$-\infty$].
+|1 |_fs1_ is a negative normal number.
+|2 |_fs1_ is a negative subnormal number.
+|3 |_fs1_ is latexmath:[$-0$].
+|4 |_fs1_ is latexmath:[$+0$].
+|5 |_fs1_ is a positive subnormal number.
+|6 |_fs1_ is a positive normal number.
+|7 |_fs1_ is latexmath:[$+\infty$].
+|8 |_fs1_ is a signaling NaN.
+|9 |_fs1_ is a quiet NaN.
+|===
 
 
 Decode Variables::
@@ -18003,7 +18025,7 @@ Included in::
 == fcvt.d.h
 
 Synopsis::
-No synopsis available
+Floating-Point Convert Half-Precision to Double-Precision
 
 Base::
 
@@ -18025,7 +18047,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+Converts a half-precision number in floating-point register _fs1_ into a double-precision floating-point number in
+floating-point register _fd_.
+
+xref:insts:fcvt_d_h.adoc#udb:doc:inst:fcvt_d_h[fcvt.d.h] will never round, and so the 'rm' field is effectively ignored.
 
 
 Decode Variables::
@@ -20190,7 +20215,7 @@ This instruction requires the following:
 == fcvt.wu.h
 
 Synopsis::
-Floating-point Convert Half-precision to Word
+Floating-point Convert Half-precision to Unsigned Word
 
 Base::
 
@@ -20212,7 +20237,7 @@ Encoding::
 ....
 
 Description::
-xref:insts:fcvt_wu_h.adoc#udb:doc:inst:fcvt_wu_h[fcvt.wu.h] converts a half-precision floating-point number to a signed 32-bit unsigned integer.
+xref:insts:fcvt_wu_h.adoc#udb:doc:inst:fcvt_wu_h[fcvt.wu.h] converts a half-precision floating-point number to a 32-bit unsigned integer.
 
 
 Decode Variables::
@@ -20237,7 +20262,7 @@ This instruction requires the following:
 == fcvt.wu.q
 
 Synopsis::
-Floating-Point Convert Unsigned Quad-Precision to Word
+Floating-Point Convert Quad-Precision to Unsigned Word
 
 Base::
 
@@ -20480,7 +20505,7 @@ This instruction requires the following:
 == fdiv.h
 
 Synopsis::
-No synopsis available
+Floating-Point Divide Half-Precision
 
 Base::
 
@@ -20502,7 +20527,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fdiv_h.adoc#udb:doc:inst:fdiv_h[fdiv.h] instruction performs the half-precision floating-point division of _fs1_ by _fs2_, and
+writes the final result to _fd_.
 
 
 Decode Variables::
@@ -20996,7 +21022,7 @@ This instruction requires the following:
 == feq.h
 
 Synopsis::
-No synopsis available
+Floating-Point Equal Half-Precision
 
 Base::
 
@@ -21018,7 +21044,9 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:feq_h.adoc#udb:doc:inst:feq_h[feq.h] instruction writes 1 to _xd_ if the half-precision values in _fs1_ and _fs2_ are equal, and 0 otherwise.
+If either operand is NaN, the result is 0 (not equal). If either operand is a signaling NaN,
+the invalid flag is set. Positive zero is considered equal to negative zero.
 
 
 Decode Variables::
@@ -21257,7 +21285,7 @@ This instruction requires the following:
 == fle.h
 
 Synopsis::
-No synopsis available
+Floating-Point Less Than or Equal Half-Precision
 
 Base::
 
@@ -21279,7 +21307,9 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fle_h.adoc#udb:doc:inst:fle_h[fle.h] instruction writes 1 to _xd_ if the half-precision value in _fs1_ is less than or equal to that in _fs2_, and 0 otherwise.
+If either operand is NaN, the result is 0. If either operand is a NaN (signaling or quiet),
+the invalid flag is set. Positive zero and negative zero are considered equal.
 
 
 Decode Variables::
@@ -21657,7 +21687,7 @@ Encoding::
 ....
 
 Description::
-The xref:insts:flh.adoc#udb:doc:inst:flh[flh] instruction loads a half-precision floating-point value from memory at address _xs1_ + _imm_ into floating-point register _xd_.
+The xref:insts:flh.adoc#udb:doc:inst:flh[flh] instruction loads a half-precision floating-point value from memory at address _xs1_ + _imm_ into floating-point register _fd_.
 
 xref:insts:flh.adoc#udb:doc:inst:flh[flh] does not modify the bits being transferred; in particular, the payloads of non-canonical NaNs are preserved.
 
@@ -21921,12 +21951,10 @@ Encoding::
 ....
 
 Description::
-The xref:insts:flq.adoc#udb:doc:inst:flq[flq] is the new variant of LOAD-FP, encoded with a new value for the `funct3`.
+The xref:insts:flq.adoc#udb:doc:inst:flq[flq] instruction loads a quad-precision floating-point value from memory at address `xs1` + `imm` into floating-point register `fd`.
+It does not modify the bits being transferred; in particular, the payloads of non-canonical NaNs are preserved.
 
-xref:insts:flq.adoc#udb:doc:inst:flq[flq] is only guaranteed to execute atomically if the effective address is naturally aligned XLEN=128.
-
-xref:insts:flq.adoc#udb:doc:inst:flq[flq] does not modify the bits being transferred; in particular, the payloads of non-canonical
-_NaNs_ are preserved.
+xref:insts:flq.adoc#udb:doc:inst:flq[flq] is only guaranteed to execute atomically if the effective address is naturally aligned and XLEN=128.
 
 
 Decode Variables::
@@ -22004,7 +22032,7 @@ This instruction requires the following:
 == flt.h
 
 Synopsis::
-No synopsis available
+Floating-Point Less Than Half-Precision
 
 Base::
 
@@ -22026,7 +22054,9 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:flt_h.adoc#udb:doc:inst:flt_h[flt.h] instruction writes 1 to _xd_ if the half-precision value in _fs1_ is less than that in _fs2_, and 0 otherwise.
+If either operand is NaN, the result is 0. If either operand is a NaN
+(signaling or quiet), the invalid flag is set.
 
 
 Decode Variables::
@@ -22485,7 +22515,7 @@ This instruction requires the following:
 == fmadd.h
 
 Synopsis::
-No synopsis available
+Floating-Point Multiply-Add Half-Precision
 
 Base::
 
@@ -22507,7 +22537,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fmadd_h.adoc#udb:doc:inst:fmadd_h[fmadd.h] instruction multiplies the half-precision values in _fs1_ and _fs2_, adds the half-precision value in _fs3_, and writes the final result to _fd_.
 
 
 Decode Variables::
@@ -22696,7 +22726,7 @@ This instruction requires the following:
 == fmax.h
 
 Synopsis::
-No synopsis available
+Floating-Point Maximum-Number Half-Precision
 
 Base::
 
@@ -22718,7 +22748,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fmax_h.adoc#udb:doc:inst:fmax_h[fmax.h] instruction writes the larger of the half-precision values in _fs1_ and _fs2_ to _fd_. For the purposes of this instruction,
+the value `-0.0` is considered to be less than the value `+0.0`. If both inputs are NaNs, the result is
+the canonical NaN. If only one operand is a NaN, the result is the non-NaN operand. Signaling NaN inputs
+set the invalid operation exception flag, even when the result is not NaN.
 
 
 Decode Variables::
@@ -23130,7 +23163,7 @@ This instruction requires the following:
 == fmin.h
 
 Synopsis::
-No synopsis available
+Floating-Point Minimum-Number Half-Precision
 
 Base::
 
@@ -23152,7 +23185,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fmin_h.adoc#udb:doc:inst:fmin_h[fmin.h] instruction writes the smaller of the half-precision values in _fs1_ and _fs2_ to _fd_. For the purposes of this instruction,
+the value `-0.0` is considered to be less than the value `+0.0`. If both inputs are NaNs, the result is
+the canonical NaN. If only one operand is a NaN, the result is the non-NaN operand. Signaling NaN inputs
+set the invalid operation exception flag, even when the result is not NaN.
 
 
 Decode Variables::
@@ -23563,7 +23599,7 @@ This instruction requires the following:
 == fmsub.h
 
 Synopsis::
-No synopsis available
+Floating-Point Multiply-Subtract Half-Precision
 
 Base::
 
@@ -23585,7 +23621,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fmsub_h.adoc#udb:doc:inst:fmsub_h[fmsub.h] instruction multiplies the half-precision values in _fs1_ and _fs2_, subtracts the half-precision value in _fs3_, and writes the final result to _fd_.
 
 
 Decode Variables::
@@ -23771,7 +23807,7 @@ This instruction requires the following:
 == fmul.h
 
 Synopsis::
-No synopsis available
+Floating-Point Multiply Half-Precision
 
 Base::
 
@@ -23793,7 +23829,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fmul_h.adoc#udb:doc:inst:fmul_h[fmul.h] instruction performs the half-precision floating-point multiplication between _fs1_ and _fs2_, and
+writes the result in _fd_.
 
 
 Decode Variables::
@@ -24533,7 +24570,7 @@ This instruction requires the following:
 == fnmadd.h
 
 Synopsis::
-No synopsis available
+Floating-Point Negate-Multiply-Add Half-Precision
 
 Base::
 
@@ -24555,7 +24592,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fnmadd_h.adoc#udb:doc:inst:fnmadd_h[fnmadd.h] instruction multiplies the half-precision values in _fs1_ and _fs2_, negates the product, subtracts the half-precision value in _fs3_, and
+writes the final result to _fd_.
 
 
 Decode Variables::
@@ -24743,7 +24781,7 @@ This instruction requires the following:
 == fnmsub.h
 
 Synopsis::
-No synopsis available
+Floating-Point Negate-Multiply-Subtract Half-Precision
 
 Base::
 
@@ -24765,7 +24803,8 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fnmsub_h.adoc#udb:doc:inst:fnmsub_h[fnmsub.h] instruction multiplies the half-precision values in _fs1_ and _fs2_, negates the product, adds the half-precision value in _fs3_, and
+writes the final result to _fd_.
 
 
 Decode Variables::
@@ -25453,7 +25492,7 @@ This instruction requires the following:
 == fsgnj.h
 
 Synopsis::
-No synopsis available
+Floating-Point Sign-Inject Half-Precision
 
 Base::
 
@@ -25475,7 +25514,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fsgnj_h.adoc#udb:doc:inst:fsgnj_h[fsgnj.h] instruction produces a half-precision result that takes all bits except the sign bit from _fs1_.
+The result's sign bit is taken from _fs2_'s sign bit, and the result is written to the destination
+register _fd_. Sign-injection instructions do not set floating-point exception flags, nor do they
+canonicalize NaNs.
 
 
 Decode Variables::
@@ -25659,7 +25701,7 @@ This instruction requires the following:
 == fsgnjn.h
 
 Synopsis::
-No synopsis available
+Floating-Point Sign-Inject Negate Half-Precision
 
 Base::
 
@@ -25681,7 +25723,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fsgnjn_h.adoc#udb:doc:inst:fsgnjn_h[fsgnjn.h] instruction produces a half-precision result that takes all bits except the sign bit from _fs1_.
+The result's sign bit is opposite of _fs2_'s sign bit, and the result is written to the destination
+register _fd_. Sign-injection instructions do not set floating-point exception flags, nor do they
+canonicalize NaNs.
 
 
 Decode Variables::
@@ -25865,7 +25910,7 @@ This instruction requires the following:
 == fsgnjx.h
 
 Synopsis::
-No synopsis available
+Floating-Point Sign-Inject XOR Half-Precision
 
 Base::
 
@@ -25887,7 +25932,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fsgnjx_h.adoc#udb:doc:inst:fsgnjx_h[fsgnjx.h] instruction produces a half-precision result that takes all bits except the sign bit from _fs1_.
+The result's sign bit is the XOR of sign bits of _fs1_ and _fs2_, and the result is written to
+the destination register _fd_. Sign-injection instructions do not set floating-point exception flags, nor do they
+canonicalize NaNs.
 
 
 Decode Variables::
@@ -26044,7 +26092,7 @@ Encoding::
 
 Description::
 The xref:insts:fsh.adoc#udb:doc:inst:fsh[fsh] instruction stores a half-precision floating-point value
-from register _xd_ to memory at address _xs1_ + _imm_.
+from floating-point register _fs2_ to memory at address _xs1_ + _imm_.
 
 xref:insts:fsh.adoc#udb:doc:inst:fsh[fsh] does not modify the bits being transferred; in particular, the payloads of non-canonical NaNs are preserved.
 
@@ -26097,12 +26145,10 @@ Encoding::
 ....
 
 Description::
-The xref:insts:fsq.adoc#udb:doc:inst:fsq[fsq] is the new variant of LOAD-FP, encoded with a new value for the `funct3`.
+The xref:insts:fsq.adoc#udb:doc:inst:fsq[fsq] instruction stores a quad-precision floating-point value in `fs2` to memory at address `xs1` + `imm`.
+It does not modify the bits being transferred; in particular, the payloads of non-canonical NaNs are preserved.
 
-xref:insts:fsq.adoc#udb:doc:inst:fsq[fsq] is only guaranteed to execute atomically if the effective address is naturally aligned XLEN=128.
-
-xref:insts:fsq.adoc#udb:doc:inst:fsq[fsq] does not modify the bits being transferred; in particular, the payloads of non-canonical
-_NaNs_ are preserved.
+xref:insts:fsq.adoc#udb:doc:inst:fsq[fsq] is only guaranteed to execute atomically if the effective address is naturally aligned and XLEN=128.
 
 
 Decode Variables::
@@ -26181,7 +26227,7 @@ This instruction requires the following:
 == fsqrt.h
 
 Synopsis::
-No synopsis available
+Floating-Point Square Root Half-Precision
 
 Base::
 
@@ -26203,7 +26249,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fsqrt_h.adoc#udb:doc:inst:fsqrt_h[fsqrt.h] instruction computes the half-precision square root of _fs1_ and writes the result to _fd_.
 
 
 Decode Variables::
@@ -26381,7 +26427,7 @@ This instruction requires the following:
 == fsub.h
 
 Synopsis::
-No synopsis available
+Floating-Point Subtract Half-Precision
 
 Base::
 
@@ -26403,7 +26449,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fsub_h.adoc#udb:doc:inst:fsub_h[fsub.h] instruction performs the half-precision floating-point subtraction of _fs2_ from _fs1_ and writes the result in _fd_.
 
 
 Decode Variables::
@@ -28328,9 +28374,9 @@ Encoding::
 ....
 
 Description::
-Loads a word from the address in xs1, places the value in xd,
+Loads a doubleword from the address in xs1, places the value in xd,
 and registers a _reservation set_  -- a set of bytes that subsumes the bytes in the
-addressed word.
+addressed doubleword.
 
 The address in xs1 must be 8-byte aligned.
 
@@ -28420,9 +28466,9 @@ Encoding::
 ....
 
 Description::
-Loads a word from the address in xs1, places the value in xd,
+Loads a doubleword from the address in xs1, places the value in xd,
 and registers a _reservation set_  -- a set of bytes that subsumes the bytes in the
-addressed word.
+addressed doubleword.
 
 The address in xs1 must be 8-byte aligned.
 
@@ -28512,9 +28558,9 @@ Encoding::
 ....
 
 Description::
-Loads a word from the address in xs1, places the value in xd,
+Loads a doubleword from the address in xs1, places the value in xd,
 and registers a _reservation set_  -- a set of bytes that subsumes the bytes in the
-addressed word.
+addressed doubleword.
 
 The address in xs1 must be 8-byte aligned.
 
@@ -28604,9 +28650,9 @@ Encoding::
 ....
 
 Description::
-Loads a word from the address in xs1, places the value in xd,
+Loads a doubleword from the address in xs1, places the value in xd,
 and registers a _reservation set_  -- a set of bytes that subsumes the bytes in the
-addressed word.
+addressed doubleword.
 
 The address in xs1 must be 8-byte aligned.
 
@@ -28696,7 +28742,7 @@ Encoding::
 ....
 
 Description::
-Loads a word from the address in xs1, places the sign-extended value in xd,
+Loads a word from the address in xs1, places the value in xd,
 and registers a _reservation set_  -- a set of bytes that subsumes the bytes in the
 addressed word.
 
@@ -28704,8 +28750,7 @@ addressed word.
 The 32-bit load result is sign-extended to 64-bits.
 <%- end -%>
 
-The address in xs1 must be naturally aligned to the size of the operand
-(_i.e._, eight-byte aligned for doublewords and four-byte aligned for words).
+The address in xs1 must be 4-byte aligned.
 
 If the address is not naturally aligned, a `LoadAddressMisaligned` exception or an
 `LoadAccessFault` exception will be generated. The access-fault exception can be generated
@@ -28790,7 +28835,7 @@ Encoding::
 ....
 
 Description::
-Loads a word from the address in xs1, places the sign-extended value in xd,
+Loads a word from the address in xs1, places the value in xd,
 and registers a _reservation set_  -- a set of bytes that subsumes the bytes in the
 addressed word.
 
@@ -28798,8 +28843,7 @@ addressed word.
 The 32-bit load result is sign-extended to 64-bits.
 <%- end -%>
 
-The address in xs1 must be naturally aligned to the size of the operand
-(_i.e._, eight-byte aligned for doublewords and four-byte aligned for words).
+The address in xs1 must be 4-byte aligned.
 
 If the address is not naturally aligned, a `LoadAddressMisaligned` exception or an
 `LoadAccessFault` exception will be generated. The access-fault exception can be generated
@@ -28884,7 +28928,7 @@ Encoding::
 ....
 
 Description::
-Loads a word from the address in xs1, places the sign-extended value in xd,
+Loads a word from the address in xs1, places the value in xd,
 and registers a _reservation set_  -- a set of bytes that subsumes the bytes in the
 addressed word.
 
@@ -28892,8 +28936,7 @@ addressed word.
 The 32-bit load result is sign-extended to 64-bits.
 <%- end -%>
 
-The address in xs1 must be naturally aligned to the size of the operand
-(_i.e._, eight-byte aligned for doublewords and four-byte aligned for words).
+The address in xs1 must be 4-byte aligned.
 
 If the address is not naturally aligned, a `LoadAddressMisaligned` exception or an
 `LoadAccessFault` exception will be generated. The access-fault exception can be generated
@@ -28978,7 +29021,7 @@ Encoding::
 ....
 
 Description::
-Loads a word from the address in xs1, places the sign-extended value in xd,
+Loads a word from the address in xs1, places the value in xd,
 and registers a _reservation set_  -- a set of bytes that subsumes the bytes in the
 addressed word.
 
@@ -28986,8 +29029,7 @@ addressed word.
 The 32-bit load result is sign-extended to 64-bits.
 <%- end -%>
 
-The address in xs1 must be naturally aligned to the size of the operand
-(_i.e._, eight-byte aligned for doublewords and four-byte aligned for words).
+The address in xs1 must be 4-byte aligned.
 
 If the address is not naturally aligned, a `LoadAddressMisaligned` exception or an
 `LoadAccessFault` exception will be generated. The access-fault exception can be generated
@@ -40330,7 +40372,7 @@ Included in::
 == vadc.vim
 
 Synopsis::
-Vector add with carry and masked
+Vector integer add-with-carry-in immediate
 
 Base::
 
@@ -40352,7 +40394,7 @@ Encoding::
 ....
 
 Description::
-Performs addition on elements from vector register vs2 and immediate value, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm. This variant includes additional masking behavior.
+Add each element from vector register vs2 to the immediate value imm and the respective carry-in from vector register v0, and write the result to vector register vd. `vd[i] = vs2[i] + imm + v0.mask[i]`
 
 
 Decode Variables::
@@ -40382,7 +40424,7 @@ Included in::
 == vadc.vvm
 
 Synopsis::
-Vector add with carry and masked
+Vector integer add-with-carry-in vector
 
 Base::
 
@@ -40404,7 +40446,7 @@ Encoding::
 ....
 
 Description::
-Performs addition on elements from vector registers vs2 and vs1, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm. This variant includes additional masking behavior.
+Add each element from vector register vs2 to the respective element from vector register vs1 and the respective carry-in from vector register v0, and write the result to vector register vd. `vd[i] = vs2[i] + vs1[i] + v0.mask[i]`
 
 
 Decode Variables::
@@ -40434,7 +40476,7 @@ Included in::
 == vadc.vxm
 
 Synopsis::
-Vector add with carry and scalar, masked
+Vector integer add-with-carry-in scalar
 
 Base::
 
@@ -40456,7 +40498,7 @@ Encoding::
 ....
 
 Description::
-Performs addition on elements from vector register vs2 and scalar register xs1, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm. This variant includes additional masking behavior.
+Add each element from vector register vs2 to the scalar register xs1 and the respective carry-in from vector register v0, and write the result to vector register vd. `vd[i] = vs2[i] + x[xs1] + v0.mask[i]`
 
 
 Decode Variables::
@@ -40645,7 +40687,7 @@ Included in::
 == vaesdf.vs
 
 Synopsis::
-Vector AES decryption final round with scalar
+Vector AES final-round decryption with scalar round key
 
 Base::
 
@@ -40667,7 +40709,7 @@ Encoding::
 ....
 
 Description::
-Performs the final round of AES decryption on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This combines the inverse shift rows, inverse sub bytes, and add round key operations.
+Performs a final-round AES block cipher decryption. The InvShiftRows and InvSubBytes steps are applied to each round state element group from vd, and the result is XORed with the round key in the scalar element group in vs2, which is used for every element group. The new round state is written to vd.
 
 
 Decode Variables::
@@ -40696,7 +40738,7 @@ Included in::
 == vaesdf.vv
 
 Synopsis::
-Vector AES decryption final round
+Vector AES final-round decryption
 
 Base::
 
@@ -40718,7 +40760,7 @@ Encoding::
 ....
 
 Description::
-Performs the final round of AES decryption on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This combines the inverse shift rows, inverse sub bytes, and add round key operations.
+Performs a final-round AES block cipher decryption. The InvShiftRows and InvSubBytes steps are applied to each round state element group from vd, and the result is XORed with the round key in the corresponding element group in vs2. The new round state is written to vd.
 
 
 Decode Variables::
@@ -40747,7 +40789,7 @@ Included in::
 == vaesdm.vs
 
 Synopsis::
-Vector AES decryption mix columns with scalar
+Vector AES middle-round decryption with scalar round key
 
 Base::
 
@@ -40769,7 +40811,7 @@ Encoding::
 ....
 
 Description::
-Performs AES decryption mix columns operation on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This is the inverse mix columns operation used in AES decryption.
+Performs a middle-round AES block cipher decryption. The InvShiftRows and InvSubBytes steps are applied to each round state element group from vd, and the result is XORed with the round key in the scalar element group in vs2, which is used for every element group, and the InvMixColumns step is then applied. The new round state is written to vd.
 
 
 Decode Variables::
@@ -40798,7 +40840,7 @@ Included in::
 == vaesdm.vv
 
 Synopsis::
-Vector AES decryption mix columns
+Vector AES middle-round decryption
 
 Base::
 
@@ -40820,7 +40862,7 @@ Encoding::
 ....
 
 Description::
-Performs AES decryption mix columns operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is the inverse mix columns operation used in AES decryption.
+Performs a middle-round AES block cipher decryption. The InvShiftRows and InvSubBytes steps are applied to each round state element group from vd, and the result is XORed with the round key in the corresponding element group in vs2, and the InvMixColumns step is then applied. The new round state is written to vd.
 
 
 Decode Variables::
@@ -40849,7 +40891,7 @@ Included in::
 == vaesef.vs
 
 Synopsis::
-Vector AES encryption final round with scalar
+Vector AES final-round encryption with scalar round key
 
 Base::
 
@@ -40871,7 +40913,7 @@ Encoding::
 ....
 
 Description::
-Performs the final round of AES encryption on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This combines the shift rows, sub bytes, and add round key operations.
+Performs a final-round AES block cipher encryption. The SubBytes and ShiftRows steps are applied to each round state element group from vd, and the result is XORed with the round key in the scalar element group in vs2, which is used for every element group. The new round state is written to vd.
 
 
 Decode Variables::
@@ -40900,7 +40942,7 @@ Included in::
 == vaesef.vv
 
 Synopsis::
-Vector AES encryption final round
+Vector AES final-round encryption
 
 Base::
 
@@ -40922,7 +40964,7 @@ Encoding::
 ....
 
 Description::
-Performs the final round of AES encryption on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This combines the shift rows, sub bytes, and add round key operations.
+Performs a final-round AES block cipher encryption. The SubBytes and ShiftRows steps are applied to each round state element group from vd, and the result is XORed with the round key in the corresponding element group in vs2. The new round state is written to vd.
 
 
 Decode Variables::
@@ -40951,7 +40993,7 @@ Included in::
 == vaesem.vs
 
 Synopsis::
-Vector AES encryption mix columns with scalar
+Vector AES middle-round encryption with scalar round key
 
 Base::
 
@@ -40973,7 +41015,7 @@ Encoding::
 ....
 
 Description::
-Performs AES encryption mix columns operation on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This is the mix columns operation used in AES encryption.
+Performs a middle-round AES block cipher encryption. The SubBytes, ShiftRows, and MixColumns steps are applied to each round state element group from vd, and the result is XORed with the round key in the scalar element group in vs2, which is used for every element group. The new round state is written to vd.
 
 
 Decode Variables::
@@ -41002,7 +41044,7 @@ Included in::
 == vaesem.vv
 
 Synopsis::
-Vector AES encryption mix columns
+Vector AES middle-round encryption
 
 Base::
 
@@ -41024,7 +41066,7 @@ Encoding::
 ....
 
 Description::
-Performs AES encryption mix columns operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is the mix columns operation used in AES encryption.
+Performs a middle-round AES block cipher encryption. The SubBytes, ShiftRows, and MixColumns steps are applied to each round state element group from vd, and the result is XORed with the round key in the corresponding element group in vs2. The new round state is written to vd.
 
 
 Decode Variables::
@@ -41053,7 +41095,7 @@ Included in::
 == vaeskf1.vi
 
 Synopsis::
-Vector AES key schedule first round
+Vector AES-128 Forward KeySchedule generation
 
 Base::
 
@@ -41075,7 +41117,7 @@ Encoding::
 ....
 
 Description::
-Performs the first round of AES key schedule computation on vector register vs2 using immediate value as round constant, storing results in vector register vd according to mask vm. This instruction is used in AES key expansion.
+Performs a single round of the forward AES-128 KeySchedule. The next round key is generated word by word from the current round key element group in vs2 and is written to vd. The round number, which ranges from 1 to 10, comes from imm[3:0] and selects the round constant; imm[4] is ignored. The out-of-range imm[3:0] values 0 and 11-15 are mapped to in-range values by inverting imm[3].
 
 
 Decode Variables::
@@ -41105,7 +41147,7 @@ Included in::
 == vaeskf2.vi
 
 Synopsis::
-Vector AES key schedule subsequent rounds
+Vector AES-256 Forward KeySchedule generation
 
 Base::
 
@@ -41127,7 +41169,7 @@ Encoding::
 ....
 
 Description::
-Performs subsequent rounds of AES key schedule computation on vector register vs2 using immediate value as round constant, storing results in vector register vd according to mask vm. This instruction is used in AES key expansion after the first round.
+Performs a single round of the forward AES-256 KeySchedule. The next round key is generated word by word from the previous round key element group in vd and the current round key element group in vs2, and is written to vd. The round number, which ranges from 2 to 14, comes from imm[3:0] and selects both the round constant and the function applied; imm[4] is ignored. The out-of-range imm[3:0] values 0-1 and 15 are mapped to in-range values by inverting imm[3].
 
 
 Decode Variables::
@@ -41737,7 +41779,7 @@ Included in::
 == vbrev8.v
 
 Synopsis::
-Vector byte reverse within elements
+Vector reverse bits in bytes
 
 Base::
 
@@ -41759,7 +41801,7 @@ Encoding::
 ....
 
 Description::
-Reverses the byte order within each element of vector register vs2, storing results in vector register vd according to mask vm. Similar to vrev8.v but with different encoding.
+Reverses the order of the bits within each byte of each element of vector register vs2, storing results in vector register vd according to mask vm.
 
 
 Decode Variables::
@@ -48227,7 +48269,7 @@ Included in::
 == vghsh.vv
 
 Synopsis::
-Vector Galois field hash
+Vector add-multiply over GHASH Galois-field
 
 Base::
 
@@ -48249,7 +48291,7 @@ Encoding::
 ....
 
 Description::
-Performs a Galois field hash operation on vector register vs2 using vector register vs1 as the hash polynomial, storing results in vector register vd according to mask vm. This instruction is used in cryptographic hash functions and error detection algorithms.
+Performs a single iteration of the GHASH algorithm. The current partial hash in vd is added to the cipher text block in vs1, and the sum is multiplied over GF(2^128^) by the hash subkey in vs2. The multiplication is a carry-less multiply of two 128-bit polynomials modulo the GHASH polynomial x^128^ + x^7^ + x^2^ + x + 1. The next partial hash is written to vd.
 
 
 Decode Variables::
@@ -48279,7 +48321,7 @@ Included in::
 == vgmul.vv
 
 Synopsis::
-Vector Galois field multiply
+Vector multiply over GHASH Galois-field
 
 Base::
 
@@ -48301,7 +48343,7 @@ Encoding::
 ....
 
 Description::
-Performs a Galois field multiply operation on vector register vs2 with vector register vs1, storing results in vector register vd according to mask vm. This instruction is used in cryptographic algorithms and error correction codes.
+Multiplies the 128-bit element groups in vd (multiplier) and vs2 (multiplicand) over GF(2^128^) and writes the product to vd. The multiplication is a carry-less multiply of two 128-bit polynomials modulo the GHASH polynomial x^128^ + x^7^ + x^2^ + x + 1. This is the same as xref:insts:vghsh_vv.adoc#udb:doc:inst:vghsh_vv[vghsh.vv] with a zero cipher text block.
 
 
 Decode Variables::
@@ -57822,7 +57864,7 @@ Included in::
 == vmadc.vi
 
 Synopsis::
-Vector multiply-add with carry and immediate
+Vector integer add-with-carry-out immediate
 
 Base::
 
@@ -57844,7 +57886,7 @@ Encoding::
 ....
 
 Description::
-Performs multiply-add operation on elements from vector register vs2 and immediate value, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm.
+Add each element from vector register vs2 to the immediate value imm, and write the respective carry-out to mask register vd. There is no carry-in. `vd.mask[i] = carry_out(vs2[i] + imm)`
 
 
 Decode Variables::
@@ -57874,7 +57916,7 @@ Included in::
 == vmadc.vim
 
 Synopsis::
-Vector multiply-add with carry and masked
+Vector integer add-with-carry-in-out immediate
 
 Base::
 
@@ -57896,7 +57938,7 @@ Encoding::
 ....
 
 Description::
-Performs multiply-add operation on elements from vector register vs2 and immediate value, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm. This variant includes additional masking behavior.
+Add each element from vector register vs2 to the immediate value imm and the respective carry-in from vector register v0, and write the respective carry-out to mask register vd. `vd.mask[i] = carry_out(vs2[i] + imm + v0.mask[i])`
 
 
 Decode Variables::
@@ -57926,7 +57968,7 @@ Included in::
 == vmadc.vv
 
 Synopsis::
-Vector multiply-add with carry
+Vector integer add-with-carry-out vector
 
 Base::
 
@@ -57948,7 +57990,7 @@ Encoding::
 ....
 
 Description::
-Performs multiply-add operation on elements from vector registers vs2 and vs1, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm.
+Add each element from vector register vs2 to the respective element from vector register vs1, and write the respective carry-out to mask register vd. There is no carry-in. `vd.mask[i] = carry_out(vs2[i] + vs1[i])`
 
 
 Decode Variables::
@@ -57978,7 +58020,7 @@ Included in::
 == vmadc.vvm
 
 Synopsis::
-Vector multiply-add with carry and masked
+Vector integer add-with-carry-in-out vector
 
 Base::
 
@@ -58000,7 +58042,7 @@ Encoding::
 ....
 
 Description::
-Performs multiply-add operation on elements from vector registers vs2 and vs1, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm. This variant includes additional masking behavior.
+Add each element from vector register vs2 to the respective element from vector register vs1 and the respective carry-in from vector register v0, and write the respective carry-out to mask register vd. `vd.mask[i] = carry_out(vs2[i] + vs1[i] + v0.mask[i])`
 
 
 Decode Variables::
@@ -58030,7 +58072,7 @@ Included in::
 == vmadc.vx
 
 Synopsis::
-Vector multiply-add with carry and scalar
+Vector integer add-with-carry-out scalar
 
 Base::
 
@@ -58052,7 +58094,7 @@ Encoding::
 ....
 
 Description::
-Performs multiply-add operation on elements from vector register vs2 and scalar register xs1, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm.
+Add each element from vector register vs2 to the scalar register xs1, and write the respective carry-out to mask register vd. There is no carry-in. `vd.mask[i] = carry_out(vs2[i] + x[xs1])`
 
 
 Decode Variables::
@@ -58082,7 +58124,7 @@ Included in::
 == vmadc.vxm
 
 Synopsis::
-Vector multiply-add with carry and scalar, masked
+Vector integer add-with-carry-in-out scalar
 
 Base::
 
@@ -58104,7 +58146,7 @@ Encoding::
 ....
 
 Description::
-Performs multiply-add operation on elements from vector register vs2 and scalar register xs1, adds the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm. This variant includes additional masking behavior.
+Add each element from vector register vs2 to the scalar register xs1 and the respective carry-in from vector register v0, and write the respective carry-out to mask register vd. `vd.mask[i] = carry_out(vs2[i] + x[xs1] + v0.mask[i])`
 
 
 Decode Variables::
@@ -59662,7 +59704,7 @@ Included in::
 == vmsbc.vv
 
 Synopsis::
-Vector multiply-subtract with carry
+Vector integer subtract-with-borrow-out vector
 
 Base::
 
@@ -59684,7 +59726,7 @@ Encoding::
 ....
 
 Description::
-Performs multiply-subtract operation on elements from vector registers vs2 and vs1, subtracts the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm.
+Subtract from each element of vector register vs2 the respective element from vector register vs1, and write the respective borrow-out to mask register vd. There is no borrow-in. The borrow is defined to be 1 iff the difference, prior to truncation, is negative. `vd.mask[i] = borrow_out(vs2[i] - vs1[i])`
 
 
 Decode Variables::
@@ -59714,7 +59756,7 @@ Included in::
 == vmsbc.vvm
 
 Synopsis::
-No synopsis available
+Vector integer subtract-with-borrow-in-out vector
 
 Base::
 
@@ -59736,7 +59778,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+Subtract from each element of vector register vs2 the respective element from vector register vs1 and the respective borrow-in from vector register v0, and write the respective borrow-out to mask register vd. The borrow is defined to be 1 iff the difference, prior to truncation, is negative. `vd.mask[i] = borrow_out(vs2[i] - vs1[i] - v0.mask[i])`
 
 
 Decode Variables::
@@ -59766,7 +59808,7 @@ Included in::
 == vmsbc.vx
 
 Synopsis::
-Vector multiply-subtract with carry and scalar
+Vector integer subtract-with-borrow-out scalar
 
 Base::
 
@@ -59788,7 +59830,7 @@ Encoding::
 ....
 
 Description::
-Performs multiply-subtract operation on elements from vector register vs2 and scalar register xs1, subtracts the carry-in from vector register vs3, and stores results in vector register vd, using vector mask vm.
+Subtract from each element of vector register vs2 the scalar register xs1, and write the respective borrow-out to mask register vd. There is no borrow-in. The borrow is defined to be 1 iff the difference, prior to truncation, is negative. `vd.mask[i] = borrow_out(vs2[i] - x[xs1])`
 
 
 Decode Variables::
@@ -59818,7 +59860,7 @@ Included in::
 == vmsbc.vxm
 
 Synopsis::
-No synopsis available
+Vector integer subtract-with-borrow-in-out scalar
 
 Base::
 
@@ -59840,7 +59882,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+Subtract from each element of vector register vs2 the scalar register xs1 and the respective borrow-in from vector register v0, and write the respective borrow-out to mask register vd. The borrow is defined to be 1 iff the difference, prior to truncation, is negative. `vd.mask[i] = borrow_out(vs2[i] - x[xs1] - v0.mask[i])`
 
 
 Decode Variables::
@@ -63112,12 +63154,17 @@ Encoding::
 ....
 
 Description::
-Interleaves even-indexed elements of two source vector register groups into
-the destination. All operands have EMUL=LMUL. For destination index `i`,
-even indices read `vs2[i]` and odd indices read `vs1[i-1]`, producing
-`[vs2[0], vs1[0], vs2[2], vs1[2], ...]`. Standard vector masking,
-prestart, inactive, and tail handling applies. The destination may not
-overlap either source group.
+Interleaves the even-indexed elements of two source vector register groups
+into the destination. All operands have EMUL=LMUL. For destination element
+index `i`, `vd[i] = vs2[i]` if `i` is even and `vd[i] = vs1[i-1]` if `i` is
+odd, producing `vd = [vs2[0], vs1[0], vs2[2], vs1[2], ...]`.
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+The destination vector register group cannot overlap either source vector
+register group; an overlapping encoding raises an illegal-instruction
+exception.
 
 
 Decode Variables::
@@ -63170,13 +63217,19 @@ Encoding::
 ....
 
 Description::
-Interleaves odd-indexed elements of two source vector register groups into
-the destination. All operands have EMUL=LMUL. For destination index `i`,
-even indices read `vs2[i+1]` and odd indices read `vs1[i]`, producing
-`[vs2[1], vs1[1], vs2[3], vs1[3], ...]`. When xref:csrs:vl.adoc#udb:doc:csr:vl[vl] is odd, the final
-out-of-range source position contributes zero; no source at or above xref:csrs:vl.adoc#udb:doc:csr:vl[vl]
-is read. Standard vector masking, prestart, inactive, and tail handling
-applies. The destination may not overlap either source group.
+Interleaves the odd-indexed elements of two source vector register groups
+into the destination. All operands have EMUL=LMUL. For destination element
+index `i`, `vd[i] = vs2[i+1]` if `i` is even and `vd[i] = vs1[i]` if `i` is
+odd, producing `vd = [vs2[1], vs1[1], vs2[3], vs1[3], ...]`. If xref:csrs:vl.adoc#udb:doc:csr:vl[vl] is odd,
+the result for element `vl-1` is 0 and `vs2[vl]` is not read, which keeps
+the result independent of register contents at or above xref:csrs:vl.adoc#udb:doc:csr:vl[vl].
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+The destination vector register group cannot overlap either source vector
+register group; an overlapping encoding raises an illegal-instruction
+exception.
 
 
 Decode Variables::
@@ -64682,7 +64735,7 @@ Included in::
 == vsadd.vi
 
 Synopsis::
-Vector unsigned addition with immediate
+Vector Single-Width Saturating Add Signed with Immediate
 
 Base::
 
@@ -64704,7 +64757,7 @@ Encoding::
 ....
 
 Description::
-Performs unsigned addition on elements from vector register vs2 and immediate value and stores results in vector register vd, using vector mask vm. The operation follows standard unsigned arithmetic rules.
+Performs saturating signed addition on elements from vector register vs2 and immediate value imm and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -64735,7 +64788,7 @@ Included in::
 == vsadd.vv
 
 Synopsis::
-Vector unsigned addition
+Vector Single-Width Saturating Add Signed Vector
 
 Base::
 
@@ -64757,7 +64810,7 @@ Encoding::
 ....
 
 Description::
-Performs unsigned addition on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm. The operation follows standard unsigned arithmetic rules.
+Performs saturating signed addition on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -64788,7 +64841,7 @@ Included in::
 == vsadd.vx
 
 Synopsis::
-Vector unsigned addition with scalar
+Vector Single-Width Saturating Add Signed with Scalar
 
 Base::
 
@@ -64810,7 +64863,7 @@ Encoding::
 ....
 
 Description::
-Performs unsigned addition on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm. The operation follows standard unsigned arithmetic rules.
+Performs saturating signed addition on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -64841,7 +64894,7 @@ Included in::
 == vsaddu.vi
 
 Synopsis::
-Vector signed addition with immediate
+Vector Single-Width Saturating Add Unsigned with Immediate
 
 Base::
 
@@ -64863,7 +64916,7 @@ Encoding::
 ....
 
 Description::
-Performs signed addition on elements from vector register vs2 and immediate value and stores results in vector register vd, using vector mask vm. The operation follows standard signed arithmetic rules.
+Performs saturating unsigned addition on elements from vector register vs2 and immediate value imm and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -64894,7 +64947,7 @@ Included in::
 == vsaddu.vv
 
 Synopsis::
-Vector signed addition
+Vector Single-Width Saturating Add Unsigned Vector
 
 Base::
 
@@ -64916,7 +64969,7 @@ Encoding::
 ....
 
 Description::
-Performs signed addition on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm. The operation follows standard signed arithmetic rules.
+Performs saturating unsigned addition on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -64947,7 +65000,7 @@ Included in::
 == vsaddu.vx
 
 Synopsis::
-Vector signed addition with scalar
+Vector Single-Width Saturating Add Unsigned with Scalar
 
 Base::
 
@@ -64969,7 +65022,7 @@ Encoding::
 ....
 
 Description::
-Performs signed addition on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm. The operation follows standard signed arithmetic rules.
+Performs saturating unsigned addition on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -65000,7 +65053,7 @@ Included in::
 == vsbc.vvm
 
 Synopsis::
-Vector subtract with borrow and masked
+Vector integer subtract-with-borrow-in vector
 
 Base::
 
@@ -65022,7 +65075,7 @@ Encoding::
 ....
 
 Description::
-Performs subtraction on elements from vector registers vs2 and vs1, subtracts the borrow-in from vector register vs3, and stores results in vector register vd, using vector mask vm.
+Subtract from each element of vector register vs2 the respective element from vector register vs1 and the respective borrow-in from vector register v0, and write the result to vector register vd. `vd[i] = vs2[i] - vs1[i] - v0.mask[i]`
 
 
 Decode Variables::
@@ -65052,7 +65105,7 @@ Included in::
 == vsbc.vxm
 
 Synopsis::
-Vector subtract with borrow and scalar, masked
+Vector integer subtract-with-borrow-in scalar
 
 Base::
 
@@ -65074,7 +65127,7 @@ Encoding::
 ....
 
 Description::
-Performs subtraction on elements from vector register vs2 and scalar register xs1, subtracts the borrow-in from vector register vs3, and stores results in vector register vd, using vector mask vm.
+Subtract from each element of vector register vs2 the scalar register xs1 and the respective borrow-in from vector register v0, and write the result to vector register vd. `vd[i] = vs2[i] - x[xs1] - v0.mask[i]`
 
 
 Decode Variables::
@@ -65622,7 +65675,7 @@ Included in::
 == vsha2ch.vv
 
 Synopsis::
-Vector SHA-2 choose function
+Vector SHA-2 two rounds of compression, high part
 
 Base::
 
@@ -65644,7 +65697,7 @@ Encoding::
 ....
 
 Description::
-Performs the SHA-2 choose function (Ch) on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is used in SHA-256 and SHA-512 hash computations.
+Performs two rounds of SHA-2 compression (SHA-256 when SEW=32; SHA-512 when SEW=64, which requires Zvknhb). Two message schedule words from vs1 are processed with the eight words of current state held in vd and vs2 to produce four words of the next state, which are written to vd. xref:insts:vsha2ch_vv.adoc#udb:doc:inst:vsha2ch_vv[vsha2ch.vv] uses the two most significant message schedule words of the element group in vs1; xref:insts:vsha2cl_vv.adoc#udb:doc:inst:vsha2cl_vv[vsha2cl.vv] is identical except that it uses the two least significant.
 
 
 Decode Variables::
@@ -65674,7 +65727,7 @@ Included in::
 == vsha2cl.vv
 
 Synopsis::
-Vector SHA-2 compression loop
+Vector SHA-2 two rounds of compression, low part
 
 Base::
 
@@ -65696,7 +65749,7 @@ Encoding::
 ....
 
 Description::
-Performs the SHA-2 compression loop operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This combines multiple SHA-2 operations for efficient hash computation.
+Performs two rounds of SHA-2 compression (SHA-256 when SEW=32; SHA-512 when SEW=64, which requires Zvknhb). Two message schedule words from vs1 are processed with the eight words of current state held in vd and vs2 to produce four words of the next state, which are written to vd. xref:insts:vsha2cl_vv.adoc#udb:doc:inst:vsha2cl_vv[vsha2cl.vv] uses the two least significant message schedule words of the element group in vs1; xref:insts:vsha2ch_vv.adoc#udb:doc:inst:vsha2ch_vv[vsha2ch.vv] is identical except that it uses the two most significant.
 
 
 Decode Variables::
@@ -65726,7 +65779,7 @@ Included in::
 == vsha2ms.vv
 
 Synopsis::
-Vector SHA-2 majority function
+Vector SHA-2 message schedule
 
 Base::
 
@@ -65748,7 +65801,7 @@ Encoding::
 ....
 
 Description::
-Performs the SHA-2 majority function (Maj) on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is used in SHA-256 and SHA-512 hash computations.
+Performs four rounds of SHA-2 message schedule expansion (SHA-256 when SEW=32; SHA-512 when SEW=64, which requires Zvknhb). Eleven of the last 16 message schedule words, taken from vd (oldest), vs2, and vs1 (most recent), are processed to produce the next four message schedule words, which are written to vd.
 
 
 Decode Variables::
@@ -66306,7 +66359,7 @@ Included in::
 == vsm3c.vi
 
 Synopsis::
-Vector SM3 compression with immediate
+Vector SM3 compression
 
 Base::
 
@@ -66328,7 +66381,7 @@ Encoding::
 ....
 
 Description::
-Performs SM3 compression operation on vector register vs2 using immediate value as round constant, storing results in vector register vd according to mask vm. This is used in the SM3 hash function compression phase.
+Performs two rounds of SM3 compression. The current state of eight 32-bit words is read as an element group from vd, and eight 32-bit message words are read as an element group from vs2, of which only four are used. The next state of eight 32-bit words is written to vd. The 5-bit imm gives the round group, 0-31, that selects which two rounds are performed; for example, imm=1 performs rounds 2 and 3.
 
 
 Decode Variables::
@@ -66380,7 +66433,7 @@ Encoding::
 ....
 
 Description::
-Performs SM3 message expansion operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is used in the SM3 hash function message expansion phase.
+Performs eight rounds of SM3 message expansion. The sixteen most recent 32-bit message words are read as two eight-element groups from vs1 and vs2, and the next eight 32-bit message words are written to vd as an eight-element group.
 
 
 Decode Variables::
@@ -66410,7 +66463,7 @@ Included in::
 == vsm4k.vi
 
 Synopsis::
-Vector SM4 key schedule with immediate
+Vector SM4 KeyExpansion
 
 Base::
 
@@ -66432,7 +66485,7 @@ Encoding::
 ....
 
 Description::
-Performs SM4 key schedule operation on vector register vs2 using immediate value as round constant, storing results in vector register vd according to mask vm. This is used in SM4 block cipher key expansion.
+Performs four rounds of SM4 key expansion. Four round keys are read as a four-element group from vs2, and the next four round keys are written to vd. The round group number, 0-7, comes from imm[2:0] and selects which group of four round keys is generated; imm[4:3] are ignored. For example, imm=1 generates round keys 4, 5, 6, and 7.
 
 
 Decode Variables::
@@ -66462,7 +66515,7 @@ Included in::
 == vsm4r.vs
 
 Synopsis::
-Vector SM4 round function with scalar
+Vector SM4 rounds with scalar round keys
 
 Base::
 
@@ -66484,7 +66537,7 @@ Encoding::
 ....
 
 Description::
-Performs SM4 round function operation on vector register vs2 using scalar register rs1, storing results in vector register vd according to mask vm. This is used in SM4 block cipher encryption/decryption rounds.
+Performs four rounds of SM4 encryption or decryption. The four words of current state are read as a four-element group from vd, and the round keys are read from the scalar element group in vs2, which is used for every element group. The next four words of state are written to vd.
 
 
 Decode Variables::
@@ -66513,7 +66566,7 @@ Included in::
 == vsm4r.vv
 
 Synopsis::
-Vector SM4 round function
+Vector SM4 rounds
 
 Base::
 
@@ -66535,7 +66588,7 @@ Encoding::
 ....
 
 Description::
-Performs SM4 round function operation on vector register vs2 using vector register vs1, storing results in vector register vd according to mask vm. This is used in SM4 block cipher encryption/decryption rounds.
+Performs four rounds of SM4 encryption or decryption. The four words of current state are read as a four-element group from vd, and the round keys are read from the corresponding four-element group in vs2. The next four words of state are written to vd.
 
 
 Decode Variables::
@@ -74190,11 +74243,23 @@ Encoding::
 ....
 
 Description::
-Extracts even-indexed elements from source vector register group `vs2`,
-with EMUL=2*LMUL, into destination `vd`, with EMUL=LMUL. For `0 <= i < vl`,
-`vd[i] = vs2[2*i]`; source indices below `2*vl` may be read. `LMUL=8`
-and masked encodings (`vm=0`) are illegal. Destination/source overlap is
-allowed only when `vd` equals `vs2`, as for narrowing instructions.
+Extracts the even-indexed elements of source vector register group `vs2`,
+with EMUL=2*LMUL, into destination `vd`, with EMUL=LMUL. For destination
+element index `i`, `vd[i] = vs2[2*i]`. The source is read at indices below
+`2*vl`; as for `vslidedown` and `vrgather`, source reads are not bounded by
+xref:csrs:vl.adoc#udb:doc:csr:vl[vl], so the source must hold `2*vl` valid elements.
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+An illegal-instruction exception is raised when LMUL=8.
+
+The destination vector register group may overlap the source vector register
+group only if `vd` equals `vs2`, as for narrowing instructions. Any other
+overlapping encoding raises an illegal-instruction exception. Note that
+`vunzipe.v vd, vd` overwrites the low half of the source register group, so
+when both halves are needed, extract the odd elements first (e.g.
+`vunzipo.v v6, v4` before `vunzipe.v v4, v4`).
 
 
 Decode Variables::
@@ -74246,11 +74311,20 @@ Encoding::
 ....
 
 Description::
-Extracts odd-indexed elements from source vector register group `vs2`,
-with EMUL=2*LMUL, into destination `vd`, with EMUL=LMUL. For `0 <= i < vl`,
-`vd[i] = vs2[2*i+1]`; source indices below `2*vl` may be read. `LMUL=8`
-and masked encodings (`vm=0`) are illegal. Destination/source overlap is
-allowed only when `vd` equals `vs2`, as for narrowing instructions.
+Extracts the odd-indexed elements of source vector register group `vs2`,
+with EMUL=2*LMUL, into destination `vd`, with EMUL=LMUL. For destination
+element index `i`, `vd[i] = vs2[2*i+1]`. The source is read at indices below
+`2*vl`; as for `vslidedown` and `vrgather`, source reads are not bounded by
+xref:csrs:vl.adoc#udb:doc:csr:vl[vl], so the source must hold `2*vl` valid elements.
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+An illegal-instruction exception is raised when LMUL=8.
+
+The destination vector register group may overlap the source vector register
+group only if `vd` equals `vs2`, as for narrowing instructions. Any other
+overlapping encoding raises an illegal-instruction exception.
 
 
 Decode Variables::
@@ -74509,7 +74583,7 @@ Included in::
 == vwadd.vv
 
 Synopsis::
-Vector widening unsigned addition
+Vector Widening Integer Add Signed Vector
 
 Base::
 
@@ -74531,7 +74605,7 @@ Encoding::
 ....
 
 Description::
-Performs unsigned addition on elements from vector registers vs2 and vs1, widens the results, and stores them in vector register vd, using vector mask vm. The operation follows standard unsigned arithmetic rules.
+Widen and sign-extend signed elements from vector registers vs2 and vs1, add to produce a double-width sum, and store results in vector register vd, using vector mask vm.
 
 
 Decode Variables::
@@ -74562,7 +74636,7 @@ Included in::
 == vwadd.vx
 
 Synopsis::
-Vector widening unsigned addition with scalar
+Vector Widening Integer Add Signed with Scalar
 
 Base::
 
@@ -74584,7 +74658,7 @@ Encoding::
 ....
 
 Description::
-Performs unsigned addition on elements from vector register vs2 and scalar register xs1, widens the results, and stores them in vector register vd, using vector mask vm. The operation follows standard unsigned arithmetic rules.
+Widen and sign-extend signed elements from vector register vs2 and scalar register xs1, add to produce a double-width sum, and store results in vector register vd, using vector mask vm.
 
 
 Decode Variables::
@@ -74721,7 +74795,7 @@ Included in::
 == vwaddu.vv
 
 Synopsis::
-Vector widening signed addition
+Vector Widening Integer Add Unsigned Vector
 
 Base::
 
@@ -74743,7 +74817,7 @@ Encoding::
 ....
 
 Description::
-Performs signed addition on elements from vector registers vs2 and vs1, widens the results, and stores them in vector register vd, using vector mask vm. The operation follows standard signed arithmetic rules.
+Widen and zero-extend unsigned elements from vector registers vs2 and vs1, add to produce a double-width sum, and store results in vector register vd, using vector mask vm.
 
 
 Decode Variables::
@@ -74774,7 +74848,7 @@ Included in::
 == vwaddu.vx
 
 Synopsis::
-Vector widening signed addition with scalar
+Vector Widening Integer Add Unsigned with Scalar
 
 Base::
 
@@ -74796,7 +74870,7 @@ Encoding::
 ....
 
 Description::
-Performs signed addition on elements from vector register vs2 and scalar register xs1, widens the results, and stores them in vector register vd, using vector mask vm. The operation follows standard signed arithmetic rules.
+Widen and zero-extend unsigned elements from vector register vs2 and scalar register xs1, add to produce a double-width sum, and store results in vector register vd, using vector mask vm.
 
 
 Decode Variables::
@@ -75039,7 +75113,7 @@ Included in::
 == vwmaccsu.vv
 
 Synopsis::
-Vector widening signed-unsigned multiply-add
+Vector Widening Integer Multiply-Add Signed-Unsigned Vector
 
 Base::
 
@@ -75061,7 +75135,7 @@ Encoding::
 ....
 
 Description::
-Performs widening signed-unsigned multiplication on elements from vector registers vs2 (signed) and vs1 (unsigned), adds the result to elements from vector register vd, and stores the final results in vector register vd, using vector mask vm.
+Widen and multiply signed elements from vector register vs1 by unsigned elements from vector register vs2 to produce a double-width product, add the product to the double-width elements of vector register vd, and store results in vector register vd, using vector mask vm.
 
 
 Decode Variables::
@@ -75092,7 +75166,7 @@ Included in::
 == vwmaccsu.vx
 
 Synopsis::
-Vector widening signed-unsigned multiply-add with scalar
+Vector Widening Integer Multiply-Add Signed-Unsigned with Scalar
 
 Base::
 
@@ -75114,7 +75188,7 @@ Encoding::
 ....
 
 Description::
-Performs widening signed-unsigned multiplication on elements from vector register vs2 (signed) and scalar register xs1 (unsigned), adds the result to elements from vector register vd, and stores the final results in vector register vd, using vector mask vm.
+Widen and multiply signed scalar integer in register xs1 by unsigned elements from vector register vs2 to produce double-width products, add each product to the double-width elements of vector register vd and store results in vector register vd using vector mask vm.
 
 
 Decode Variables::
@@ -75251,7 +75325,7 @@ Included in::
 == vwmaccus.vx
 
 Synopsis::
-Vector widening unsigned multiply-add with scalar, signed
+Vector Widening Integer Multiply-Add Unsigned-Signed with Scalar
 
 Base::
 
@@ -75273,7 +75347,7 @@ Encoding::
 ....
 
 Description::
-Performs widening unsigned multiplication on elements from vector register vs2 and scalar register xs1, adds the signed result to elements from vector register vd, and stores the final results in vector register vd, using vector mask vm.
+Widen and multiply unsigned scalar integer in register xs1 by signed elements from vector register vs2 to produce double-width products, add each product to the double-width elements of vector register vd and store results in vector register vd using vector mask vm.
 
 
 Decode Variables::
@@ -76648,13 +76722,22 @@ Encoding::
 ....
 
 Description::
-Interleaves source vector register groups `vs2` and `vs1`, each with
-EMUL=LMUL/2, into destination `vd` with EMUL=LMUL. For destination index
-`i`, even indices read `vs2[i/2]` and odd indices read `vs1[i/2]`.
-Standard vector masking, prestart, inactive, and tail handling applies.
-The source and destination groups may overlap only when source EMUL is at
-least 1 and their highest-numbered registers coincide. The encoding is
-illegal when `2*SEW > LMUL * ELEN` or overlap rules are violated.
+Interleaves the elements of source vector register groups `vs2` and `vs1`,
+each with EMUL=LMUL/2, into destination `vd` with EMUL=LMUL. For destination
+element index `i`, even indices read `vs2[i/2]` and odd indices read
+`vs1[i/2]`, producing `vd = [vs2[0], vs1[0], vs2[1], vs1[1], ...]`. When
+xref:csrs:vl.adoc#udb:doc:csr:vl[vl] is odd, `vs2` supplies one more element than `vs1`.
+
+Masking, prestart, body, and tail element handling follow the base
+specification, applied to the destination element indices.
+
+An illegal-instruction exception is raised when `2*SEW > LMUL*ELEN`, i.e.
+when SEW is too large for a source operand with EMUL=LMUL/2.
+
+A source vector register group may overlap the destination vector register
+group only if it is the highest-numbered half of the destination register
+group (which requires LMUL>=2), as for widening instructions. Any other
+overlapping encoding raises an illegal-instruction exception.
 
 
 Decode Variables::
