@@ -200,7 +200,10 @@ class ConditionSolver:
                 if self._z3.is_true(model.eval(query, model_completion=True)):
                     self._last_status = SolverStatus.SAT
                     self._last_model = model
-                    self._last_assertions = (*self._solver.assertions(), *expressions)
+                    assertions = self._solver.assertions()
+                    for expression in expressions:
+                        assertions.push(expression)
+                    self._last_assertions = assertions
                     self._last_core = ()
                     return SolverStatus.SAT
         self._solver.push()
