@@ -91,6 +91,17 @@
   text-decoration: underline;
 }
 
+/* Migration notice */
+.noticeSection {
+  padding-top: 2rem;
+}
+
+.notice {
+  max-width: 800px;
+  margin: 0 auto;
+  font-size: 1.0625rem;
+}
+
 /* Feature Cards */
 .featureGrid {
   display: grid;

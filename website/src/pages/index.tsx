@@ -49,6 +49,21 @@ function HeroSection(): ReactNode {
   );
 }
 
+function MigrationNotice(): ReactNode {
+  return (
+    <section className={styles.noticeSection}>
+      <div className="container">
+        <div className={`alert alert--info ${styles.notice}`} role="note">
+          <strong>The UDB tools are now in Python.</strong> The Ruby gems, Rake tasks, and{' '}
+          <code>./bin</code> commands are replaced by one <code>udb</code> command and Python
+          API.{' '}
+          <Link to="/docs/getting-started/migrating-from-ruby">Read the migration guide →</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function WhatIsUDB(): ReactNode {
   return (
     <section className={styles.section}>
@@ -185,6 +200,7 @@ const quickLinks = [
   {label: 'Schema Reference', to: '/docs/schemas'},
   {label: 'Configurations', to: '/docs/concepts/configurations/overview'},
   {label: 'Python API', to: '/docs/tools/python-api'},
+  {label: 'Migrating from Ruby', to: '/docs/getting-started/migrating-from-ruby'},
   {label: 'GitHub Issues', href: 'https://github.com/riscv/riscv-unified-db/issues'},
 ];
 
@@ -219,6 +235,7 @@ export default function Home(): ReactNode {
       description={siteConfig.tagline}>
       <HeroSection />
       <main>
+        <MigrationNotice />
         <WhatIsUDB />
         <FeatureCards />
         <GeneratorShowcase />
