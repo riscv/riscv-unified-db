@@ -172,13 +172,24 @@ class TestCsr < Minitest::Test
     assert_equal "CSR[hstatus].VSXL == 1", vsxlen.length_cond64
   end
 
-  # A CSR of fixed integer width has no xlen condition to report.
-  def test_length_cond_raises_for_integer_length
+  # A CSR of fixed integer width can still have fields that move with XLEN
+  # (mstatus is 64 bits, but SD is at bit 31 or 63). Its condition follows the
+  # effective XLEN of the modes with access, as for an XLEN-wide CSR.
+  def test_length_cond_for_integer_length
     arch = make_cfg_arch(dynamic_modes: %w[M])
-    csr = make_csr(arch, length: 32, priv_mode: "M")
+    csr = make_csr(arch, length: 64, priv_mode: "M")
+
+    assert_equal "(priv_mode() == PrivilegeMode::M && CSR[misa].MXL == 0)", csr.length_cond32
+    assert_equal "(priv_mode() == PrivilegeMode::M && CSR[misa].MXL == 1)", csr.length_cond64
+  end
+
+  # ...and, as for XLEN, asking when no mode with access varies is a caller error.
+  def test_length_cond_raises_for_integer_length_when_no_mode_varies
+    arch = make_cfg_arch(dynamic_modes: [])
+    csr = make_csr(arch, length: 64, priv_mode: "M")
 
     err = assert_raises(RuntimeError) { csr.length_cond32 }
-    assert_match(/Unexpected length/, err.message)
+    assert_match(/has a dynamic XLEN/, err.message)
   end
 
   # Asking for the condition when nothing can vary is a caller error, not an
