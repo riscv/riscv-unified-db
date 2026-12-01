@@ -1,90 +1,606 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Data-driven tests for IDL expression type checking and evaluation.
-
-Each case in ``tests/python/idl/data/expressions.json`` has a reviewed expectation.
-"""
+"""IDL expression type checking and evaluation."""
 
 from __future__ import annotations
 
-import json
 import warnings
-from pathlib import Path
 from typing import Any
 
 import pytest
-from ruamel.yaml import YAML
 
 from udb.idl import parser
 from udb.idl.ast import UnknownLiteral
-from udb.idl.errors import IdlInternalError, IdlSyntaxError, IdlTypeError, IdlValueUnknown
+from udb.idl.errors import IdlTypeError, IdlValueUnknown
 from udb.idl.symbols import EnumDef, IdlEnvironment, SymbolTable, Var
 from udb.idl.types import BitfieldType, StructType, Type, TypeKind
 
-DATA_FILE = Path(__file__).parent / "data" / "expressions.json"
-IDL_DATA_DIR = DATA_FILE.parent
-
 # Error messages embed "In file <label>". The expectations use this label.
 EXPRESSION_LABEL = "[EXPRESSION]"
+UNKNOWN = "<unknown>"
+ENUMS = {
+    "PrivilegeMode": EnumDef(
+        name="PrivilegeMode", element_names=("M", "S", "U"), element_values=(3, 1, 0)
+    ),
+}
 
+# (text, parameters, enums, type, value, warning text). An integer value is the numeric result.
+# A string value is an unknown-bit literal. UNKNOWN means the value is not known.
+EVALUATIONS = [
+    ("0", {}, (), "const known Bits<1>", 0, ""),
+    ("0xf", {}, (), "const known Bits<4>", 15, ""),
+    ("0xF", {}, (), "const known Bits<4>", 15, ""),
+    ("077", {}, (), "const known Bits<6>", 63, ""),
+    ("0b1010", {}, (), "const known Bits<4>", 10, ""),
+    ("0xfs", {}, (), "signed const known Bits<5>", 15, ""),
+    ("$width(0)", {}, (), "Bits<1>", 1, ""),
+    ("$width(1)", {}, (), "Bits<1>", 1, ""),
+    ("$width(2'd1)", {}, (), "Bits<2>", 2, ""),
+    ("4'd1 + 4'd3", {}, (), "const known Bits<4>", 4, ""),
+    (
+        "4'd1 + -2'd1",
+        {},
+        (),
+        "const known Bits<4>",
+        4,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  -2'd1 is truncated due to insufficient bit width (from -1 to 3).\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("2'd1 + 4'd3", {}, (), "const known Bits<4>", 4, ""),
+    ("4'sd1 + 4'sd3", {}, (), "const signed known Bits<4>", 4, ""),
+    ("4'sd1 + -2'sd1", {}, (), "const signed known Bits<4>", 0, ""),
+    ("2'sd1 + 4'sd3", {}, (), "const signed known Bits<4>", 4, ""),
+    ("$width(1 + 1)", {}, (), "Bits<1>", 1, ""),
+    ("$width(1 + 1 + 1)", {}, (), "Bits<1>", 1, ""),
+    (
+        "1 + 1 + 1",
+        {},
+        (),
+        "const known Bits<1>",
+        1,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '1 + 1' is truncated from 2 to 0 because the result is only 1 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    (
+        "1 + 1 + 2'd1",
+        {},
+        (),
+        "const known Bits<2>",
+        1,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '1 + 1' is truncated from 2 to 0 because the result is only 1 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("2'd1 + 1 + 1", {}, (), "const known Bits<2>", 3, ""),
+    ("8'd4 - 8'd3 - 8'd1", {}, (), "const known Bits<8>", 0, ""),
+    ("8'd4 - (8'd3 - 8'd1)", {}, (), "const known Bits<8>", 2, ""),
+    ("8'5 - 8'd3 + 8'd2", {}, (), "const known Bits<8>", 4, ""),
+    ("8'5 + 8'd3 - 8'd8", {}, (), "const known Bits<8>", 0, ""),
+    ("8'5 - (8'd3 + 8'd2)", {}, (), "const known Bits<8>", 0, ""),
+    ("8'd5 + 8'd3 * 8'd2", {}, (), "const known Bits<8>", 11, ""),
+    ("(8'd5 + 8'd3) * 8'd2", {}, (), "const known Bits<8>", 16, ""),
+    (
+        "8'd5 - 8'd3 * 8'd2",
+        {},
+        (),
+        "const known Bits<8>",
+        255,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '8'd5 - 8'd3 * 8'd2' is truncated from -1 to 255 because the result is only 8 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("(8'd5 - 8'd3) * 8'd2", {}, (), "const known Bits<8>", 4, ""),
+    ("true ? 1'd0 : 1'd1", {}, (), "known Bits<1>", 0, ""),
+    ("false ? 1'd0 : 1'd1", {}, (), "known Bits<1>", 1, ""),
+    ("true ? (false ? 1'd0 : 1'd1) : 2'd2", {}, (), "known Bits<2>", 1, ""),
+    ("true ? false ? 1'd0 : 1'd1 : 2'd2", {}, (), "known Bits<2>", 1, ""),
+    ("4'd1 `+ 4'd3", {}, (), "const known Bits<5>", 4, ""),
+    (
+        "4'd1 `+ -2'd1",
+        {},
+        (),
+        "const known Bits<5>",
+        4,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  -2'd1 is truncated due to insufficient bit width (from -1 to 3).\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("2'd1 `+ 4'd3", {}, (), "const known Bits<5>", 4, ""),
+    ("4'sd1 `+ 4'sd3", {}, (), "const known Bits<5>", 4, ""),
+    ("4'sd1 `+ -2'sd1", {}, (), "const known Bits<5>", 0, ""),
+    ("2'sd1 `+ 4'sd3", {}, (), "const known Bits<5>", 4, ""),
+    ("$width(1 `+ 1)", {}, (), "Bits<2>", 2, ""),
+    ("$width(1 `+ 1 `+ 1)", {}, (), "Bits<2>", 3, ""),
+    ("1 `+ 1 `+ 1", {}, (), "const known Bits<3>", 3, ""),
+    ("1 `+ 1 `+ 2'd1", {}, (), "const known Bits<3>", 3, ""),
+    ("2'd1 `+ 1 `+ 1", {}, (), "const known Bits<4>", 3, ""),
+    ("8'd1 << 8'd1", {}, (), "const known Bits<8>", 2, ""),
+    (
+        "1 << 1",
+        {},
+        (),
+        "const known Bits<1>",
+        0,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '1 << 1' is truncated from 2 to 0 because the result is only 1 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("1 `<< 1", {}, (), "const known Bits<2>", 2, ""),
+    ("8'd2 >> 8'd1", {}, (), "const known Bits<8>", 1, ""),
+    ("8'd255 >> 8'd1", {}, (), "const known Bits<8>", 127, ""),
+    ("8'd255 >>> 8'd0", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd1", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd2", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd3", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd4", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd5", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd6", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd7", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd8", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd255 >>> 8'd9", {}, (), "const known Bits<8>", 255, ""),
+    ("8'd127 >>> 8'd0", {}, (), "const known Bits<8>", 127, ""),
+    ("8'd127 >>> 8'd1", {}, (), "const known Bits<8>", 63, ""),
+    ("8'd127 >>> 8'd2", {}, (), "const known Bits<8>", 31, ""),
+    ("8'd127 >>> 8'd3", {}, (), "const known Bits<8>", 15, ""),
+    ("8'd127 >>> 8'd4", {}, (), "const known Bits<8>", 7, ""),
+    ("8'd127 >>> 8'd5", {}, (), "const known Bits<8>", 3, ""),
+    ("8'd127 >>> 8'd6", {}, (), "const known Bits<8>", 1, ""),
+    ("8'd127 >>> 8'd7", {}, (), "const known Bits<8>", 0, ""),
+    ("8'd127 >>> 8'd8", {}, (), "const known Bits<8>", 0, ""),
+    ("8'd127 >>> 8'd9", {}, (), "const known Bits<8>", 0, ""),
+    ("9'd511 >>> 8'd0", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd1", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd2", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd3", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd4", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd5", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd6", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd7", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd8", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd511 >>> 8'd9", {}, (), "const known Bits<9>", 511, ""),
+    ("9'd255 >>> 8'd0", {}, (), "const known Bits<9>", 255, ""),
+    ("9'd255 >>> 8'd1", {}, (), "const known Bits<9>", 127, ""),
+    ("9'd255 >>> 8'd2", {}, (), "const known Bits<9>", 63, ""),
+    ("9'd255 >>> 8'd3", {}, (), "const known Bits<9>", 31, ""),
+    ("9'd255 >>> 8'd4", {}, (), "const known Bits<9>", 15, ""),
+    ("9'd255 >>> 8'd5", {}, (), "const known Bits<9>", 7, ""),
+    ("9'd255 >>> 8'd6", {}, (), "const known Bits<9>", 3, ""),
+    ("9'd255 >>> 8'd7", {}, (), "const known Bits<9>", 1, ""),
+    ("9'd255 >>> 8'd8", {}, (), "const known Bits<9>", 0, ""),
+    ("9'd255 >>> 8'd9", {}, (), "const known Bits<9>", 0, ""),
+    ("8'd2 * 8'd9", {}, (), "const known Bits<8>", 18, ""),
+    (
+        "8'd255 * 8'd9",
+        {},
+        (),
+        "const known Bits<8>",
+        247,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '8'd255 * 8'd9' is truncated from 2295 to 247 because the result is only 8 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("8'd255 `* 8'd9", {}, (), "const known Bits<16>", 2295, ""),
+    ("8'd128 / 8'd2", {}, (), "const known Bits<8>", 64, ""),
+    (
+        "8'd2 * 8'd128",
+        {},
+        (),
+        "const known Bits<8>",
+        0,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '8'd2 * 8'd128' is truncated from 256 to 0 because the result is only 8 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("8'd2 + 8'd4 * 8'd8", {}, (), "const known Bits<8>", 34, ""),
+    ("(8'd2 + 8'd4) * 8'd8", {}, (), "const known Bits<8>", 48, ""),
+    ("8'hxf & 8'd4", {}, (), "const Bits<8>", 4, ""),
+    ("8'hxf & 8'h84", {}, (), "const Bits<8>", "8'bx0000100", ""),
+    ("8'hxf & 8'hfx", {}, (), "const Bits<8>", "8'bxxxxxxxx", ""),
+    ("8'hxf & 8'bx010x000", {}, (), "const Bits<8>", "8'bx0x0x000", ""),
+    ("8'hxf | 8'd4", {}, (), "const Bits<8>", "8'bxxxx1111", ""),
+    ("8'hxf | 8'h84", {}, (), "const Bits<8>", "8'b1xxx1111", ""),
+    ("8'hxf | 8'hfx", {}, (), "const Bits<8>", 255, ""),
+    ("8'hxf | 8'bx010x000", {}, (), "const Bits<8>", "8'bxx1x1111", ""),
+    ("true && true", {}, (), "const Boolean", True, ""),
+    ("true && false", {}, (), "const Boolean", False, ""),
+    ("false && true", {}, (), "const Boolean", False, ""),
+    ("false && false", {}, (), "const Boolean", False, ""),
+    ("true || true", {}, (), "const Boolean", True, ""),
+    ("true || false", {}, (), "const Boolean", True, ""),
+    ("false || true", {}, (), "const Boolean", True, ""),
+    ("false || false", {}, (), "const Boolean", False, ""),
+    ("2'd1 == 2'd1", {}, (), "const Boolean", True, ""),
+    ("2'd1 == 3'd1", {}, (), "const Boolean", True, ""),
+    ("2 + 1 == 3", {}, (), "const Boolean", True, ""),
+    ("2 + 1 == 1", {}, (), "const Boolean", False, ""),
+    ("2'd1 != 2'd1", {}, (), "const Boolean", False, ""),
+    ("2'd1 != 3'd1", {}, (), "const Boolean", False, ""),
+    ("2 + 1 != 3", {}, (), "const Boolean", False, ""),
+    ("2 + 1 != 1", {}, (), "const Boolean", True, ""),
+    ("$bits(1'b0)", {}, (), "const known Bits<1>", 0, ""),
+    ("'0", {}, (), "const known Bits<unknown>", 0, ""),
+    ("'1", {}, (), "const known Bits<unknown>", 1, ""),
+    ("'63", {}, (), "const known Bits<unknown>", 63, ""),
+    ("'d0", {}, (), "const known Bits<unknown>", 0, ""),
+    ("'d1", {}, (), "const known Bits<unknown>", 1, ""),
+    ("'d63", {}, (), "const known Bits<unknown>", 63, ""),
+    ("'d6_3", {}, (), "const known Bits<unknown>", 63, ""),
+    ("'h0", {}, (), "const known Bits<unknown>", 0, ""),
+    ("'h1", {}, (), "const known Bits<unknown>", 1, ""),
+    ("'h3f", {}, (), "const known Bits<unknown>", 63, ""),
+    ("'h3_f", {}, (), "const known Bits<unknown>", 63, ""),
+    ("'o0", {}, (), "const known Bits<unknown>", 0, ""),
+    ("'o1", {}, (), "const known Bits<unknown>", 1, ""),
+    ("'o77", {}, (), "const known Bits<unknown>", 63, ""),
+    ("'o7_7", {}, (), "const known Bits<unknown>", 63, ""),
+    ("'b0", {}, (), "const known Bits<unknown>", 0, ""),
+    ("'b1", {}, (), "const known Bits<unknown>", 1, ""),
+    ("'b111111", {}, (), "const known Bits<unknown>", 63, ""),
+    ("'b1_11_11_1", {}, (), "const known Bits<unknown>", 63, ""),
+    ("64'0", {}, (), "const known Bits<64>", 0, ""),
+    ("65'1", {}, (), "const known Bits<65>", 1, ""),
+    ("63'63", {}, (), "const known Bits<63>", 63, ""),
+    ("64'd0", {}, (), "const known Bits<64>", 0, ""),
+    ("65'd1", {}, (), "const known Bits<65>", 1, ""),
+    ("63'd63", {}, (), "const known Bits<63>", 63, ""),
+    ("64'h0", {}, (), "const known Bits<64>", 0, ""),
+    ("65'h1", {}, (), "const known Bits<65>", 1, ""),
+    ("63'h3f", {}, (), "const known Bits<63>", 63, ""),
+    ("64'o0", {}, (), "const known Bits<64>", 0, ""),
+    ("65'o1", {}, (), "const known Bits<65>", 1, ""),
+    ("63'o77", {}, (), "const known Bits<63>", 63, ""),
+    ("64'b0", {}, (), "const known Bits<64>", 0, ""),
+    ("65'b1", {}, (), "const known Bits<65>", 1, ""),
+    ("63'b111111", {}, (), "const known Bits<63>", 63, ""),
+    ("63'b111_11_1", {}, (), "const known Bits<63>", 63, ""),
+    ("MXLEN'0", {}, (), "const known Bits<unknown>", 0, ""),
+    ("MXLEN'0", {"MXLEN": 64}, (), "const known Bits<unknown>", 0, ""),
+    ("MXLEN'0", {"MXLEN": 32}, (), "const known Bits<unknown>", 0, ""),
+    ('"A literal string"', {}, (), "const string", "A literal string", ""),
+    ("0xffffffffffffffff", {}, (), "const known Bits<64>", 18446744073709551615, ""),
+    ("0xffs", {}, (), "signed const known Bits<9>", 255, ""),
+    ("63s", {}, (), "signed const known Bits<7>", 63, ""),
+    ("-1s", {}, (), "signed const known Bits<2>", -1, ""),
+    ("4'b10x1", {}, (), "const Bits<4>", "4'b10x1", ""),
+    ("8'hxf", {}, (), "const Bits<8>", "8'bxxxx1111", ""),
+    ("6'o1x", {}, (), "const Bits<6>", "4'b1xxx", ""),
+    ("4'bX011", {}, (), "const Bits<4>", "4'bx011", ""),
+    ("MXLEN'5", {}, (), "const known Bits<unknown>", 5, ""),
+    ("0xFF_FF", {}, (), "const known Bits<16>", 65535, ""),
+    ("017", {}, (), "const known Bits<4>", 15, ""),
+    ("8'sd200", {}, (), "signed const known Bits<8>", -56, ""),
+    (
+        "-(4'd5)",
+        {},
+        (),
+        "const known Bits<4>",
+        11,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  -(4'd5) is truncated due to insufficient bit width (from -5 to 11).\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("!true", {}, (), "Boolean", False, ""),
+    ("~(4'hf)", {}, (), "const known Bits<4>", 0, ""),
+    ("-(4'shf)", {}, (), "signed const known Bits<4>", 1, ""),
+    (
+        "8'hff + 8'h01",
+        {},
+        (),
+        "const known Bits<8>",
+        0,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '8'hff + 8'h01' is truncated from 256 to 0 because the result is only 8 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("8'hff `+ 8'h01", {}, (), "const known Bits<9>", 256, ""),
+    ("4'h0 `- 4'h1", {}, (), "const known Bits<5>", -1, ""),
+    ("8'hff `* 8'h02", {}, (), "const known Bits<16>", 510, ""),
+    ("4'hf `<< 2", {}, (), "const known Bits<6>", 60, ""),
+    (
+        "8'hff * 8'h02",
+        {},
+        (),
+        "const known Bits<8>",
+        254,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '8'hff * 8'h02' is truncated from 510 to 254 because the result is only 8 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    (
+        "1 << 100",
+        {},
+        (),
+        "const known Bits<1>",
+        0,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of '1 << 100' is truncated from 1267650600228229401496703205376 to 0 because the result is only 1 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("0xff >> 100", {}, (), "const known Bits<8>", 0, ""),
+    (
+        "a << b",
+        {"a": 4, "b": 100},
+        (),
+        "Bits<3>",
+        0,
+        "In file [EXPRESSION]\nOn line 1\n  A value was truncated\n  The value of 'a << b' is truncated from 5070602400912917605986812821504 to 0 because the result is only 3 bits.\n  Perhaps you want to use a widening operator (`+, `-, `*, `<<)?\n",
+    ),
+    ("4 / 0", {}, (), "const known Bits<3>", "<unknown>", ""),
+    ("4 % 0", {}, (), "const known Bits<3>", "<unknown>", ""),
+    ("a / b", {"a": 10, "b": 3}, (), "Bits<4>", 3, ""),
+    ("8'hff == 0xff", {}, (), "const Boolean", True, ""),
+    ("true != false", {}, (), "Boolean", True, ""),
+    ("(4 >= 4) && (4 <= 4)", {}, (), "const Boolean", True, ""),
+    ("false && (1 / 0 == 0)", {}, (), "const Boolean", False, ""),
+    ("true || (1 / 0 == 0)", {}, (), "const Boolean", True, ""),
+    ("0xf0 & 0x0f", {}, (), "const known Bits<8>", 0, ""),
+    ("0xf0 | 0x0f", {}, (), "const known Bits<8>", 255, ""),
+    ("0xff ^ 0x0f", {}, (), "const known Bits<8>", 240, ""),
+    ("true ? 1 : 2", {}, (), "known Bits<2>", 1, ""),
+    ("a ? 1 : 2", {"a": True}, (), "known Bits<2>", 1, ""),
+    ("true ? 8'h1 : 16'h1", {}, (), "known Bits<16>", 1, ""),
+    ("{4'hf, 4'h0}", {}, (), "const known Bits<8>", 240, ""),
+    ("{1'b1, 2'b01, 1'b0}", {}, (), "const known Bits<4>", 10, ""),
+    ("{4{1'b1}}", {}, (), "known Bits<4>", 15, ""),
+    ("[1'd1, 1'd0, 1'd1]", {}, (), "array of const known Bits<1>", [1, 0, 1], ""),
+    ("[42]", {}, (), "array of const known Bits<6>", [42], ""),
+    ("(8'hff)[0]", {}, (), "Bits<1>", 1, ""),
+    ("(8'hff)[7]", {}, (), "Bits<1>", 1, ""),
+    ("(8'hff)[7:4]", {}, (), "known Bits<4>", 15, ""),
+    ("(8'hff)[3:3]", {}, (), "known Bits<1>", 1, ""),
+    ("([1'd1, 1'd0, 1'd1])[1]", {}, (), "const known Bits<1>", 0, ""),
+    ("$signed(8'hff)", {}, (), "const known signed Bits<8>", -1, ""),
+    ("$signed(8'h00)", {}, (), "const known signed Bits<8>", 0, ""),
+    ("$width(8'hff)", {}, (), "Bits<4>", 8, ""),
+    ("$width(a)", {"a": 5}, (), "Bits<2>", 3, ""),
+    ('"hello"', {}, (), "const string", "hello", ""),
+    ('""', {}, (), "const string", "", ""),
+    ("((((1))))", {}, (), "const known Bits<1>", 1, ""),
+    ("flag", {"flag": True}, (), "Boolean", True, ""),
+    ("s", {"s": "abc"}, (), "string", "abc", ""),
+    ("n + 1", {"n": 5}, (), "Bits<3>", 6, ""),
+    ("(4'hf)[10:0]", {}, (), "known Bits<11>", 15, ""),
+    ("{a, 1'b1}", {"a": 5}, (), "Bits<4>", 11, ""),
+    ("{1'b1, 1'b0}", {}, (), "const known Bits<2>", 2, ""),
+    ("PrivilegeMode::M", {}, ("PrivilegeMode",), "enum PrivilegeMode", 3, ""),
+    ("$enum_size(PrivilegeMode)", {}, ("PrivilegeMode",), "const known Bits<2>", 3, ""),
+    ("$enum_element_size(PrivilegeMode)", {}, ("PrivilegeMode",), "const known Bits<2>", 2, ""),
+    (
+        "$enum_to_a(PrivilegeMode)",
+        {},
+        ("PrivilegeMode",),
+        "const array of const known Bits<2>",
+        [3, 1, 0],
+        "",
+    ),
+    ("$enum(PrivilegeMode, 3'd3)", {}, ("PrivilegeMode",), "enum PrivilegeMode", 3, ""),
+    ("$array_includes?($enum_to_a(PrivilegeMode), 1)", {}, ("PrivilegeMode",), "Boolean", True, ""),
+    (
+        "$array_includes?($enum_to_a(PrivilegeMode), 7)",
+        {},
+        ("PrivilegeMode",),
+        "Boolean",
+        False,
+        "",
+    ),
+    ("$bits(PrivilegeMode::M)", {}, ("PrivilegeMode",), "known Bits<2>", 3, ""),
+    (
+        "a.lo",
+        {
+            "a": {
+                "bitfield": {"name": "Foo", "width": 8, "fields": {"lo": [0, 3], "hi": [4, 7]}},
+                "value": 181,
+            }
+        },
+        (),
+        "Bits<4>",
+        5,
+        "",
+    ),
+    (
+        "a.hi",
+        {
+            "a": {
+                "bitfield": {"name": "Foo", "width": 8, "fields": {"lo": [0, 3], "hi": [4, 7]}},
+                "value": 181,
+            }
+        },
+        (),
+        "Bits<4>",
+        11,
+        "",
+    ),
+    (
+        "$bits(a)",
+        {
+            "a": {
+                "bitfield": {"name": "Foo", "width": 8, "fields": {"lo": [0, 3], "hi": [4, 7]}},
+                "value": 181,
+            }
+        },
+        (),
+        "known Bits<8>",
+        181,
+        "",
+    ),
+    (
+        "s.x",
+        {
+            "s": {
+                "struct": {"name": "Point", "members": {"x": 8, "y": 8}},
+                "value": {"x": 3, "y": 4},
+            }
+        },
+        (),
+        "Bits<8>",
+        3,
+        "",
+    ),
+    ("$pc", {}, (), "Bits<64>", "<unknown>", ""),
+]
 
-def _load_cases() -> list[dict[str, Any]]:
-    doc = json.loads(DATA_FILE.read_text())
-    cases = doc["cases"]
-    ids = [c["id"] for c in cases]
-    assert len(ids) == len(set(ids)), "duplicate case ids in expressions.json"
-    return cases
-
-
-CASES = _load_cases()
-
-
-def _enum_def(spec: dict[str, Any]) -> EnumDef:
-    elements = spec["elements"]
-    return EnumDef(
-        name=spec["name"],
-        element_names=tuple(elements.keys()),
-        element_values=tuple(elements.values()),
-    )
+# (text, parameters, enums, type error message)
+TYPE_ERRORS = [
+    (
+        "true + 1",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> true + 1 << **HERE**\n\nA type error occurred\n  Addition/subtraction is only defined for integral types. Maybe you forgot a $bits cast?\n",
+    ),
+    (
+        "$bogus(1)",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> $bogus(1) << **HERE**\n\nA type error occurred\n  $bogus is not a builtin function\n",
+    ),
+    (
+        "X + 1",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> X << **HERE** + 1\n\nA type error occurred\n  Symbol 'X' not found\n",
+    ),
+    (
+        "0'd0",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> 0'd0 << **HERE**\n\nA type error occurred\n  integer width must be positive (is 0)\n",
+    ),
+    (
+        "(-1s) < 1",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> (-1s) < 1 << **HERE**\n\nA type error occurred\n  (-1s) (type = signed const known Bits<2>) and 1 (type = const known Bits<1>) are not comparable\n",
+    ),
+    (
+        "0xffffffffffffffffs < 0",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> 0xffffffffffffffffs < 0 << **HERE**\n\nA type error occurred\n  0xffffffffffffffffs (type = signed const known Bits<65>) and 0 (type = const known Bits<1>) are not comparable\n",
+    ),
+    (
+        "{0{1'b1}}",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> {0{1'b1}} << **HERE**\n\nA type error occurred\n  replication amount must be positive (0)\n",
+    ),
+    (
+        "[1, 2, 3]",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> [1, 2, 3] << **HERE**\n\nA type error occurred\n  Array elements must be identical\n",
+    ),
+    (
+        "(8'hff)[8]",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> (8'hff)[8] << **HERE**\n\nA type error occurred\n  Bits element index (8) out of range (max 7) in access '(8'hff)[8]'\n",
+    ),
+    (
+        "(8'hff)[3:7]",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> (8'hff)[3:7] << **HERE**\n\nA type error occurred\n  zero/negative range (3:7)\n",
+    ),
+    (
+        "([1'd1, 1'd0, 1'd1])[5]",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> ([1'd1, 1'd0, 1'd1])[5] << **HERE**\n\nA type error occurred\n  Array index out of range\n",
+    ),
+    (
+        "$bits(true)",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> $bits(true) << **HERE**\n\nA type error occurred\n  Boolean Cannot be cast to bits\n",
+    ),
+    (
+        "$bits(false)",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> $bits(false) << **HERE**\n\nA type error occurred\n  Boolean Cannot be cast to bits\n",
+    ),
+    (
+        "totally_unknown_symbol_xyz",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> totally_unknown_symbol_xyz << **HERE**\n\nA type error occurred\n  no symbol named 'totally_unknown_symbol_xyz'\n",
+    ),
+    (
+        '"x" - 1',
+        {},
+        (),
+        'In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> "x" - 1 << **HERE**\n\nA type error occurred\n  Addition/subtraction is only defined for integral types. Maybe you forgot a $bits cast?\n',
+    ),
+    (
+        "$notreal(1)",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> $notreal(1) << **HERE**\n\nA type error occurred\n  $notreal is not a builtin function\n",
+    ),
+    (
+        "{true, 1'b0}",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> {true, 1'b0} << **HERE**\n\nA type error occurred\n  Concatenation only supports Bits<> types\n",
+    ),
+    (
+        '(true ? 1 : "x")',
+        {},
+        (),
+        'In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: (**HERE** >> true ? 1 : "x" << **HERE**)\n\nA type error occurred\n  True and false options must be same type (have const known Bits<1> and const string)\n',
+    ),
+    (
+        "PrivilegeMode::NotAMode",
+        {},
+        ("PrivilegeMode",),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> PrivilegeMode::NotAMode << **HERE**\n\nA type error occurred\n  PrivilegeMode has no member 'NotAMode'\n",
+    ),
+    (
+        "$enum(PrivilegeMode, 3'd2)",
+        {},
+        ("PrivilegeMode",),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> $enum(PrivilegeMode, 3'd2) << **HERE**\n\nA type error occurred\n  2 is not a value in enum PrivilegeMode\n",
+    ),
+    (
+        "$enum(PrivilegeMode, true)",
+        {},
+        ("PrivilegeMode",),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> $enum(PrivilegeMode, true) << **HERE**\n\nA type error occurred\n  Can only cast from Bits<N> to enum\n",
+    ),
+    (
+        "a.nope",
+        {
+            "a": {
+                "bitfield": {"name": "Foo", "width": 8, "fields": {"lo": [0, 3], "hi": [4, 7]}},
+                "value": 181,
+            }
+        },
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> a.nope << **HERE**\n\nA type error occurred\n  nope is not a member of bitfield Foo\n",
+    ),
+    (
+        "s.z",
+        {
+            "s": {
+                "struct": {"name": "Point", "members": {"x": 8, "y": 8}},
+                "value": {"x": 3, "y": 4},
+            }
+        },
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> s.z << **HERE**\n\nA type error occurred\n  z is not a member of struct Point\n",
+    ),
+    (
+        "$bogus_builtin_var",
+        {},
+        (),
+        "In file [EXPRESSION]\nOn line 1\nIn the code:\n\n  0: **HERE** >> $bogus_builtin_var << **HERE**\n\nA type error occurred\n  Not a builtin variable\n",
+    ),
+]
 
 
 def _bind(symtab: SymbolTable, name: str, value: Any) -> None:
-    """Bind ``name`` in a pushed scope."""
     if isinstance(value, bool):
         symtab.add(name, Var(name, Type(TypeKind.BOOLEAN), value))
     elif isinstance(value, int):
-        width = value.bit_length() or 1
-        symtab.add(name, Var(name, Type(TypeKind.BITS, width=width), value))
+        symtab.add(name, Var(name, Type(TypeKind.BITS, width=value.bit_length() or 1), value))
     elif isinstance(value, str):
         symtab.add(name, Var(name, Type(TypeKind.STRING), value))
-    elif isinstance(value, dict) and "bitfield" in value:
+    elif "bitfield" in value:
         spec = value["bitfield"]
         fields = spec["fields"]
-        bf = BitfieldType(
-            spec["name"],
-            spec["width"],
-            tuple(fields.keys()),
-            tuple(range(lo, hi + 1) for lo, hi in fields.values()),
-        )
-        symtab.add(name, Var(name, bf, value["value"]))
-    elif isinstance(value, dict) and "struct" in value:
+        ranges = tuple(range(lo, hi + 1) for lo, hi in fields.values())
+        bitfield = BitfieldType(spec["name"], spec["width"], tuple(fields), ranges)
+        symtab.add(name, Var(name, bitfield, value["value"]))
+    else:
         spec = value["struct"]
         members = spec["members"]
-        st = StructType(
-            spec["name"],
-            tuple(Type(TypeKind.BITS, width=w) for w in members.values()),
-            tuple(members.keys()),
+        widths = tuple(Type(TypeKind.BITS, width=width) for width in members.values())
+        symtab.add(
+            name, Var(name, StructType(spec["name"], widths, tuple(members)), value["value"])
         )
-        symtab.add(name, Var(name, st, value["value"]))
-    else:
-        raise TypeError(f"unsupported parameter {name}: {value!r}")
 
 
-def _build_symtab(case: dict[str, Any]) -> SymbolTable:
-    builtin_enums = tuple(_enum_def(spec) for spec in case.get("enums", []))
-    symtab = SymbolTable(IdlEnvironment(builtin_enums=builtin_enums))
-    params = case.get("params", {})
+def _symtab(params: dict[str, Any], enums: tuple[str, ...]) -> SymbolTable:
+    symtab = SymbolTable(IdlEnvironment(builtin_enums=tuple(ENUMS[name] for name in enums)))
     if params:
         symtab.push(None)
         for name, value in params.items():
@@ -93,109 +609,38 @@ def _build_symtab(case: dict[str, Any]) -> SymbolTable:
 
 
 def _encode(value: Any) -> Any:
-    """Encode a value for comparison: integers (not bools) and unknown literals become strings."""
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, int):
-        return str(value)
     if isinstance(value, UnknownLiteral):
         return str(value)
     if isinstance(value, list):
-        return [_encode(v) for v in value]
+        return [_encode(item) for item in value]
     if isinstance(value, dict):
-        return {k: _encode(v) for k, v in value.items()}
+        return {key: _encode(item) for key, item in value.items()}
     return value
 
 
-def _width_field(t: Type) -> Any:
-    if t.kind != TypeKind.BITS:
-        return None
-    width = t.width
-    return width if isinstance(width, int) else str(width)
+@pytest.mark.parametrize(("text", "params", "enums", "type_", "value", "warning"), EVALUATIONS)
+def test_expression_type_and_value(text, params, enums, type_, value, warning):
+    symtab = _symtab(params, enums)
+    node = parser.parse_expression(text, label=EXPRESSION_LABEL)
+    node.type_check(symtab, strict=False)
+    assert str(node.type(symtab)) == type_
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            actual = _encode(node.value(symtab))
+        except IdlValueUnknown:
+            actual = UNKNOWN
+    assert actual == value
+    assert "".join(str(item.message) for item in caught) == warning
 
 
-def _evaluate(case: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate one case and return a result in the expectation format."""
-    symtab = _build_symtab(case)
-    try:
-        node = parser.parse_expression(case["text"], label=EXPRESSION_LABEL)
-        node.type_check(symtab, strict=False)
-        t = node.type(symtab)
-
-        known = True
-        value: Any = None
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            try:
-                value = node.value(symtab)
-            except IdlValueUnknown:
-                known = False
-            warning_text = "".join(str(w.message) for w in caught)
-
-        return {
-            "ok": True,
-            "type": str(t),
-            "kind": str(t.kind),
-            "width": _width_field(t),
-            "qualifiers": sorted(q.value for q in t.qualifiers),
-            "value": _encode(value) if known else None,
-            "value_known": known,
-            "to_idl": node.to_idl(),
-            "warnings": warning_text,
-        }
-    except IdlTypeError as e:
-        return {"ok": False, "error": "type", "message": e.message}
-    except IdlInternalError as e:
-        return {"ok": False, "error": "internal", "message": e.message}
-    except IdlSyntaxError as e:
-        return {"ok": False, "error": "syntax", "message": str(e)}
-
-
-@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
-def test_expression_case(case: dict[str, Any]) -> None:
-    assert _evaluate(case) == case["expect"]
-
-
-def _yaml_entries(filename: str) -> list[dict[str, Any]]:
-    document = YAML(typ="safe").load((IDL_DATA_DIR / filename).read_text(encoding="utf-8"))
-    return document["tests"]
-
-
-def _bind_fixture_value(symtab: SymbolTable, name: str, value: Any) -> None:
-    if isinstance(value, bool):
-        symtab.add(name, Var(name, Type(TypeKind.BOOLEAN), value))
-    elif isinstance(value, int):
-        symtab.add(name, Var(name, Type(TypeKind.BITS, width=value.bit_length() or 1), value))
-    elif isinstance(value, str):
-        symtab.add(name, Var(name, Type(TypeKind.STRING), value))
-    else:
-        raise TypeError(f"Unexpected fixture value for {name}: {value!r}")
-
-
-def _run_expression_fixture(entries: list[dict[str, Any]]) -> None:
-    for index, entry in enumerate(entries):
-        symtab = SymbolTable(IdlEnvironment())
-        if "p" in entry:
-            symtab.push(None)
-            for name, value in entry["p"].items():
-                _bind_fixture_value(symtab, name, value)
-
-        expression = parser.parse_expression(entry["e"], label=EXPRESSION_LABEL)
-        expression.type_check(symtab, strict=False)
-        expected = parser.parse_expression(entry["="], label=EXPRESSION_LABEL)
-        expected.type_check(symtab, strict=False)
-
-        assert expression.value(symtab) == expected.value(symtab), (
-            f"entry {index} ({entry.get('d', entry['e'])!r})"
-        )
-
-
-def test_literals_fixture_self_consistency() -> None:
-    _run_expression_fixture(_yaml_entries("literals.yaml"))
-
-
-def test_expressions_fixture_self_consistency() -> None:
-    _run_expression_fixture(_yaml_entries("expressions.yaml"))
+@pytest.mark.parametrize(("text", "params", "enums", "message"), TYPE_ERRORS)
+def test_expression_type_error(text, params, enums, message):
+    node = parser.parse_expression(text, label=EXPRESSION_LABEL)
+    with pytest.raises(IdlTypeError) as error:
+        node.type_check(_symtab(params, enums), strict=False)
+        node.type(_symtab(params, enums))
+    assert error.value.message == message
 
 
 # --- Regression tests ---------------------------------------

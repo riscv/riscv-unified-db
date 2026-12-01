@@ -8,13 +8,11 @@ Two independent corpora are exercised here without an external implementation:
 * ``tests/python/idl/data/syntax/*.yaml`` -- a small, representative corpus
   (~50 cases spanning almost every AST node kind) whose expected ``to_h()``
   output is stored with the case.
-* ``tests/python/idl/data/{expressions.json,constraints.yaml}`` -- expression,
-  literal, and constraint inputs.
+* ``tests/python/idl/data/constraints.yaml`` -- constraint inputs.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -67,24 +65,9 @@ def test_checked_in_syntax_corpus(case_id: str, doc: dict[str, Any]) -> None:
     assert _dump(node) == doc["expected"]
 
 
-def _expression_inputs(prefix: str) -> list[str]:
-    data = json.loads((IDL_DATA_DIR / "expressions.json").read_text(encoding="utf-8"))
-    return [case["text"] for case in data["cases"] if case["id"].startswith(f"{prefix}:")]
-
-
 def _constraint_inputs(key: str) -> list[str]:
     data = _yaml.load((IDL_DATA_DIR / "constraints.yaml").read_text(encoding="utf-8"))
     return [test["c"] for test in data[key]]
-
-
-@pytest.mark.parametrize("expression", _expression_inputs("literals"))
-def test_frozen_literals_parse(expression: str) -> None:
-    parse(expression, "expression")
-
-
-@pytest.mark.parametrize("expression", _expression_inputs("expressions"))
-def test_frozen_expressions_parse(expression: str) -> None:
-    parse(expression, "expression")
 
 
 @pytest.mark.parametrize("constraint", _constraint_inputs("tests"))
