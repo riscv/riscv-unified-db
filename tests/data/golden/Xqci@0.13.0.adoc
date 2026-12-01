@@ -40395,17 +40395,9 @@ if pass:[(]handling_mode == PrivilegeMode::M) {
     CSR[xref:#udb-csr-mtval2[mtval2]].xref:#udb-csrfield-mtval2-VALUE[VALUE] = 0;
     CSR[xref:#udb-csr-mtinst[mtinst]].xref:#udb-csrfield-mtinst-VALUE[VALUE] = 0;
     if pass:[(]from_mode == PrivilegeMode::VU || from_mode == PrivilegeMode::VS) {
-      if pass:[(]MXLEN == 32) {
-        CSR[xref:#udb-csr-mstatush[mstatush]].xref:#udb-csrfield-mstatush-MPV[MPV] = 1;
-      } else {
-        CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] = 1;
-      }
+      CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] = 1;
     } else {
-      if pass:[(]MXLEN == 32) {
-        CSR[xref:#udb-csr-mstatush[mstatush]].xref:#udb-csrfield-mstatush-MPV[MPV] = 0;
-      } else {
-        CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] = 0;
-      }
+      CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPV[MPV] = 0;
     }
   }
   CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPP[MPP] = $bits(from_mode);
