@@ -11,11 +11,10 @@ address: 0x300
 writable: true
 priv_mode: M
 
-# length is MXLEN-bit
-#
-# MXLEN cannot change dynamically, so this will be converted to an integer
-# in the generated, configuration-dependent spec
-length: MXLEN
+# mstatus is modeled as a 64-bit register for every MXLEN. When MXLEN is 32,
+# software accesses bits 31:0 through mstatus and bits 63:32 through mstatush.
+# SD, SXL, and UXL exist only when MXLEN is 64 (they are not in mstatush).
+length: 64
 description:
   The mstatus register tracks and controls the hart's current operating
   state.
@@ -66,10 +65,8 @@ fields:
       On reset in set to 1, and software should write it to 0 when boot sequence is done.
       When mstatus.MDT=1, direct write by CSR instruction cannot set mstatus.MIE to 1, if not written together.
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: Smdbltrp
+      extension:
+        name: Smdbltrp
     type: RW-H
     reset_value: 1
   MPELP:
@@ -88,10 +85,8 @@ fields:
     type: RW-H
     reset_value: UNDEFINED_LEGAL
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: Zicfilp
+      extension:
+        name: Zicfilp
   MPV:
     location: 39
     long_name: Machine Previous Virtualization mode
@@ -102,10 +97,8 @@ fields:
     type: RW-H
     reset_value: UNDEFINED_LEGAL
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: H
+      extension:
+        name: H
   GVA:
     location: 38
     long_name: Guest Virtual Address
@@ -119,14 +112,10 @@ fields:
     type: RW-H
     reset_value: 0
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: H
+      extension:
+        name: H
   MBE:
     location: 37
-    definedBy:
-      xlen: 64
     long_name: M-mode Big Endian
     description: |
       Controls the endianness of data M-mode (0 = little, 1 = big).
@@ -147,10 +136,8 @@ fields:
   SBE:
     location: 36
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: S
+      extension:
+        name: S
     long_name: S-mode Big Endian
     description: |
       Controls the endianness of S-mode (0 = little, 1 = big).
