@@ -266,25 +266,7 @@ class Isa(Node):
         return self.children
 
     def to_idl(self) -> str:
-        globals_ = tuple(
-            d for d in self.definitions if isinstance(d, (GlobalWithInitialization, Global))
-        )
-        enums = tuple(
-            d for d in self.definitions if isinstance(d, (EnumDefinition, BuiltinEnumDefinition))
-        )
-        bitfields = tuple(d for d in self.definitions if isinstance(d, BitfieldDefinition))
-        structs = tuple(d for d in self.definitions if isinstance(d, StructDefinition))
-        functions = tuple(d for d in self.definitions if isinstance(d, FunctionDef))
-        fetch = next(d for d in self.definitions if isinstance(d, Fetch))
-        return (
-            "%version 1.0\n\n"
-            f"{_idl_join(globals_, sep='\n')}\n"
-            f"{_idl_join(enums, sep='\n')}\n"
-            f"{_idl_join(bitfields, sep='\n')}\n"
-            f"{_idl_join(structs, sep='\n')}\n"
-            f"{_idl_join(functions, sep='\n')}\n"
-            f"{fetch.to_idl()}"
-        )
+        return "%version: 1.0\n\n" + _idl_join(self.definitions, sep="\n") + "\n"
 
     def _to_h_fields(self) -> dict[str, Any]:
         return {"children": [c.to_h() for c in self.children]}

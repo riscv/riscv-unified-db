@@ -157,7 +157,7 @@ class FunctionDef(Node):
             f"{qualifier} function {self.name} {{\n"
             f"  {returns_idl}\n"
             f"  {args_idl}\n"
-            f"  description {{ {self.description} }}\n"
+            f"  description {{{self.description}}}\n"
             f"  {body_idl}\n"
             "}\n"
         )

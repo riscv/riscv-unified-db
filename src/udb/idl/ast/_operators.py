@@ -707,6 +707,9 @@ class ParenExpression(Node):
         return self.children[0]
 
     def to_idl(self) -> str:
+        # Binary and parenthesized expressions already print their own parentheses.
+        if isinstance(self.expression, (BinaryExpression, ParenExpression)):
+            return self.expression.to_idl()
         return f"({self.expression.to_idl()})"
 
     def _to_h_fields(self) -> dict[str, Any]:

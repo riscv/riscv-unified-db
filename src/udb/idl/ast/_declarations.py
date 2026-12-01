@@ -446,7 +446,7 @@ class Global(Node):
         return self.declaration.id.name
 
     def to_idl(self) -> str:
-        return self.declaration.to_idl()
+        return f"{self.declaration.to_idl()};"
 
     def _to_h_fields(self) -> dict[str, Any]:
         return {"decl": self.declaration.to_h()}
@@ -508,7 +508,7 @@ class GlobalWithInitialization(Node):
         return self.var_decl_with_init.rhs
 
     def to_idl(self) -> str:
-        return self.var_decl_with_init.to_idl()
+        return f"{self.var_decl_with_init.to_idl()};"
 
     def _to_h_fields(self) -> dict[str, Any]:
         return {"decl": self.var_decl_with_init.to_h()}
@@ -695,7 +695,7 @@ class BuiltinEnumDefinition(Node):
         pass
 
     def to_idl(self) -> str:
-        return f"generated enum {self.user_type.to_idl()}"
+        return f"generated enum {self.user_type.to_idl()};"
 
     def _to_h_fields(self) -> dict[str, Any]:
         return {"name": self.user_type.to_h()}

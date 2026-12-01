@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import dataclasses
+from pathlib import Path
 
 import pytest
 
@@ -362,6 +363,16 @@ def test_root_isa() -> None:
     node = parse_isa('%version: 1.0\ninclude "foo.idl"\n')
     assert isinstance(node, Isa)
     assert node.children[0].filename == "foo.idl"
+
+
+@pytest.mark.parametrize(
+    "path",
+    sorted((Path(__file__).parents[3] / "spec/std/isa/isa").glob("*.i*")),
+    ids=lambda path: path.name,
+)
+def test_isa_to_idl_parses_to_the_same_idl(path: Path) -> None:
+    text = parse_isa(path.read_text(encoding="utf-8")).to_idl()
+    assert parse_isa(text).to_idl() == text
 
 
 def test_root_function_body() -> None:

@@ -673,7 +673,7 @@ PRUNE_CASES = [
                 "ok": True,
                 "value": {
                     "ast_class": "FunctionBodyAst",
-                    "to_idl": "Bits<32> a = 10;\na = 0xdeadbeef if (((CSR[mockcsr].UNKNOWN == 1)));\nBits<32> result = a;",
+                    "to_idl": "Bits<32> a = 10;\na = 0xdeadbeef if ((CSR[mockcsr].UNKNOWN == 1));\nBits<32> result = a;",
                 },
             }
         },
@@ -1009,7 +1009,7 @@ PRUNE_CASES = [
                 "ok": True,
                 "value": {
                     "ast_class": "FunctionBodyAst",
-                    "to_idl": "Bits<32> result = 0;\nresult = 0x1111 if (((CSR[mockcsr].UNKNOWN == 1)));\nresult = 0x2222 if (((CSR[mockcsr].UNKNOWN == 2)));\nBits<32> final = result;",
+                    "to_idl": "Bits<32> result = 0;\nresult = 0x1111 if ((CSR[mockcsr].UNKNOWN == 1));\nresult = 0x2222 if ((CSR[mockcsr].UNKNOWN == 2));\nBits<32> final = result;",
                 },
             }
         },
