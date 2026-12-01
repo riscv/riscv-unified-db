@@ -124,7 +124,7 @@ def check_cli(root: Path, full_config: Path) -> None:
     listed = command("list", "extension")
     assert "I\n" in listed.stdout and not listed.stderr
     validated = command("validate", "cfg", "-c", "rv32")
-    assert validated.stdout == "rv32: valid\n" and not validated.stderr
+    assert validated.stdout == "Configuration `rv32` is valid\n" and not validated.stderr
     evaluated = command("idl", "eval", "8'd1 + 8'd1")
     assert evaluated.stdout == "2\n"
 
