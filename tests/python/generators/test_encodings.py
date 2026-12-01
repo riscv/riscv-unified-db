@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-import json
+import re
 import shutil
 from pathlib import Path
 from uuid import uuid4
@@ -22,6 +22,7 @@ from udb.generators.encodings import (
     format_c,
     format_go,
     format_sv,
+    macro,
     select,
 )
 
@@ -79,21 +80,67 @@ def names(content: Encodings) -> list[str]:
     return [item.name for item in content.instructions]
 
 
+SLICE_INSTRUCTIONS = ("add", "addi", "lui", "c.addi", "vadd.vv")
+SLICE_CSRS = ("mstatus", "cycle")
+
+
 def test_formats_golden(database, golden):
-    golden(FIXTURES / "encoding.h", generate_encoding(database, "c"))
-    golden(FIXTURES / "decode.svh", generate_encoding(database, "sv"))
-    golden(FIXTURES / "inst.go", generate_encoding(database, "go"))
+    """The format of each output, on a small real slice."""
+    content = select(database)
+    content = Encodings(
+        tuple(item for item in content.instructions if item.name in SLICE_INSTRUCTIONS),
+        tuple(item for item in content.csrs if item[0] in SLICE_CSRS),
+        content.exceptions,
+    )
+    assert [item.name for item in content.instructions] == sorted(SLICE_INSTRUCTIONS)
+    golden(FIXTURES / "slice.h", format_c(content))
+    golden(FIXTURES / "slice.svh", format_sv(content))
+    golden(FIXTURES / "slice.go", format_go(content))
 
 
-def test_filtered_selection_golden(database, golden):
-    result = {}
-    for xlen in (32, 64):
-        content = select(database, xlen=xlen, extensions=["A", "M,Zicsr"])
-        result[f"rv{xlen}"] = {
-            "instructions": {item.name: item.match for item in content.instructions},
-            "csrs": dict(content.csrs),
-        }
-    golden(FIXTURES / "filtered.json", json.dumps(result, indent=2) + "\n")
+def _bits(match: str) -> tuple[int, int]:
+    value = int(match.replace("-", "0"), 2)
+    mask = int("".join("0" if bit == "-" else "1" for bit in match), 2)
+    return value, mask
+
+
+def _yaml_encodings(database) -> dict[str, tuple[int, int]]:
+    """Return MATCH and MASK for each instruction, from its YAML ``encoding``."""
+    expected = {}
+    for record in database.instructions:
+        raw = record["encoding"]
+        if "match" in raw:
+            expected[record.name] = _bits(raw["match"])
+            continue
+        rv64 = raw.get("RV64", {}).get("match")
+        rv32 = raw.get("RV32", {}).get("match")
+        if rv64 is not None:
+            expected[record.name] = _bits(rv64)
+        if rv32 is not None and rv32 != rv64:
+            expected[f"{record.name}_rv32"] = _bits(rv32)
+    return expected
+
+
+def test_every_c_match_and_mask_follows_the_yaml(database):
+    header = generate_encoding(database, "c")
+    matches = dict(re.findall(r"#define MATCH_(\w+) (0x[0-9a-f]+)", header))
+    masks = dict(re.findall(r"#define MASK_(\w+) (0x[0-9a-f]+)", header))
+    expected = _yaml_encodings(database)
+    assert {macro(name) for name in expected} == set(matches) == set(masks)
+    for name, (value, mask) in expected.items():
+        assert int(matches[macro(name)], 16) == value, name
+        assert int(masks[macro(name)], 16) == mask, name
+
+
+@pytest.mark.parametrize("xlen", [32, 64])
+def test_extension_filter_selects_only_those_extensions(database, xlen):
+    content = select(database, xlen=xlen, extensions=["A", "M,Zicsr"])
+    selected = {item.name for item in content.instructions}
+    assert {"amoadd.w", "lr.w", "mul", "divu", "csrrw", "csrrci"} <= selected
+    assert not selected & {"add", "addi", "c.addi", "vadd.vv", "fadd.s"}
+    assert ("mulw" in selected) == (xlen == 64)
+    assert ("amoadd.d" in selected) == (xlen == 64)
+    assert content.csrs == ()
 
 
 def test_exception_names_keep_first_name_of_each_number():

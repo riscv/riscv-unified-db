@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Compile the encoding goldens with real C, SystemVerilog, and Go consumers."""
+"""Compile the complete real encodings with C, SystemVerilog, and Go consumers."""
 
 from __future__ import annotations
 
@@ -15,7 +15,8 @@ from uuid import uuid4
 
 import pytest
 
-FIXTURES = Path(__file__).parent / "data/encodings"
+from udb import Database
+from udb.generators import generate_encoding
 
 
 @pytest.fixture
@@ -39,7 +40,7 @@ def command(arguments, *, cwd, env=None):
 @pytest.mark.slow
 @pytest.mark.needs_tool("gcc")
 def test_c_all_instruction_csr_cause_consumer(output_dir):
-    native = (FIXTURES / "encoding.h").read_text()
+    native = generate_encoding(Database.bundled(), "c")
     matches = dict(re.findall(r"#define MATCH_(\w+) (0x[0-9a-f]+)", native))
     masks = dict(re.findall(r"#define MASK_(\w+) (0x[0-9a-f]+)", native))
     insns = re.findall(r"DECLARE_INSN\((\w+), MATCH_(\w+), MASK_\w+\)", native)
@@ -106,7 +107,7 @@ int main(void) {{
 def test_sv_complete_decode_package_lints(output_dir):
     verilator = shutil.which("verilator")
     assert verilator is not None, "SV acceptance requires verilator (mise tool environment)"
-    native = (FIXTURES / "decode.svh").read_text()
+    native = generate_encoding(Database.bundled(), "sv")
     (output_dir / "riscv_decode_package.svh").write_text(native)
     # Every real declaration is a reference in a consumer, including the
     # compressed masks. Wildcards remain 4-state values rather than zeros.
@@ -134,7 +135,7 @@ endmodule
 def test_go_complete_real_obj_package_adaptor(output_dir):
     go = shutil.which("go")
     assert go is not None, "Go acceptance requires Go on PATH"
-    native = (FIXTURES / "inst.go").read_text()
+    native = generate_encoding(Database.bundled(), "go")
     cases = re.findall(r"case (\w+):\s+return &inst\{([^}]+)\}", native)
     csrs = re.findall(r'(0x[0-9a-f]+) : "(\w+)",', native)
     # The old output is a cmd/internal/obj assembler fragment, not an

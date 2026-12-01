@@ -11,6 +11,8 @@ import pytest
 
 from udb import Configuration, Database
 from udb.architecture.compiler.csrs import _CsrFieldAdapter
+from udb.architecture.compiler.environment import symbol_table
+from udb.architecture.compiler.globals import global_ast
 from udb.cli.common import CliError
 from udb.cli.generate import _hart_overlays
 from udb.generators.cpp_hart import (
@@ -386,17 +388,36 @@ def test_instruction_field_interfaces(plan, architecture, golden):
     golden(FIXTURES / "cpp-smoke-inst-interface.json", interface_json(observed["decode_fields"]))
 
 
-def test_shared_and_csr_class_interfaces(plan, golden):
+def _cpp_name(name):
+    return name.replace(".", "_").capitalize()
+
+
+def test_shared_and_csr_class_interfaces(plan, database, architecture):
+    """Each parameter, possible CSR, existing field, and IDL struct gets one class."""
     contents = _contents(plan)
-    observed = {}
-    for artifact in ("db_data.hxx", "csrs.hxx", "structs.hxx", "hart.hxx", "csr_container.hxx"):
-        path = (
-            f"include/udb/{artifact}"
-            if artifact == "db_data.hxx"
-            else f"include/udb/cfgs/cpp-smoke/{artifact}"
+
+    def classes(path):
+        return set(interface(contents[path].decode(), prefix="CppSmoke_")["classes"])
+
+    table = symbol_table(architecture)
+    csrs = set()
+    for csr in architecture.possible_csrs:
+        csrs.add(f"CppSmoke_{_cpp_name(csr.name)}_Csr")
+        csrs.update(
+            f"CppSmoke_{_cpp_name(csr.name)}_{_cpp_name(field.name)}_Field"
+            for field in table.csr_hash[csr.name].fields
+            if field.exists
         )
-        observed[artifact] = interface(contents[path].decode(), prefix="CppSmoke_")["classes"]
-    golden(FIXTURES / "cpp-smoke-class-interfaces.json", interface_json(observed))
+    cfg = "include/udb/cfgs/cpp-smoke"
+    assert classes("include/udb/db_data.hxx") == {
+        f"{parameter.name}_Parameter" for parameter in database.parameters
+    }
+    assert classes(f"{cfg}/csrs.hxx") == csrs
+    assert classes(f"{cfg}/structs.hxx") == {
+        f"CppSmoke_{struct.name}_Struct" for struct in global_ast(database).structs
+    }
+    assert classes(f"{cfg}/hart.hxx") == {"CppSmoke_Hart"}
+    assert classes(f"{cfg}/csr_container.hxx") == {"CppSmoke_CsrContainer"}
 
 
 def test_catalog_shares_parameter_definitions_across_full_and_partial(database, architecture):
