@@ -92,7 +92,7 @@ def register(app: typer.Typer) -> None:
 
 def list_records(
     context: typer.Context,
-    kind: RecordKind,
+    kind: Annotated[RecordKind, typer.Argument(metavar="KIND")],
     format_: Annotated[ListFormat, typer.Option("-f", "--format")] = ListFormat.NAMES,
     output: Annotated[Path | None, typer.Option("-o", "--output")] = None,
 ) -> None:
@@ -107,7 +107,7 @@ def list_records(
 
 def show_record(
     context: typer.Context,
-    kind: RecordKind,
+    kind: Annotated[RecordKind, typer.Argument(metavar="KIND")],
     name: str,
     format_: Annotated[RecordFormat, typer.Option("-f", "--format")] = RecordFormat.JSON,
     output: Annotated[Path | None, typer.Option("-o", "--output")] = None,
