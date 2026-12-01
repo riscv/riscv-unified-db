@@ -24,6 +24,7 @@ from udb.source import SourceMap, SourceSpan, ValuePath
 
 _MAX_TEXT = 240
 _MAX_ARRAY_INDICES = 8
+_MAX_LISTED_ARRAY = 16
 _MAX_DETAILS = 12
 
 
@@ -68,8 +69,10 @@ def summarize_value(value: Any) -> str:
 
     if not isinstance(value, (list, tuple)):
         return _scalar(value)
-    if not value:
-        return "array of 0 entries"
+    if len(value) <= _MAX_LISTED_ARRAY and not any(
+        isinstance(item, (list, tuple, Mapping)) for item in value
+    ):
+        return "[" + ", ".join(map(_scalar, value)) + "]"
     counts = Counter((type(item), item) for item in value)
     dominant, count = counts.most_common(1)[0]
     summary = f"array of {len(value)} entries; {count} entries are {_scalar(dominant[1])}"
@@ -86,6 +89,11 @@ def summarize_value(value: Any) -> str:
     if omitted > 0:
         summary += f"; {omitted} more other entries omitted"
     return summary
+
+
+def _idl(text: str) -> str:
+    """Join IDL lines into one line. Whitespace inside a line, as in strings, stays."""
+    return _bounded(" ".join(line.strip() for line in text.splitlines() if line.strip()))
 
 
 def _location(sources: SourceMap | None, path: ValuePath) -> SourceSpan | None:
@@ -127,7 +135,7 @@ def _rule(raw: Any, *, context: Literal["extension", "param"] | None = None) -> 
             if key in raw:
                 return _bounded(f"{name} {operator} {summarize_value(raw[key])}")
     if "idl()" in raw:
-        return "IDL: " + _bounded(raw["idl()"])
+        return _idl(raw["idl()"])
     for key, joiner in (("allOf", " AND "), ("anyOf", " OR ")):
         if key in raw:
             return _bounded(
@@ -161,11 +169,16 @@ def _requirement_details(
     sources: SourceMap | None,
     path: ValuePath,
     *,
-    prefix: str = "requirement",
+    prefix: str | None = "rule",
 ) -> tuple[ConflictDetail, ...]:
+    """Describe a condition: its rule (unless *prefix* is None) and the nested rules and reasons.
+
+    The caller shows the top-level reason itself.
+    """
     details: list[ConflictDetail] = []
-    rule_path = (*path, "idl()") if isinstance(raw, Mapping) and "idl()" in raw else path
-    details.append(ConflictDetail(f"{prefix}: {_rule(raw)}", _location(sources, rule_path)))
+    if prefix is not None:
+        rule_path = (*path, "idl()") if isinstance(raw, Mapping) and "idl()" in raw else path
+        details.append(ConflictDetail(f"{prefix}: {_rule(raw)}", _location(sources, rule_path)))
     pending = [(raw, path)]
     while pending and len(details) < _MAX_DETAILS:
         current, current_path = pending.pop()
@@ -173,12 +186,12 @@ def _requirement_details(
             if current_path != path and "idl()" in current:
                 details.append(
                     ConflictDetail(
-                        "captured IDL clause: " + _bounded(current["idl()"]),
+                        "rule: " + _idl(current["idl()"]),
                         _location(sources, (*current_path, "idl()")),
                     )
                 )
             reason = current.get("reason")
-            if isinstance(reason, str):
+            if isinstance(reason, str) and current_path != path:
                 details.append(
                     ConflictDetail(
                         "reason: " + _bounded(reason),
@@ -223,15 +236,28 @@ def explain_conflict(
         sources: SourceMap | None,
         path: ValuePath = ("requirements",),
     ) -> None:
-        if label in wanted and raw is not None:
+        if label not in wanted or raw is None:
+            return
+        reason = raw.get("reason") if isinstance(raw, Mapping) else None
+        if isinstance(reason, str):
             entries[label] = ConflictExplanation(
-                label, summary, _requirement_details(raw, sources, path), _location(sources, path)
+                label,
+                f"{summary}: {_bounded(reason)}",
+                _requirement_details(raw, sources, path),
+                _location(sources, (*path, "reason")),
+            )
+        else:
+            entries[label] = ConflictExplanation(
+                label,
+                f"{summary} requires {_rule(raw)}",
+                _requirement_details(raw, sources, path, prefix=None),
+                _location(sources, path),
             )
 
     for extension in architecture.database.extensions:
         requirement(
             f"extension {extension.name} requirements",
-            f"Requirements for extension {extension.name}",
+            f"Extension {extension.name}",
             extension.data.get("requirements"),
             extension.sources,
         )
@@ -246,7 +272,7 @@ def explain_conflict(
             )
             requirement(
                 label,
-                f"Requirements for extension {extension.name}@{version.canonical}",
+                f"Extension {extension.name} version {version.canonical}",
                 version.metadata.get("requirements"),
                 extension.sources,
                 ("versions", index, "requirements"),
@@ -257,7 +283,7 @@ def explain_conflict(
     for parameter in parameters.values():
         requirement(
             f"parameter {parameter.name} requirements",
-            f"Requirements for parameter {parameter.name}",
+            f"Parameter {parameter.name}",
             parameter.data.get("requirements"),
             parameter.sources,
         )
@@ -326,7 +352,7 @@ def explain_conflict(
         if label in wanted:
             entries[label] = ConflictExplanation(
                 label,
-                f"Configuration supplies {name} = {summarize_value(value)}",
+                f"Configuration sets {name} = {summarize_value(value)}",
                 source=source,
             )
         label = f"configuration parameter {name} is defined"
@@ -345,7 +371,7 @@ def explain_conflict(
             )
     requirement(
         "configuration requirements",
-        "Configuration requirements",
+        "Configuration",
         configuration.requirements,
         sources,
     )

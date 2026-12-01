@@ -11,7 +11,7 @@ from typing import Annotated
 
 import typer
 
-from udb.cli.common import CliState, load_architecture, load_database, run_action
+from udb.cli.common import CliState, load_architecture, load_database, run_action, use_color
 from udb.progress import ProgressCallback, report_progress
 
 
@@ -81,6 +81,16 @@ def validate_idl(
     _validate(context, "idl", config=config)
 
 
+def _style_diagnostic(line: str) -> str:
+    """Make headings bold and file locations dim."""
+    if not line.startswith(" "):
+        return typer.style(line, bold=True)
+    text, separator, location = line.rpartition(" [")
+    if not separator or not line.endswith("]"):
+        return line
+    return text + typer.style(separator + location, dim=True)
+
+
 def _xlen_values(value: str) -> tuple[int, ...]:
     return (32, 64) if value == "all" else (int(value),)
 
@@ -122,16 +132,20 @@ def run_validation(
                 != {item.name for item in architecture.mandatory_extensions}
             )
         if incomplete:
-            status = "is valid but not complete"
+            status, color = "is valid but not complete", "yellow"
         else:
-            status = {
-                ArchitectureCheckStatus.VALID: "is valid",
-                ArchitectureCheckStatus.UNSAT: "is not valid",
-                ArchitectureCheckStatus.DEFERRED: "could not be fully checked",
+            status, color = {
+                ArchitectureCheckStatus.VALID: ("is valid", "green"),
+                ArchitectureCheckStatus.UNSAT: ("is not valid", "red"),
+                ArchitectureCheckStatus.DEFERRED: ("could not be fully checked", "yellow"),
             }[result.status]
-        print(f"Configuration {architecture.name} {status}", flush=True)
+        header = f"Configuration {architecture.name} {status}"
+        if use_color(sys.stdout):
+            header = typer.style(header, fg=color, bold=True)
+        print(header, flush=True)
+        styled = use_color(sys.stderr)
         for line in format_check_diagnostics(architecture, result):
-            print(line, file=sys.stderr)
+            print(_style_diagnostic(line) if styled else line, file=sys.stderr)
         if incomplete or result.status is ArchitectureCheckStatus.UNSAT:
             return 1
         return 0 if result.status is ArchitectureCheckStatus.VALID else 2

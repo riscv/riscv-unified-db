@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TextIO
 
 import typer
 
@@ -147,12 +147,15 @@ def progress_renderer(state: CliState) -> Iterator[ProgressCallback | None]:
         renderer.close()
 
 
+def use_color(stream: TextIO) -> bool:
+    """Return whether to write ANSI colors to *stream*."""
+    return stream.isatty() and os.environ.get("TERM") != "dumb" and "NO_COLOR" not in os.environ
+
+
 def print_error(message: str) -> None:
     """Write one styled diagnostic line to stderr."""
 
-    color = (
-        sys.stderr.isatty() and os.environ.get("TERM") != "dumb" and "NO_COLOR" not in os.environ
-    )
+    color = use_color(sys.stderr)
     typer.secho(f"Error: {message}", err=True, fg=typer.colors.RED if color else None)
 
 

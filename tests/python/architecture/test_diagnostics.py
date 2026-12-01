@@ -25,7 +25,7 @@ from udb.cli import main
 from udb.source import parse_yaml
 
 
-@pytest.mark.parametrize("length,index", [(32, 3), (9, 7), (4, 0)])
+@pytest.mark.parametrize("length,index", [(32, 3), (20, 7), (17, 0)])
 def test_array_summary_identifies_observed_exception_without_dump(length, index):
     values = [True] * length
     values[index] = False
@@ -34,15 +34,12 @@ def test_array_summary_identifies_observed_exception_without_dump(length, index)
     assert f"array of {length} entries" in summary
     assert f"{length - 1} entries are true" in summary
     assert f"[{index}]=false" in summary
-    assert "cause" not in summary
     assert str(tuple(values)) not in summary
     assert values == before
 
 
 def test_mixed_array_preserves_typed_values():
-    assert summarize_value([True, 1, True, "on", False]) == (
-        "array of 5 entries; 2 entries are true; other entries: [1]=1, [3]='on', [4]=false"
-    )
+    assert summarize_value([True, 1, True, "on", False]) == "[true, 1, true, 'on', false]"
 
 
 def test_summary_is_bounded_for_many_distinct_entries():
@@ -55,7 +52,7 @@ def test_summary_is_bounded_for_many_distinct_entries():
 
 @pytest.mark.parametrize(
     "value,expected",
-    [(True, "true"), (False, "false"), (7, "7"), ("on", "'on'"), ([], "array of 0 entries")],
+    [(True, "true"), (False, "false"), (7, "7"), ("on", "'on'"), ([], "[]")],
 )
 def test_non_array_and_empty_values(value, expected):
     assert summarize_value(value) == expected
@@ -173,7 +170,7 @@ def test_captured_generic_conflict_preserves_exact_core(reduced):
     text = "\n".join(format_check_diagnostics(architecture, result))
     assert "Every supported entry must be writable." in text
     assert "SUPPORTED[i] -> WRITABLE[i]" in text
-    assert "8 entries are true; other entries: [7]=false" in text
+    assert "[true, true, true, true, true, true, true, false, true]" in text
     assert "PRECISION exists only when: (extension Xbase AND SUPPORTED[7] = true)" in text
     assert "These settings conflict:" in text
     assert architecture.configuration.to_dict() == before
@@ -190,11 +187,10 @@ def test_provenance_and_reasons_survive_source_files_disappearing(reduced):
     assert owner.source.source.endswith("ext/Xrw.yaml")
     assert owner.source.start_line is not None
     assert owner.source.layer == "fixture"
-    rule, reason = owner.details
+    (rule,) = owner.details
     assert rule.source.source.endswith("ext/Xrw.yaml")
     assert rule.source.start_line is not None
-    assert reason.source.source.endswith("ext/Xrw.yaml")
-    assert reason.source.start_line > rule.source.start_line
+    assert owner.source.start_line > rule.source.start_line
     text = "\n".join(format_check_diagnostics(architecture, result))
     assert "fixture:" in text
     assert "cfg.yaml:1:" in text
@@ -308,13 +304,12 @@ def test_scalar_assignments_are_distinct_from_definition_constraints(
     entries = explain_conflict(architecture, result)
     assert tuple(entry.label for entry in entries) == result.conflict
     assignment = next(entry for entry in entries if entry.label.endswith(f"VALUE={value!r}"))
-    assert assignment.summary == f"Configuration supplies VALUE = {display}"
+    assert assignment.summary == f"Configuration sets VALUE = {display}"
     requirement = next(
         entry for entry in entries if entry.label == "extension Xscalar requirements"
     )
     assert requirement.source is None  # No captured spans, but the rule remains available.
     assert not requirement.raw
-    assert requirement.details[0].source is None
 
 
 def test_version_and_nested_idl_provenance(tmp_path):
@@ -348,7 +343,7 @@ def test_version_and_nested_idl_provenance(tmp_path):
     assert "extension Xversion@1.0.0 requirements" in result.conflict
     entries = explain_conflict(architecture, result)
     owner = next(entry for entry in entries if entry.label.endswith("@1.0.0 requirements"))
-    idl = next(detail for detail in owner.details if detail.message.startswith("captured IDL"))
+    idl = next(detail for detail in owner.details if detail.message.startswith("rule: "))
     assert idl.source == database.extension("Xversion").sources.at(
         "versions", 0, "requirements", "allOf", 0, "idl()"
     )
@@ -426,7 +421,7 @@ def test_cli_explains_real_core_without_changing_stdout_or_exit(reduced, capsys)
     assert "Every supported entry must be writable." in output.err
     assert "ext/Xrw.yaml:" in output.err
     assert f"{config}:1:" in output.err
-    assert "8 entries are true; other entries: [7]=false" in output.err
+    assert "[true, true, true, true, true, true, true, false, true]" in output.err
     assert config.read_bytes() == before
 
 
@@ -467,14 +462,14 @@ def test_real_standard_local_extension_requirement(tmp_path, capsys):
         "configuration prohibited extension Zicsr",
     )
     text = "\n".join(format_check_diagnostics(architecture, result))
-    assert "requirement: (extension Zicsr AND extension Zvl32b)" in text
+    assert "requires (extension Zicsr AND extension Zvl32b)" in text
     assert "ext/Zve32x.yaml:" in text
     assert tuple(entry.label for entry in explain_conflict(architecture, result)) == result.conflict
     assert architecture.check().conflict == result.conflict
     assert main(["--database", str(tmp_path / "isa"), "validate", "cfg", "-c", str(config)]) == 1
     output = capsys.readouterr()
     assert output.out == "Configuration local-extension-example is not valid\n"
-    assert "requirement: (extension Zicsr AND extension Zvl32b)" in output.err
+    assert "requires (extension Zicsr AND extension Zvl32b)" in output.err
 
 
 def test_nested_local_extension_anyof():
@@ -547,7 +542,7 @@ def test_nested_local_extension_anyof():
         ),
         (
             {"name": "VALUE", "oneOf": [3, 5]},
-            "VALUE is one of array of 2 entries",
+            "VALUE is one of [3, 5]",
         ),
     ],
 )
@@ -570,7 +565,9 @@ def test_local_parameter_expressions_preserve_context(expression, display):
         "configuration mandatory extension Xlocal",
         "configuration parameter VALUE=7",
     }
-    assert f"requirement: {display}" in "\n".join(format_check_diagnostics(architecture, result))
+    assert f"Extension Xlocal requires {display}" in "\n".join(
+        format_check_diagnostics(architecture, result)
+    )
     assert tuple(entry.label for entry in explain_conflict(architecture, result)) == result.conflict
     assert architecture.check().conflict == result.conflict
 
@@ -613,19 +610,17 @@ def test_real_unsat_preserves_literal_whitespace_in_values_and_rules(tmp_path, i
     entries = explain_conflict(architecture, result)
     assert tuple(entry.label for entry in entries) == result.conflict
     owner = next(entry for entry in entries if entry.label == "extension Xspacing requirements")
-    if idl:
-        assert owner.details[0].message == "requirement: IDL: " + snippet
-    else:
-        assert owner.details[0].message == "requirement: MODE = 'two  words'"
+    rule = snippet.strip() if idl else "MODE = 'two  words'"
+    assert owner.summary == f"Extension Xspacing requires {rule}"
     assignment = next(
         entry for entry in entries if entry.label.startswith("configuration parameter")
     )
-    assert assignment.summary == "Configuration supplies MODE = 'two words'"
+    assert assignment.summary == "Configuration sets MODE = 'two words'"
     assert architecture.check().conflict == result.conflict
     assert main(["--database", str(tmp_path / "isa"), "validate", "cfg", "-c", str(config)]) == 1
     output = capsys.readouterr()
     assert output.out == "Configuration whitespace-example is not valid\n"
-    assert "Configuration supplies MODE = 'two words'" in output.err
+    assert "Configuration sets MODE = 'two words'" in output.err
     assert ('MODE == "two  words"' if idl else "MODE = 'two  words'") in output.err
 
 
@@ -643,9 +638,7 @@ def test_value_summaries_preserve_literal_whitespace(first, second):
     assert summarize_value(first) == repr(first)
     assert summarize_value(second) == repr(second)
     assert summarize_value(first) != summarize_value(second)
-    summary = summarize_value([first, second, first])
-    assert f"2 entries are {first!r}" in summary
-    assert f"[1]={second!r}" in summary
+    assert summarize_value([first, second, first]) == f"[{first!r}, {second!r}, {first!r}]"
 
 
 def test_value_truncation_preserves_original_prefix():
