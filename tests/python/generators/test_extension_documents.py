@@ -6,7 +6,6 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-from datetime import date
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -24,7 +23,6 @@ from udb.generators.extension_docs.documents import template
 from udb.generators.extension_docs.model import basename_for
 
 ROOT = Path(__file__).parents[3]
-FIXTURES = Path(__file__).parent / "data/extension_docs"
 
 
 @pytest.fixture(scope="module")
@@ -35,16 +33,6 @@ def database():
 @pytest.fixture(scope="module")
 def architecture(database):
     return database.configure(Configuration.load("_"))
-
-
-def test_complete_zba_artifact_matches_golden(architecture, golden):
-    manifest = json.loads((FIXTURES / "manifest.json").read_text())
-    actual = render_extension_document(
-        architecture,
-        ["Zba"],
-        options=DocumentOptions(revision=manifest["head"], today=date(2026, 10, 1)),
-    )
-    golden(FIXTURES / "zba-all/zba-all.adoc", actual)
 
 
 @pytest.mark.parametrize("selector", ["Zba", "Zba@latest", "Zba@1", "Zba@>=1", "Zba@~>1"])

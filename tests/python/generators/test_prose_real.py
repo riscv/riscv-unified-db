@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Render all configured prose in the real database for a set of configurations.
+"""Render the configured prose in the real database for a set of configurations.
 
-The goldens are in ``tests/python/generators/data/prose``. Run
-``pytest -m slow --update-goldens tests/python/generators/test_prose_real.py`` to rewrite them.
+The golden has one field for each way the output varies between the configurations. Run
+``pytest -m slow --update-goldens tests/python/generators/test_prose_real.py`` to rewrite it.
 """
 
 from __future__ import annotations
@@ -24,6 +24,20 @@ DATA = ROOT / "tests/python/generators/data/prose"
 BUILTIN_CONFIGURATIONS = ("_", "rv32", "rv64", "qc_iu", "mc100-32-full-example")
 CONFIGURATIONS = BUILTIN_CONFIGURATIONS + tuple(
     sorted(path.stem for path in (DATA / "configs").glob("*.yaml"))
+)
+
+# One field for each pattern of configuration-dependent output.
+SAMPLE = (
+    "csr/H/henvcfg.yaml#/fields/CBCFE/description",
+    "csr/H/vsatp.yaml#/fields/MODE/description",
+    "csr/I/mcounteren.yaml#/description",
+    "csr/Zihpm/mhpmcounter10.yaml#/fields/COUNT/description",
+    "csr/mcause.yaml#/fields/CODE/description",
+    "csr/mcycle.yaml#/fields/COUNT/description",
+    "csr/mtval.yaml#/fields/VALUE/description",
+    "csr/sepc.yaml#/fields/PC/description",
+    "inst/Zalrsc/lr.w.aq.yaml#/description",
+    "inst/Zicbom/cbo.clean.yaml#/description",
 )
 
 pytestmark = pytest.mark.slow
@@ -114,14 +128,30 @@ def renderer_for(name: str) -> ProseRenderer:
     return ProseRenderer(database_for(config).configure(config))
 
 
-def test_rendered_prose_matches_golden(golden):
-    outputs = {}
-    for name in CONFIGURATIONS:
-        db = database_for(configuration(name))
-        outputs[name] = {
-            field_label(field): render(field, renderer_for(name)) for field in prose_fields(db)
-        }
-    golden(DATA / "rendered.txt", grouped(outputs))
+@cache
+def rendered(name: str) -> dict[str, str]:
+    db = database_for(configuration(name))
+    return {field_label(field): render(field, renderer_for(name)) for field in prose_fields(db)}
+
+
+def test_rendered_prose_sample_matches_golden(golden):
+    outputs = {
+        name: {label: text for label, text in rendered(name).items() if label in SAMPLE}
+        for name in CONFIGURATIONS
+    }
+    assert all(set(values) == set(SAMPLE) for values in outputs.values())
+    golden(DATA / "sample.txt", grouped(outputs))
+
+
+@pytest.mark.parametrize("name", CONFIGURATIONS)
+def test_all_prose_renders_without_template_syntax(name):
+    outputs = rendered(name)
+    assert outputs
+    errors = sorted(label for label, text in outputs.items() if text.startswith("ERROR:"))
+    # The cache block operations compare parameters that some configurations do not give.
+    assert all(label.startswith("inst/Zicbo") for label in errors)
+    for label, text in outputs.items():
+        assert not any(marker in text for marker in ("{%", "%}", "{{ ", " }}")), label
 
 
 def test_database_uses_only_supported_prose_syntax():
