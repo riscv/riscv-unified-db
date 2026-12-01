@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
 import hashlib
@@ -113,7 +113,6 @@ def _expected_plan_paths(*config_names):
     paths = {str(output) for output, _, _, _ in RuntimeResources.from_path(ROOT).files()}
     paths.update(SHARED_ARTIFACTS)
     paths.add("include/udb/libhart_renode.h")
-    paths.add("NOTICE_CPP_HART")
     paths.add("cpp-hart-manifest.json")
     for name in config_names:
         paths.update(f"include/udb/cfgs/{name}/{artifact}" for artifact in CONFIG_ARTIFACTS)

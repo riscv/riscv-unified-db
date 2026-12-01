@@ -1,5 +1,5 @@
-// SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB
-// <https://github.com/riscv/riscv-unified-db> SPDX-License-Identifier: BSD-3-Clause-Clear
+// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: BSD-3-Clause-Clear
 #include <catch2/matchers/catch_matchers_string.hpp>
 
 #include "bits_property.hpp"
