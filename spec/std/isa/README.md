@@ -12,7 +12,7 @@ implementation.
 
 See the documentation site for the details:
 
-- [Data Format](https://riscv.github.io/riscv-unified-db/docs-preview/docs/data): directory layout, overlays, and validation
-- [Data File Templates](https://riscv.github.io/riscv-unified-db/docs-preview/docs/data/templates): templates for new files
-- [Conditions](https://riscv.github.io/riscv-unified-db/docs-preview/docs/data/conditions)
-- [IDL](https://riscv.github.io/riscv-unified-db/docs-preview/docs/idl)
+- [Data Format](https://riscv.github.io/riscv-unified-db/docs/data): directory layout, overlays, and validation
+- [Data File Templates](https://riscv.github.io/riscv-unified-db/docs/data/templates): templates for new files
+- [Conditions](https://riscv.github.io/riscv-unified-db/docs/data/conditions)
+- [IDL](https://riscv.github.io/riscv-unified-db/docs/idl)

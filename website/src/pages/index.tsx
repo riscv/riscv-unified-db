@@ -25,15 +25,13 @@ function HeroSection(): ReactNode {
           <div className={styles.heroButtons}>
             <Link
               className="button button--primary button--lg"
-              href="https://riscv.github.io/riscv-unified-db/"
-              target="_blank"
-              rel="noopener noreferrer">
-              Browse the Spec
+              to="/docs/getting-started/users">
+              Get Started
             </Link>
             <Link
               className="button button--secondary button--lg"
-              to="/docs/getting-started/users">
-              Get Started
+              to="/docs/getting-started/data">
+              Get the Data
             </Link>
             <Link
               className="button button--secondary button--lg"
@@ -93,10 +91,9 @@ interface FeatureCard {
 const features: FeatureCard[] = [
   {
     icon: '🔍',
-    title: 'Browse the RISC-V spec',
-    description: 'Explore the complete ISA specification with interactive tables, instruction details, and CSR definitions.',
-    link: 'https://riscv.github.io/riscv-unified-db/',
-    isExternal: true,
+    title: 'Get the RISC-V data',
+    description: 'Browse or download every extension, instruction, and CSR as resolved YAML, with the JSON schemas.',
+    link: '/docs/getting-started/data',
   },
   {
     icon: '⚙️',

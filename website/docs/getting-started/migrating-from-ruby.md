@@ -1,6 +1,6 @@
 ---
 title: Migrating from Ruby to Python
-sidebar_position: 4
+sidebar_position: 5
 ---
 
 # Migrating from Ruby to Python
@@ -64,7 +64,8 @@ See [Getting Started for Developers](./developers.md) and
   It has the wheel, the sdist, and the resolved database as a `.tar.gz` archive.
 - The Ruby gems and the toolchain container get no more releases.
 - Schema releases do not change.
-- The documentation site publishes the resolved database as `resolved_spec.tar.gz`.
+- This site publishes the resolved database and the JSON schemas. See
+  [Get the Data](./data.md).
 
 ### Command line
 

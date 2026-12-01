@@ -1,4 +1,4 @@
-![UDB banner](https://raw.githubusercontent.com/riscv/riscv-unified-db/main/doc/static/img/udb.svg)
+![UDB banner](https://raw.githubusercontent.com/riscv/riscv-unified-db/main/website/static/img/udb.svg)
 
 [![REUSE status](https://api.reuse.software/badge/github.com/riscv/riscv-unified-db)](https://api.reuse.software/info/github.com/riscv/riscv-unified-db)
 
@@ -13,9 +13,10 @@ encodings, and a C++ instruction-set simulator.
 > This project is under rapid development. Schemas and APIs change frequently. The data in `spec/`
 > is a work in progress and can be incorrect. Instruction encodings are checked against LLVM.
 
-- [Documentation site (preview)](https://riscv.github.io/riscv-unified-db/docs-preview/)
-- [Published artifacts: resolved data, JSON schemas, and the documentation site](https://riscv.github.io/riscv-unified-db/index.html)
-- [Python API](https://github.com/riscv/riscv-unified-db/blob/main/doc/docs/tools/python-api.md)
+- [Documentation site](https://riscv.github.io/riscv-unified-db/)
+- [Resolved data and JSON schemas](https://riscv.github.io/riscv-unified-db/docs/getting-started/data)
+- [Python API](https://riscv.github.io/riscv-unified-db/docs/tools/python-api)
+- [Migrating from Ruby to Python](https://riscv.github.io/riscv-unified-db/docs/getting-started/migrating-from-ruby)
 - [Contribution guide](https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md)
 - [Code of conduct](https://github.com/riscv/riscv-unified-db/blob/main/CODE_OF_CONDUCT.md)
 
@@ -41,7 +42,7 @@ udb inspect encoding fff10093 --width 32
 ```
 
 Run `udb --help` at any command level to see the options. To use UDB from Python, see the
-[Python API](https://github.com/riscv/riscv-unified-db/blob/main/doc/docs/tools/python-api.md).
+[Python API](https://riscv.github.io/riscv-unified-db/docs/tools/python-api).
 
 ## Develop UDB
 

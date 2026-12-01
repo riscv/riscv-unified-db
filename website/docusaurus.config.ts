@@ -5,7 +5,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
-const baseUrl = process.env.DOCUSAURUS_BASE_URL ?? '/riscv-unified-db/docs-preview/';
+const baseUrl = '/riscv-unified-db/';
 
 const config: Config = {
   title: 'UDB — RISC-V Unified Database',
@@ -19,7 +19,7 @@ const config: Config = {
     },
   },
 
-  url: process.env.DOCUSAURUS_URL ?? 'https://riscv.github.io',
+  url: 'https://riscv.github.io',
   baseUrl,
 
   organizationName: 'riscv',
@@ -112,8 +112,8 @@ const config: Config = {
           position: 'left',
         },
         {
-          label: 'Browse Spec',
-          href: 'https://riscv.github.io/riscv-unified-db/',
+          label: 'Get the Data',
+          to: '/docs/getting-started/data',
           position: 'right',
         },
         {
@@ -130,6 +130,8 @@ const config: Config = {
           title: 'Docs',
           items: [
             {label: 'Getting Started', to: '/docs/getting-started/users'},
+            {label: 'Get the Data', to: '/docs/getting-started/data'},
+            {label: 'Migrating from Ruby', to: '/docs/getting-started/migrating-from-ruby'},
             {label: 'IDL Language', to: '/docs/idl/overview'},
             {
               label: 'Contributing',
@@ -147,6 +149,18 @@ const config: Config = {
             {
               label: 'Issues',
               href: 'https://github.com/riscv/riscv-unified-db/issues',
+            },
+            {
+              label: 'Releases',
+              href: 'https://github.com/riscv/riscv-unified-db/releases',
+            },
+            {
+              label: 'License information',
+              href: 'https://riscv.github.io/riscv-unified-db/reuse_bom.txt',
+            },
+            {
+              label: 'Usage statistics',
+              href: 'https://dhower-qc.github.io/udb-stats/riscv/riscv-unified-db/latest-report/report.html',
             },
           ],
         },
