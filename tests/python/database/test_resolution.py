@@ -427,8 +427,3 @@ def test_cli_can_resolve_and_overlay_without_changing_source(tmp_path: Path, cap
     assert output["long_name"] == "Patched"
     assert "$inherits" not in output
     assert child.read_text(encoding="utf-8") == original
-
-
-def test_overlay_without_resolution_is_an_error(tmp_path: Path, capsys) -> None:
-    assert main(["--view", "raw", "--overlay", str(tmp_path), "list", "extension"]) == 2
-    assert "--overlay is invalid with --view raw" in capsys.readouterr().err

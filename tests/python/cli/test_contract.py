@@ -119,7 +119,7 @@ def test_progress_policy_respects_tty_quiet_and_terminal_environment(
 
 
 def test_global_options_must_precede_the_command() -> None:
-    result = RUNNER.invoke(app, ["list", "extension", "--view", "raw"])
+    result = RUNNER.invoke(app, ["list", "extension", "--quiet"])
 
     assert result.exit_code == 2
     assert "No such option" in result.output

@@ -52,13 +52,6 @@ Config = Annotated[str, typer.Option("-c", "--config", help="Configuration name 
 Check = Annotated[bool, typer.Option("--check", help="Report differences and write nothing.")]
 
 
-def _state(context: typer.Context) -> CliState:
-    state = context.ensure_object(CliState)
-    if state.view_option_used:
-        raise CliError("--view is only accepted by list and show")
-    return state
-
-
 def _write_file(text: str, output: Path | None, check: bool) -> int:
     changed = write_generated_source(
         text, output, artifact="output", create_parents=True, check=check
@@ -86,7 +79,7 @@ def config_header(
     check: Check = False,
 ) -> None:
     def action(progress):
-        architecture = load_architecture(_state(context), config, progress=progress)
+        architecture = load_architecture(context.ensure_object(CliState), config, progress=progress)
         return _write_file(
             generators.generate_config_header(architecture, format.value), output, check
         )
@@ -114,7 +107,7 @@ def encoding(
 
     def action(progress):
         text = generators.generate_encoding(
-            load_database(_state(context), progress=progress),
+            load_database(context.ensure_object(CliState), progress=progress),
             format.value,
             xlen=None if xlen is None else int(xlen.value),
             extensions=extension or None,
@@ -128,7 +121,7 @@ def encoding(
 @generate_app.command("instruction-table", help="Generate a table of all instruction encodings.")
 def instruction_table(context: typer.Context, output: Output = None, check: Check = False) -> None:
     def action(progress):
-        database = load_database(_state(context), progress=progress)
+        database = load_database(context.ensure_object(CliState), progress=progress)
         return _write_file(generators.generate_instruction_table(database), output, check)
 
     run_action(context, action)
@@ -160,7 +153,7 @@ def extension_document(
     def action(progress):
         from udb.generators.extension_docs.xqci import xqci_selectors
 
-        architecture = load_architecture(_state(context), config, progress=progress)
+        architecture = load_architecture(context.ensure_object(CliState), config, progress=progress)
         extensions = list(extension or ())
         if xqci_version is not None:
             if extensions:
@@ -210,7 +203,7 @@ def cpp_hart(
     check: Check = False,
 ) -> None:
     def action(progress):
-        state = _state(context)
+        state = context.ensure_object(CliState)
         selectors = _hart_selectors(list(config or ()), all_configs, config_dir)
         configurations = [_hart_configuration(state, item, config_dir) for item in selectors]
         overlay_groups = _hart_overlays(configurations, state.overlays)
@@ -294,7 +287,7 @@ def profile_configs(
     check: Check = False,
 ) -> None:
     def action(progress):
-        database = load_database(_state(context), progress=progress)
+        database = load_database(context.ensure_object(CliState), progress=progress)
         paths = generators.generate_profile_configs(
             database, output, profiles=profile or None, check=check
         )
@@ -316,7 +309,7 @@ def schema_docs(
     check: Check = False,
 ) -> None:
     def action(progress):
-        state = _state(context)
+        state = context.ensure_object(CliState)
         if state.database is not None or state.overlays:
             raise CliError("generate schema-docs does not accept ISA database options")
         paths = generators.generate_schema_docs(
@@ -333,7 +326,7 @@ def schema_docs(
 def schema_bundle(context: typer.Context, output: OutputDir, check: Check = False) -> None:
     def action(progress):
         paths = generators.generate_schema_bundle(
-            output, schemas=_state(context).schema_dir, check=check
+            output, schemas=context.ensure_object(CliState).schema_dir, check=check
         )
         return _report(paths, check)
 

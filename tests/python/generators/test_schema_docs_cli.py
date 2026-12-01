@@ -51,7 +51,7 @@ def test_schema_cli_replaces_current_pages_only_when_asked(
 
 @pytest.mark.parametrize(
     "global_args",
-    [["--database", "missing"], ["--view", "raw"], ["--overlay", "missing"]],
+    [["--database", "missing"], ["--overlay", "missing"]],
 )
 def test_schema_cli_rejects_isa_options_before_writing(
     tmp_path: Path, global_args: list[str]

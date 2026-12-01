@@ -13,7 +13,7 @@ from typing import Annotated
 
 import typer
 
-from udb.cli.common import CliError, CliState, View, load_architecture, load_database, run_action
+from udb.cli.common import CliState, load_architecture, load_database, run_action
 from udb.progress import ProgressCallback, report_progress
 
 
@@ -129,8 +129,6 @@ def run_validation(
     from udb.architecture.diagnostics import format_check_diagnostics
     from udb.architecture.encoding import OverlapKind
 
-    if state.view is View.RAW:
-        raise CliError("--view raw is only accepted by list and show")
     if validation == "data":
         database = load_database(state, progress=progress)
         report_progress(progress, "validation", "Validating database", completed=0, total=1)
@@ -258,8 +256,6 @@ def run_resolve(
     progress: ProgressCallback | None = None,
 ) -> int:
 
-    if state.view is View.RAW:
-        raise CliError("--view raw is only accepted by list and show")
     database = load_database(state, progress=progress)
     if not check and not compile_idl:
         database.write(output)

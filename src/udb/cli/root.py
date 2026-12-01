@@ -12,12 +12,11 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
-from typer._click.core import ParameterSource
 
 from udb.cli import author, idl, query, render
 from udb.cli import generate as generation
 from udb.cli import validate as validation
-from udb.cli.common import CliState, View, print_error, version_callback
+from udb.cli.common import CliState, print_error, version_callback
 
 _CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
 
@@ -58,10 +57,6 @@ def root(
         list[Path] | None,
         typer.Option("--overlay", help="ISA overlay directory; repeat in precedence order."),
     ] = None,
-    view: Annotated[
-        View,
-        typer.Option("--view", help="Record view for list and show."),
-    ] = View.RESOLVED,
     quiet: Annotated[
         bool,
         typer.Option("--quiet", help="Disable progress rendering."),
@@ -87,11 +82,9 @@ def root(
         database=database,
         schema_dir=schema_dir,
         overlays=list(overlay or ()),
-        view=view,
         quiet=quiet,
         debug=debug,
         database_options_used=database is not None or schema_dir is not None or bool(overlay),
-        view_option_used=context.get_parameter_source("view") is ParameterSource.COMMANDLINE,
     )
 
 
