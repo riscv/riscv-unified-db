@@ -171,7 +171,7 @@ def test_captured_generic_conflict_preserves_exact_core(reduced):
     assert "Every supported entry must be writable." in text
     assert "SUPPORTED[i] -> WRITABLE[i]" in text
     assert "[true, true, true, true, true, true, true, false, true]" in text
-    assert "PRECISION exists only when: (extension Xbase AND SUPPORTED[7] = true)" in text
+    assert "`PRECISION` exists only when: (extension Xbase AND SUPPORTED[7] = true)" in text
     assert "These settings conflict:" in text
     assert architecture.configuration.to_dict() == before
     assert architecture.check().conflict == result.conflict
@@ -304,7 +304,7 @@ def test_scalar_assignments_are_distinct_from_definition_constraints(
     entries = explain_conflict(architecture, result)
     assert tuple(entry.label for entry in entries) == result.conflict
     assignment = next(entry for entry in entries if entry.label.endswith(f"VALUE={value!r}"))
-    assert assignment.summary == f"Configuration sets VALUE = {display}"
+    assert assignment.summary == f"Configuration sets `VALUE` = {display}"
     requirement = next(
         entry for entry in entries if entry.label == "extension Xscalar requirements"
     )
@@ -415,7 +415,7 @@ def test_cli_explains_real_core_without_changing_stdout_or_exit(reduced, capsys)
     before = config.read_bytes()
     assert main(["--database", str(source), "validate", "cfg", "-c", str(config)]) == 1
     output = capsys.readouterr()
-    assert output.out == "Configuration small-example is not valid\n"
+    assert output.out == "Configuration `small-example` is not valid\n"
     assert "These settings conflict:" in output.err
     assert output.err.count("\n  - ") == 4
     assert "Every supported entry must be writable." in output.err
@@ -433,7 +433,7 @@ def test_cli_valid_output_is_unchanged(reduced, capsys):
     config.write_text(json.dumps(data), encoding="utf-8")
     assert main(["--database", str(root / "isa"), "validate", "cfg", "-c", str(config)]) == 0
     output = capsys.readouterr()
-    assert output.out == "Configuration small-example is valid\n"
+    assert output.out == "Configuration `small-example` is valid\n"
     assert output.err == ""
 
 
@@ -468,7 +468,7 @@ def test_real_standard_local_extension_requirement(tmp_path, capsys):
     assert architecture.check().conflict == result.conflict
     assert main(["--database", str(tmp_path / "isa"), "validate", "cfg", "-c", str(config)]) == 1
     output = capsys.readouterr()
-    assert output.out == "Configuration local-extension-example is not valid\n"
+    assert output.out == "Configuration `local-extension-example` is not valid\n"
     assert "requires (extension Zicsr AND extension Zvl32b)" in output.err
 
 
@@ -565,7 +565,7 @@ def test_local_parameter_expressions_preserve_context(expression, display):
         "configuration mandatory extension Xlocal",
         "configuration parameter VALUE=7",
     }
-    assert f"Extension Xlocal requires {display}" in "\n".join(
+    assert f"Extension `Xlocal` requires {display}" in "\n".join(
         format_check_diagnostics(architecture, result)
     )
     assert tuple(entry.label for entry in explain_conflict(architecture, result)) == result.conflict
@@ -611,16 +611,16 @@ def test_real_unsat_preserves_literal_whitespace_in_values_and_rules(tmp_path, i
     assert tuple(entry.label for entry in entries) == result.conflict
     owner = next(entry for entry in entries if entry.label == "extension Xspacing requirements")
     rule = snippet.strip() if idl else "MODE = 'two  words'"
-    assert owner.summary == f"Extension Xspacing requires {rule}"
+    assert owner.summary == f"Extension `Xspacing` requires {rule}"
     assignment = next(
         entry for entry in entries if entry.label.startswith("configuration parameter")
     )
-    assert assignment.summary == "Configuration sets MODE = 'two words'"
+    assert assignment.summary == "Configuration sets `MODE` = 'two words'"
     assert architecture.check().conflict == result.conflict
     assert main(["--database", str(tmp_path / "isa"), "validate", "cfg", "-c", str(config)]) == 1
     output = capsys.readouterr()
-    assert output.out == "Configuration whitespace-example is not valid\n"
-    assert "Configuration sets MODE = 'two words'" in output.err
+    assert output.out == "Configuration `whitespace-example` is not valid\n"
+    assert "Configuration sets `MODE` = 'two words'" in output.err
     assert ('MODE == "two  words"' if idl else "MODE = 'two  words'") in output.err
 
 

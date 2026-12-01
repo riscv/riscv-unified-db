@@ -74,7 +74,7 @@ def test_cli_checks_real_idl_constraints(inputs, capsys, value, exit_code, statu
     assert main(["--database", str(source), "validate", "cfg", "-c", str(config)]) == exit_code
 
     output = capsys.readouterr()
-    assert output.out == f"Configuration example {status}\n"
+    assert output.out == f"Configuration `example` {status}\n"
     assert ("These settings conflict:" in output.err) is (exit_code == 1)
     assert config.read_bytes() == before
 
@@ -102,7 +102,7 @@ def test_cli_applies_explicit_overlay(inputs, tmp_path, capsys):
         )
         == 1
     )
-    assert capsys.readouterr().out == "Configuration example is not valid\n"
+    assert capsys.readouterr().out == "Configuration `example` is not valid\n"
 
 
 def test_cli_reports_invalid_idl(inputs, capsys):
@@ -130,7 +130,7 @@ def test_cli_never_treats_deferred_as_success(inputs, capsys, monkeypatch):
     )
     assert main(["--database", str(source), "validate", "cfg", "-c", str(config)]) == 2
     output = capsys.readouterr()
-    assert output.out == "Configuration example could not be fully checked\n"
+    assert output.out == "Configuration `example` could not be fully checked\n"
     assert "could not decide validity" in output.err
 
 
@@ -157,4 +157,4 @@ def test_cli_accepts_bundled_configuration_name(inputs, capsys, monkeypatch):
     monkeypatch.setattr(Configuration, "load", load)
     assert main(["--database", str(source), "validate", "cfg", "-c", "rv32"]) == 0
     assert names == ["rv32"]
-    assert capsys.readouterr().out == "Configuration example is valid\n"
+    assert capsys.readouterr().out == "Configuration `example` is valid\n"

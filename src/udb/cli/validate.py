@@ -81,14 +81,24 @@ def validate_idl(
     _validate(context, "idl", config=config)
 
 
+def _style_names(text: str) -> str:
+    """Replace each `name` with the name in bold cyan."""
+    parts = text.split("`")
+    if len(parts) % 2 == 0:
+        return text
+    for index in range(1, len(parts), 2):
+        parts[index] = typer.style(parts[index], fg="cyan", bold=True)
+    return "".join(parts)
+
+
 def _style_diagnostic(line: str) -> str:
-    """Make headings bold and file locations dim."""
+    """Make headings bold, names cyan, and file locations dim."""
     if not line.startswith(" "):
-        return typer.style(line, bold=True)
+        return typer.style(line, bold=True) if "`" not in line else _style_names(line)
     text, separator, location = line.rpartition(" [")
     if not separator or not line.endswith("]"):
-        return line
-    return text + typer.style(separator + location, dim=True)
+        return _style_names(line)
+    return _style_names(text) + typer.style(separator + location, dim=True)
 
 
 def _xlen_values(value: str) -> tuple[int, ...]:
@@ -139,9 +149,12 @@ def run_validation(
                 ArchitectureCheckStatus.UNSAT: ("is not valid", "red"),
                 ArchitectureCheckStatus.DEFERRED: ("could not be fully checked", "yellow"),
             }[result.status]
-        header = f"Configuration {architecture.name} {status}"
         if use_color(sys.stdout):
-            header = typer.style(header, fg=color, bold=True)
+            name = typer.style(architecture.name, fg="cyan", bold=True)
+            header = typer.style("Configuration ", fg=color, bold=True) + name
+            header += typer.style(f" {status}", fg=color, bold=True)
+        else:
+            header = f"Configuration `{architecture.name}` {status}"
         print(header, flush=True)
         styled = use_color(sys.stderr)
         for line in format_check_diagnostics(architecture, result):

@@ -53,7 +53,7 @@ def generate_config_header(architecture: ConfiguredArchitecture, format: HeaderF
     if not check.valid:
         details = "\n".join(format_check_diagnostics(architecture, check))
         raise ConfigHeaderError(
-            f"Configuration {configuration.name} is not valid, so it cannot generate a header:\n"
+            f"Configuration `{configuration.name}` is not valid, so it cannot generate a header:\n"
             + details
         )
 

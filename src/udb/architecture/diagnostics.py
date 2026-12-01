@@ -257,7 +257,7 @@ def explain_conflict(
     for extension in architecture.database.extensions:
         requirement(
             f"extension {extension.name} requirements",
-            f"Extension {extension.name}",
+            f"Extension `{extension.name}`",
             extension.data.get("requirements"),
             extension.sources,
         )
@@ -272,7 +272,7 @@ def explain_conflict(
             )
             requirement(
                 label,
-                f"Extension {extension.name} version {version.canonical}",
+                f"Extension `{extension.name}` version {version.canonical}",
                 version.metadata.get("requirements"),
                 extension.sources,
                 ("versions", index, "requirements"),
@@ -283,7 +283,7 @@ def explain_conflict(
     for parameter in parameters.values():
         requirement(
             f"parameter {parameter.name} requirements",
-            f"Parameter {parameter.name}",
+            f"Parameter `{parameter.name}`",
             parameter.data.get("requirements"),
             parameter.sources,
         )
@@ -315,7 +315,7 @@ def explain_conflict(
         label = f"configuration {selection.presence.value} extension {selection.name}"
         if label in wanted:
             path = selection_paths[selection.presence, selection.name]
-            summary = f"Configuration {verbs[selection.presence]} extension {selection.name}"
+            summary = f"Configuration {verbs[selection.presence]} extension `{selection.name}`"
             details: tuple[ConflictDetail, ...] = ()
             if full:
                 summary += f" version {selection.requirements[0].version}"
@@ -335,13 +335,13 @@ def explain_conflict(
                 entries[label] = (
                     ConflictExplanation(
                         label,
-                        f"Configuration does not implement extension {extension.name}",
+                        f"Configuration does not implement extension `{extension.name}`",
                         source=_location(sources, ("implemented_extensions",)),
                     )
                     if full
                     else ConflictExplanation(
                         label,
-                        f"Configuration excludes extension {extension.name}",
+                        f"Configuration excludes extension `{extension.name}`",
                         (ConflictDetail("It is not listed, and additional_extensions is false."),),
                         _location(sources, ("additional_extensions",)),
                     )
@@ -352,7 +352,7 @@ def explain_conflict(
         if label in wanted:
             entries[label] = ConflictExplanation(
                 label,
-                f"Configuration sets {name} = {summarize_value(value)}",
+                f"Configuration sets `{name}` = {summarize_value(value)}",
                 source=source,
             )
         label = f"configuration parameter {name} is defined"
@@ -363,9 +363,9 @@ def explain_conflict(
                 raw = {"extension": {"name": raw}}
             entries[label] = ConflictExplanation(
                 label,
-                f"Configuration sets parameter {name}",
+                f"Configuration sets parameter `{name}`",
                 _requirement_details(
-                    raw, parameter.sources, ("definedBy",), prefix=f"{name} exists only when"
+                    raw, parameter.sources, ("definedBy",), prefix=f"`{name}` exists only when"
                 ),
                 source,
             )

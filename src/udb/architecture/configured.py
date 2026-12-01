@@ -702,7 +702,7 @@ class ConfiguredArchitecture:
                 diagnostics.append(
                     ArchitectureDiagnostic(
                         "unknown-extension",
-                        f"Extension {selection.name} does not exist",
+                        f"Extension `{selection.name}` does not exist",
                         source=self._extension_location(selection.name),
                     )
                 )
@@ -713,7 +713,7 @@ class ConfiguredArchitecture:
                 diagnostics.append(
                     ArchitectureDiagnostic(
                         "unknown-extension-version",
-                        f"Extension {selection.name} has no version {requirements}",
+                        f"Extension `{selection.name}` has no version {requirements}",
                         source=self._extension_location(selection.name),
                     )
                 )
@@ -740,7 +740,7 @@ class ConfiguredArchitecture:
                 diagnostics.append(
                     ArchitectureDiagnostic(
                         "unknown-parameter",
-                        f"Parameter {name} does not exist",
+                        f"Parameter `{name}` does not exist",
                         source=self._config_location("params", name),
                     )
                 )
@@ -749,7 +749,7 @@ class ConfiguredArchitecture:
                 diagnostics.append(
                     ArchitectureDiagnostic(
                         "parameter-domain",
-                        f"Parameter {name} value {value!r} is outside its declared domain",
+                        f"Parameter `{name}` value {value!r} is outside its declared domain",
                         source=self._config_location("params", name),
                     )
                 )
@@ -811,7 +811,7 @@ class ConfiguredArchitecture:
                         diagnostics.append(
                             ArchitectureDiagnostic(
                                 "missing-parameter",
-                                f"Parameter {parameter.name} must have a value in a full "
+                                f"Parameter `{parameter.name}` must have a value in a full "
                                 "configuration",
                             )
                         )

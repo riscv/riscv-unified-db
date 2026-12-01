@@ -248,7 +248,7 @@ def test_unsupported_values_do_not_produce_invalid_source(params, message):
 def test_invalid_and_incomplete_configuration_are_errors(full_architecture):
     data = full_architecture.configuration.to_dict()
     del data["params"]["MTVAL_WIDTH"]
-    with pytest.raises(ConfigHeaderError, match="Parameter MTVAL_WIDTH must have a value"):
+    with pytest.raises(ConfigHeaderError, match="Parameter `MTVAL_WIDTH` must have a value"):
         generate_config_header(full_architecture.database.configure(Configuration(data)), "c")
     data = full_architecture.configuration.to_dict()
     data["params"]["MTVAL_WIDTH"] = -1
@@ -256,7 +256,7 @@ def test_invalid_and_incomplete_configuration_are_errors(full_architecture):
         generate_config_header(full_architecture.database.configure(Configuration(data)), "c")
     data = full_architecture.configuration.to_dict()
     data["implemented_extensions"].append({"name": "Xunknown", "version": "1.0"})
-    with pytest.raises(ConfigHeaderError, match="Extension Xunknown does not exist"):
+    with pytest.raises(ConfigHeaderError, match="Extension `Xunknown` does not exist"):
         generate_config_header(full_architecture.database.configure(Configuration(data)), "c")
     documents = {key: dict(value) for key, value in configured().database.documents.items()}
     documents["ext/Xdemo.yaml"]["requirements"] = False
@@ -444,7 +444,7 @@ def test_explicit_custom_database_has_no_bundled_fallback(tmp_path, capsys):
     assert main(["--database", str(source), "generate", "config-header", "-c", str(config)]) == 0
     assert capsys.readouterr().out == expected
     assert main(["generate", "config-header", "-c", str(config)]) == 2
-    assert "Extension Xdemo does not exist" in capsys.readouterr().err
+    assert "Extension `Xdemo` does not exist" in capsys.readouterr().err
     assert (
         main(
             [
