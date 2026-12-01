@@ -5,5 +5,5 @@
 # frozen_string_literal: true
 
 module Udb
-  def self.version = "0.1.18"
+  def self.version = "0.1.19"
 end
