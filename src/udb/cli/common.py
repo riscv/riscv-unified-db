@@ -111,11 +111,12 @@ class _RichProgressRenderer:
             console=Console(stderr=True),
             transient=True,
         )
-        self._progress.start()
 
     def __call__(self, event: ProgressEvent) -> None:
         task_id = self._tasks.get(event.task)
         if task_id is None:
+            if not self._tasks:
+                self._progress.start()
             task_id = self._progress.add_task(event.description, total=event.total)
             self._tasks[event.task] = task_id
         values: dict[str, Any] = {"description": event.description}
@@ -125,8 +126,11 @@ class _RichProgressRenderer:
             values["completed"] = event.completed
         self._progress.update(task_id, **values)
         if event.finished:
-            self._progress.update(task_id, completed=event.total)
-            self._progress.stop_task(task_id)
+            self._progress.remove_task(task_id)
+            del self._tasks[event.task]
+            # Stop the live display before the command writes its output.
+            if not self._tasks:
+                self._progress.stop()
 
     def close(self) -> None:
         self._progress.stop()
@@ -203,13 +207,9 @@ def load_database(
     from udb.database.database import Database
 
     overlays = state.overlays if overlays is None else overlays
-    report_progress(progress, "database", "Loading database", completed=0, total=1)
     if state.database is None and state.schema_dir is None:
-        database = Database.bundled(overlays=overlays, progress=progress)
-    else:
-        database = _source_tree(state).resolve(overlays=overlays, progress=progress)
-    report_progress(progress, "database", "Loading database", completed=1, total=1, finished=True)
-    return database
+        return Database.bundled(overlays=overlays, progress=progress)
+    return _source_tree(state).resolve(overlays=overlays, progress=progress)
 
 
 def load_source_database(state: CliState) -> SourceDatabase:
