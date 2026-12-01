@@ -11,7 +11,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from udb.architecture.configuration import Configuration, ConfigurationKind
+from udb.architecture.configuration import ConfigurationKind
 from udb.architecture.configured import ConfiguredArchitecture, QueryPresence
 from udb.conditions.expressions import (
     AllOf,
@@ -131,7 +131,7 @@ class SelectionQueries:
         self.selection_architecture = (
             architecture
             if architecture.kind is ConfigurationKind.UNCONFIGURED
-            else architecture.database.configure(Configuration.load("_"))
+            else architecture.database.unconfigured
         )
         self.cache: dict[Condition, QueryPresence] = {}
         self.configured_cache: dict[Condition, QueryPresence] = {}

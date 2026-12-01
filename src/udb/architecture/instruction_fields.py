@@ -118,7 +118,6 @@ class InstructionFieldBuilder:
     def __init__(self, source: ArchitectureSource) -> None:
         database = source.database if isinstance(source, ConfiguredArchitecture) else source
         self.database = database
-        self._structural: ConfiguredArchitecture | None = None
         self._bases: dict[str, tuple[int, ...]] = {}
         self._binding = IdlConditionBinding(self.database, Configuration.load("_"))
 
@@ -159,10 +158,8 @@ class InstructionFieldBuilder:
         condition = self._binding.resolve_record(raw, record, ("definedBy",))
         key = repr(condition)
         if key not in self._bases:
-            if self._structural is None:
-                self._structural = self.database.configure(Configuration.load("_"))
             presence = tuple(
-                self._structural.condition_presence(all_of(condition, XlenTerm(xlen)))
+                self.database.unconfigured.condition_presence(all_of(condition, XlenTerm(xlen)))
                 for xlen in (32, 64)
             )
             if QueryPresence.DEFERRED in presence:

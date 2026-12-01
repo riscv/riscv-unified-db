@@ -16,6 +16,7 @@ import threading
 from collections.abc import Iterator, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from functools import cached_property
 from importlib import metadata
 from os import PathLike
 from pathlib import Path, PurePosixPath
@@ -951,6 +952,11 @@ class Database(_Records):
             store = SchemaStore(self._schemas_root) if self._schemas_root is not None else None
             configuration = Configuration.load(configuration, schema_store=store)
         return ConfiguredArchitecture(self, configuration)
+
+    @cached_property
+    def unconfigured(self) -> ConfiguredArchitecture:
+        """The unconfigured architecture (configuration ``_``). It is made only once."""
+        return self.configure("_")
 
     def _validate_duplicate_identities(self) -> None:
         identities: dict[tuple[str, str], str] = {}

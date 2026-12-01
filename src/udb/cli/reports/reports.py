@@ -115,15 +115,12 @@ class ReportBuilder:
             )
         self.architecture = architecture
         self.database = architecture.database
-        self._structural: ConfiguredArchitecture | None = None
         self._binding = IdlConditionBinding(self.database, Configuration.load("_"))
         self._direct: dict[tuple[str, str], tuple[Record, ...]] = {}
 
     @property
     def structural(self) -> ConfiguredArchitecture:
-        if self._structural is None:
-            self._structural = self.database.configure(Configuration.load("_"))
-        return self._structural
+        return self.database.unconfigured
 
     def extension(self, name: str) -> ExtensionReport | None:
         try:
