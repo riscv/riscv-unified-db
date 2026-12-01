@@ -12,14 +12,14 @@ from udb.generators.extension_docs.model import (
     ExtensionDocumentError,
     select_extensions,
 )
-from udb.generators.extension_docs.pdf import PdfOptions, PdfRenderError, render_extension_pdf
+from udb.generators.extension_docs.pdf import PdfRenderError, PdfToolError, render_extension_pdf
 from udb.generators.extension_docs.xqci import xqci_selectors
 
 __all__ = [
     "DocumentOptions",
     "ExtensionDocumentError",
-    "PdfOptions",
     "PdfRenderError",
+    "PdfToolError",
     "generate_extension_document",
     "render_extension_document",
     "render_extension_pdf",

@@ -14,7 +14,14 @@ from typing import Annotated
 import typer
 
 from udb import generators
-from udb.cli.common import CliError, CliState, load_architecture, load_database, run_action
+from udb.cli.common import (
+    CliError,
+    CliState,
+    ExternalToolError,
+    load_architecture,
+    load_database,
+    run_action,
+)
 from udb.cli.output import write_generated_source
 
 generate_app = typer.Typer(
@@ -148,9 +155,16 @@ def extension_document(
     ] = False,
     revision: Annotated[str, typer.Option("--revision")] = "unknown",
     date_: Annotated[str | None, typer.Option("--date", help="Document date, YYYY-MM-DD.")] = None,
+    pdf: Annotated[
+        bool, typer.Option("--pdf", help="Also render a PDF. Requires asciidoctor-pdf.")
+    ] = False,
+    pdf_theme: Annotated[
+        Path | None, typer.Option("--pdf-theme", help="asciidoctor-pdf theme file for --pdf.")
+    ] = None,
     check: Check = False,
 ) -> None:
     def action(progress):
+        from udb.generators.extension_docs.pdf import PdfToolError
         from udb.generators.extension_docs.xqci import xqci_selectors
 
         architecture = load_architecture(context.ensure_object(CliState), config, progress=progress)
@@ -165,18 +179,25 @@ def extension_document(
             day = date.fromisoformat(date_) if date_ else None
         except ValueError as error:
             raise CliError(f"invalid --date: {error}") from error
-        paths = generators.generate_extension_document(
-            architecture,
-            extensions,
-            output,
-            include_implied=include_implied,
-            csr_field_descriptions=not omit_csr_field_descriptions,
-            basename=output_basename,
-            revision=revision,
-            date=day,
-            check=check,
-            progress=progress,
-        )
+        if pdf_theme and not pdf:
+            raise CliError("--pdf-theme requires --pdf")
+        try:
+            paths = generators.generate_extension_document(
+                architecture,
+                extensions,
+                output,
+                include_implied=include_implied,
+                csr_field_descriptions=not omit_csr_field_descriptions,
+                basename=output_basename,
+                revision=revision,
+                date=day,
+                check=check,
+                pdf=pdf,
+                pdf_theme=pdf_theme,
+                progress=progress,
+            )
+        except PdfToolError as error:
+            raise ExternalToolError(str(error)) from error
         return _report(paths, check)
 
     run_action(context, action)

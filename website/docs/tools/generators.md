@@ -16,7 +16,7 @@ the [Python API](./python-api.md)).
 | `config-header`      | A C (`--format c`) or SystemVerilog (`--format sv`) header for a full configuration |
 | `encoding`           | Instruction encodings, CSR addresses, and exception codes as C, SV, or Go          |
 | `instruction-table`  | The complete instruction table                                                     |
-| `extension-document` | AsciiDoc for extensions, with the necessary assets                                 |
+| `extension-document` | AsciiDoc for extensions, with the necessary assets, and optionally a PDF                                 |
 | `cpp-hart`           | C++ hart and ISS (Trusim) sources                                                  |
 | `profile-configs`    | Configurations for the profiles in `cfgs/profile/`                                 |
 | `schema-bundle`      | Versioned resolved JSON Schemas                                                    |
@@ -35,10 +35,15 @@ instruction with a different RV32 encoding then also has an entry with the suffi
 With `-e`, they have the instructions and CSRs whose `definedBy` names a selected extension,
 or an extension that it requires (for example, `A` requires `Zaamo` and `Zalrsc`).
 
-## Render documents
+## Extension PDFs
 
-`udb render pdf` renders a generated AsciiDoc file to PDF. It uses the official
-`asciidoctor-pdf` toolchain, which you must install separately.
+`udb generate extension-document --pdf` also writes a PDF of the document. You must install
+`asciidoctor-pdf` separately. Qualcomm extensions use the Qualcomm theme, and other extensions
+use the RISC-V theme. To use a different theme file, give `--pdf-theme`.
+
+```bash
+uv run udb generate extension-document -e Zba -o build/Zba --pdf
+```
 
 ## C++ ISS
 

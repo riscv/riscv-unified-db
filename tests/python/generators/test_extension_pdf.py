@@ -11,7 +11,6 @@ from types import SimpleNamespace
 import pytest
 
 from udb.generators.extension_docs.pdf import (
-    PdfOptions,
     PdfRenderError,
     copy_resources,
     render_extension_pdf,
@@ -99,14 +98,6 @@ def test_missing_official_tool_does_not_create_output(tmp_path, monkeypatch):
         render_extension_pdf(source, tmp_path / "out.pdf")
     assert not (tmp_path / "out.pdf").exists()
     assert not list(tmp_path.glob(".udb-pdf-*"))
-
-
-@pytest.mark.parametrize("timeout", [float("nan"), float("inf"), 0, -1, "invalid"])
-def test_invalid_render_timeout_is_explicit(tmp_path, timeout):
-    with pytest.raises(PdfRenderError, match="positive finite timeout"):
-        render_extension_pdf(
-            "unused.adoc", tmp_path / "unused.pdf", options=PdfOptions(timeout=timeout)
-        )
 
 
 def test_pdf_output_cannot_overwrite_source_through_directory_symlink(tmp_path, monkeypatch):
@@ -227,11 +218,7 @@ def test_actual_official_pdf_text_metadata_and_rendered_page(tmp_path):
         "if (true) {\n  Bits<5> result = 3;\n  return result;\n}\n----\n",
         encoding="utf-8",
     )
-    result = render_extension_pdf(
-        source,
-        tmp_path / "acceptance.pdf",
-        options=PdfOptions(command=("asciidoctor-pdf",)),
-    )
+    result = render_extension_pdf(source, tmp_path / "acceptance.pdf")
     document = pypdf.PdfReader(result)
     text = "\n".join(page.extract_text() for page in document.pages)
     assert "Extension rendering acceptance" in text
@@ -280,14 +267,13 @@ def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
     )
     generate_extension_document(arch, ["Zba"], tmp_path, revision=REVISION, date=date(2026, 10, 1))
     generated = tmp_path / "Zba.adoc"
-    options = PdfOptions(command=("asciidoctor-pdf",))
     documents = {}
     evidence = {}
     for label, source in (
         ("native-source", fixtures / "zba-all/zba-all.adoc"),
         ("python-source", generated),
     ):
-        output = render_extension_pdf(source, tmp_path / (label + ".pdf"), options=options)
+        output = render_extension_pdf(source, tmp_path / (label + ".pdf"))
         pdf = pypdf.PdfReader(output)
         texts = [page.extract_text() for page in pdf.pages]
         combined = "\n".join(texts)
@@ -413,7 +399,7 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
         output = render_extension_pdf(
             source,
             tmp_path / f"{label}.pdf",
-            options=PdfOptions(qc_theme=True, command=("asciidoctor-pdf",)),
+            theme="qc",
         )
         document = pypdf.PdfReader(output)
         pages = [page.extract_text() for page in document.pages]

@@ -6,13 +6,11 @@
 from __future__ import annotations
 
 import json
-import math
 import os
 import shutil
 import signal
 import subprocess
 from collections.abc import Sequence
-from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
 from uuid import uuid4
@@ -27,14 +25,13 @@ class PdfRenderError(ExtensionDocumentError):
     """Missing official renderer/resource, failed rendering or invalid artifact."""
 
 
-@dataclass(frozen=True, slots=True)
-class PdfOptions:
-    theme: str | Path | None = None
-    fonts: str | Path | None = None
-    images: str | Path | None = None
-    qc_theme: bool = False
-    timeout: float = 600
-    command: tuple[str, ...] = ("asciidoctor-pdf",)
+class PdfToolError(PdfRenderError):
+    """asciidoctor-pdf is not installed, or it failed."""
+
+
+_COMMAND = "asciidoctor-pdf"
+_TIMEOUT = 600
+_THEMES = {"riscv": "riscv-pdf.yml", "qc": "qc-pdf.yml"}
 
 
 def copy_resources(directory: Path) -> None:
@@ -66,14 +63,6 @@ def copy_resources(directory: Path) -> None:
         target.write_bytes(data)
 
 
-def _explicit_resource(path: str | Path | None, default: Path, *, directory: bool) -> Path:
-    result = default if path is None else Path(path).absolute()
-    present = result.is_dir() if directory else result.is_file()
-    if not present:
-        raise PdfRenderError(f"Missing PDF {'directory' if directory else 'file'}: {result}")
-    return result
-
-
 def _run_renderer(args, *, timeout, **kwargs):
     process = subprocess.Popen(
         args,
@@ -101,30 +90,16 @@ def render_extension_pdf(
     source: str | Path,
     output: str | Path,
     *,
-    options: PdfOptions | None = None,
+    theme: str | Path = "riscv",
     progress: ProgressCallback | None = None,
 ) -> Path:
-    """Render only on explicit request; existing output survives all failures.
+    """Render the AsciiDoc file *source* to the PDF file *output* with asciidoctor-pdf.
 
-    A caller may wrap the official executable with a serialization command,
-    for example a test lock. The production default is the official executable
-    only. No shell, diagram helper or checkout access occurs.
+    *theme* is ``"riscv"``, ``"qc"``, or the path of an asciidoctor-pdf theme file.
+    If rendering fails, an existing *output* does not change.
     """
-    options = options or PdfOptions()
-    if (
-        not options.command
-        or not all(isinstance(arg, str) and arg for arg in options.command)
-        or not isinstance(options.timeout, (int, float))
-        or not math.isfinite(options.timeout)
-        or options.timeout <= 0
-    ):
-        raise PdfRenderError("PDF command and positive finite timeout are required")
-    executable = shutil.which(options.command[0])
-    if executable is None:
-        raise PdfRenderError(
-            "Official asciidoctor-pdf is not installed; install it externally "
-            "or generate AsciiDoc only"
-        )
+    if shutil.which(_COMMAND) is None:
+        raise PdfToolError("asciidoctor-pdf is not installed")
     source_path = Path(source).absolute()
     target = Path(output).absolute()
     if source_path.resolve() == target.resolve():
@@ -140,13 +115,12 @@ def render_extension_pdf(
         report_progress(progress, "pdf", "Preparing PDF resources", completed=0, total=2)
         resources = scratch / "resources"
         copy_resources(resources)
-        theme = _explicit_resource(
-            options.theme,
-            resources / "themes" / ("qc-pdf.yml" if options.qc_theme else "riscv-pdf.yml"),
-            directory=False,
-        )
-        fonts = _explicit_resource(options.fonts, resources / "fonts", directory=True)
-        images = _explicit_resource(options.images, resources / "images", directory=True)
+        if isinstance(theme, str) and theme in _THEMES:
+            theme_file = resources / "themes" / _THEMES[theme]
+        else:
+            theme_file = Path(theme).absolute()
+            if not theme_file.is_file():
+                raise PdfRenderError(f"Missing PDF theme file: {theme_file}")
         prepared = scratch / "document.adoc"
         expanded = expand_render_includes(text, (source_path.parent, resources))
         prepared.write_text(prepare_render_source(expanded, scratch), encoding="utf-8")
@@ -154,12 +128,12 @@ def render_extension_pdf(
         # retaining caller theme/font/image behavior.
         overlay = scratch / "highlight-theme.yml"
         overlay.write_text(
-            "extends:\n  - " + json.dumps(str(theme)) + "\n" + HIGHLIGHT_ROLES,
+            "extends:\n  - " + json.dumps(str(theme_file)) + "\n" + HIGHLIGHT_ROLES,
             encoding="utf-8",
         )
         result = scratch / "result.pdf"
         args: Sequence[str] = (
-            *options.command,
+            _COMMAND,
             "-w",
             "-a",
             "toc",
@@ -170,9 +144,9 @@ def render_extension_pdf(
             "-a",
             "pdf-theme=" + str(overlay),
             "-a",
-            "pdf-fontsdir=" + str(fonts),
+            "pdf-fontsdir=" + str(resources / "fonts"),
             "-a",
-            "imagesdir=" + str(images),
+            "imagesdir=" + str(resources / "images"),
             "-a",
             "docdir=" + str(source_path.parent),
             "-o",
@@ -190,17 +164,17 @@ def render_extension_pdf(
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                timeout=options.timeout,
+                timeout=_TIMEOUT,
             )
         except (OSError, ValueError, OverflowError, subprocess.TimeoutExpired) as error:
-            raise PdfRenderError(f"Official PDF renderer could not complete: {error}") from error
+            raise PdfToolError(f"asciidoctor-pdf could not complete: {error}") from error
         if completed.returncode:
-            raise PdfRenderError(
-                f"Official PDF renderer exited {completed.returncode}:\n"
+            raise PdfToolError(
+                f"asciidoctor-pdf exited {completed.returncode}:\n"
                 + (completed.stderr or completed.stdout)[-8000:]
             )
         if not result.is_file() or not result.read_bytes().startswith(b"%PDF-"):
-            raise PdfRenderError("Official renderer did not produce a valid PDF artifact")
+            raise PdfToolError("asciidoctor-pdf did not produce a valid PDF")
         result.replace(target)
         report_progress(
             progress,

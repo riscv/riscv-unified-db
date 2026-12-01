@@ -420,6 +420,8 @@ def generate_extension_document(
     revision: str = "unknown",
     date: Date | None = None,
     check: bool = False,
+    pdf: bool = False,
+    pdf_theme: Path | None = None,
     progress: ProgressCallback | None = None,
 ) -> tuple[PurePosixPath, ...]:
     """Write an AsciiDoc document for *extensions*, and the images and assets it needs.
@@ -427,8 +429,15 @@ def generate_extension_document(
     Each item of *extensions* is an extension name with an optional version requirement,
     for example ``"Zba"`` or ``"Zba@1.0.0"``. Return the relative paths that changed.
     With *check*, write nothing and return the paths that are different.
+    With *pdf*, also render the document to a PDF with asciidoctor-pdf. The theme is
+    *pdf_theme*, or the Qualcomm theme for Qualcomm extensions and the RISC-V theme for
+    all other extensions.
     """
+    from udb.generators.extension_docs.pdf import render_extension_pdf
     from udb.generators.files import AuthoringPlan, GeneratedFile
+
+    if pdf and check:
+        raise ExtensionDocumentError("A PDF cannot be checked for changes")
 
     options = DocumentOptions(
         include_implied=include_implied,
@@ -437,7 +446,8 @@ def generate_extension_document(
         revision=revision,
         today=date,
     )
-    basename = basename_for(select_extensions(architecture, extensions), options)
+    selections = select_extensions(architecture, extensions)
+    basename = basename_for(selections, options)
     text = render_extension_document(architecture, extensions, options=options, progress=progress)
     assets = source_asset_closure(text, supplied=options.source_assets)
     outputs = [
@@ -459,4 +469,11 @@ def generate_extension_document(
         )
         for relative, content in sorted(assets.items())
     )
-    return AuthoringPlan(tuple(outputs)).apply(Path(output_dir), check=check)
+    changed = AuthoringPlan(tuple(outputs)).apply(Path(output_dir), check=check)
+    if not pdf:
+        return changed
+    company = selections[0].extension.data.get("company", {}).get("name", "")
+    theme = pdf_theme or ("qc" if "Qualcomm" in company else "riscv")
+    document = Path(output_dir) / f"{basename}.adoc"
+    render_extension_pdf(document, document.with_suffix(".pdf"), theme=theme, progress=progress)
+    return (*changed, PurePosixPath(f"{basename}.pdf"))

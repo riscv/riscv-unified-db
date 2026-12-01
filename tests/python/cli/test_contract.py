@@ -53,7 +53,6 @@ LEAF_HELP = (
     ("generate", "schema-docs"),
     ("generate", "resolved-database"),
     ("author", "layouts"),
-    ("render", "pdf"),
 )
 
 
@@ -62,7 +61,7 @@ def test_root_help_lists_commands_and_has_completion() -> None:
 
     assert result.exit_code == 0
     assert "Explore, validate, and generate artifacts" in result.stdout
-    for command in ("list", "show", "inspect", "validate", "idl", "generate", "author", "render"):
+    for command in ("list", "show", "inspect", "validate", "idl", "generate", "author"):
         assert re.search(rf"│ {command}\b", result.stdout)
     assert "--install-completion" in result.stdout
     assert "--show-completion" in result.stdout

@@ -187,3 +187,18 @@ def test_parameters_use_global_model_records_and_complete_schemas(architecture):
     schema = json.loads(re.search(r"\[source,json\]\n----\n(.*?)\n----", nested_text, re.DOTALL)[1])
     assert schema == json.loads(json.dumps(dict(nested.data["schema"]), default=dict))
     assert isinstance(schema["items"], (dict, list))
+
+
+def test_pdf_uses_the_document_company_theme(architecture, tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        "udb.generators.extension_docs.pdf.render_extension_pdf",
+        lambda source, output, **options: calls.append((source, output, options)),
+    )
+    changed = generate_extension_document(architecture, ["Zba"], tmp_path, pdf=True)
+    assert PurePosixPath("Zba.pdf") in changed
+    ((source, output, options),) = calls
+    assert (source, output) == (tmp_path / "Zba.adoc", tmp_path / "Zba.pdf")
+    assert options["theme"] == "riscv"
+    with pytest.raises(ExtensionDocumentError, match="cannot be checked"):
+        generate_extension_document(architecture, ["Zba"], tmp_path, pdf=True, check=True)

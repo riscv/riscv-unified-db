@@ -13,7 +13,7 @@ from typing import Annotated
 
 import typer
 
-from udb.cli import author, idl, query, render
+from udb.cli import author, idl, query
 from udb.cli import generate as generation
 from udb.cli import validate as validation
 from udb.cli.common import CliState, print_error, version_callback
@@ -88,7 +88,7 @@ def root(
     )
 
 
-for command_module in (query, validation, idl, generation, author, render):
+for command_module in (query, validation, idl, generation, author):
     command_module.register(app)
 
 
