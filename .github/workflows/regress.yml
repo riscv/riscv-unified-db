@@ -239,6 +239,9 @@ jobs:
       - uses: ./.github/actions/mise-setup
       - run: uv run reuse spdx -o reuse_bom.txt
       - run: uv run udb generate resolved-database -o gen/resolved_spec/_
+      - run: |
+          tar czf gen/resolved_spec.tar.gz -C gen/resolved_spec/_ .
+          mv gen/resolved_spec.tar.gz gen/resolved_spec/_/
       - run: mise run docs:build
       - if: github.event_name == 'push'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
