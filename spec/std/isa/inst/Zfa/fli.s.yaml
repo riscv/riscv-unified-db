@@ -6,9 +6,12 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: fli.s
-long_name: No synopsis available
+long_name: Floating-Point Load Immediate Single-Precision
 description: |
-  No description available.
+  The `fli.s` instruction loads one of 32 predefined single-precision constants into _fd_. The constant is selected
+  by the index (0 to 31) encoded in the _xs1_ field. The table holds -1.0, the smallest positive normal number,
+  values from 2^-16^ up to 2^16^ (for example 0.5, 1.0, 1.5 and 2.0), positive infinity, and the canonical NaN.
+  `fli.s` never sets any exception flags.
 definedBy:
   extension:
     name: Zfa
