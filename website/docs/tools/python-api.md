@@ -83,6 +83,23 @@ given order with JSON Merge Patch: maps merge, arrays and scalars replace, and n
 key. Inheritance then expands `$inherits`, merges parents in order and then child overrides,
 and applies `$remove`. The files do not change.
 
+To load faster, give `workers=N` to `Database.bundled()` or `Database.from_path()`. The YAML
+files are then parsed in `N` processes. Each worker process imports your main module, so put
+the script code under `if __name__ == "__main__":`:
+
+```python
+from udb import Database
+
+
+def main() -> None:
+    db = Database.bundled(workers=8)
+    ...
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ## Schema validation
 
 `db.validate()` validates every record against its JSON schema. It uses only local or bundled

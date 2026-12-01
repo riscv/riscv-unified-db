@@ -9,9 +9,6 @@ expanded. ``SourceDatabase`` reads the source YAML tree. Only repository tools u
 
 from __future__ import annotations
 
-import multiprocessing
-import os
-import sys
 import threading
 from collections.abc import Iterator, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -504,6 +501,7 @@ class SourceDatabase(_Records):
         overlays: Sequence[str | Path] = (),
         validate: bool = False,
         progress: ProgressCallback | None = None,
+        workers: int = 1,
     ) -> Database:
         """Resolve inheritance after applying overlay trees in order.
 
@@ -511,6 +509,10 @@ class SourceDatabase(_Records):
         relative to each overlay root and combined with JSON Merge Patch.
         Schema validation is optional and never inserts defaults or rewrites
         declared schema URIs.
+
+        With *workers* above 1, the YAML files are parsed in that many processes.
+        This is faster, but the caller's main module must have an
+        ``if __name__ == "__main__":`` guard, because each worker process imports it.
         """
         from udb.progress import report_progress
 
@@ -524,7 +526,9 @@ class SourceDatabase(_Records):
             total=total,
         )
         source_texts: dict[tuple[str, str], str] = {}
-        documents, source_maps = self._load_documents(self._isa_root, source_texts=source_texts)
+        documents, source_maps = self._load_documents(
+            self._isa_root, source_texts=source_texts, workers=workers
+        )
         idl_sources = self._load_idl_sources(self._isa_root, layer="source")
         idl_source_layers = {
             (source.layer, source.source): source for source in idl_sources.values()
@@ -635,6 +639,7 @@ class SourceDatabase(_Records):
         allow_non_mapping: bool = False,
         layer: str = "source",
         source_texts: dict[tuple[str, str], str] | None = None,
+        workers: int = 1,
     ) -> tuple[dict[str, Any], dict[str, SourceMap]]:
         texts: list[tuple[str, str]] = []
         for resource, relative_path in sorted(
@@ -652,7 +657,7 @@ class SourceDatabase(_Records):
 
         documents: dict[str, Any] = {}
         sources: dict[str, SourceMap] = {}
-        for path, parsed in zip((path for path, _text in texts), _parse_all(texts, layer)):
+        for path, parsed in zip((path for path, _text in texts), _parse_all(texts, layer, workers)):
             if not allow_non_mapping and not isinstance(parsed.value, Mapping):
                 raise DataError(f"UDB document {path} must contain a mapping")
             documents[path] = parsed.value
@@ -719,7 +724,6 @@ class SourceDatabase(_Records):
 
 
 _PARALLEL_PARSE_MINIMUM = 200
-_MAX_PARSE_WORKERS = 8
 
 
 def _parse_batch(texts: list[tuple[str, str]], layer: str) -> list[ParsedYaml]:
@@ -733,23 +737,13 @@ def _parse_batch(texts: list[tuple[str, str]], layer: str) -> list[ParsedYaml]:
     return parsed
 
 
-def _parse_all(texts: list[tuple[str, str]], layer: str) -> list[ParsedYaml]:
-    """Parse YAML texts in order. On Linux, large trees use forked worker processes.
-
-    Other start methods run the main script again in each worker, which fails for a script
-    without a ``__main__`` guard.
-    """
-    workers = min(_MAX_PARSE_WORKERS, os.process_cpu_count() or 1)
-    if (
-        len(texts) < _PARALLEL_PARSE_MINIMUM
-        or workers < 2
-        or sys.platform != "linux"
-        or multiprocessing.current_process().daemon
-    ):
+def _parse_all(texts: list[tuple[str, str]], layer: str, workers: int) -> list[ParsedYaml]:
+    """Parse YAML texts in order, in *workers* processes for large trees."""
+    if workers < 2 or len(texts) < _PARALLEL_PARSE_MINIMUM:
         return _parse_batch(texts, layer)
     size = -(-len(texts) // (workers * 4))
     batches = [texts[start : start + size] for start in range(0, len(texts), size)]
-    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
+    with ProcessPoolExecutor(workers) as pool:
         results = pool.map(_parse_batch, batches, [layer] * len(batches))
         return [parsed for batch in results for parsed in batch]
 
@@ -800,18 +794,24 @@ class Database(_Records):
 
     @classmethod
     def bundled(
-        cls, *, overlays: Sequence[str | Path] = (), progress: ProgressCallback | None = None
+        cls,
+        *,
+        overlays: Sequence[str | Path] = (),
+        progress: ProgressCallback | None = None,
+        workers: int = 1,
     ) -> Database:
         """Return the standard ISA data from the checkout or the installed wheel.
 
-        Without overlays, all calls in a process share one database.
+        Without overlays, all calls in a process share one database. See
+        `SourceDatabase.resolve` for *workers*.
         """
         global _bundled
+        source = SourceDatabase.bundled()
         if overlays:
-            return SourceDatabase.bundled().resolve(overlays=overlays, progress=progress)
+            return source.resolve(overlays=overlays, progress=progress, workers=workers)
         with _bundled_lock:
             if _bundled is None:
-                _bundled = SourceDatabase.bundled().resolve(progress=progress)
+                _bundled = source.resolve(progress=progress, workers=workers)
             return _bundled
 
     @classmethod
@@ -822,10 +822,14 @@ class Database(_Records):
         schemas_path: str | Path | None = None,
         overlays: Sequence[str | Path] = (),
         progress: ProgressCallback | None = None,
+        workers: int = 1,
     ) -> Database:
-        """Read and resolve the ISA data in *path*, after the overlays in order."""
+        """Read and resolve the ISA data in *path*, after the overlays in order.
+
+        See `SourceDatabase.resolve` for *workers*.
+        """
         source = SourceDatabase.from_path(path, schemas_path=schemas_path)
-        return source.resolve(overlays=overlays, progress=progress)
+        return source.resolve(overlays=overlays, progress=progress, workers=workers)
 
     @property
     def documents(self) -> Mapping[str, Mapping[Any, Any]]:

@@ -425,9 +425,7 @@ def test_nodes_from_different_databases_are_not_equal(tmp_path: Path) -> None:
 
 
 def test_all_standard_data_references_resolve_and_schema_refs_stay_distinct() -> None:
-    resolved = Database.from_path(
-        REPO_ROOT / "spec" / "std" / "isa", schemas_path=REPO_ROOT / "spec" / "schemas"
-    )
+    resolved = Database.bundled()
     references = resolved.references()
 
     data = [reference for reference in references if isinstance(reference, DataReference)]

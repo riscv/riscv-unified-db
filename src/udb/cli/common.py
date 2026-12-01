@@ -187,6 +187,9 @@ def run_action(
         raise typer.Exit(result)
 
 
+_PARSE_WORKERS = 8
+
+
 def load_database(
     state: CliState,
     *,
@@ -198,13 +201,15 @@ def load_database(
     from udb.database.database import Database, SourceDatabase
 
     overlays = state.overlays if overlays is None else overlays
+    # The udb entry point has a __main__ guard, so it can parse in worker processes.
+    workers = min(_PARSE_WORKERS, os.cpu_count() or 1)
     if state.database is not None:
         source = SourceDatabase.from_path(state.database, schemas_path=state.schema_dir)
     elif state.schema_dir is not None:
         source = SourceDatabase(SourceDatabase.bundled().isa_root, schemas_root=state.schema_dir)
     else:
-        return Database.bundled(overlays=overlays, progress=progress)
-    return source.resolve(overlays=overlays, progress=progress)
+        return Database.bundled(overlays=overlays, progress=progress, workers=workers)
+    return source.resolve(overlays=overlays, progress=progress, workers=workers)
 
 
 def load_configuration(

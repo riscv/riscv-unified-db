@@ -11,7 +11,7 @@ import pytest
 
 from udb import Csr, DataError, Extension, Instruction, ObjectNotFoundError, Profile
 from udb.cli import main
-from udb.database.database import SourceDatabase
+from udb.database.database import Database, SourceDatabase
 from udb.errors import UnknownKindError
 
 REPO_ROOT = Path(__file__).parents[3]
@@ -232,3 +232,8 @@ def test_script_without_main_guard_can_load_the_bundled_database(tmp_path):
     )
     assert result.returncode == 0, result.stderr[-2000:]
     assert result.stdout == "True\n"
+
+
+def test_parallel_parse_gives_the_same_documents():
+    parallel = SourceDatabase.bundled().resolve(workers=2)
+    assert parallel.documents == Database.bundled().documents
