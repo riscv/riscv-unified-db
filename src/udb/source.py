@@ -198,12 +198,14 @@ class SourceMap(Mapping[ValuePath, SourceSpan]):
         self,
         document: str,
         entries: Mapping[ValuePath, SourceSpan] | None = None,
-        *,
         layer: str = "source",
     ) -> None:
         object.__setattr__(self, "document", document)
         object.__setattr__(self, "layer", layer)
         object.__setattr__(self, "_entries", MappingProxyType(dict(entries or {})))
+
+    def __reduce__(self):
+        return (SourceMap, (self.document, dict(self._entries), self.layer))
 
     def __getitem__(self, path: ValuePath) -> SourceSpan:
         return self._entries[path]

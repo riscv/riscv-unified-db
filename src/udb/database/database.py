@@ -9,8 +9,11 @@ expanded. ``SourceDatabase`` reads the source YAML tree. Only repository tools u
 
 from __future__ import annotations
 
+import multiprocessing
+import os
 import threading
 from collections.abc import Iterator, Mapping, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from importlib import metadata
 from os import PathLike
@@ -631,19 +634,26 @@ class SourceDatabase(_Records):
         layer: str = "source",
         source_texts: dict[tuple[str, str], str] | None = None,
     ) -> tuple[dict[str, Any], dict[str, SourceMap]]:
-        documents: dict[str, Any] = {}
-        sources: dict[str, SourceMap] = {}
+        texts: list[tuple[str, str]] = []
         for resource, relative_path in sorted(
             self._yaml_files(root, PurePosixPath()), key=lambda entry: entry[1].as_posix()
         ):
             path = relative_path.as_posix()
-            parsed = self._parse_yaml(
-                resource, relative_path, layer=layer, source_texts=source_texts
-            )
-            data = parsed.value
-            if not allow_non_mapping and not isinstance(data, Mapping):
-                raise DataError(f"UDB document {relative_path} must contain a mapping")
-            documents[path] = plain_copy(data)
+            try:
+                with resource.open("r", encoding="utf-8") as stream:
+                    text = stream.read()
+            except (OSError, UnicodeError) as error:
+                raise DataError(f"Cannot parse UDB YAML document {path}: {error}") from error
+            if source_texts is not None:
+                source_texts[(layer, path)] = text
+            texts.append((path, text))
+
+        documents: dict[str, Any] = {}
+        sources: dict[str, SourceMap] = {}
+        for path, parsed in zip((path for path, _text in texts), _parse_all(texts, layer)):
+            if not allow_non_mapping and not isinstance(parsed.value, Mapping):
+                raise DataError(f"UDB document {path} must contain a mapping")
+            documents[path] = parsed.value
             sources[path] = parsed.sources
         return documents, sources
 
@@ -704,6 +714,37 @@ class SourceDatabase(_Records):
             return parsed
         except (OSError, UnicodeError, YAMLError) as error:
             raise DataError(f"Cannot parse UDB YAML document {relative_path}: {error}") from error
+
+
+_PARALLEL_PARSE_MINIMUM = 200
+_MAX_PARSE_WORKERS = 8
+
+
+def _parse_batch(texts: list[tuple[str, str]], layer: str) -> list[ParsedYaml]:
+    parsed: list[ParsedYaml] = []
+    for path, text in texts:
+        try:
+            result = parse_yaml(text, source=path, layer=layer)
+        except YAMLError as error:
+            raise DataError(f"Cannot parse UDB YAML document {path}: {error}") from None
+        parsed.append(ParsedYaml(plain_copy(result.value), result.sources))
+    return parsed
+
+
+def _parse_all(texts: list[tuple[str, str]], layer: str) -> list[ParsedYaml]:
+    """Parse YAML texts in order. Large trees use worker processes."""
+    workers = min(_MAX_PARSE_WORKERS, os.process_cpu_count() or 1)
+    if (
+        len(texts) < _PARALLEL_PARSE_MINIMUM
+        or workers < 2
+        or multiprocessing.current_process().daemon
+    ):
+        return _parse_batch(texts, layer)
+    size = -(-len(texts) // (workers * 4))
+    batches = [texts[start : start + size] for start in range(0, len(texts), size)]
+    with ProcessPoolExecutor(workers) as pool:
+        results = pool.map(_parse_batch, batches, [layer] * len(batches))
+        return [parsed for batch in results for parsed in batch]
 
 
 class Database(_Records):
