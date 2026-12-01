@@ -139,6 +139,8 @@ class ConditionSolver:
         self._solver = z3.Solver(ctx=self._z3_context)
         self._constraints: list[tuple[Condition, str | None]] = []
         self._labels: dict[str, str] = {}
+        # Assumption literals of the labeled constraints, in the order they were added.
+        self._tags: list[Any] = []
         self._extension_symbols: dict[tuple[str, str], Any] = {}
         self._extension_catalogs: dict[str, tuple[Any, ...]] = {}
         self._uncataloged_extension_symbols: dict[str, Any] = {}
@@ -176,9 +178,11 @@ class ConditionSolver:
         if label is None:
             self._solver.add(expression)
             return
-        tag = f"udb_constraint_{len(self._labels)}"
-        self._labels[tag] = label
-        self._solver.assert_and_track(expression, self._z3.Bool(tag, ctx=self._z3_context))
+        name = f"udb_constraint_{len(self._labels)}"
+        self._labels[name] = label
+        tag = self._z3.Bool(name, ctx=self._z3_context)
+        self._tags.append(tag)
+        self._solver.add(self._z3.Implies(tag, expression))
 
     def check(
         self,
@@ -274,7 +278,7 @@ class ConditionSolver:
         self._solver.push()
         try:
             self._solver.add(*(axiom for symbol in arrays for axiom in symbol.axioms))
-            result = self._solver.check()
+            result = self._solver.check(*self._tags)
             return (
                 result,
                 self._solver.model() if result == self._z3.sat else None,
@@ -335,25 +339,34 @@ class ConditionSolver:
     def minimal_conflict(self) -> tuple[str, ...]:
         """Return a deterministic deletion-minimal subset of labeled constraints."""
 
-        background = [(condition, None) for condition, label in self._constraints if label is None]
-        labeled = [
-            (condition, label) for condition, label in self._constraints if label is not None
+        if not self._tags:
+            return ()
+        z3 = self._z3
+        axioms = [
+            axiom
+            for symbol in self._parameter_symbols.values()
+            if isinstance(symbol, _ArraySymbol)
+            for axiom in symbol.axioms
         ]
-        if not labeled:
-            return ()
-        active = list(labeled)
-        if _check_constraints(self.context, background) is SolverStatus.UNSAT:
-            return ()
-        if _check_constraints(self.context, [*background, *active]) is not SolverStatus.UNSAT:
-            return ()
-        index = 0
-        while index < len(active):
-            candidate = active[:index] + active[index + 1 :]
-            if _check_constraints(self.context, [*background, *candidate]) is SolverStatus.UNSAT:
-                active = candidate
-            else:
-                index += 1
-        return tuple(label for _, label in active if label is not None)
+        self._solver.push()
+        try:
+            self._solver.add(*axioms)
+            if self._solver.check() == z3.unsat:
+                return ()
+            if self._solver.check(*self._tags) != z3.unsat:
+                return ()
+            core = {str(tag) for tag in self._solver.unsat_core()}
+            active = [tag for tag in self._tags if str(tag) in core]
+            index = 0
+            while index < len(active):
+                candidate = active[:index] + active[index + 1 :]
+                if self._solver.check(*candidate) == z3.unsat:
+                    active = candidate
+                else:
+                    index += 1
+        finally:
+            self._solver.pop()
+        return tuple(self._labels[str(tag)] for tag in active)
 
     def _initialize_extensions(self) -> None:
         z3 = self._z3
@@ -964,16 +977,6 @@ def _collect_terms(
         )
         return left or right
     return False
-
-
-def _check_constraints(
-    context: SolverContext,
-    constraints: Sequence[tuple[Condition, str | None]],
-) -> SolverStatus:
-    solver = ConditionSolver(context)
-    for condition, label in constraints:
-        solver.add(condition, label)
-    return solver.check()
 
 
 def _catalog_versions(catalog: ExtensionVersionSet | Sequence[Version | str]) -> tuple[Any, ...]:

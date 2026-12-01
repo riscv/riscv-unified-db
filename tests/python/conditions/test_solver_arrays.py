@@ -303,7 +303,7 @@ def test_unsuccessful_rotation_witness_does_not_prove_unsat(monkeypatch):
     solver.add(term(size=True, equal=65), "size")
     solver.add(term(index=0, equal=0), "first")
     solver.add(term(index=1, equal=2), "second")
-    monkeypatch.setattr(solver._solver, "check", lambda: z3.unknown)
+    monkeypatch.setattr(solver._solver, "check", lambda *assumptions: z3.unknown)
     assert solver.check() is SolverStatus.UNKNOWN
     with pytest.raises(SolverUnknownError, match="could not decide"):
         solver.satisfiable()

@@ -199,9 +199,8 @@ def solve_witness(owner: Any, arrays: list[ArraySymbol]) -> Any:
     candidate.add(
         *(z3.simplify(z3.substitute(expression, *substitutions)) for expression in expressions)
     )
-    # assert_and_track exposes implications in assertions(); re-enable their
-    # assumptions in this independent witness solver.
-    candidate.add(*(z3.Bool(tag, ctx=owner._z3_context) for tag in owner._labels))
+    # Labeled constraints are implications of their tags. Enable all of them.
+    candidate.add(*owner._tags)
     if candidate.check() == z3.sat:
         return _WitnessModel(z3, candidate.model(), substitutions)
     return None
@@ -221,7 +220,7 @@ def materializable_model(owner: Any, assertions: tuple[Any, ...]) -> Any:
         *assertions,
         *(axiom for symbol in arrays for axiom in symbol.axioms),
         *(symbol.length <= MAX_MATERIALIZED_ARRAY_ITEMS for symbol in arrays),
-        *(z3.Bool(tag, ctx=owner._z3_context) for tag in owner._labels),
+        *owner._tags,
     )
     result = candidate.check()
     if result == z3.sat:
