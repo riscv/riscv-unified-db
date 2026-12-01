@@ -413,9 +413,10 @@ def _matching_key(node: Node, candidates: list[Any]) -> Any:
 
 def parse_yaml(text: str, *, source: str, layer: str = "source") -> ParsedYaml:
     """Safely parse YAML and collect locations/comments without changing values."""
-    safe = YAML(typ="safe")
-    value = safe.load(text)
     syntax = YAML(typ="rt").compose(text)
+    # The safe constructor flattens merge keys in place, so give it a copy.
+    data_node = deepcopy(syntax) if "<<" in text else syntax
+    value = None if syntax is None else YAML(typ="safe").constructor.construct_document(data_node)
     entries: dict[ValuePath, SourceSpan] = {}
     if syntax is not None:
         _collect_sources(syntax, value, source, layer, (), entries, set(), tuple(text.splitlines()))
