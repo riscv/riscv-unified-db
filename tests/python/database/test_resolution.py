@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from pathlib import Path
 
 import pytest
 
 from udb import Database
+from udb.cli import main
 from udb.database.resolver import (
     YamlResolver,
     merge_patch,
@@ -390,3 +392,41 @@ def test_inheritance_cycles_report_the_reference_chain(documents) -> None:
     message = str(error.value)
     assert "a.yaml" in message or "same.yaml" in message
     assert "#/a" in message
+
+
+def test_cli_can_resolve_and_overlay_without_changing_source(tmp_path: Path, capsys) -> None:
+    source = tmp_path / "source"
+    (source / "ext").mkdir(parents=True)
+    (source / "ext" / "Xbase.yaml").write_text(
+        "kind: extension\nname: Xbase\nlong_name: Base\n", encoding="utf-8"
+    )
+    child = source / "ext" / "Xchild.yaml"
+    original = "kind: extension\nname: Xchild\n$inherits: ext/Xbase.yaml#\n"
+    child.write_text(original, encoding="utf-8")
+    overlay = tmp_path / "overlay"
+    (overlay / "ext").mkdir(parents=True)
+    (overlay / "ext" / "Xbase.yaml").write_text("long_name: Patched\n", encoding="utf-8")
+
+    assert (
+        main(
+            [
+                "--database",
+                str(source),
+                "--overlay",
+                str(overlay),
+                "show",
+                "extension",
+                "Xchild",
+            ]
+        )
+        == 0
+    )
+    output = json.loads(capsys.readouterr().out)
+    assert output["long_name"] == "Patched"
+    assert "$inherits" not in output
+    assert child.read_text(encoding="utf-8") == original
+
+
+def test_overlay_without_resolution_is_an_error(tmp_path: Path, capsys) -> None:
+    assert main(["--view", "raw", "--overlay", str(tmp_path), "list", "extension"]) == 2
+    assert "--overlay is invalid with --view raw" in capsys.readouterr().err

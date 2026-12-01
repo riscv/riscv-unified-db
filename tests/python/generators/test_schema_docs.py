@@ -502,3 +502,17 @@ def test_typeless_root_does_not_silently_drop_its_properties(tmp_path):
     docs = load_docs(tmp_path / "schemas")
     assert any(notice.pointer == "/properties" for notice in docs.notices)
     assert "omitted" not in docs.render("sample.json")
+
+
+def test_required_properties_come_first_in_schema_order(tmp_path):
+    names = [f"p{index}" for index in range(20)]
+    required = names[1::3]
+    write_schema(
+        tmp_path,
+        properties={name: {"type": "string"} for name in names},
+        required=required,
+    )
+    page = load_docs(tmp_path).render("sample.json")
+    positions = {name: page.index(f"`{name}`") for name in names}
+    rendered = sorted(names, key=positions.__getitem__)
+    assert rendered == required + [name for name in names if name not in required]
