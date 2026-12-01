@@ -17,7 +17,7 @@ TEST_CASE("concat", "[util]") {
 // Regression test for highest_set_bit(0), the return code from which,
 // when cast with `$signed`, needs to be -1.
 static const std::string cfg_yaml = R"(
-$schema: https://riscv.org/udb/schemas/config_schema-0.1.0.json
+$schema: config_schema.json#
 kind: architecture configuration
 type: fully configured
 name: rv64-highest-set-bit-test
