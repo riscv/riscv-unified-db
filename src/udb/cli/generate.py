@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""``udb generate``: one command for each ``generate_*`` function in ``udb.generators``."""
+"""``udb generate``: commands that write generated files."""
 
 from __future__ import annotations
 
@@ -292,6 +292,17 @@ def profile_configs(
             database, output, profiles=profile or None, check=check
         )
         return _report(paths, check)
+
+    run_action(context, action)
+
+
+@generate_app.command(
+    "resolved-database", help="Generate the resolved database as a tree of YAML files."
+)
+def resolved_database(context: typer.Context, output: OutputDir, check: Check = False) -> None:
+    def action(progress):
+        database = load_database(context.ensure_object(CliState), progress=progress)
+        return _report(database.write(output, check=check), check)
 
     run_action(context, action)
 

@@ -923,11 +923,14 @@ class Database(_Records):
             first = self.source_at(path, "name")
             identities[identity] = first.label if first is not None else path
 
-    def write(self, output_dir: str | Path) -> tuple[Path, ...]:
-        """Write this database as a deterministic, version-stamped YAML tree."""
+    def write(self, output_dir: str | Path, *, check: bool = False) -> tuple[PurePosixPath, ...]:
+        """Write this database as a deterministic, version-stamped YAML tree.
+
+        Return the relative paths that changed or were removed. With *check*, write nothing.
+        """
         from udb.database.serialization import write_resolved_database
 
-        return write_resolved_database(self, output_dir)
+        return write_resolved_database(self, output_dir, check=check)
 
     def _load_kind(self, kind: str) -> None:
         directory = _KIND_DIRECTORIES[kind]

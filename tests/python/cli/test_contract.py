@@ -40,7 +40,6 @@ LEAF_HELP = (
     ("validate", "encodings"),
     ("validate", "csrs"),
     ("validate", "idl"),
-    ("resolve",),
     ("idl", "compile"),
     ("idl", "eval"),
     ("idl", "check", "instruction"),
@@ -52,6 +51,7 @@ LEAF_HELP = (
     ("generate", "instruction-table"),
     ("generate", "extension-document"),
     ("generate", "schema-docs"),
+    ("generate", "resolved-database"),
     ("author", "layouts"),
     ("render", "pdf"),
 )

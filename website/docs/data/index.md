@@ -74,8 +74,8 @@ UDB resolves the data in two steps:
 2. It applies the database operators. `$inherits` copies data from another record.
    `$remove` removes list items from the inherited data.
 
-`uv run udb show <kind> <name>` prints the resolved record. Use `uv run udb resolve -o <dir>` to
-write the resolved database.
+`uv run udb show <kind> <name>` prints the resolved record. Use
+`uv run udb generate resolved-database -o <dir>` to write the resolved database.
 
 ## Validate data
 

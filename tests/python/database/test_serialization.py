@@ -107,9 +107,10 @@ def test_resolved_database_writes_versioned_portable_stable_tree(tmp_path: Path)
     resolved = Database.from_path(source, schemas_path=schemas)
 
     written = resolved.write(output)
-    first = {path.relative_to(output): path.read_bytes() for path in written}
-    resolved.write(output)
-    second = {path.relative_to(output): path.read_bytes() for path in written}
+    first = {path: (output / path).read_bytes() for path in written}
+    assert resolved.write(output) == ()
+    assert resolved.write(output, check=True) == ()
+    second = {path: (output / path).read_bytes() for path in written}
 
     document = YAML(typ="safe").load(output / "ext" / "Demo.yaml")
     assert first == second
@@ -131,8 +132,12 @@ def test_resolved_database_removes_only_stale_manifest_documents(tmp_path: Path)
     unrelated = output / "notes.txt"
     unrelated.write_text("keep me", encoding="utf-8")
 
-    Database({"ext/Keep.yaml": {"kind": "extension", "name": "Keep"}}).write(output)
+    second = Database({"ext/Keep.yaml": {"kind": "extension", "name": "Keep"}})
+    drift = second.write(output, check=True)
+    assert PurePosixPath("ext/Stale.yaml") in drift
+    assert (output / "ext" / "Stale.yaml").exists()
 
+    assert second.write(output) == drift
     assert (output / "ext" / "Keep.yaml").is_file()
     assert not (output / "ext" / "Stale.yaml").exists()
     assert unrelated.read_text(encoding="utf-8") == "keep me"
@@ -253,11 +258,11 @@ def test_bundled_database_serializes_every_document(tmp_path: Path) -> None:
     yaml = YAML(typ="safe")
     schemas = SchemaStore(resolved.schemas_root)
 
-    assert len(written) == len(resolved.documents) + 2
-    assert {path.relative_to(tmp_path).as_posix() for path in written} == {
+    assert {path.as_posix() for path in written} == {
         *resolved.documents,
         "index.json",
         "index.yaml",
+        ".udb-serialization.json",
     }
     for relative_path, document in resolved.documents.items():
         expected = json.loads(dumps_json(document))
@@ -279,7 +284,8 @@ def test_serialization_cli_commands(tmp_path: Path) -> None:
                 str(source),
                 "--schema-dir",
                 str(schemas),
-                "resolve",
+                "generate",
+                "resolved-database",
                 "-o",
                 str(tmp_path / "db"),
             ]

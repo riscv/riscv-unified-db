@@ -326,8 +326,13 @@ def _version_document_schema(
     return copied
 
 
-def write_resolved_database(database: Database, output_dir: str | Path) -> tuple[Path, ...]:
-    """Write a resolved database as a deterministic YAML tree and indexes."""
+def write_resolved_database(
+    database: Database, output_dir: str | Path, *, check: bool = False
+) -> tuple[PurePosixPath, ...]:
+    """Write a resolved database as a deterministic YAML tree and indexes.
+
+    Return the relative paths that changed or were removed. With *check*, write nothing.
+    """
     from udb.database.database import Database
 
     if not isinstance(database, Database):
@@ -365,11 +370,39 @@ def write_resolved_database(database: Database, output_dir: str | Path) -> tuple
     )
 
     current_paths = {relative_path for relative_path, _output_path_value, _contents in rendered}
-    stale_paths = sorted(set(previous_paths) - current_paths)
+    stale_paths = [
+        path
+        for path in sorted(set(previous_paths) - current_paths)
+        if _output_path(root, path).exists() or _output_path(root, path).is_symlink()
+    ]
+    index = list(relative_paths)
+    ownership = {
+        "version": 1,
+        "documents": {
+            relative_path.as_posix(): hashlib.sha256(contents.encode("utf-8")).hexdigest()
+            for relative_path, _output_path_value, contents in rendered
+        },
+    }
+    outputs = [
+        *rendered,
+        (yaml_index_path, yaml_index, dumps_yaml(index, source="index.yaml")),
+        (json_index_path, json_index, dumps_json(index, source="index.json")),
+        (
+            ownership_manifest_path,
+            ownership_manifest,
+            dumps_json(ownership, source=_OWNERSHIP_MANIFEST),
+        ),
+    ]
+    changed = [
+        relative_path
+        for relative_path, output_path, contents in outputs
+        if not output_path.is_file() or output_path.read_text(encoding="utf-8") != contents
+    ]
+    if check:
+        return tuple(sorted([*changed, *stale_paths]))
+
     for stale_path in stale_paths:
         output_path = _output_path(root, stale_path)
-        if not output_path.exists() and not output_path.is_symlink():
-            continue
         expected_digest = previous_ownership.get(stale_path.as_posix())
         if expected_digest is None:
             raise SerializationError(
@@ -386,29 +419,9 @@ def write_resolved_database(database: Database, output_dir: str | Path) -> tuple
                 f"Cannot remove modified stale output {output_path}; choose a clean output directory"
             )
 
-    written: list[Path] = []
-    for _relative_path, output_path, contents in rendered:
-        _write_atomic(output_path, contents)
-        written.append(output_path)
-
+    for relative_path, output_path, contents in outputs:
+        if relative_path in changed:
+            _write_atomic(output_path, contents)
     for stale_path in stale_paths:
-        output_path = _output_path(root, stale_path)
-        if output_path.is_file() or output_path.is_symlink():
-            output_path.unlink()
-
-    index = list(relative_paths)
-    _write_atomic(yaml_index, dumps_yaml(index, source="index.yaml"))
-    _write_atomic(json_index, dumps_json(index, source="index.json"))
-    ownership = {
-        "version": 1,
-        "documents": {
-            relative_path.as_posix(): hashlib.sha256(contents.encode("utf-8")).hexdigest()
-            for relative_path, _output_path_value, contents in rendered
-        },
-    }
-    _write_atomic(
-        ownership_manifest,
-        dumps_json(ownership, source=_OWNERSHIP_MANIFEST),
-    )
-    written.extend((yaml_index, json_index))
-    return tuple(written)
+        _output_path(root, stale_path).unlink()
+    return tuple(sorted([*changed, *stale_paths]))

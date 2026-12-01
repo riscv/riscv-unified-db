@@ -1,14 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Validation and deterministic database resolution commands."""
+"""``udb validate``: database and architecture checks."""
 
 from __future__ import annotations
 
-import hashlib
-import json
 from enum import Enum
-from pathlib import Path, PurePosixPath
 from typing import Annotated
 
 import typer
@@ -32,11 +29,6 @@ validate_app = typer.Typer(
 
 def register(app: typer.Typer) -> None:
     app.add_typer(validate_app, name="validate")
-    app.command(
-        "resolve",
-        help="Write a deterministic resolved YAML database tree.",
-        epilog="Example: [bold]udb resolve -o build/resolved[/bold]",
-    )(resolve_database)
 
 
 def _validate(context: typer.Context, kind: str, **options: object) -> None:
@@ -86,31 +78,6 @@ def validate_idl(
     config: Annotated[str, typer.Option("-c", "--config")] = "_",
 ) -> None:
     _validate(context, "idl", config=config)
-
-
-def resolve_database(
-    context: typer.Context,
-    output: Annotated[Path, typer.Option("-o", "--output")],
-    compile_idl: Annotated[
-        bool,
-        typer.Option("--compile-idl", help="Serialize global IDL syntax trees beside sources."),
-    ] = False,
-    check: Annotated[
-        bool,
-        typer.Option("--check", help="Report drift without writing."),
-    ] = False,
-) -> None:
-    state = context.ensure_object(CliState)
-    run_action(
-        context,
-        lambda progress: run_resolve(
-            state,
-            output,
-            compile_idl=compile_idl,
-            check=check,
-            progress=progress,
-        ),
-    )
 
 
 def _xlen_values(value: str) -> tuple[int, ...]:
@@ -206,82 +173,3 @@ def _validate_idl(architecture, progress: ProgressCallback | None) -> int:
     for item in result.diagnostics:
         print(f"{item.context}: {item.error}")
     return 1 if result.diagnostics else 0
-
-
-def _resolved_contents(database) -> dict[PurePosixPath, bytes]:
-    from udb.database.schema import SchemaStore
-    from udb.database.serialization import _version_document_schema, dumps_json, dumps_yaml
-
-    store = SchemaStore(database.schemas_root) if database.schemas_root is not None else None
-    contents: dict[PurePosixPath, bytes] = {}
-    for name in sorted(database.documents):
-        path = PurePosixPath(name)
-        document = _version_document_schema(database.documents[name], store, source=name)
-        contents[path] = dumps_yaml(document, source=name).encode()
-    index = sorted(database.documents)
-    contents[PurePosixPath("index.yaml")] = dumps_yaml(index, source="index.yaml").encode()
-    contents[PurePosixPath("index.json")] = dumps_json(index, source="index.json").encode()
-    ownership = {
-        "version": 1,
-        "documents": {
-            path.as_posix(): hashlib.sha256(content).hexdigest()
-            for path, content in contents.items()
-            if path.suffix in (".yaml", ".yml") and path.name != "index.yaml"
-        },
-    }
-    contents[PurePosixPath(".udb-serialization.json")] = dumps_json(
-        ownership, source=".udb-serialization.json"
-    ).encode()
-    return contents
-
-
-def _compiled_idl_contents(database) -> dict[PurePosixPath, bytes]:
-    from udb.database.serialization import dumps_yaml
-    from udb.idl import parse
-
-    result: dict[PurePosixPath, bytes] = {}
-    for name, source in sorted(database.idl_sources.items()):
-        root = "isa" if name.endswith(".isa") else "function_body"
-        tree = parse(source.text, root=root, source=source.label).to_h()
-        result[PurePosixPath(f"{name}.ast.yaml")] = dumps_yaml(tree, source=source.label).encode()
-    return result
-
-
-def run_resolve(
-    state: CliState,
-    output: Path,
-    *,
-    compile_idl: bool,
-    check: bool,
-    progress: ProgressCallback | None = None,
-) -> int:
-
-    database = load_database(state, progress=progress)
-    if not check and not compile_idl:
-        database.write(output)
-        return 0
-    expected = _resolved_contents(database)
-    compiled = _compiled_idl_contents(database) if compile_idl else {}
-    expected.update(compiled)
-    drift: list[PurePosixPath] = []
-    for relative, content in expected.items():
-        target = output.joinpath(*relative.parts)
-        if not target.is_file() or target.read_bytes() != content:
-            drift.append(relative)
-    manifest = output / ".udb-serialization.json"
-    if manifest.is_file():
-        owned = json.loads(manifest.read_text(encoding="utf-8")).get("documents", {})
-        for name in owned:
-            relative = PurePosixPath(name)
-            if relative not in expected and (output / name).exists():
-                drift.append(relative)
-    for relative in sorted(set(drift)):
-        print(relative.as_posix())
-    if check:
-        return 1 if drift else 0
-    database.write(output)
-    for relative, content in compiled.items():
-        target = output.joinpath(*relative.parts)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(content)
-    return 0

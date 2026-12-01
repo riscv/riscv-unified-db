@@ -237,7 +237,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/mise-setup
       - run: uv run reuse spdx -o reuse_bom.txt
-      - run: uv run udb resolve -o gen/resolved_spec/_
+      - run: uv run udb generate resolved-database -o gen/resolved_spec/_
       - run: mise run docs:build
       - if: github.event_name == 'push'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
