@@ -255,12 +255,6 @@ add_executable(test_util
 target_include_directories(test_util PUBLIC ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_util PRIVATE hart Catch2::Catch2WithMain)
 
-add_executable(test_csr
-  ${CMAKE_SOURCE_DIR}/test/test_csr.cpp
-)
-target_include_directories(test_csr PUBLIC ${CMAKE_SOURCE_DIR}/include)
- target_link_libraries(test_csr PRIVATE hart Catch2::Catch2WithMain)
-
 add_executable(test_version
   ${CMAKE_SOURCE_DIR}/test/test_version.cpp
 )
@@ -301,7 +295,6 @@ catch_discover_tests(test_util)
 
 catch_discover_tests(test_softfloat_fp)
 
-# catch_discover_tests(test_version)
-# catch_discover_tests(test_csr)
+catch_discover_tests(test_version)
 
 endif()

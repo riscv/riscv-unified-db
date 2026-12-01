@@ -9,6 +9,6 @@
 set -euo pipefail
 
 mise run build:hart -c "$usage_config" --build-type "$usage_build_type" \
-  test_bits_directed test_bits_random test_softfloat_fp test_regfile test_util
+  test_bits_directed test_bits_random test_softfloat_fp test_regfile test_util test_version
 ctest --test-dir "gen/cpp-hart/${usage_config}-${usage_build_type}/build" \
   --parallel "$(nproc)" --output-on-failure
