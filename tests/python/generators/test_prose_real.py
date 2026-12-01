@@ -135,10 +135,14 @@ def rendered(name: str) -> dict[str, str]:
 
 
 def test_rendered_prose_sample_matches_golden(golden):
-    outputs = {
-        name: {label: text for label, text in rendered(name).items() if label in SAMPLE}
-        for name in CONFIGURATIONS
-    }
+    outputs = {}
+    for name in CONFIGURATIONS:
+        fields = prose_fields(database_for(configuration(name)))
+        outputs[name] = {
+            field_label(field): render(field, renderer_for(name))
+            for field in fields
+            if field_label(field) in SAMPLE
+        }
     assert all(set(values) == set(SAMPLE) for values in outputs.values())
     golden(DATA / "sample.txt", grouped(outputs))
 
