@@ -14,38 +14,22 @@ config="rv${usage_xlen}"
 root=$PWD
 build="$root/gen/riscv-tests/$config"
 
-ui=(add addi and andi auipc beq bge bgeu blt bltu bne simple fence_i jal jalr
-  lb lbu lh lhu lw ld_st lui ma_data or ori sb sh sw st_ld sll slli slt slti
-  sltiu sltu sra srai srl srli sub xor xori)
-um=(div divu mul mulh mulhsu mulhu rem remu)
-si=(csr dirty ma_fetch scall sbreak)
-if [ "$usage_xlen" = 64 ]; then
-  ui+=(addiw addw lwu ld sd slliw sllw sraiw sraw srliw srlw subw)
-  um+=(divuw divw mulw remuw remw)
-  si+=(icache-alias)
-fi
-uc=(rvc)
-uf=(fadd fclass fcmp fcvt fcvt_w fdiv fmadd fmin ldst move recoding)
-
 mise run build:hart -c "$config" iss --ignore-undefined
 iss="$root/gen/cpp-hart/${config}-RelWithDebInfo/build/iss"
 
 [ -e ext/riscv-tests/env/LICENSE ] || git submodule update --init --recursive ext/riscv-tests
 mkdir -p "$build"
-make -C "$build" -f "$root/tests/isa/Makefile" -j"$(nproc)" \
-  src_dir="$root/tests/isa" riscv_tests_dir="$root/ext/riscv-tests" \
-  XLEN="$usage_xlen" RISCV_PREFIX="$prefix"
+make=(make -C "$build" -f "$root/tests/isa/Makefile" src_dir="$root/tests/isa"
+  riscv_tests_dir="$root/ext/riscv-tests" XLEN="$usage_xlen" RISCV_PREFIX="$prefix")
+"${make[@]}" -j"$(nproc)"
+mapfile -t tests < <("${make[@]}" -s list-scalar)
 
 failed=0
-for suite in ui um uc si uf; do
-  declare -n tests=$suite
-  for test in "${tests[@]}"; do
-    name="${config}${suite}-p-${test}"
-    if ! timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" \
-      "$build/$name" >"$build/$name.log" 2>&1; then
-      echo "FAIL: $name (see $build/$name.log)"
-      failed=1
-    fi
-  done
+for name in "${tests[@]}"; do
+  if ! timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" \
+    "$build/$name" >"$build/$name.log" 2>&1; then
+    echo "FAIL: $name (see $build/$name.log)"
+    failed=1
+  fi
 done
 exit $failed

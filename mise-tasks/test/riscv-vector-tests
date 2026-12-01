@@ -12,23 +12,23 @@ prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
 config="rv${usage_xlen}"
 root=$PWD
 build="$root/gen/riscv-vector-tests/$config"
-tests=(vsetivli vsetvl vsetvli_rs1_eq_zero vsetvli_vl_lt_vlmax vle8 vmv_v_i vadd.vv)
 
 mise run build:hart -c "$config" iss --ignore-undefined
 iss="$root/gen/cpp-hart/${config}-RelWithDebInfo/build/iss"
 
 [ -e ext/riscv-tests/env/LICENSE ] || git submodule update --init --recursive ext/riscv-tests
 mkdir -p "$build"
-make -C "$build" -f "$root/tests/isa/Makefile" -j"$(nproc)" \
-  src_dir="$root/tests/isa" riscv_tests_dir="$root/ext/riscv-tests" \
-  XLEN="$usage_xlen" RISCV_PREFIX="$prefix"
+make=(make -C "$build" -f "$root/tests/isa/Makefile" src_dir="$root/tests/isa"
+  riscv_tests_dir="$root/ext/riscv-tests" XLEN="$usage_xlen" RISCV_PREFIX="$prefix")
+"${make[@]}" -j"$(nproc)"
+mapfile -t tests < <("${make[@]}" -s list-vector)
 
 failed=0
-for test in "${tests[@]}"; do
-  name="${config}uv-p-${test}"
+for name in "${tests[@]}"; do
   if ! timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-vector.yaml" \
     "$build/$name" >"$build/$name.log" 2>&1; then
     echo "FAIL: $name (see $build/$name.log)"
     failed=1
   fi
 done
+exit $failed
