@@ -21500,7 +21500,7 @@ Included in::
 == fleq.h
 
 Synopsis::
-No synopsis available
+Floating-Point Less Than or Equal Quiet Half-Precision
 
 Base::
 
@@ -21522,7 +21522,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fleq_h.adoc#udb:doc:inst:fleq_h[fleq.h] instruction writes 1 to _xd_ if the half-precision value in _fs1_ is less than or equal to the
+half-precision value in _fs2_, and 0 otherwise. It is the quiet counterpart of xref:insts:fle_h.adoc#udb:doc:inst:fle_h[fle.h]: a quiet NaN input gives
+a result of 0 without setting the invalid operation exception flag, and only a signaling NaN input sets it.
+Positive zero and negative zero compare as equal.
 
 
 Decode Variables::
@@ -21792,7 +21795,12 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fli_h.adoc#udb:doc:inst:fli_h[fli.h] instruction loads one of 32 predefined half-precision constants into _fd_. The constant is selected
+by the index (0 to 31) encoded in the _xs1_ field. The table is the same as for xref:insts:fli_s.adoc#udb:doc:inst:fli_s[fli.s], with two differences
+specific to half-precision: entry 1 (the smallest positive normal number) has a different numeric value, and
+entry 29 (2^16^, which half-precision cannot represent) loads positive infinity instead.
+Entries 2 and 3 (2^-16^ and 2^-15^) are subnormal in half-precision, so entry 1 is larger than both.
+xref:insts:fli_h.adoc#udb:doc:inst:fli_h[fli.h] never sets any exception flags.
 
 
 Decode Variables::
@@ -21878,7 +21886,7 @@ Included in::
 == fli.s
 
 Synopsis::
-No synopsis available
+Floating-Point Load Immediate Single-Precision
 
 Base::
 
@@ -21900,7 +21908,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fli_s.adoc#udb:doc:inst:fli_s[fli.s] instruction loads one of 32 predefined single-precision constants into _fd_. The constant is selected
+by the index (0 to 31) encoded in the _xs1_ field. The table holds -1.0, the smallest positive normal number,
+values from 2^-16^ up to 2^16^ (for example 0.5, 1.0, 1.5 and 2.0), positive infinity, and the canonical NaN.
+xref:insts:fli_s.adoc#udb:doc:inst:fli_s[fli.s] never sets any exception flags.
 
 
 Decode Variables::
@@ -22248,7 +22259,7 @@ Included in::
 == fltq.h
 
 Synopsis::
-No synopsis available
+Floating-Point Less Than Quiet Half-Precision
 
 Base::
 
@@ -22270,7 +22281,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fltq_h.adoc#udb:doc:inst:fltq_h[fltq.h] instruction writes 1 to _xd_ if the half-precision value in _fs1_ is less than the half-precision
+value in _fs2_, and 0 otherwise. It is the quiet counterpart of xref:insts:flt_h.adoc#udb:doc:inst:flt_h[flt.h]: a quiet NaN input gives a result of 0
+without setting the invalid operation exception flag, and only a signaling NaN input sets it.
+Positive zero and negative zero compare as equal.
 
 
 Decode Variables::
@@ -22949,7 +22963,7 @@ Included in::
 == fmaxm.h
 
 Synopsis::
-No synopsis available
+Floating-Point Maximum-Number NaN Half-Precision
 
 Base::
 
@@ -22971,7 +22985,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fmaxm_h.adoc#udb:doc:inst:fmaxm_h[fmaxm.h] instruction writes the larger of the half-precision values in _fs1_ and _fs2_ to _fd_. It is
+defined like xref:insts:fmax_h.adoc#udb:doc:inst:fmax_h[fmax.h], except that if either input is a NaN, the result is the canonical NaN instead of the
+other operand. The value `-0.0` is considered to be less than `+0.0`. Signaling NaN inputs set the invalid
+operation exception flag.
 
 
 Decode Variables::
@@ -23061,7 +23078,7 @@ Included in::
 == fmaxm.s
 
 Synopsis::
-No synopsis available
+Floating-Point Maximum-Number NaN Single-Precision
 
 Base::
 
@@ -23083,7 +23100,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fmaxm_s.adoc#udb:doc:inst:fmaxm_s[fmaxm.s] instruction writes the larger of the single-precision values in _fs1_ and _fs2_ to _fd_. It is
+defined like xref:insts:fmax_s.adoc#udb:doc:inst:fmax_s[fmax.s], except that if either input is a NaN, the result is the canonical NaN instead of the
+other operand. The value `-0.0` is considered to be less than `+0.0`. Signaling NaN inputs set the invalid
+operation exception flag.
 
 
 Decode Variables::
@@ -23386,7 +23406,7 @@ Included in::
 == fminm.h
 
 Synopsis::
-No synopsis available
+Floating-Point Minimum-Number NaN Half-Precision
 
 Base::
 
@@ -23408,7 +23428,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fminm_h.adoc#udb:doc:inst:fminm_h[fminm.h] instruction writes the smaller of the half-precision values in _fs1_ and _fs2_ to _fd_. It is
+defined like xref:insts:fmin_h.adoc#udb:doc:inst:fmin_h[fmin.h], except that if either input is a NaN, the result is the canonical NaN instead of the
+other operand. The value `-0.0` is considered to be less than `+0.0`. Signaling NaN inputs set the invalid
+operation exception flag.
 
 
 Decode Variables::
@@ -23498,7 +23521,7 @@ Included in::
 == fminm.s
 
 Synopsis::
-No synopsis available
+Floating-Point Minimum-Number NaN Single-Precision
 
 Base::
 
@@ -23520,7 +23543,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fminm_s.adoc#udb:doc:inst:fminm_s[fminm.s] instruction writes the smaller of the single-precision values in _fs1_ and _fs2_ to _fd_. It is
+defined like xref:insts:fmin_s.adoc#udb:doc:inst:fmin_s[fmin.s], except that if either input is a NaN, the result is the canonical NaN instead of the
+other operand. The value `-0.0` is considered to be less than `+0.0`. Signaling NaN inputs set the invalid
+operation exception flag.
 
 
 Decode Variables::
@@ -25001,7 +25027,7 @@ Included in::
 == fround.h
 
 Synopsis::
-No synopsis available
+Floating-Point Round Half-Precision
 
 Base::
 
@@ -25023,7 +25049,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:fround_h.adoc#udb:doc:inst:fround_h[fround.h] instruction rounds the half-precision value in _fs1_ to an integer, using the rounding mode in
+the instruction's `rm` field, and writes that integer, still represented as a half-precision value, to _fd_.
+Zero and infinite inputs are copied to _fd_ unchanged. A signaling NaN input sets the invalid operation
+exception flag; no other exception flags are set.
 
 
 Decode Variables::
@@ -25227,7 +25256,7 @@ Included in::
 == froundnx.h
 
 Synopsis::
-No synopsis available
+Floating-Point Round-to-Integer Inexact Half-Precision
 
 Base::
 
@@ -25249,7 +25278,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:froundnx_h.adoc#udb:doc:inst:froundnx_h[froundnx.h] instruction is defined like xref:insts:fround_h.adoc#udb:doc:inst:fround_h[fround.h]: it rounds the half-precision value in _fs1_ to an
+integer using the rounding mode in the `rm` field and writes the result, as a half-precision value, to _fd_.
+In addition, it sets the inexact exception flag if the rounded result differs from the input and the input is
+not a NaN.
 
 
 Decode Variables::
@@ -25358,7 +25390,10 @@ Encoding::
 ....
 
 Description::
-No description available.
+The xref:insts:froundnx_s.adoc#udb:doc:inst:froundnx_s[froundnx.s] instruction is defined like xref:insts:fround_s.adoc#udb:doc:inst:fround_s[fround.s]: it rounds the single-precision value in _fs1_ to an
+integer using the rounding mode in the `rm` field and writes the result, as a single-precision value, to _fd_.
+In addition, it sets the inexact exception flag if the rounded result differs from the input and the input is
+not a NaN.
 
 
 Decode Variables::
