@@ -81,26 +81,6 @@ def validate_idl(
     _validate(context, "idl", config=config)
 
 
-def _style_names(text: str) -> str:
-    """Replace each `name` with the name in bold cyan."""
-    parts = text.split("`")
-    if len(parts) % 2 == 0:
-        return text
-    for index in range(1, len(parts), 2):
-        parts[index] = typer.style(parts[index], fg="cyan", bold=True)
-    return "".join(parts)
-
-
-def _style_diagnostic(line: str) -> str:
-    """Make headings bold, names cyan, and file locations dim."""
-    if not line.startswith(" "):
-        return typer.style(line, bold=True) if "`" not in line else _style_names(line)
-    text, separator, location = line.rpartition(" [")
-    if not separator or not line.endswith("]"):
-        return _style_names(line)
-    return _style_names(text) + typer.style(separator + location, dim=True)
-
-
 def _xlen_values(value: str) -> tuple[int, ...]:
     return (32, 64) if value == "all" else (int(value),)
 
@@ -149,16 +129,12 @@ def run_validation(
                 ArchitectureCheckStatus.UNSAT: ("is not valid", "red"),
                 ArchitectureCheckStatus.DEFERRED: ("could not be fully checked", "yellow"),
             }[result.status]
+        header = f"Configuration `{architecture.name}` {status}"
         if use_color(sys.stdout):
-            name = typer.style(architecture.name, fg="cyan", bold=True)
-            header = typer.style("Configuration ", fg=color, bold=True) + name
-            header += typer.style(f" {status}", fg=color, bold=True)
-        else:
-            header = f"Configuration `{architecture.name}` {status}"
+            header = typer.style(header, fg=color, bold=True)
         print(header, flush=True)
-        styled = use_color(sys.stderr)
         for line in format_check_diagnostics(architecture, result):
-            print(_style_diagnostic(line) if styled else line, file=sys.stderr)
+            print(line, file=sys.stderr)
         if incomplete or result.status is ArchitectureCheckStatus.UNSAT:
             return 1
         return 0 if result.status is ArchitectureCheckStatus.VALID else 2
