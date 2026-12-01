@@ -37,13 +37,19 @@ jobs:
       matrix:
         python: ['3.12', '3.13', '3.14']
         runner: [ubuntu-latest, ubuntu-24.04-arm]
+        # Measure coverage in one job only.
+        include:
+          - python: '3.14'
+            runner: ubuntu-latest
+            coverage: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/mise-setup
         with:
           python-version: ${{ matrix.python }}
-      - run: mise run test -- --cov --cov-report=xml
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      - run: mise run test ${{ matrix.coverage && '-- --cov --cov-report=xml' || '' }}
+      - if: matrix.coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           disable_search: true
