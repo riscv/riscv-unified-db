@@ -12,7 +12,7 @@ description: |
 
   `cbo.flush` is ordered by `FENCE` instructions but not `FENCE.I` or `SFENCE.VMA`.
 
-  {%- if derived.cache_block_size_log2 > derived.min_cache_granularity -%}
+  {%- if derived.cache_block_spans_regions -%}
   Both PMP and PMA access control must be the same for all bytes in the block; otherwise, `cbo.flush` has UNSPECIFIED behavior.
   {%- endif -%}
 
@@ -25,7 +25,7 @@ description: |
     * `Store/AMO Page Fault` if virtual memory translation fails {% if extensions.H %}when V=0 or during VS-stage translation{% endif %}
     * `Store/AMO Access Fault` if a PMP or PMA access check fails.
 
-  {%- if derived.cache_block_size_log2 <= derived.min_cache_granularity -%}
+  {%- if not derived.cache_block_spans_regions -%}
   Because cache blocks are naturally aligned and always fit in a single PMP or PMA regions, the PMP
   and PMA access checks only need to check a single address in the line.
   {%- endif -%}

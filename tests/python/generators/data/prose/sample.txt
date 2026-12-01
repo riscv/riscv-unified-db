@@ -885,11 +885,30 @@ Software should not set the _rl_ bit on an LR instruction unless the _aq_ bit is
 LR.rl and SC.aq instructions are not guaranteed to provide any stronger ordering than those
 with both bits clear, but may result in lower performance.
 >>> inst/Zicbom/cbo.clean.yaml#/description
---- _, rv32, rv64, cache-unknown
-ERROR: inst/Zicbom/cbo.clean.yaml:10:14#/description: parameter CACHE_BLOCK_SIZE must be an integer; got <ParameterState.UNKNOWN: 'unknown'>
+--- _, rv32, rv64, cache-below, cache-large, cache-min-unknown, cache-second-below, cache-unknown
+Cleans an entire cache block globally throughout the system.
+
+Exactly what happens is coherence protocol-dependent, but in general it is expected that after this
+operation():
+
+  * The cache block will be in the clean (not dirty) state in any coherent cache holding a valid copy of the line.
+  * The data will be cleaned to a point such that an incoherent load can observe the cleaned data.
+
+`cbo.clean` is ordered by `FENCE` instructions but not `FENCE.I` or `SFENCE.VMA`.
+
+Both PMP and PMA access control must be the same for all bytes in the block; otherwise, `cbo.clean` has UNSPECIFIED behavior.
+
+Clean operations are treated as stores for page and access permissions. If permission checks fail,
+one of the following exceptions will occur:
+
+  * `Store/AMO Page Fault` if virtual memory translation fails·
+  * `Store/AMO Access Fault` if a PMP or PMA access check fails
+
+
+CBO operations never raise a misaligned address fault.
 --- qc_iu, mc100-32-full-example, full64, h64
 ERROR: inst/Zicbom/cbo.clean.yaml:10:14#/description: parameter CACHE_BLOCK_SIZE is unavailable in prose configuration
---- cache-above, cache-equal, cache-second-equal, cache-small
+--- cache-above, cache-equal, cache-min-unavailable, cache-second-equal, cache-small
 Cleans an entire cache block globally throughout the system.
 
 Exactly what happens is coherence protocol-dependent, but in general it is expected that after this
@@ -911,35 +930,10 @@ Because cache blocks are naturally aligned and always fit in a single PMP or PMA
 and PMA access checks only need to check a single address in the line.
 
 CBO operations never raise a misaligned address fault.
---- cache-below, cache-large, cache-second-below
-Cleans an entire cache block globally throughout the system.
-
-Exactly what happens is coherence protocol-dependent, but in general it is expected that after this
-operation():
-
-  * The cache block will be in the clean (not dirty) state in any coherent cache holding a valid copy of the line.
-  * The data will be cleaned to a point such that an incoherent load can observe the cleaned data.
-
-`cbo.clean` is ordered by `FENCE` instructions but not `FENCE.I` or `SFENCE.VMA`.
-
-Both PMP and PMA access control must be the same for all bytes in the block; otherwise, `cbo.clean` has UNSPECIFIED behavior.
-
-Clean operations are treated as stores for page and access permissions. If permission checks fail,
-one of the following exceptions will occur:
-
-  * `Store/AMO Page Fault` if virtual memory translation fails·
-  * `Store/AMO Access Fault` if a PMP or PMA access check fails
-
-
-CBO operations never raise a misaligned address fault.
 --- cache-malformed
 ERROR: inst/Zicbom/cbo.clean.yaml:10:14#/description: parameter CACHE_BLOCK_SIZE must be an integer; got 'bad'
 --- cache-min-malformed
 ERROR: inst/Zicbom/cbo.clean.yaml:10:14#/description: parameter PMP_GRANULARITY must be an integer; got 'bad'
---- cache-min-unavailable
-ERROR: inst/Zicbom/cbo.clean.yaml:10:14#/description: parameter PMP_GRANULARITY is unavailable in prose configuration
---- cache-min-unknown
-ERROR: inst/Zicbom/cbo.clean.yaml:10:14#/description: parameter PMP_GRANULARITY must be an integer; got <ParameterState.UNKNOWN: 'unknown'>
 --- h64-mixed-sv57
 Cleans an entire cache block globally throughout the system.
 

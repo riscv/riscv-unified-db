@@ -98,25 +98,34 @@ def test_extension_queries(database):
 
 
 def test_derived_values(database):
-    params = {"MXLEN": 64, "CACHE_BLOCK_SIZE": 64, "PMP_GRANULARITY": 5, "PMA_GRANULARITY": 7}
+    params = {"MXLEN": 64, "CACHE_BLOCK_SIZE": 64, "PMP_GRANULARITY": 6, "PMA_GRANULARITY": 7}
     renderer = ProseRenderer(database.configure(partial("derived", params)))
     text = (
-        "{{ derived.va_size }}:{{ derived.cache_block_size_log2 }}:"
-        "{{ derived.min_cache_granularity }}:"
+        "{{ derived.va_size }}:"
+        "{% if not derived.cache_block_spans_regions %}fits{% endif %}:"
         "{% if derived.has_xlen_32 %}32{% endif %}"
     )
-    assert renderer.render(text, "test") == "39:6:5:32"
+    assert renderer.render(text, "test") == "39:fits:32"
+
+
+def test_unknown_cache_parameters_span_regions(database):
+    renderer = ProseRenderer(database.configure(partial("unknown", {"PMP_GRANULARITY": 12})))
+    text = "{% if derived.cache_block_spans_regions %}spans{% endif %}"
+    assert renderer.render(text, "test") == "spans"
 
 
 def test_derived_values_need_integers(database):
-    renderer = ProseRenderer(database.configure(partial("bad", {"CACHE_BLOCK_SIZE": True})))
+    params = {"CACHE_BLOCK_SIZE": True, "PMP_GRANULARITY": 2, "PMA_GRANULARITY": 2}
+    renderer = ProseRenderer(database.configure(partial("bad", params)))
     with pytest.raises(ProseError, match="CACHE_BLOCK_SIZE must be an integer"):
-        renderer.render("{{ derived.cache_block_size_log2 }}", "csr/x.yaml#/description")
+        renderer.render(
+            "{% if derived.cache_block_spans_regions %}x{% endif %}", "csr/x.yaml#/description"
+        )
 
 
 def test_inactive_branches_are_not_evaluated(database):
     renderer = ProseRenderer(database.configure(partial("lazy", {"CACHE_BLOCK_SIZE": True})))
-    text = "{% if extensions.NoSuchExtension %}{{ derived.cache_block_size_log2 }}{% endif %}ok"
+    text = "{% if extensions.NoSuchExtension %}{{ derived.cache_block_spans_regions }}{% endif %}ok"
     assert renderer.render(text, "test") == "ok"
 
 

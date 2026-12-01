@@ -34,8 +34,7 @@ The tags can use these names:
 | `params.<NAME>`                    | The value of a parameter                                                                                    |
 | `derived.has_xlen_32`              | True if any mode can have XLEN 32                                                                           |
 | `derived.va_size`                  | The virtual address size: 57 with Sv57, 48 with Sv48, otherwise 39                                         |
-| `derived.cache_block_size_log2`    | log2 of `CACHE_BLOCK_SIZE`                                                                                  |
-| `derived.min_cache_granularity`    | The smaller of `PMP_GRANULARITY` and `PMA_GRANULARITY`                                                     |
+| `derived.cache_block_spans_regions`| True if a cache block can be larger than a PMP or PMA region, or if a value is not known                    |
 | `exception_code_rows`              | One `! number ! name` table row for each exception code that can exist, from the `exception_code` records |
 | `interrupt_code_rows`              | One `! number ! name` table row for each interrupt code that can exist, from the `interrupt_code` records |
 

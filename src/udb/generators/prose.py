@@ -9,8 +9,7 @@ A prose field is a layout template with ``{{ }}`` and ``{% %}`` tags. It can rea
 - ``extension_queries.S_gt_1_9_1``: True if the implemented S version is greater than 1.9.1.
 - ``params.<NAME>``: the parameter value of the configuration. A parameter that can exist
   but has no value is ``UNKNOWN``. It is an error to read a parameter that cannot exist.
-- ``derived.has_xlen_32``, ``derived.va_size``, ``derived.cache_block_size_log2``, and
-  ``derived.min_cache_granularity``.
+- ``derived.has_xlen_32``, ``derived.va_size``, and ``derived.cache_block_spans_regions``.
 - ``exception_code_rows`` and ``interrupt_code_rows``: one ``! number ! name`` table row
   for each code that can exist.
 
@@ -206,13 +205,18 @@ class ProseRenderer:
         params = self._architecture.configuration.params
         if name in params:
             return params[name]
+        if not self.parameter_can_exist(name):
+            raise self.error(f"parameter {name} is unavailable in prose configuration")
+        return UNKNOWN
+
+    def parameter_can_exist(self, name: str) -> bool:
+        if name in self._architecture.configuration.params:
+            return True
         try:
             record = self._architecture.database.parameter(name)
         except ObjectNotFoundError:
-            record = None
-        if record is None or not self._possible(record):
-            raise self.error(f"parameter {name} is unavailable in prose configuration")
-        return UNKNOWN
+            return False
+        return self._possible(record)
 
     def integer_parameter(self, name: str) -> int:
         value = self.parameter(name)
@@ -286,23 +290,26 @@ def _va_size(renderer: ProseRenderer) -> int:
     return 48 if renderer.extension("Sv48") else 39
 
 
-def _cache_block_size_log2(renderer: ProseRenderer) -> int:
-    value = renderer.integer_parameter("CACHE_BLOCK_SIZE")
-    return (value.bit_length() if value >= 0 else (~value).bit_length()) - 1
+def _cache_block_spans_regions(renderer: ProseRenderer) -> bool:
+    """Return True if a cache block can be larger than a PMP or PMA region.
 
-
-def _min_cache_granularity(renderer: ProseRenderer) -> int:
-    return min(
-        renderer.integer_parameter("PMP_GRANULARITY"),
-        renderer.integer_parameter("PMA_GRANULARITY"),
-    )
+    Without PMP entries, only PMA regions apply. Without all values, the result is True.
+    """
+    names = ["CACHE_BLOCK_SIZE", "PMA_GRANULARITY"]
+    if renderer.parameter_can_exist("PMP_GRANULARITY"):
+        names.append("PMP_GRANULARITY")
+    if any(renderer.parameter(name) is UNKNOWN for name in names):
+        return True
+    block, *granularities = (renderer.integer_parameter(name) for name in names)
+    if block <= 0:
+        raise renderer.error(f"parameter CACHE_BLOCK_SIZE must be positive; got {block}")
+    return block.bit_length() - 1 > min(granularities)
 
 
 _DERIVED: dict[str, Callable[[ProseRenderer], object]] = {
     "has_xlen_32": _has_xlen_32,
     "va_size": _va_size,
-    "cache_block_size_log2": _cache_block_size_log2,
-    "min_cache_granularity": _min_cache_granularity,
+    "cache_block_spans_regions": _cache_block_spans_regions,
 }
 
 
