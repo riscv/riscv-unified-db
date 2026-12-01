@@ -3,6 +3,8 @@
 
 """Tests for CSR descriptors and functions in the architecture symbol table."""
 
+from pathlib import Path
+
 import pytest
 
 from udb import Configuration, Database
@@ -17,6 +19,7 @@ from udb.idl.symbols import SymbolTable
 from udb.idl.types import CsrFieldLike, CsrLike, FunctionType
 from udb.source import SourceText
 
+from .test_idl_architecture import _conditional_architecture
 from .test_idl_architecture_adapter import _architecture
 
 
@@ -171,3 +174,84 @@ def test_public_function_still_rejects_duplicate_arguments_in_its_own_scope():
     )
     with pytest.raises(IdlTypeError, match="already bound in this scope"):
         ArchitectureCompiler(architecture).compile_function("duplicate")
+
+
+def _compiler(*, dynamic_reset=False, present=True):
+    original = _architecture()
+    documents = {path: dict(data) for path, data in original.database.documents.items()}
+    csr = documents["csr/demo.yaml"]
+    csr["sw_read()"] = "return CSR[demo].F;"
+    field = dict(csr["fields"]["F"])
+    field.pop("type()")
+    field["type"] = "RO"
+    if not dynamic_reset:
+        field.pop("reset_value()")
+        field["reset_value"] = 7
+    field["definedBy"] = present
+    csr["fields"] = {"F": field}
+    database = Database(documents, idl_sources=original.database.idl_sources)
+    return ArchitectureCompiler(database.configure(original.configuration))
+
+
+@pytest.mark.parametrize("dynamic_reset", [False, True])
+def test_public_csr_read_returns_integer_reset_value(dynamic_reset):
+    compiled = _compiler(dynamic_reset=dynamic_reset).compile_csr("demo", effective_xlen=32)
+    result = compiled.return_value()
+    assert type(result) is int
+    assert result == 7
+
+
+def test_public_absent_csr_field_read_returns_zero():
+    compiled = _compiler(present=False).compile_csr("demo", effective_xlen=32)
+    assert compiled.return_value() == 0
+
+
+def test_public_field_descriptor_matches_ast_property_protocol():
+    compiler = _compiler()
+    field = compiler.global_symbol_table.csr_hash["demo"].fields[0]
+    for name, expected in (
+        ("defined_in_all_bases", True),
+        ("defined_in_base32", True),
+        ("defined_in_base64", True),
+        ("base32_only", False),
+        ("base64_only", False),
+        ("exists", True),
+    ):
+        assert getattr(field, name) is expected, name
+    assert field.type(32) == "RO"
+    assert type(field.reset_value) is int
+    assert field.reset_value == 7
+
+
+@pytest.mark.parametrize("base", [32, 64])
+@pytest.mark.parametrize("access", ["RO", "RW"])
+def test_symbolic_native_read_uses_only_structurally_applicable_access_types(base, access):
+    original = _conditional_architecture(field_base=base)
+    documents = {path: dict(data) for path, data in original.database.documents.items()}
+    csr = documents["csr/demo.yaml"]
+    field = dict(csr["fields"]["F"])
+    field["type()"] = f"return CsrFieldType::{access};"
+    field.pop("reset_value()")
+    field["reset_value"] = 7
+    csr["fields"] = {"F": field}
+    database = Database(documents, idl_sources=original.database.idl_sources)
+    compiler = ArchitectureCompiler(database.configure(original.configuration))
+    table = compiler.global_symbol_table
+    assert table.possible_xlens == (32, 64)
+    expression = parse_expression("CSR[demo].F")
+    expression.type_check(table)
+    if access == "RO":
+        assert expression.value(table) == 7
+    else:
+        with pytest.raises(IdlValueUnknown, match="not RO"):
+            expression.value(table)
+
+
+def test_genuine_symbolic_xlen_function_checks_without_forcing_rv32_only_fields():
+    root = Path(__file__).resolve().parents[3]
+    database = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas")
+    architecture = database.configure(Configuration.load(root / "cfgs/_.yaml"))
+    compiled = ArchitectureCompiler(architecture).compile_function("xlen")
+    assert compiled.effective_xlen is None
+    assert compiled.symtab.get("MXLEN").value is None
+    assert compiled.expected_return_type.width == 8

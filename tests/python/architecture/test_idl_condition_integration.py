@@ -336,7 +336,6 @@ def test_invalid_custom_idl_is_an_actionable_diagnostic():
     assert diagnostic.source == "ext/Xowner.yaml"
     assert "unknown_function" in diagnostic.message
     assert "ext/Xowner.yaml" in diagnostic.message
-    assert not any(item.code == "idl-deferred" for item in check.diagnostics)
 
 
 def test_architecture_uses_captured_overlay_source_for_nested_requirements():

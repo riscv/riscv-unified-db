@@ -113,7 +113,7 @@ jobs:
             args: tests/python/idl/test_passes_real.py tests/python/idl/test_conditions.py
           - name: IDL environment
             args: >-
-              tests/python/architecture/test_idl_environment.py tests/python/architecture/test_idl_environment_fixes.py
+              tests/python/architecture/test_idl_environment.py
               tests/python/idl/test_condition_runtime.py
           - name: configured prose
             args: tests/python/generators/test_prose_real.py

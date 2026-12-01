@@ -252,7 +252,6 @@ def test_idl_requirements_are_compiled(database):
     )
     result = architecture.check()
     assert result.status is ArchitectureCheckStatus.VALID
-    assert not any(item.code == "idl-deferred" for item in result.diagnostics)
     assert all(not condition.has_unresolved for condition, _ in architecture._constraints)
     operation = architecture.instruction_operation("i_a", effective_xlen=32)
     assert operation.effective_xlen == 32

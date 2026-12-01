@@ -3,12 +3,16 @@
 
 """Additional owned regressions for the independent adapter review."""
 
+from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 import pytest
 
 from udb import Configuration, Database, DataError
-from udb.architecture.compiler.compile import ArchitectureCompiler
+from udb.architecture.compiler.compile import (
+    ArchitectureCompiler,
+    ArchitectureTypeCheckResult,
+)
 from udb.architecture.compiler.environment import possible_xlens
 from udb.idl.errors import IdlTypeError, IdlValueUnknown
 from udb.idl.parser import parse_function_body
@@ -336,3 +340,158 @@ def test_explicit_literal_indent_maps_overindented_first_line_exactly(header):
     with pytest.raises(IdlTypeError) as caught:
         ast.type_check(table)
     assert (caught.value.node.lineno, caught.value.node.column) == (2, 5)
+
+
+@pytest.mark.parametrize(
+    ("method", "args"),
+    [
+        ("compile_instruction", ("inc",)),
+        ("compile_csr", ("demo",)),
+        ("compile_field", ("demo", "F", "type()")),
+        ("compile_field", ("demo", "F", "sw_write(csr_value)")),
+        ("compile_field", ("demo", "F", "reset_value()")),
+    ],
+)
+def test_public_compilation_rejects_impossible_execution_width(method, args):
+    compiler = ArchitectureCompiler(_architecture())
+    compile_body = getattr(compiler, method)
+    assert compile_body(*args, effective_xlen=32).effective_xlen == 32
+    with pytest.raises((DataError, ValueError), match=r"XLEN|RV64"):
+        compile_body(*args, effective_xlen=64)
+
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+@pytest.fixture(scope="module")
+def compiler():
+    database = Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
+    return ArchitectureCompiler(database.configure(Configuration.load(ROOT / "cfgs/_.yaml")))
+
+
+@pytest.mark.parametrize("xlen", [32, 64])
+def test_actual_rori_body_checks_without_redeclaring_decode_immediate(compiler, xlen):
+    compiled = compiler.compile_instruction("rori", effective_xlen=xlen)
+    immediate = compiled.symtab.get("shamt")
+    assert immediate.decode_var
+    assert immediate.type.width == (5 if xlen == 32 else 6)
+    assert compiled.effective_xlen == xlen
+    assert "inst/B/rori.yaml" in compiled.source.label
+
+
+def test_genuine_qc_ilut_compiles_with_runtime_double_entry_count():
+    configuration = Configuration.load(ROOT / "cfgs/qc_iu.yaml")
+    database = Database.from_path(
+        ROOT / "spec/std/isa",
+        schemas_path=ROOT / "spec/schemas",
+        overlays=(ROOT / "spec/custom/isa/qc_iu",),
+    )
+    compiler = ArchitectureCompiler(database.configure(configuration))
+    compiled = compiler.compile_instruction("qc.cm.ilut", effective_xlen=32)
+    assert compiled.effective_xlen == 32
+    assert compiled.source.label == "overlay[0]:inst/Xqccmi/qc.cm.ilut.yaml"
+    count = compiled.symtab.get("double_entry_count")
+    assert count is not None
+    assert count.type.width == 32
+    assert not count.type.is_const
+    assert count.value is None
+    decode = compiled.symtab.get("ilut_index")
+    assert decode.decode_var
+    assert decode.type.width == 11
+    assert "XReg double_entry_count = {21'b0, CSR[qc.itdec].dec};" in compiled.source.text
+    assert "if (ilut_index < double_entry_count)" in compiled.source.text
+    assert "(double_entry_count * 8) + ((ilut_index - double_entry_count) * 4)" in (
+        compiled.source.text
+    )
+
+
+def _changed_instruction(**changes):
+    original = _architecture()
+    documents = {path: dict(data) for path, data in original.database.documents.items()}
+    instruction = documents["inst/inc.yaml"]
+    instruction.pop("operation()")
+    instruction.update(changes)
+    database = Database(documents, idl_sources=original.database.idl_sources)
+    return ArchitectureCompiler(database.configure(original.configuration))
+
+
+def test_known_absent_instruction_has_no_attempt_or_coverage_gap():
+    result = _changed_instruction(definedBy=False).type_check()
+    assert result.complete
+    assert result.unavailable == ()
+    assert not any(context.startswith("instruction inc/") for context in result.checked)
+
+
+def test_present_non_string_body_is_diagnostic_not_unavailable():
+    result = _changed_instruction(**{"operation()": None}).type_check()
+    assert not result.complete
+    assert result.unavailable == ()
+    assert "instruction inc/RV32" in result.checked
+    assert [(item.context, type(item.error)) for item in result.diagnostics] == [
+        ("instruction inc/RV32", DataError)
+    ]
+
+
+def test_unavailable_source_is_honest_immutable_record_behavior_reference():
+    result = _changed_instruction().type_check()
+    assert result.ok
+    assert not result.complete
+    result.raise_errors()
+    unavailable = result.unavailable[0]
+    assert unavailable.source == "inst/inc.yaml#/operation()"
+    assert unavailable.behavior == "operation()"
+    with pytest.raises(FrozenInstanceError):
+        unavailable.reason = "fabricated semantics"
+
+
+def _compiler(*, operation="g = imm;"):
+    original = _architecture(operation=operation)
+    documents = {path: dict(data) for path, data in original.database.documents.items()}
+    missing = dict(documents["inst/inc.yaml"])
+    missing["name"] = "missing"
+    missing.pop("operation()")
+    documents["inst/missing.yaml"] = missing
+    database = Database(documents, idl_sources=original.database.idl_sources)
+    return ArchitectureCompiler(database.configure(original.configuration))
+
+
+def test_absent_operation_is_explicit_unavailable_not_successful_compilation():
+    compiler = _compiler()
+    with pytest.raises(DataError, match=r"operation"):
+        compiler.compile_instruction("missing", effective_xlen=32)
+    result = compiler.type_check()
+    assert result.ok
+    assert not result.complete
+    assert not result.diagnostics
+    assert "instruction inc/RV32" in result.checked
+    assert "instruction missing/RV32" not in result.checked
+    assert len(result.unavailable) == 1
+    unavailable = result.unavailable[0]
+    assert unavailable.context == "instruction missing/RV32"
+    assert "inst/missing.yaml" in str(unavailable.source)
+    assert "operation()" in unavailable.reason
+
+
+def test_invalid_present_body_stays_diagnostic_beside_unavailable_source():
+    result = _compiler(operation="g = unknown;").type_check()
+    assert not result.ok
+    assert not result.complete
+    assert len(result.unavailable) == 1
+    assert [(item.context, type(item.error)) for item in result.diagnostics] == [
+        ("instruction inc/RV32", IdlTypeError)
+    ]
+
+
+def test_empty_present_operation_is_checked_not_unavailable():
+    result = ArchitectureCompiler(_architecture(operation="")).type_check()
+    assert result.ok
+    assert result.complete
+    assert not result.unavailable
+    assert "instruction inc/RV32" in result.checked
+
+
+def test_existing_result_constructor_keeps_complete_default():
+    result = ArchitectureTypeCheckResult(("existing",), ())
+    assert result.ok
+    assert result.complete
+    assert result.unavailable == ()
