@@ -6,9 +6,12 @@
 $schema: inst_schema.json#
 kind: instruction
 name: froundnx.h
-long_name: No synopsis available
+long_name: Floating-Point Round-to-Integer Inexact Half-Precision
 description: |
-  No description available.
+  The `froundnx.h` instruction is defined like `fround.h`: it rounds the half-precision value in _fs1_ to an
+  integer using the rounding mode in the `rm` field and writes the result, as a half-precision value, to _fd_.
+  In addition, it sets the inexact exception flag if the rounded result differs from the input and the input is
+  not a NaN.
 definedBy:
   extension:
     allOf:

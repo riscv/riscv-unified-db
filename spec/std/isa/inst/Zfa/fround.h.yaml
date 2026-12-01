@@ -6,9 +6,12 @@
 $schema: inst_schema.json#
 kind: instruction
 name: fround.h
-long_name: No synopsis available
+long_name: Floating-Point Round Half-Precision
 description: |
-  No description available.
+  The `fround.h` instruction rounds the half-precision value in _fs1_ to an integer, using the rounding mode in
+  the instruction's `rm` field, and writes that integer, still represented as a half-precision value, to _fd_.
+  Zero and infinite inputs are copied to _fd_ unchanged. A signaling NaN input sets the invalid operation
+  exception flag; no other exception flags are set.
 definedBy:
   extension:
     allOf:
