@@ -193,7 +193,35 @@ z3_version = Udb::Z3_VERSION
 z3_dir  = File.join(xdg_cache, "udb", "z3", z3_version, cpu)
 z3_file = File.join(z3_dir, "libz3.so")
 
-unless File.exist?(z3_file)
+# The published Z3 release assets are Linux ELF libraries (libz3-<cpu>.so), which cannot be
+# loaded on macOS (see #1996). Skip the download there and warn instead of failing the install.
+# The z3 gem opens "libz3.so" from z3_dir (it never looks for libz3.dylib), so on macOS a
+# Mach-O library has to be installed under that file name.
+z3_on_macos = RbConfig::CONFIG["host_os"] =~ /darwin|mac os/
+z3_usable   = File.exist?(z3_file) && File.binread(z3_file, 4) != "\x7fELF"
+
+if z3_on_macos && !z3_usable
+  $stderr.puts <<~WARN
+    WARNING: Prebuilt Z3 is not yet available for macOS, so the Z3 download was skipped.
+    Features that need Z3 will not work until a macOS libz3 is installed at:
+
+      #{z3_file}
+
+    (the z3 gem opens this file name, even though the library is a .dylib on macOS).
+    For example, with Homebrew:
+
+      brew install z3
+      mkdir -p "#{z3_dir}"
+      cp -f "$(brew --prefix z3)/lib/libz3.dylib" "#{z3_file}"
+
+    This version of udb expects Z3 #{z3_version.delete_prefix("z3-")}; check `brew list --versions z3` if
+    Z3 fails to load or behaves unexpectedly. `cp -f` also replaces any Linux libz3.so left
+    behind by an earlier run.
+    See https://github.com/riscv/riscv-unified-db/issues/1996
+  WARN
+end
+
+unless z3_on_macos || File.exist?(z3_file)
   FileUtils.mkdir_p(z3_dir)
   url_str = "https://github.com/#{GITHUB_REPO}/releases/download/#{z3_version}/libz3-#{cpu}.so"
   $stderr.puts "Downloading Z3 (#{z3_version}, #{cpu}) from GitHub releases..."
