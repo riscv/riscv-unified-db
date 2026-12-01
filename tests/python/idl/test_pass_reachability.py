@@ -1,9 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
+"""Exception closures must preserve implicit writes and argument specialization."""
+
+import pytest
+
 from udb.idl import parse
 from udb.idl.passes import reachable_exceptions, reachable_functions
-from udb.idl.symbols import SymbolTable
+from udb.idl.symbols import SymbolTable, Var
+from udb.idl.types import Type, TypeKind
 
 
 def _environment(text):
@@ -92,3 +97,60 @@ def test_loop_initializer_preserves_outer_known_argument():
     assert {
         function.name for function in reachable_functions(parse("entry(9)", "expression"), symtab)
     } == {"entry", "yes"}
+
+
+SOURCE = """
+%version: 1.0
+function walk {
+  arguments Bits<8> op
+  description { Read or write an implicit page-table entry. }
+  body { if (op == 0) { raise(5); } else { raise(7); } }
+}
+function read_with_implicit_write {
+  description { A read may update a page-table entry. }
+  body { walk(0); walk(1); }
+}
+function read_without_implicit_write {
+  description { The write is statically excluded. }
+  body { walk(0); if (false) { walk(1); } }
+}
+"""
+
+
+@pytest.mark.parametrize("first", [0, 1])
+def test_exception_cache_keeps_distinct_scalar_argument_contexts(first):
+    table = SymbolTable()
+    parse(SOURCE, "isa").add_global_symbols(table)
+    cache = {}
+    assert reachable_exceptions(parse(f"walk({first})", "expression"), table, cache=cache) == (
+        1 << (5 if first == 0 else 7)
+    )
+    assert reachable_exceptions(
+        parse("read_with_implicit_write()", "expression"), table, cache=cache
+    ) == (1 << 5) | (1 << 7)
+    assert (
+        reachable_exceptions(
+            parse("read_without_implicit_write()", "expression"), table, cache=cache
+        )
+        == 1 << 5
+    )
+
+
+@pytest.mark.parametrize("gate", [None, True, False])
+def test_repeated_unknown_guard_analysis_uses_current_owned_binding(gate):
+    table = SymbolTable()
+    table.add("gate", Var("gate", Type(TypeKind.BOOLEAN), gate))
+    node = parse(
+        "raise(5); Boolean adue; adue=gate; if(adue){raise(7);}",
+        "function_body",
+    )
+    before = node.to_idl()
+    expected = (1 << 5) | (0 if gate is False else 1 << 7)
+    cache = {}
+    for _ in range(2):
+        context = table.deep_clone()
+        assert reachable_exceptions(node, context, cache=cache) == expected
+        assert context.get("adue") is None
+        assert context.get("gate").value is gate
+    assert table.get("adue") is None
+    assert node.to_idl() == before

@@ -1,13 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Contributors to the RISCV UnifiedDB <https://github.com/riscv/riscv-unified-db>
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
+"""CSR pruning against the compiler's structural environment interface."""
+
+from __future__ import annotations
+
 import pytest
 
 from udb.idl import parse
 from udb.idl.passes import prune
 from udb.idl.passes._tree import isolated_symtab
-from udb.idl.symbols import SymbolTable, Var
+from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
 from udb.idl.types import Type, TypeKind
+
+from .passes_helpers import _Csr
 
 
 @pytest.mark.parametrize(
@@ -95,3 +101,22 @@ def test_loop_initializer_shadows_without_invalidating_outer_binding():
         "function_body",
     )
     assert prune(node, SymbolTable()).to_idl().endswith("return 8'9;")
+
+
+def _symtab(value):
+    csr = _Csr({"name": "demo", "address": 0x300, "length": 32, "value": value})
+    return SymbolTable(IdlEnvironment(mxlen=64, csrs=(csr,)))
+
+
+@pytest.mark.parametrize(
+    ("forced_type", "expected"),
+    [(None, "32'33"), (Type(TypeKind.BITS, width=64), "64'33")],
+)
+def test_known_csr_prunes_to_width_preserving_bits(forced_type, expected):
+    node = parse("CSR[demo]", "expression")
+    assert prune(node, _symtab(33), forced_type=forced_type).to_idl() == expected
+    assert node.to_idl() == "CSR[demo]"
+
+
+def test_unknown_csr_remains_symbolic():
+    assert prune(parse("CSR[demo]", "expression"), _symtab(None)).to_idl() == "CSR[demo]"

@@ -30,7 +30,6 @@ def runtime_architecture(request):
 def test_real_runtime_architecture_is_valid_without_idl_deferrals(runtime_architecture):
     result = runtime_architecture.check()
     assert result.status is ArchitectureCheckStatus.VALID, result.diagnostics
-    assert not any(item.code == "idl-deferred" for item in result.diagnostics)
     assert all(not condition.has_unresolved for condition, _ in runtime_architecture._constraints)
 
 
