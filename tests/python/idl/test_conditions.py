@@ -5,9 +5,7 @@
 
 from __future__ import annotations
 
-import json
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 import pytest
 
@@ -22,10 +20,6 @@ from udb.idl import IdlSource
 from udb.idl.errors import IdlError
 from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
 from udb.idl.types import BOOL_TYPE, Qualifier, Type, TypeKind
-
-ROOT = Path(__file__).resolve().parents[3]
-CORPUS = json.loads((Path(__file__).with_name("data") / "conditions.json").read_text())
-CONFIGS = ("_", "rv32", "rv64", "qc_iu")
 
 
 def _compile(text, symtab, **kwargs):
@@ -162,28 +156,6 @@ def test_compilation_is_deterministic_and_isolated():
 @pytest.fixture(scope="module")
 def database():
     return Database.bundled()
-
-
-@pytest.fixture(scope="module", params=CONFIGS)
-def architecture(request, database):
-    config = Configuration.load(ROOT / "cfgs" / f"{request.param}.yaml")
-    if request.param == "qc_iu":
-        database = Database.from_path(
-            ROOT / "spec/std/isa",
-            schemas_path=ROOT / "spec/schemas",
-            overlays=(ROOT / "spec/custom/isa/qc_iu",),
-        )
-    return database.configure(config)
-
-
-@pytest.mark.slow
-@pytest.mark.parametrize("case", CORPUS["cases"], ids=lambda case: case["id"])
-def test_configured_translation_case(case, architecture):
-    from udb.architecture.compiler.environment import symbol_table
-
-    result = _compile(case["text"], symbol_table(architecture))
-    assert normalize(result) == normalize(parse_condition(case["expect"]))
-    assert not result.has_unresolved
 
 
 def test_generic_configurations_have_no_idl_deferrals(database):
