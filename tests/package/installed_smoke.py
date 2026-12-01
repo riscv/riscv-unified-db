@@ -129,7 +129,7 @@ def check_cli(root: Path, full_config: Path) -> None:
     assert evaluated.stdout == "2\n"
 
     header = root / "config.h"
-    command("generate", "config-c-header", "-c", str(full_config), "-o", str(header))
+    command("generate", "config-header", "-c", str(full_config), "-o", str(header))
     assert "#define UDB_MXLEN 32" in header.read_text(encoding="utf-8")
 
     document_root = root / "extension-document"

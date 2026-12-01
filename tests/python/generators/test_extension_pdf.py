@@ -361,6 +361,7 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
     from udb import Configuration, Database
     from udb.database.schema import SchemaStore
     from udb.generators import generate_extension_document
+    from udb.generators.extension_docs import DocumentOptions, render_extension_document
     from udb.generators.extension_docs.source_assets import (
         source_asset_closure,
         write_source_assets,
@@ -386,7 +387,11 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
         date=date(2026, 10, 1),
     )
     generated = tmp_path / "qcicsr.adoc"
-    native_csrs = (fixtures / "zicsr-all/zicsr-all.adoc").read_text()
+    native_csrs = render_extension_document(
+        Database.bundled().configure(Configuration.load("_")),
+        ["Zicsr"],
+        options=DocumentOptions(revision=REVISION),
+    )
     start = native_csrs.index("[#udb-csr-fcsr]")
     end = native_csrs.index("[#udb-csr-fflags]", start)
     complete_csr = native_csrs[start:end].rsplit(":leveloffset: -2", 1)[0]
