@@ -130,7 +130,9 @@ jobs:
       - if: matrix.apt
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ${{ matrix.apt }}
       - if: matrix.gem
-        run: gem install --no-document ${{ matrix.gem }}
+        run: |
+          gem install --user-install --no-document ${{ matrix.gem }}
+          echo "$(gem env user_gemhome)/bin" >> "$GITHUB_PATH"
       - uses: ./.github/actions/mise-setup
       - run: mise run test:slow -- --cov --cov-report=xml ${{ matrix.args }}
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
