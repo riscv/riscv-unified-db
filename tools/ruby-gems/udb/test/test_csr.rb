@@ -189,7 +189,7 @@ class TestCsr < Minitest::Test
     csr = make_csr(arch, length: 64, priv_mode: "M")
 
     err = assert_raises(RuntimeError) { csr.length_cond32 }
-    assert_match(/has a dynamic XLEN/, err.message)
+    assert_match(/have a fixed XLEN/, err.message)
   end
 
   # Asking for the condition when nothing can vary is a caller error, not an
@@ -199,6 +199,6 @@ class TestCsr < Minitest::Test
     csr = make_csr(arch, length: "XLEN", priv_mode: "U")
 
     err = assert_raises(RuntimeError) { csr.length_cond32 }
-    assert_match(/has a dynamic XLEN/, err.message)
+    assert_match(/have a fixed XLEN/, err.message)
   end
 end
