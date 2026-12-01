@@ -55,6 +55,19 @@ jobs:
           name: dist
           path: dist/
           if-no-files-found: error
+      # Attached to the GitHub release only. It is not a Python distribution.
+      - name: Build the resolved database archive
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          uv run udb generate resolved-database -o gen/resolved_spec
+          mkdir -p release
+          tar czf "release/resolved_spec-$VERSION.tar.gz" -C gen/resolved_spec .
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: resolved-database
+          path: release/
+          if-no-files-found: error
 
   testpypi:
     name: Publish to TestPyPI
@@ -74,7 +87,9 @@ jobs:
         with:
           name: dist
           path: dist/
-      - run: uv publish --trusted-publishing always --publish-url https://test.pypi.org/legacy/ dist/*
+      - run: >-
+          uv publish --trusted-publishing always --publish-url https://test.pypi.org/legacy/
+          --check-url https://test.pypi.org/simple/ dist/*
 
   pypi:
     name: Publish to PyPI
@@ -94,7 +109,7 @@ jobs:
         with:
           name: dist
           path: dist/
-      - run: uv publish --trusted-publishing always dist/*
+      - run: uv publish --trusted-publishing always --check-url https://pypi.org/simple/ dist/*
 
   github-release:
     name: Create the GitHub release
@@ -107,6 +122,10 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
           name: dist
+          path: dist/
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: resolved-database
           path: dist/
       - name: Tag and create the release
         env:

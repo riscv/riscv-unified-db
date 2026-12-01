@@ -58,7 +58,7 @@ The `riscv-udb` package is published to PyPI with the **Release** workflow
    - `none` builds and tests the wheel and the sdist only.
    - `testpypi` also publishes to TestPyPI.
    - `pypi` publishes to TestPyPI, then to PyPI, then creates the tag `v<version>` and a GitHub
-     release with the files.
+     release. The release has the wheel, the sdist, and the resolved database archive.
 
 The workflow fails if the tag for the version already exists.
 
