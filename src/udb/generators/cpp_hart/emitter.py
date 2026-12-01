@@ -14,7 +14,7 @@ from udb.idl import ast
 from udb.idl.errors import IdlValueUnknown
 from udb.idl.passes import constexpr
 from udb.idl.symbols import SymbolTable, Var
-from udb.idl.types import WIDTH_UNKNOWN, RegFileElementType, TypeKind
+from udb.idl.types import WIDTH_UNKNOWN, Qualifier, RegFileElementType, Type, TypeKind
 
 
 class Emitter:
@@ -143,6 +143,11 @@ class Emitter:
             return f"{node.class_name}{{{node.class_name}::{node.member_name}}}"
         if isinstance(node, ast.BinaryExpression):
             lhs, rhs = emit(node.lhs), emit(node.rhs)
+            if node.op in {"<<", ">>", ">>>", "`<<"}:
+                # The runtime shift operators (operator<<, operator>>, sra,
+                # widening_sll) require an unsigned shift amount. Rewrap the
+                # rhs as an unsigned bits value when it is typed as signed.
+                rhs = self._unsigned_shift_amount(node.rhs, rhs)
             if node.op in {">>>", "`+", "`-", "`*"}:
                 method = {
                     ">>>": "sra",
@@ -306,6 +311,29 @@ class Emitter:
         raise CppGenerationError(
             f"{node.source.label}:{node.lineno}: Unsupported C++ node {type(node).__name__}: {node.text}"
         )
+
+    def _unsigned_shift_amount(self, rhs_node: ast.Node, rhs_text: str) -> str:
+        """Wrap a shift amount with an unsigned bits cast when its IDL type is signed.
+
+        The native shift operators (``operator<<``, ``operator>>``, ``sra``,
+        ``widening_sll``) in ``bits.hpp`` constrain the shift amount's second
+        template argument to ``false`` (unsigned). A signed IDL value (e.g.
+        from a ``$signed`` cast or a signed literal) therefore cannot match
+        those overloads directly, so emit a conversion to the matching
+        unsigned bits type that preserves the width and bit pattern.
+        """
+        rhs_type = rhs_node.type(self.symtab)
+        if rhs_type.kind is not TypeKind.BITS or not rhs_type.is_signed:
+            return rhs_text
+        unsigned_qualifiers = tuple(q for q in rhs_type.qualifiers if q is not Qualifier.SIGNED)
+        unsigned_type = Type(
+            TypeKind.BITS,
+            width=rhs_type.width,
+            width_ast=rhs_type.width_ast,
+            max_width=rhs_type.max_width,
+            qualifiers=unsigned_qualifiers,
+        )
+        return f"{cpp_type(unsigned_type)}({rhs_text})"
 
     @staticmethod
     def _csr_dynamic(csr) -> bool:

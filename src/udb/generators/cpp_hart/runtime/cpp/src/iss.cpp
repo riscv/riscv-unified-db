@@ -147,14 +147,15 @@ int main(int argc, char *argv[])
   result = ParseCommandLine(argc, argv, opts);
   if(result >= 0)
   {
-    if (opts.showConfigs)
+    fmt::print("UDB ISS - {}\n", opts.elfFilePath);
+    if(opts.showConfigs)
     {
       for (auto &config : udb::HartFactory::configs())
         fmt::print("{}\n", config);
       return 0;
     }
 
-    if (opts.configPath.empty())
+    if(opts.configPath.empty())
     {
       fmt::print("No configuration file provided\n");
       return -1;

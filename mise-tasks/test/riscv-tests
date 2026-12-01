@@ -27,14 +27,14 @@ fi
 uc=(rvc)
 uf=(fadd fclass fcmp fcvt fcvt_w fdiv fmadd fmin ldst move recoding)
 
-mise run build:hart -c "$config" iss
+mise run build:hart -c "$config" iss --ignore-undefined
 iss="$root/gen/cpp-hart/${config}-RelWithDebInfo/build/iss"
 
 [ -e ext/riscv-tests/env/LICENSE ] || git submodule update --init --recursive ext/riscv-tests
 mkdir -p "$build"
-make -C "$build" -f "$root/ext/riscv-tests/isa/Makefile" -j"$(nproc)" \
-  src_dir="$root/ext/riscv-tests/isa" XLEN="$usage_xlen" RISCV_PREFIX="$prefix" \
-  "${config}ui" "${config}um" "${config}uc" "${config}si" "${config}uf"
+make -C "$build" -f "$root/tests/isa/Makefile" -j"$(nproc)" \
+  src_dir="$root/tests/isa" riscv_tests_dir="$root/ext/riscv-tests" \
+  XLEN="$usage_xlen" RISCV_PREFIX="$prefix"
 
 failed=0
 for suite in ui um uc si uf; do
