@@ -109,7 +109,7 @@ def show_record(
     context: typer.Context,
     kind: Annotated[RecordKind, typer.Argument(metavar="KIND")],
     name: str,
-    format_: Annotated[RecordFormat, typer.Option("-f", "--format")] = RecordFormat.JSON,
+    format_: Annotated[RecordFormat, typer.Option("-f", "--format")] = RecordFormat.YAML,
     output: Annotated[Path | None, typer.Option("-o", "--output")] = None,
 ) -> None:
     """Show a complete record with stable key order."""
@@ -288,7 +288,8 @@ def run_show(
         else load_source_database(state)
     )
     value = database.get(_kind(kind), name).to_dict()
-    text = dumps_json(value, sort_keys=False) if format_ == "json" else dumps_yaml(value)
+    dumper = dumps_json if format_ == "json" else dumps_yaml
+    text = dumper(value, sort_keys=False)
     write_generated_source(text, output, artifact=f"{kind} record", create_parents=True)
     return 0
 

@@ -26,7 +26,7 @@ uv tool install git+https://github.com/riscv/riscv-unified-db
 
 ```bash
 udb list extension                          # list all extensions
-udb show instruction add                    # show one record as JSON
+udb show instruction add                    # show one record as YAML
 udb show extension Zba -f yaml              # show one record as YAML
 udb inspect extension I -c rv64             # report on an extension in a configuration
 udb inspect encoding fff10093 --width 32    # decode an instruction encoding

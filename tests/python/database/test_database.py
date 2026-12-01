@@ -198,7 +198,7 @@ def test_cli_lists_and_shows_bundled_records(capsys) -> None:
 
     assert main(["show", "extension", "Zvkg"]) == 0
     output = capsys.readouterr().out
-    assert '"name": "Zvkg"' in output
+    assert "name: Zvkg" in output.splitlines()
 
 
 def test_cli_reports_data_errors_without_a_traceback(tmp_path: Path, capsys) -> None:

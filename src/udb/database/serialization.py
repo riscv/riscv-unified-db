@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 from ruamel.yaml import YAML
 from ruamel.yaml.nodes import ScalarNode
 from ruamel.yaml.resolver import VersionedResolver
-from ruamel.yaml.scalarstring import DoubleQuotedScalarString
+from ruamel.yaml.scalarstring import DoubleQuotedScalarString, LiteralScalarString
 
 from udb.database.schema import SchemaError, SchemaStore
 from udb.errors import SerializationError
@@ -161,9 +161,9 @@ def dumps_json(value: Any, *, source: str = "<value>", sort_keys: bool = True) -
     return json.dumps(canonical, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
 
 
-def dumps_yaml(value: Any, *, source: str = "<value>") -> str:
+def dumps_yaml(value: Any, *, source: str = "<value>", sort_keys: bool = True) -> str:
     """Return canonical YAML 1.2-compatible text terminated by one newline."""
-    canonical = _canonicalize(value, source=source)
+    canonical = _canonicalize(value, source=source, sort_mappings=sort_keys)
     resolver = VersionedResolver(version=(1, 1))
 
     def quote_ambiguous_strings(item: Any) -> Any:
@@ -175,6 +175,8 @@ def dumps_yaml(value: Any, *, source: str = "<value>") -> str:
         if isinstance(item, list):
             return [quote_ambiguous_strings(child) for child in item]
         if isinstance(item, str):
+            if "\n" in item.rstrip("\n"):
+                return LiteralScalarString(item)
             tag = resolver.resolve(ScalarNode, item, (True, False))
             if tag.suffix != "tag:yaml.org,2002:str":
                 return DoubleQuotedScalarString(item)

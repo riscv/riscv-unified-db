@@ -415,6 +415,8 @@ def test_cli_can_resolve_and_overlay_without_changing_source(tmp_path: Path, cap
                 "--overlay",
                 str(overlay),
                 "show",
+                "-f",
+                "json",
                 "extension",
                 "Xchild",
             ]

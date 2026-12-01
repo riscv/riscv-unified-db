@@ -139,7 +139,7 @@ def test_cli_validation_contract_and_custom_schema_root(tmp_path: Path, capsys) 
         )
         == 0
     )
-    assert '"name": "Demo"' in capsys.readouterr().out
+    assert "name: Demo" in capsys.readouterr().out.splitlines()
 
 
 def test_cli_custom_validation_without_schemas_is_a_clear_error(tmp_path: Path, capsys) -> None:
