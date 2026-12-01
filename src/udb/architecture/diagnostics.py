@@ -103,9 +103,9 @@ def _rule(raw: Any, *, context: Literal["extension", "param"] | None = None) -> 
         return _bounded(repr(raw))
     if context == "extension" and "name" in raw:
         version = raw.get("version")
-        return f"extension {raw['name']}" + (
-            f" ({summarize_value(version)})" if version is not None else ""
-        )
+        if isinstance(version, list):
+            version = ", ".join(map(str, version))
+        return f"extension {raw['name']}" + (f" {version}" if version is not None else "")
     if context == "param" and "name" in raw:
         name = raw["name"]
         if "index" in raw:
@@ -289,17 +289,18 @@ def explain_conflict(
         label = f"configuration {selection.presence.value} extension {selection.name}"
         if label in wanted:
             path = selection_paths[selection.presence, selection.name]
-            entries[label] = ConflictExplanation(
-                label,
-                f"Configuration {verbs[selection.presence]} extension {selection.name}",
-                (
+            summary = f"Configuration {verbs[selection.presence]} extension {selection.name}"
+            details: tuple[ConflictDetail, ...] = ()
+            if full:
+                summary += f" version {selection.requirements[0].version}"
+            else:
+                details = (
                     ConflictDetail(
-                        "requested versions: " + ", ".join(map(str, selection.requirements)),
+                        "allowed versions: " + ", ".join(map(str, selection.requirements)),
                         _location(sources, (*path, "version")),
                     ),
-                ),
-                _location(sources, path),
-            )
+                )
+            entries[label] = ConflictExplanation(label, summary, details, _location(sources, path))
     listed = {selection.name for selection in configuration.extensions}
     if full or not configuration.additional_extensions:
         for extension in architecture.database.extensions:
