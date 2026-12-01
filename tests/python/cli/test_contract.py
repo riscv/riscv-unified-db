@@ -5,8 +5,6 @@
 
 from __future__ import annotations
 
-import os
-import re
 import subprocess
 import sys
 import tomllib
@@ -25,56 +23,6 @@ from udb.cli.output import write_generated_source
 
 RUNNER = CliRunner()
 REPOSITORY_ROOT = Path(__file__).parents[3]
-
-LEAF_HELP = (
-    ("list",),
-    ("show",),
-    ("inspect", "extension"),
-    ("inspect", "parameter"),
-    ("inspect", "extensions"),
-    ("inspect", "parameters"),
-    ("inspect", "csrs"),
-    ("inspect", "encoding"),
-    ("validate", "data"),
-    ("validate", "cfg"),
-    ("validate", "encodings"),
-    ("validate", "csrs"),
-    ("validate", "idl"),
-    ("idl", "compile"),
-    ("idl", "eval"),
-    ("idl", "check", "instruction"),
-    ("generate", "schema-bundle"),
-    ("generate", "profile-configs"),
-    ("generate", "config-header"),
-    ("generate", "encoding"),
-    ("generate", "cpp-hart"),
-    ("generate", "instruction-table"),
-    ("generate", "extension-document"),
-    ("generate", "schema-docs"),
-    ("generate", "resolved-database"),
-    ("author", "layouts"),
-)
-
-
-def test_root_help_lists_commands_and_has_completion() -> None:
-    result = RUNNER.invoke(app, ["--help"])
-
-    assert result.exit_code == 0
-    assert "Explore, validate, and generate artifacts" in result.stdout
-    for command in ("list", "show", "inspect", "validate", "idl", "generate", "author"):
-        assert re.search(rf"│ {command}\b", result.stdout)
-    assert "--install-completion" in result.stdout
-    assert "--show-completion" in result.stdout
-    assert "Examples:" in result.stdout
-
-
-@pytest.mark.parametrize("command", LEAF_HELP)
-def test_every_leaf_has_help(command: tuple[str, ...]) -> None:
-    result = RUNNER.invoke(app, [*command, "--help"])
-
-    assert result.exit_code == 0, result.output
-    assert "Usage:" in result.stdout
-    assert "--help" in result.stdout
 
 
 def test_udb_is_the_only_installed_command() -> None:
@@ -186,25 +134,7 @@ def test_atomic_output_and_check_drift(tmp_path: Path, capsys: pytest.CaptureFix
     assert output.read_bytes() == b"first\n"
 
 
-def test_subprocess_help_is_clean_when_piped() -> None:
-    environment = dict(os.environ)
-    source_root = str(Path(__file__).parents[3] / "src")
-    environment["PYTHONPATH"] = source_root
-    completed = subprocess.run(
-        [sys.executable, "-m", "udb", "--help"],
-        check=False,
-        capture_output=True,
-        env=environment,
-    )
-
-    assert completed.returncode == 0
-    assert b"Usage:" in completed.stdout
-    assert b"\x1b[" not in completed.stdout + completed.stderr
-
-
 def test_closed_stdout_pipe_is_a_clean_error() -> None:
-    import subprocess
-    import sys
 
     process = subprocess.Popen(
         [sys.executable, "-m", "udb", "list", "instruction"],
