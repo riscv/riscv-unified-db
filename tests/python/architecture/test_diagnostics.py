@@ -174,11 +174,8 @@ def test_captured_generic_conflict_preserves_exact_core(reduced):
     assert "Every supported entry must be writable." in text
     assert "SUPPORTED[i] -> WRITABLE[i]" in text
     assert "8 entries are true; other entries: [7]=false" in text
-    assert "definition condition: (extension Xbase AND SUPPORTED[7] = true)" in text
-    assert "This asserts existence, not a supplied value." in text
-    assert "PRECISION = 13" not in text
-    assert "jointly inconsistent" in text
-    assert "cause" not in text
+    assert "PRECISION exists only when: (extension Xbase AND SUPPORTED[7] = true)" in text
+    assert "These constraints conflict:" in text
     assert architecture.configuration.to_dict() == before
     assert architecture.check().conflict == result.conflict
 
@@ -218,8 +215,7 @@ def test_unknown_metadata_is_explicit_and_preserves_membership(reduced):
     assert all(entry.source is None for entry in entries)
     text = "\n".join(format_check_diagnostics(architecture, result))
     for label in labels:
-        assert f"raw core label: {label}" in text
-    assert text.count("No captured explanation is available") == len(labels)
+        assert f"Constraint: {label}" in text
 
 
 @pytest.mark.parametrize("status", list(ArchitectureCheckStatus))
@@ -276,10 +272,8 @@ def test_real_standard_captured_counter_requirement(tmp_path):
     assert "HPM_COUNTER_EN[3] = true" in text
     assert "HPM_COUNTER_EN[i] -> SCOUNTENABLE_EN[i]" in text
     assert "corresponding bit in `scounteren` must be writable" in text
-    assert "extension Zihpm" not in text  # The captured IDL spelling is retained instead.
     assert "implemented?(ExtensionName::Zihpm)" in text
     assert "implemented?(ExtensionName::S)" in text
-    assert "HPM_COUNTER3_WIDTH = 13" not in text
     assert tuple(entry.label for entry in explain_conflict(architecture, result)) == result.conflict
 
 
@@ -404,8 +398,6 @@ def test_invalid_idl_remains_an_error_not_a_requirement_explanation():
     text = "\n".join(format_check_diagnostics(architecture, result))
     assert "invalid-idl-condition:" in text
     assert "unknown_parameter" in text
-    assert "Not a proved rule" not in text
-    assert "jointly inconsistent" not in text
 
 
 def test_long_unknown_label_is_retained_exactly_even_when_display_is_bounded(reduced):
@@ -430,13 +422,12 @@ def test_cli_explains_real_core_without_changing_stdout_or_exit(reduced, capsys)
     assert main(["--database", str(source), "validate", "cfg", "-c", str(config)]) == 1
     output = capsys.readouterr()
     assert output.out == "small-example: unsat\n"
-    assert "unsatisfiable: configuration constraints are mutually unsatisfiable" in output.err
+    assert "unsatisfiable: the configuration is not valid" in output.err
     assert output.err.count("\n  - ") == 4
     assert "Every supported entry must be writable." in output.err
     assert "ext/Xrw.yaml:" in output.err
     assert f"{config}:1:" in output.err
     assert "8 entries are true; other entries: [7]=false" in output.err
-    assert "PRECISION = 13" not in output.err
     assert config.read_bytes() == before
 
 

@@ -279,13 +279,19 @@ def explain_conflict(
         for group, presence in groups
         for index, item in enumerate(data.get(group, ()))
     }
+    full = configuration.kind is ConfigurationKind.FULL
+    verbs = {
+        Presence.MANDATORY: "implements" if full else "requires",
+        Presence.OPTIONAL: "allows",
+        Presence.PROHIBITED: "prohibits",
+    }
     for selection in configuration.extensions:
         label = f"configuration {selection.presence.value} extension {selection.name}"
         if label in wanted:
             path = selection_paths[selection.presence, selection.name]
             entries[label] = ConflictExplanation(
                 label,
-                f"Configuration {selection.presence.value} extension {selection.name}",
+                f"Configuration {verbs[selection.presence]} extension {selection.name}",
                 (
                     ConflictDetail(
                         "requested versions: " + ", ".join(map(str, selection.requirements)),
@@ -295,14 +301,23 @@ def explain_conflict(
                 _location(sources, path),
             )
     listed = {selection.name for selection in configuration.extensions}
-    if configuration.kind is ConfigurationKind.FULL or not configuration.additional_extensions:
+    if full or not configuration.additional_extensions:
         for extension in architecture.database.extensions:
             label = f"configuration excludes extension {extension.name}"
             if label in wanted and extension.name not in listed:
-                entries[label] = ConflictExplanation(
-                    label,
-                    f"Configuration excludes unlisted extension {extension.name}",
-                    source=_location(sources, ("additional_extensions",)),
+                entries[label] = (
+                    ConflictExplanation(
+                        label,
+                        f"Configuration does not implement extension {extension.name}",
+                        source=_location(sources, ("implemented_extensions",)),
+                    )
+                    if full
+                    else ConflictExplanation(
+                        label,
+                        f"Configuration excludes extension {extension.name}",
+                        (ConflictDetail("It is not listed, and additional_extensions is false."),),
+                        _location(sources, ("additional_extensions",)),
+                    )
                 )
     for name, value in configuration.params.items():
         label = f"configuration parameter {name}={value!r}"
@@ -321,12 +336,9 @@ def explain_conflict(
                 raw = {"extension": {"name": raw}}
             entries[label] = ConflictExplanation(
                 label,
-                f"Configuration requires parameter {name} to be defined",
-                (
-                    ConflictDetail("This asserts existence, not a supplied value."),
-                    *_requirement_details(
-                        raw, parameter.sources, ("definedBy",), prefix="definition condition"
-                    ),
+                f"Configuration sets parameter {name}",
+                _requirement_details(
+                    raw, parameter.sources, ("definedBy",), prefix=f"{name} exists only when"
                 ),
                 source,
             )
@@ -341,8 +353,7 @@ def explain_conflict(
             label,
             ConflictExplanation(
                 label,
-                "raw core label: " + _bounded(label),
-                (ConflictDetail("No captured explanation is available for this core label."),),
+                "Constraint: " + _bounded(label),
                 raw=True,
             ),
         )
@@ -363,8 +374,8 @@ def format_check_diagnostics(
         if diagnostic.code != "unsatisfiable" or not explanations:
             lines.append(f"{prefix}{diagnostic.code}: {diagnostic.message}")
             continue
-        lines.append(f"{prefix}unsatisfiable: configuration constraints are mutually unsatisfiable")
-        lines.append("  Conflicting constraints (jointly inconsistent):")
+        lines.append(f"{prefix}unsatisfiable: the configuration is not valid")
+        lines.append("  These constraints conflict:")
         for explanation in explanations:
             location = f" [{explanation.source.label}]" if explanation.source else ""
             lines.append(f"  - {explanation.summary}{location}")

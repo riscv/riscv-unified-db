@@ -217,7 +217,7 @@ class ConfiguredArchitecture:
         status = self._base_status or solver.check()
         if status is SolverStatus.UNSAT:
             conflict = solver.minimal_conflict()
-            message = "configuration constraints are mutually unsatisfiable"
+            message = "the configuration constraints conflict"
             if conflict:
                 message += ": " + ", ".join(conflict)
             return ArchitectureCheck(
@@ -921,7 +921,7 @@ class ConfiguredArchitecture:
                 "; ".join(diagnostic.message for diagnostic in self._static_diagnostics)
             )
         if self._base_status is SolverStatus.UNSAT:
-            raise ArchitectureError("configuration constraints are mutually unsatisfiable")
+            raise ArchitectureError("the configuration constraints conflict")
 
     def _require_solver(self) -> ConditionSolver:
         if self._solver is None:
@@ -964,7 +964,7 @@ def _checked_model(solver: ConditionSolver, *, compatibility: bool = False) -> A
             (
                 ArchitectureDiagnostic(
                     "incompatible" if compatibility else "unsatisfiable",
-                    "configuration constraints are mutually unsatisfiable",
+                    "the configuration constraints conflict",
                 ),
             ),
             conflict=solver.minimal_conflict(),
