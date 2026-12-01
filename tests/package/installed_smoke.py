@@ -45,12 +45,12 @@ def check_resources() -> None:
         "_data/cfgs/rv32.yaml",
         "_data/src/udb/generators/cpp_hart/runtime/CMakeLists.txt",
         "_data/src/udb/generators/cpp_hart/runtime/cpp/include/udb/bits.hpp",
-        "extension_docs/templates/header.adoc",
-        "extension_docs/assets/fonts/JetBrainsMono-Regular.ttf",
+        "generators/extension_docs/templates/header.adoc",
+        "generators/extension_docs/assets/fonts/JetBrainsMono-Regular.ttf",
     )
     assert all(package.joinpath(*Path(path).parts).is_file() for path in required)
     excluded = (
-        "cpp_hart/runtime",
+        "generators/cpp_hart/runtime",
         "_data/src/udb/generators/cpp_hart/runtime/cpp/test",
         "_data/tests",
         "_data/cfgs/rv64-riscv-tests.yaml",

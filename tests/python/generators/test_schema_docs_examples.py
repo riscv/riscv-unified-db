@@ -27,15 +27,15 @@ from .schema_docs_yaml_cases import (
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = Path(__file__).parent / "data/schema_docs"
-GOLDEN = FIXTURES / "current/all"
+SITE_DOCS = ROOT / "website/docs/schemas"
 
 
-def test_current_top_level_example_yaml_matches_golden():
+def test_top_level_examples_appear_in_site_docs():
     for name, version in (("config_schema", "v0.1"), ("ext_schema", "v0.2")):
         schema = json.loads((ROOT / f"spec/schemas/{name}.json").read_text())
         expected = re.findall(
             r"```yaml\n(.*?)\n```",
-            (GOLDEN / version / f"{name}.mdx").read_text(),
+            (SITE_DOCS / version / f"{name}.mdx").read_text(),
             re.DOTALL,
         )
         rendered = [example_text(example) for example in schema["examples"]]

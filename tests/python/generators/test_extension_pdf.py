@@ -22,6 +22,9 @@ from udb.generators.extension_docs.render_assets import (
     register_svg,
 )
 
+# The revision that the native zba-all and qcicsr sources show.
+REVISION = "a67618c2cd25ec235ccaa35adfc523ed56ef83ea"
+
 
 def test_register_diagram_preserves_all_bits_and_labels():
     text = register_svg(
@@ -272,13 +275,10 @@ def test_actual_official_complete_zba_pdf_compares_native_source(tmp_path):
 
     root = Path(__file__).parents[3]
     fixtures = Path(__file__).parent / "data/extension_docs"
-    manifest = json.loads((fixtures / "manifest.json").read_text())
     arch = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas").configure(
         Configuration.load("_")
     )
-    generate_extension_document(
-        arch, ["Zba"], tmp_path, revision=manifest["head"], date=date(2026, 10, 1)
-    )
+    generate_extension_document(arch, ["Zba"], tmp_path, revision=REVISION, date=date(2026, 10, 1))
     generated = tmp_path / "Zba.adoc"
     options = PdfOptions(command=("asciidoctor-pdf",))
     documents = {}
@@ -368,8 +368,6 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
 
     root = Path(__file__).parents[3]
     fixtures = root / "tests/python/generators/data/extension_docs"
-    manifest = json.loads((fixtures / "manifest.json").read_text())
-    case = next(item for item in manifest["outcomes"] if item["id"] == "qcicsr")
     configuration = Configuration.load(
         root / "cfgs/qc_iu.yaml", schema_store=SchemaStore(root / "spec/schemas")
     )
@@ -381,10 +379,10 @@ def test_actual_official_qc_csr_theme_and_declared_float_include(tmp_path):
     architecture = database.configure(configuration)
     generate_extension_document(
         architecture,
-        case["selectors"],
+        ["Xqcicsr"],
         tmp_path,
         basename="qcicsr",
-        revision=manifest["head"],
+        revision=REVISION,
         date=date(2026, 10, 1),
     )
     generated = tmp_path / "qcicsr.adoc"

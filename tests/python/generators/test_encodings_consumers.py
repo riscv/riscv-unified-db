@@ -137,7 +137,8 @@ def test_go_complete_real_obj_package_adaptor(output_dir):
     assert go is not None, "Go acceptance requires Go on PATH"
     native = generate_encoding(Database.bundled(), "go")
     cases = re.findall(r"case (\w+):\s+return &inst\{([^}]+)\}", native)
-    csrs = re.findall(r'(0x[0-9a-f]+) : "(\w+)",', native)
+    csr_block = re.search(r"var csrs = map\[uint16\]string \{(.*?)\n\}", native, re.DOTALL)
+    csrs = re.findall(r'(0x[0-9a-f]+) : "(\w+)",', csr_block[1])
     # The old output is a cmd/internal/obj assembler fragment, not an
     # independent package. Use the real standard-library obj.As type and supply
     # only the downstream assembler opcode enumeration it intentionally omits.

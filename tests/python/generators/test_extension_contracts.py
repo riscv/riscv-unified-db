@@ -3,7 +3,6 @@
 
 """Selection presentation and complete typed encodings."""
 
-import json
 from pathlib import Path
 
 import pytest
@@ -19,6 +18,28 @@ from udb.generators.extension_docs.model import condition_adoc
 from udb.generators.extension_docs.xqci import xqci_selectors
 
 ROOT = Path(__file__).parents[3]
+# The selectors that the original Xqci PDF script used.
+XQCI_SCRIPT_SELECTORS = (
+    "Xqci@0.13.0",
+    "Xqcia@0.7.0",
+    "Xqciac@0.3.0",
+    "Xqcibi@0.2.0",
+    "Xqcibm@0.8.0",
+    "Xqcicli@0.3.0",
+    "Xqcicm@0.2.0",
+    "Xqcics@0.2.0",
+    "Xqcicsr@0.4.0",
+    "Xqciint@0.10.0",
+    "Xqciio@0.1.0",
+    "Xqcilb@0.2.0",
+    "Xqcili@0.2.0",
+    "Xqcilia@0.2.0",
+    "Xqcilo@0.3.0",
+    "Xqcilsm@0.6.0",
+    "Xqcisim@0.2.0",
+    "Xqcisls@0.2.0",
+    "Xqcisync@0.3.0",
+)
 
 
 @pytest.mark.parametrize(
@@ -60,11 +81,7 @@ def test_xqci_selection_matches_original_script():
         schemas_path=ROOT / "spec/schemas",
         overlays=(ROOT / "spec/custom/isa" / configuration.overlay,),
     )
-    manifest = json.loads(
-        (ROOT / "tests/python/generators/data/extension_docs/manifest.json").read_text()
-    )
-    case = next(item for item in manifest["outcomes"] if item["id"] == "xqci-original-script")
-    expected = tuple(case["argv"][case["argv"].index("--no-csr-field-desc") + 1 :])
+    expected = XQCI_SCRIPT_SELECTORS
     assert xqci_selectors(database, "0.13.0") == expected
     assert xqci_selectors(database) == expected
     with pytest.raises(ExtensionDocumentError, match="exact match"):
