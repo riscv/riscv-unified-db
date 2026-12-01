@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from itertools import product
@@ -336,8 +336,12 @@ class ConditionSolver:
             raise SolverError("an unsat core is available only after an unsatisfiable check")
         return self._last_core
 
-    def minimal_conflict(self) -> tuple[str, ...]:
-        """Return a deterministic deletion-minimal subset of labeled constraints."""
+    def minimal_conflict(self, prefer: Callable[[str], bool] | None = None) -> tuple[str, ...]:
+        """Return a deterministic deletion-minimal subset of labeled constraints.
+
+        The search keeps the labels that *prefer* accepts when another conflict exists
+        without them removed.
+        """
 
         if not self._tags:
             return ()
@@ -356,7 +360,12 @@ class ConditionSolver:
             if self._solver.check(*self._tags) != z3.unsat:
                 return ()
             core = {str(tag) for tag in self._solver.unsat_core()}
-            active = [tag for tag in self._tags if str(tag) in core]
+            preferred = {
+                name for name, label in self._labels.items() if prefer is not None and prefer(label)
+            }
+            others = [tag for tag in self._tags if str(tag) in core - preferred]
+            # Deletion tries the earliest entries first, so preferred labels stay if they can.
+            active = [*others, *(tag for tag in self._tags if str(tag) in preferred)]
             index = 0
             while index < len(active):
                 candidate = active[:index] + active[index + 1 :]

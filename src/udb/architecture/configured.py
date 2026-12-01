@@ -216,7 +216,7 @@ class ConfiguredArchitecture:
         solver = self._require_solver()
         status = self._base_status or solver.check()
         if status is SolverStatus.UNSAT:
-            conflict = solver.minimal_conflict()
+            conflict = solver.minimal_conflict(_is_extension_choice)
             message = "the configuration constraints conflict"
             if conflict:
                 message += ": " + ", ".join(conflict)
@@ -545,7 +545,7 @@ class ConfiguredArchitecture:
                 solver.add(condition, f"{prefix}: {label}")
         status = solver.check()
         if status is SolverStatus.UNSAT:
-            conflict = solver.minimal_conflict()
+            conflict = solver.minimal_conflict(_is_extension_choice)
             return ArchitectureCheck(
                 ArchitectureCheckStatus.UNSAT,
                 (
@@ -954,6 +954,11 @@ class ConfiguredArchitecture:
         return tuple(item for item in self._constraints if item[1].startswith(prefixes))
 
 
+def _is_extension_choice(label: str) -> bool:
+    """Return whether *label* is an extension that the configuration lists or excludes."""
+    return "configuration " in label and " extension " in label
+
+
 def _checked_model(solver: ConditionSolver, *, compatibility: bool = False) -> ArchitectureCheck:
     """Recheck after temporary queries before requesting a concrete model."""
     purpose = "compatibility" if compatibility else "validity"
@@ -967,7 +972,7 @@ def _checked_model(solver: ConditionSolver, *, compatibility: bool = False) -> A
                     "the configuration constraints conflict",
                 ),
             ),
-            conflict=solver.minimal_conflict(),
+            conflict=solver.minimal_conflict(_is_extension_choice),
         )
     if status is SolverStatus.SAT:
         try:

@@ -118,7 +118,7 @@ def test_architecture_final_check_is_guarded_before_model(status, monkeypatch):
     configured = architecture()
     solver = configured._require_solver()
     monkeypatch.setattr(solver, "check", lambda *args, **kwargs: status)
-    monkeypatch.setattr(solver, "minimal_conflict", lambda: ())
+    monkeypatch.setattr(solver, "minimal_conflict", lambda prefer=None: ())
     monkeypatch.setattr(solver, "model", lambda: pytest.fail("must not request a non-SAT model"))
     result = configured.check()
     assert result.status is (
@@ -154,7 +154,7 @@ def test_compatibility_check_is_guarded_before_model(statuses, monkeypatch):
         def check(self, *args, **kwargs):
             return next(outcomes)
 
-        def minimal_conflict(self):
+        def minimal_conflict(self, prefer=None):
             return ()
 
         def model(self):
