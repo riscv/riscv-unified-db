@@ -27,17 +27,15 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
-def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    require_tools = os.environ.get("UDB_REQUIRE_TOOLS") == "1"
-    for item in items:
-        for marker in item.iter_markers("needs_tool"):
-            tool = str(marker.args[0])
-            if shutil.which(tool) is not None:
-                continue
-            message = f"required external tool is unavailable: {tool}"
-            if require_tools:
-                raise pytest.UsageError(message)
-            item.add_marker(pytest.mark.skip(reason=message))
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    for marker in item.iter_markers("needs_tool"):
+        tool = str(marker.args[0])
+        if shutil.which(tool) is not None:
+            continue
+        message = f"required external tool is unavailable: {tool}"
+        if os.environ.get("UDB_REQUIRE_TOOLS") == "1":
+            pytest.fail(message, pytrace=False)
+        pytest.skip(message)
 
 
 @pytest.fixture(scope="session")
