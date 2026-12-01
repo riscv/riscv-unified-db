@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import multiprocessing
 import os
+import sys
 import threading
 from collections.abc import Iterator, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -732,17 +733,22 @@ def _parse_batch(texts: list[tuple[str, str]], layer: str) -> list[ParsedYaml]:
 
 
 def _parse_all(texts: list[tuple[str, str]], layer: str) -> list[ParsedYaml]:
-    """Parse YAML texts in order. Large trees use worker processes."""
+    """Parse YAML texts in order. On Linux, large trees use forked worker processes.
+
+    Other start methods run the main script again in each worker, which fails for a script
+    without a ``__main__`` guard.
+    """
     workers = min(_MAX_PARSE_WORKERS, os.process_cpu_count() or 1)
     if (
         len(texts) < _PARALLEL_PARSE_MINIMUM
         or workers < 2
+        or sys.platform != "linux"
         or multiprocessing.current_process().daemon
     ):
         return _parse_batch(texts, layer)
     size = -(-len(texts) // (workers * 4))
     batches = [texts[start : start + size] for start in range(0, len(texts), size)]
-    with ProcessPoolExecutor(workers) as pool:
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
         results = pool.map(_parse_batch, batches, [layer] * len(batches))
         return [parsed for batch in results for parsed in batch]
 

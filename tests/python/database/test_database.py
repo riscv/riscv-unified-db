@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -217,3 +219,16 @@ def test_cli_reports_invalid_utf8_without_a_traceback(tmp_path: Path, capsys) ->
     stderr = capsys.readouterr().err
     assert "ext/Invalid.yaml" in stderr
     assert "Traceback" not in stderr
+
+
+def test_script_without_main_guard_can_load_the_bundled_database(tmp_path):
+    script = tmp_path / "script.py"
+    script.write_text(
+        "from udb import Database\nprint(len(Database.bundled().extensions) > 0)\n",
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, text=True, timeout=300, check=False
+    )
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert result.stdout == "True\n"
