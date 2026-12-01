@@ -1,9 +1,0 @@
-Sm
-I
-C
-Zca
-M
-Zmmul
-Zicsr
-Zicntr
-Smrnmi
