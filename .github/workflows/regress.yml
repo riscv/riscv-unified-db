@@ -164,7 +164,7 @@ jobs:
       - name: Install native packages
         run: >-
           sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends
-          g++-14 libgmp-dev zlib1g-dev gawk flex bison gcc-riscv64-unknown-elf
+          g++-14 libgmp-dev zlib1g-dev gawk flex bison gcc-riscv64-unknown-elf libnewlib-dev
       - uses: ./.github/actions/mise-setup
       - run: mise run ${{ matrix.task }}
 
