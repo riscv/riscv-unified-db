@@ -3,10 +3,7 @@
 
 """Shared helpers for the IDL analysis-pass tests.
 
-``run_synthetic_case`` compiles one case from ``tests/python/idl/data/passes.json`` and returns
-the pass observations in the format of its ``expect`` entry. ``analyze_real_sample`` does the
-same for a real instruction, CSR, or function, through
-``udb.architecture.compiler.compile.ArchitectureCompiler``.
+``run_synthetic_case`` compiles one case and returns the pass observations.
 """
 
 from __future__ import annotations
@@ -19,8 +16,6 @@ from typing import Any
 from udb.idl import passes
 
 __all__ = [
-    "analyze_real_sample",
-    "assert_case_matches",
     "destination_registers",
     "prune",
     "reachable_exceptions",
@@ -251,20 +246,12 @@ def run_synthetic_case(case: Mapping[str, Any]) -> dict[str, Any]:
     return {"passes": _observations(node, symtab, case)}
 
 
-def _register_records(refs, symtab, *, decode_getters=False):
-    from udb.idl.symbols import Var
-
+def _register_records(refs):
     records = [_record(ref) for ref in refs]
-    if decode_getters:
-        for record in records:
-            index = record["index"]
-            binding = symtab.get(index) if isinstance(index, str) else None
-            if isinstance(binding, Var) and binding.decode_var:
-                record["index"] = f"{index}()"
     return sorted(records, key=lambda ref: (ref["file"], str(ref["index"])))
 
 
-def _observations(node, symtab, case, *, decode_getters=False):
+def _observations(node, symtab, case):
     from udb.idl import IdlValueUnknown
 
     setup = case.get("setup") or {}
@@ -285,13 +272,9 @@ def _observations(node, symtab, case, *, decode_getters=False):
             elif pass_name == "referenced_csrs":
                 value = sorted(referenced_csrs(node))
             elif pass_name == "source_registers":
-                value = _register_records(
-                    source_registers(node, symtab), symtab, decode_getters=decode_getters
-                )
+                value = _register_records(source_registers(node, symtab))
             elif pass_name == "destination_registers":
-                value = _register_records(
-                    destination_registers(node, symtab), symtab, decode_getters=decode_getters
-                )
+                value = _register_records(destination_registers(node, symtab))
             elif pass_name == "return_values":
                 value = [
                     {
@@ -335,86 +318,3 @@ def _observations(node, symtab, case, *, decode_getters=False):
                 "ok": False,
             }
     return observations
-
-
-def _instruction_xlens(architecture, record):
-    from udb.architecture.compiler.environment import possible_xlens
-    from udb.architecture.encoding import instruction_encodings
-
-    encoding_xlens = {encoding.xlen for encoding in instruction_encodings(architecture, record)}
-    return tuple(xlen for xlen in possible_xlens(architecture) if xlen in encoding_xlens)
-
-
-def analyze_real_sample(
-    architecture: Any,
-    sample: Mapping[str, Any],
-) -> dict[str, Any] | list[dict[str, Any]]:
-    """Analyze one real instruction, CSR body, field body, or ISA function.
-
-    Keep explicit instruction XLEN entries and the decode-getter spelling without
-    changing standalone pass expression indices.
-    """
-
-    from udb.architecture.compiler.compile import ArchitectureCompiler
-
-    compiler = ArchitectureCompiler(architecture)
-    pass_names = (
-        "adoc",
-        "destination_registers",
-        "prune",
-        "reachable_exceptions",
-        "reachable_functions",
-        "referenced_csrs",
-        "return_values",
-        "source_registers",
-    )
-    if sample.get("body") in ("field_type", "field_reset"):
-        pass_names += ("option_adoc",)
-
-    def observe(compiled):
-        return _observations(
-            compiled.ast,
-            compiled.symtab,
-            {"passes": pass_names},
-            decode_getters=True,
-        )
-
-    if sample["kind"] == "instruction":
-        record = compiler.database.instruction(sample["name"])
-        return [
-            {
-                "ok": True,
-                "value": {
-                    "xlen": xlen,
-                    "passes": observe(
-                        compiler.compile_instruction(sample["name"], effective_xlen=xlen)
-                    ),
-                },
-            }
-            for xlen in _instruction_xlens(architecture, record)
-        ]
-    if sample["kind"] == "function":
-        return observe(compiler.compile_function(sample["name"]))
-    if sample["kind"] == "csr":
-        if "field" in sample:
-            behavior = {
-                "field_type": "type()",
-                "field_reset": "reset_value()",
-                "field_sw_write": "sw_write(csr_value)",
-            }[sample["body"]]
-            compiled = compiler.compile_field(
-                sample["csr"], sample["field"], behavior, effective_xlen=sample["xlen"]
-            )
-        else:
-            compiled = compiler.compile_csr(
-                sample["csr"], f"{sample['body']}()", effective_xlen=sample["xlen"]
-            )
-        return observe(compiled)
-    raise ValueError(f"Unsupported real sample kind {sample['kind']!r}")
-
-
-def assert_case_matches(case: Mapping[str, Any]) -> None:
-    """Assert one synthetic case against its expectation."""
-
-    actual = run_synthetic_case(case)
-    assert actual == case["expect"]

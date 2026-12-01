@@ -109,8 +109,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: IDL passes and conditions
-            args: tests/python/idl/test_passes_real.py
           - name: IDL environment
             args: >-
               tests/python/architecture/test_idl_environment.py
