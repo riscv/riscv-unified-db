@@ -1,13 +1,13 @@
 ---
-title: For Developers
-sidebar_position: 4
+title: Set Up a Checkout
+sidebar_position: 1
 ---
 
-# Getting Started for Developers
+# Set Up a Checkout
 
 This guide tells how to work on the `udb` Python package, the generators, and the tools.
 
-## Set up a checkout
+## Install the tools
 
 Development uses [mise](https://mise.jdx.dev). Install mise, then run these commands:
 
@@ -23,7 +23,8 @@ In a checkout, run the `udb` command with `uv run udb ...`.
 
 ## Common tasks
 
-Run `mise tasks` to see all tasks. These are the most common:
+Run `mise tasks` to see all tasks. Short tasks are in `mise.toml`. Longer tasks are shell scripts
+in `mise-tasks/`. These are the most common:
 
 | Task                        | Purpose                                                     |
 | --------------------------- | ----------------------------------------------------------- |
@@ -48,9 +49,24 @@ Run `mise tasks` to see all tasks. These are the most common:
 | `editors/`           | IDL editor support (VS Code, Eclipse, language server)            |
 | `mise-tasks/`        | Longer mise tasks (native builds and tests)                       |
 
+## Committed generated files
+
+Some generated files are in the repository: the files made from layout templates, the profile
+configurations, the schema reference pages, and some test golden files. Run `mise run gen` to
+regenerate them. Run `mise run check:generated` to check that they are current.
+
+`mise run gen` uses the `udb dev` commands:
+
+| Command | Writes |
+| --- | --- |
+| `udb dev layouts` | The architecture files made from `.layout` templates |
+| `udb dev profile-configs` | The profile configurations in `cfgs/profile/` |
+| `udb dev schema-docs` | The [Schema Reference](/docs/schemas) pages |
+| `udb dev schema-bundle` | The versioned, resolved JSON Schemas (for schema releases) |
+
 ## More information
 
-- [Tools Overview](/docs/tools/overview)
-- [Python API](/docs/tools/python-api)
+- [Package Layout](./package-layout.md): the packages and their import rules
+- [Python API](/docs/use/python-api)
 - [The IDL Compiler](/docs/idl/idlc)
 - [Contribution guide](https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md)

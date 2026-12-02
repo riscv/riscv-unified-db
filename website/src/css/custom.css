@@ -125,3 +125,34 @@
 .language-yaml .token.important {
   color: #e90; /* Orange for important tokens */
 }
+
+/* Compact footer */
+.footer {
+  padding: 1.25rem 0 1rem;
+}
+
+.footer__title {
+  margin-bottom: 0.25rem;
+}
+
+.footer__item {
+  line-height: 1.6;
+}
+
+.footer__bottom {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.footer--dark {
+  --ifm-footer-link-hover-color: #ffffff;
+}
+
+.footer__link-item:hover {
+  text-decoration: underline;
+}
+
+/* Keep the commands in the first column on one line */
+.command-table td:first-child code {
+  white-space: nowrap;
+}

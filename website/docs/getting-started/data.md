@@ -14,10 +14,9 @@ UDB resolves inheritance (`$inherits`) and the other database operators.
 
 - [Browse the index](https://riscv.github.io/riscv-unified-db/resolved_spec/index.yaml): the list of all files.
 - Browse one record, for example the [Sm extension](https://riscv.github.io/riscv-unified-db/resolved_spec/ext/Sm.yaml).
-- [Download all files](https://riscv.github.io/riscv-unified-db/resolved_spec/resolved_spec.tar.gz) as a `.tar.gz` archive.
 
-Each [release](https://github.com/riscv/riscv-unified-db/releases) also has an archive of the
-resolved database for that version.
+To download all files, get the resolved database archive from a
+[release](https://github.com/riscv/riscv-unified-db/releases).
 
 To make the resolved database yourself, for example with an overlay:
 

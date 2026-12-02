@@ -1,19 +1,15 @@
 ---
-sidebar_position: 1
-status: in-progress
+title: Configurations
+sidebar_position: 2
 ---
 
-# Configurations Overview
+# Configurations
 
-:::warning[Status: In Progress]
-This documentation is partially complete. Some sections may be missing or outdated.
-:::
+A **configuration** is a YAML file that describes a RISC-V system or family of systems by specifying which extensions are implemented, what their parameter values are, and how implementation-defined behavior is resolved. Configurations control how UDB generates artifacts — from fully general tools to highly specialized ISS code — and also provide a **standard machine-readable format** for precisely describing RISC-V implementations.
 
-A **configuration** is a YAML file that describes a RISC-V system or family of systems by specifying which extensions are implemented, what their parameter values are, and how implementation-defined behavior is resolved. Configurations control how UDB generates artifacts — from fully general tools to highly specialized ISS code — and also provide a **standard machine-readable format** for precisely describing RISC-V implementations (used, for example, in RISC-V certification applications).
+A configuration can also declare the [overlay](./overlays.md) that it needs, with `arch_overlay`. You must still give the overlay directory with `--overlay`.
 
-Configurations are also where **spec overlays** are enabled, allowing vendor-specific customizations to be applied on top of the standard specification data (see [Overlays and resolution](/docs/data#overlays-and-resolution)).
-
-:::tip Schema Reference
+:::tip[Schema Reference]
 For the complete technical schema definition including all fields and validation rules, see the [Configuration Schema Reference](/docs/schemas/v0.1/config_schema).
 :::
 
@@ -41,12 +37,12 @@ Every implementation-defined choice is pinned to a value. This is what you use t
 **Example**: `cfgs/mc100-32-full-example.yaml` — a complete MC100-32 processor configuration with all extensions, parameters, and CSR behaviors fully specified.
 
 **Use cases**:
+
 - Generating a configuration-specific ISS for a shipping product
 - Producing documentation for a specific chip
-- Validating that a design conforms to a RISC-V profile
-- Submitting a design for certification
+- Checking a design against a RISC-V profile
 
-**Key property**: All semantic ([IDL](../../idl/overview.mdx)) code can be fully evaluated and optimized; no unknowns remain. Generated artifacts are tailored to this exact configuration.
+**Key property**: All semantic ([IDL](../idl/overview.mdx)) code can be fully evaluated and optimized; no unknowns remain. Generated artifacts are tailored to this exact configuration.
 
 ### 2. Partially Configured (`type: partially configured`)
 
@@ -55,6 +51,7 @@ Every implementation-defined choice is pinned to a value. This is what you use t
 **Example**: `cfgs/rv32.yaml` — specifies `MXLEN: 32` and requires the `I` and `Sm` extensions, but leaves all other parameters and optional extensions unspecified. This describes "any RV32 system."
 
 **Use cases**:
+
 - Generating documentation or test suites that apply to a range of implementations
 - Building tools for a product line or processor family
 - Exploring "what if" scenarios (e.g., "what instructions are available if we add the `V` extension?")
@@ -71,7 +68,7 @@ The special configuration **`_`** (underscore) is the canonical unconfigured arc
 **Example**: `cfgs/_.yaml` — describes "any RVI-standard architecture" with no parameters set, not even `MXLEN`.
 
 **Use cases**:
-- Generating the full RISC-V specification manual (covering all possible behaviors)
+
 - Building general-purpose tooling that works across all RISC-V systems (assemblers, disassemblers, debuggers)
 - Studying the full scope of the ISA without implementation assumptions
 - Generating schemas and abstract models
@@ -90,43 +87,57 @@ name: MyConfig
 description: A brief description of this configuration
 
 # Full configs only: exact extensions and versions
-implemented_extensions:  # Omit for partial/unconfigured
+implemented_extensions: # Omit for partial/unconfigured
   - [ExtName, "version"]
 
 # Partial configs only: minimum extension requirements
-mandatory_extensions:  # Omit for full/unconfigured
+mandatory_extensions: # Omit for full/unconfigured
   - name: "ExtName"
     version: ">= min_version"
 
 # Full and partial configs only: parameter values
-params:  # Omit for unconfigured
+params: # Omit for unconfigured
   PARAM_NAME: value
 
-# Optional: spec overlay directory
-arch_overlay: path/to/overlay  # see Overlays and resolution in Data Format
+# Optional: the name of the overlay that this configuration needs
+arch_overlay: my_overlay
 ```
 
-:::note
-`arch_overlay` is the current name for the spec overlay feature. This will be renamed to `spec_overlay` in a future version for clarity.
-:::
+`udb` does not load the overlay from `arch_overlay`. Give the overlay directory with
+`--overlay`, and the directory name must be the same as `arch_overlay`. See
+[Overlays](./overlays.md).
 
 See the [Configuration Schema Reference](/docs/schemas/v0.1/config_schema) for the complete reference.
+
+## Bundled configurations
+
+The `udb` package includes these configurations. Give the name to `-c`:
+
+| Name | Configuration |
+| --- | --- |
+| `_` | Unconfigured: every extension and parameter value is possible |
+| `rv32`, `rv64` | Partial: any RV32 or RV64 system |
+| A profile name, for example `RVA23U64` | Partial: any implementation of the profile |
+
+The profile configurations are `RVA20S64`, `RVA20U64`, `RVA22S64`, `RVA22U64`, `RVA23S64`,
+`RVA23U64`, `RVA23p1S64`, `RVB23S64`, `RVB23U64`, `RVB23p1S64`, `RVI20U32`, and `RVI20U64`. Each
+one lists the extensions and parameters of the profile, and the extensions and parameters that
+they require. To make a configuration for your implementation, start from a copy of one of the
+files in `cfgs/profile/` in the repository, and add your choices.
+
+```bash
+udb inspect extensions -c RVA23U64
+udb validate cfg -c RVA23U64
+```
+
+For all other configurations, give the path of the file.
 
 ## Validate a Configuration
 
 To check that a configuration is satisfiable and complete, run:
 
 ```bash
-uv run udb validate cfg -c rv64
+udb validate cfg -c my-config.yaml
 ```
 
-Give a configuration name from `cfgs/` or the path of a configuration file.
-
-## What's Next
-
-More detailed documentation on configurations is coming soon, including:
-
-- Full Configurations — Detailed format and examples
-- Partial Configurations — Specifying requirements without full detail
-- Unconfigured — The `_` config and when to use it
-- Config File Format — Complete YAML reference
+`-c` takes a [bundled name](#bundled-configurations) or the path of a configuration file.

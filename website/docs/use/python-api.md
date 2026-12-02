@@ -1,6 +1,6 @@
 ---
 title: Python API
-sidebar_position: 3
+sidebar_position: 6
 ---
 
 # UDB Python API
@@ -11,13 +11,13 @@ answers configuration queries with a solver.
 
 ## Installation
 
-You need only [uv](https://docs.astral.sh/uv/). The distribution name is `riscv-udb`. The import
-name and the command are `udb`. Until the first release on PyPI, install from GitHub:
+Add the `riscv-udb` package to your project. The import name is `udb`.
 
 ```shell
-uv add git+https://github.com/riscv/riscv-unified-db       # in a uv project
-uv tool install git+https://github.com/riscv/riscv-unified-db  # the udb command only
+uv add riscv-udb
 ```
+
+To install only the `udb` command, see [Install and Use UDB](../getting-started/users.md).
 
 In a checkout, use `uv run python your_script.py` and `uv run udb --help`.
 
@@ -147,7 +147,8 @@ for selection in custom.extensions:
 ```
 
 `Configuration(mapping)` and `Configuration.from_yaml(text, source=...)` accept explicit inputs. The
-generic `_`, `rv32`, and `rv64` configurations are bundled. Parsing validates schemas and version
+`_`, `rv32`, `rv64`, and profile configurations (for example `RVA23U64`) are bundled. See
+[Bundled configurations](./configurations.md#bundled-configurations). Parsing validates schemas and version
 syntax, accepts extension name/version pairs in full configurations, and keeps parameter values and
 requirements. `non_mandatory_extensions` becomes optional presence. `to_dict()` returns a mutable
 serializable copy. Overlay and compatible-configuration declarations are kept as metadata. Parsing
@@ -264,7 +265,7 @@ from udb import Database
 from udb.generators import generate_config_header, generate_encoding
 
 db = Database.bundled()
-arch = db.configure("my-config.yaml")
+arch = db.configure("my-full-config.yaml")  # config-header needs a full configuration
 arch.check()  # VALID, UNSAT, or DEFERRED
 header = generate_config_header(arch, "c")  # or "sv"
 decode = generate_encoding(db, "sv", xlen=64, extensions=["I", "M"])

@@ -1,9 +1,9 @@
 ---
-sidebar_position: 12
+sidebar_position: 15
 title: IDL in Instructions
 ---
 
-Instruction definitions in `spec/std/isa/inst/` use IDL to formally specify execution behavior via the `operation()` key. See also [IDL in CSRs](./in-csrs.mdx) and [Scope](./scope.mdx) for how IDL source is organized across `.idl` files.
+See also [IDL in CSRs](./in-csrs.mdx) and [Scope](./scope.mdx) for how IDL source is organized across `.idl` and `.isa` files.
 
 ## Instruction `operation()`
 
@@ -12,19 +12,20 @@ Instruction definitions in `spec/std/isa/inst/` use IDL to formally specify exec
 `operation()` has no arguments and no return value, though decode variables are automatically populated from the encoding before execution begins.
 
 ```yaml title="Example instruction operation (add.yaml)"
-add:
+kind: instruction
+name: add
+# ...
+encoding:
   # ...
-  encoding:
-    # ...
-    variables:
-    - name: xs2
-      location: 24-20
-    - name: xs1
-      location: 19-15
-    - name: xd
-      location: 11-7
-  operation(): |
-    X[xd] = X[xs1] + X[xs2];
+  variables:
+  - name: xs2
+    location: 24-20
+  - name: xs1
+    location: 19-15
+  - name: xd
+    location: 11-7
+operation(): |
+  X[xd] = X[xs1] + X[xs2];
 ```
 
 In the `operation()` body, the decoded fields (`xs1`, `xs2`, `xd`) are automatically available as variables. The `$encoding` and `$pc` builtins are also available.

@@ -15,9 +15,9 @@ encodings, and a C++ instruction-set simulator.
 
 - [Documentation site](https://riscv.github.io/riscv-unified-db/)
 - [Resolved data and JSON schemas](https://riscv.github.io/riscv-unified-db/docs/getting-started/data)
-- [Python API](https://riscv.github.io/riscv-unified-db/docs/tools/python-api)
+- [Python API](https://riscv.github.io/riscv-unified-db/docs/use/python-api)
 - [Migrating from Ruby to Python](https://riscv.github.io/riscv-unified-db/docs/getting-started/migrating-from-ruby)
-- [Contribution guide](https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md)
+- [Contribution guide](CONTRIBUTING.md)
 - [Code of conduct](https://github.com/riscv/riscv-unified-db/blob/main/CODE_OF_CONDUCT.md)
 
 UnifiedDB is an open-source project. Contributors do not need to be members of
@@ -29,20 +29,20 @@ standard through the
 
 You need only [uv](https://docs.astral.sh/uv/). The package includes the database, so you do not
 need a checkout. The distribution name is `riscv-udb`. The command and the Python import name
-are `udb`. Until the first release on PyPI, install from GitHub:
+are `udb`.
 
 ```bash
 # Run udb one time
-uvx --from git+https://github.com/riscv/riscv-unified-db udb --help
+uvx --from riscv-udb udb --help
 
 # Or install the udb command
-uv tool install git+https://github.com/riscv/riscv-unified-db
+uv tool install riscv-udb
 udb show instruction add
 udb inspect encoding fff10093 --width 32
 ```
 
 Run `udb --help` at any command level to see the options. To use UDB from Python, see the
-[Python API](https://riscv.github.io/riscv-unified-db/docs/tools/python-api).
+[Python API](https://riscv.github.io/riscv-unified-db/docs/use/python-api).
 
 ## Develop UDB
 

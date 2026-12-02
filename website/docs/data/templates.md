@@ -1,6 +1,6 @@
 ---
 title: Data File Templates
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 # Data File Templates
@@ -180,14 +180,14 @@ fields:
 The field types do not always agree with the WARL and WLRL types in the RISC-V specifications.
 The RISC-V types are not always clear or consistent.
 
-| Type    | Meaning                                                                    |
-| ------- | -------------------------------------------------------------------------- |
-| `RO`    | Read-only                                                                  |
-| `RO-H`  | Read-only, and hardware updates the field                                  |
-| `RW`    | Read-write                                                                 |
-| `RW-R`  | Read-write, but only some values are legal. `sw_write()` is necessary.     |
-| `RW-H`  | Read-write, and hardware updates the field                                 |
-| `RW-RH` | Read-write, only some values are legal, and hardware updates the field     |
+| Type    | Meaning                                                                |
+| ------- | ---------------------------------------------------------------------- |
+| `RO`    | Read-only                                                              |
+| `RO-H`  | Read-only, and hardware updates the field                              |
+| `RW`    | Read-write                                                             |
+| `RW-R`  | Read-write, but only some values are legal. `sw_write()` is necessary. |
+| `RW-H`  | Read-write, and hardware updates the field                             |
+| `RW-RH` | Read-write, only some values are legal, and hardware updates the field |
 
 ### Different locations for RV32 and RV64
 
@@ -348,13 +348,6 @@ To check your changes, see [Validate data](./index.md#validate-data). These are 
    integer, and so on).
 3. **A location has the wrong format.** Use the `N-M` format for bit ranges.
 4. **An extension reference is not correct.** Make sure that the extension exists.
-
-## Recommendations
-
-1. Give a `long_name` that people can read easily.
-2. Write clear descriptions. Use AsciiDoc markup for complex descriptions.
-3. Look at similar files and use the same patterns.
-4. Validate your changes before you open a pull request.
 
 ## Examples in the repository
 

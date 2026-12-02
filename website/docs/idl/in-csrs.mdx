@@ -1,5 +1,5 @@
 ---
-sidebar_position: 13
+sidebar_position: 16
 title: IDL in CSRs
 ---
 
@@ -14,12 +14,13 @@ IDL is used in several places within CSR definitions in `spec/std/isa/csr/`. Eac
 The `sw_read()` function executes when a software read (via a `Zicsr` instruction) occurs. It takes no arguments and must return a `Bits<N>` value, where N is the width of the CSR. If a CSR does not specify `sw_read()`, the CSR value is formed directly from its field values.
 
 ```yaml title="Example sw_read() (instret.yaml)"
-instret:
-  # ...
-  sw_read(): |
-    # ..bunch of permission checks...
+kind: csr
+name: instret
+# ...
+sw_read(): |
+  # ..bunch of permission checks...
 
-    return CSR[minstret].COUNT;
+  return CSR[minstret].COUNT;
 ```
 
 ## `field.sw_write(csr_value)`
@@ -34,31 +35,33 @@ The `sw_write(csr_value)` function of a CSR field executes when a software write
 | `UNDEFINED_LEGAL_DETERMINISTIC` | The written value is legal and determined by the implementation's prior instruction sequence, but not architecturally defined. Use when the outcome is reproducible on a given implementation but not specified across implementations. |
 
 ```yaml title="Example field.sw_write(csr_value) (mepc.yaml)"
-mepc:
-  # ...
-  fields:
-    PC:
-      # ...
-      sw_write(csr_value): |
-        # csr_value is:
-        #    a 'bitfield (64) { PC 63-0 }' when MXLEN == 64
-        #    a 'bitfield (32) { PC 31-0 }' when MXLEN == 32
-        return csr_value.PC & ~MXLEN'b1;
+kind: csr
+name: mepc
+# ...
+fields:
+  PC:
+    # ...
+    sw_write(csr_value): |
+      # csr_value is:
+      #    a 'bitfield (64) { PC 63-0 }' when MXLEN == 64
+      #    a 'bitfield (32) { PC 31-0 }' when MXLEN == 32
+      return csr_value.PC & ~MXLEN'b1;
 ```
 
 ## `field.type()`
 
-The `type()` function specifies the type of a CSR field when the type is configuration-dependent. It takes no arguments and returns a `CsrFieldType` (defined in `globals.idl`) enumeration value.
+The `type()` function specifies the type of a CSR field when the type is configuration-dependent. It takes no arguments and returns a `CsrFieldType` (defined in `spec/std/isa/isa/globals.isa`) enumeration value.
 
 ```yaml title="Example field.type() (mstatus.yaml)"
-mstatus:
+kind: csr
+name: mstatus
+# ...
+fields:
   # ...
-  fields:
+  MBE:
     # ...
-    MBE:
-      # ...
-      type(): |
-        return (M_MODE_ENDIANNESS == "dynamic") ? CsrFieldType::RW : CsrFieldType::RO;
+    type(): |
+      return (M_MODE_ENDIANNESS == "dynamic") ? CsrFieldType::RW : CsrFieldType::RO;
 ```
 
 ## `field.reset_value()`
@@ -73,13 +76,14 @@ The `reset_value()` function specifies the reset value of a CSR field when the v
 | `UNDEFINED_LEGAL_DETERMINISTIC` | The reset value is legal and determined by implementation details, but not architecturally defined. Use when the reset value is reproducible on a given implementation but not specified across implementations. |
 
 ```yaml title="Example field.reset_value() (mstatus.yaml)"
-mstatus:
+kind: csr
+name: mstatus
+# ...
+fields:
   # ...
-  fields:
+  MBE:
     # ...
-    MBE:
-      # ...
-      # if endianness is mutable, MBE comes out of reset in little-endian mode
-      reset_value(): |
-        return (M_MODE_ENDIANNESS == "big") ? 1 : 0;
+    # if endianness is mutable, MBE comes out of reset in little-endian mode
+    reset_value(): |
+      return (M_MODE_ENDIANNESS == "big") ? 1 : 0;
 ```

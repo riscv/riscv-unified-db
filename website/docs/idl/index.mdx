@@ -52,7 +52,7 @@ export const SectionLabel = ({children}) => (
   <IdlLogo style={{display: 'block', height: '88px', width: '88px', margin: '0 auto 1rem'}} />
   <p style={{fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, 'Courier New', monospace", fontSize: '1.5rem', fontWeight: 500, letterSpacing: '0.05em', marginBottom: '1.25rem', color: 'var(--idl-logo-fg, #33f1ff)'}}>ISA Description Language</p>
   <p style={{fontSize: '1.6rem', fontWeight: 700, marginBottom: '0.75rem', letterSpacing: '-0.01em'}}>ISA semantics you can compile.</p>
-  <p style={{fontSize: '1.05rem', color: 'var(--ifm-color-emphasis-600)', maxWidth: '560px', margin: '0 auto', lineHeight: 1.6}}>IDL is embedded in the RISC-V Unified Database to describe what every instruction and CSR does. It compiles into a compliant ISS and drives documentation, decoder, and formal model generation.</p>
+  <p style={{fontSize: '1.05rem', color: 'var(--ifm-color-emphasis-600)', maxWidth: '560px', margin: '0 auto', lineHeight: 1.6}}>IDL is embedded in the RISC-V Unified Database to describe what every instruction and CSR does. It compiles into a C++ ISS and drives documentation generation.</p>
 </div>
 
 <SectionLabel>Reader Guides</SectionLabel>
@@ -107,5 +107,6 @@ export const SectionLabel = ({children}) => (
 <Card to="./standard-library" icon={PiBooks}      iconColor="#e9c46a" title="Standard Library"  description="CSR access, extension checks, exceptions, memory operations." />
 <Card to="./in-instructions"  icon={PiTerminal}   iconColor="#2a9d8f" title="IDL in Instructions" description="How operation() bodies describe instruction semantics." />
 <Card to="./in-csrs"          icon={PiDatabase}   iconColor="#2a9d8f" title="IDL in CSRs"       description="sw_read(), sw_write(), field types and reset values." />
+<Card to="./idlc"             icon={PiTerminal}   iconColor="#2a9d8f" title="The IDL Compiler"  description="Parse, evaluate, and type-check IDL with udb idl." />
 
 </div>

@@ -1,14 +1,9 @@
 ---
 sidebar_position: 1
 title: IDL Overview
-status: complete
 ---
 
 # ISA Description Language (IDL)
-
-:::info[Status: Complete]
-This documentation is complete and ready to use.
-:::
 
 The **ISA Description Language (IDL)** is a domain-specific language for formally specifying RISC-V instruction set architectures. IDL is designed to be:
 
@@ -19,16 +14,16 @@ The **ISA Description Language (IDL)** is a domain-specific language for formall
 
 IDL is used to describe the behavior of RISC-V instructions and (in cases where behavior is specialized) CSRs. Taken together, the IDL can be converted into a fully functioning Instruction Set Simulator (ISS) that is a golden model of execution.
 
-:::tip Choose your starting point
+:::tip[Choose your starting point]
 - **Hardware engineers** — see [IDL for Verilog Users](./guide-for-verilog-users)
-- **Software engineers** — see [IDL for C Users](./guide-for-c-users)
+- **Software engineers** — see [IDL for Programmers](./guide-for-c-users)
 :::
 
 ---
 
 ## Use Cases
 
-IDL specifications in the RISC-V Unified Database enable multiple workflows:
+IDL is designed to support these workflows. UDB uses IDL today for documentation, type checking, and the generated C++ ISS. The other uses are goals.
 
 ### 📚 Documentation generation
 
@@ -162,6 +157,6 @@ false
 - **[Standard Library](./standard-library.mdx)** — `CSR[...]` access, `implemented?()`, `raise()`, memory access
 - **[IDL in Instructions](./in-instructions.mdx)** — How `operation()` works
 - **[IDL in CSRs](./in-csrs.mdx)** — `sw_read()`, `sw_write()`, and field hooks
-- **[IDL for C Users](./guide-for-c-users.mdx)** — Side-by-side comparison
+- **[IDL for Programmers](./guide-for-c-users.mdx)** — Side-by-side comparison
 - **[IDL for Verilog Users](./guide-for-verilog-users.mdx)** — Side-by-side comparison
 - **[Common Misunderstandings](./common-misunderstandings.mdx)** — Frequent points of confusion

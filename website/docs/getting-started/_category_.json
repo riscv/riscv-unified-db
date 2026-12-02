@@ -1,8 +1,8 @@
 {
-  "label": "Getting Started",
+  "label": "Get Started",
   "position": 2,
   "link": {
-    "type": "generated-index",
-    "description": "Start here. Select the guide for your task."
+    "type": "doc",
+    "id": "getting-started/users"
   }
 }

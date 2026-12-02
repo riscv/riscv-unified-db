@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 9
 title: Type Conversions
 ---
 
@@ -16,11 +16,11 @@ Type conversions occur when dissimilar types are used in binary operators or ass
 
 When expansion occurs, the value is **zero extended** when the type is unsigned and **sign extended** when the type is signed.
 
-:::note Widening operators are an exception
+:::note[Widening operators are an exception]
 Widening operators (`` `+ ``, `` `- ``, `` `* ``, `` `<< ``) produce a result wider than both operands and do not follow the standard conversion rules above. See [Widening Operators](./operators#widening-operators) for details.
 :::
 
-:::warning Narrowing assignments silently discard high bits
+:::warning[Narrowing assignments silently discard high bits]
 Assigning a wider value into a narrower variable truncates without warning:
 
 ```idl
@@ -119,7 +119,7 @@ Bits<4> f = a + $signed(b);  # f = 0    (b sign-extended to -1)
 Bits<4> g = $signed(a) | b;  # g = 3
 ```
 
-:::warning `$signed` changes how an operand is widened, which affects arithmetic
+:::warning[`$signed` changes how an operand is widened, which affects arithmetic]
 `$signed(b)` reinterprets `b` as a signed value before widening. If the high bit of `b` is set, widening sign-extends it rather than zero-extending, which can produce a very different result:
 
 ```idl

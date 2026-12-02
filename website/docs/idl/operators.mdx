@@ -1,12 +1,7 @@
 ---
-sidebar_position: 5
+sidebar_position: 8
 title: Operators
-status: complete
 ---
-
-:::info[Status: Complete]
-This documentation is complete and ready to use.
-:::
 
 Integer types (`Bits<N>`, `U64`) support most of the same operators as Verilog and use the same order of precedence. Notably excluded are many bitwise reduction operators (e.g., and-reduce, or-reduce).
 
@@ -274,7 +269,7 @@ For an operand `i` (which may be an expression), `L(i)` is the number of bits in
   </tbody>
 </table>
 
-:::danger Division by zero and signed overflow are undefined behavior
+:::danger[Division by zero and signed overflow are undefined behavior]
 The `/` and `%` operators produce **undefined behavior** when the divisor is zero. When both operands are signed, overflow (e.g., `MIN_INT / -1`) is also undefined. The IDL compiler does not insert runtime guards — it is the programmer's responsibility to ensure these cases cannot occur.
 
 ```idl

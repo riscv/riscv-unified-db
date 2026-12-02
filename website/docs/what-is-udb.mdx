@@ -1,0 +1,111 @@
+---
+sidebar_position: 1
+title: What is UDB?
+---
+
+The **RISC-V Unified Database (UDB)** is a machine-readable database of the RISC-V ISA specification and a suite of tools for working with that data. Think of it as the "source code" for the RISC-V architecture — structured, validated, and ready to generate whatever you need.
+
+UDB eliminates manual transcription and interpretation errors by letting you query instruction encodings, generate CSR headers, produce documentation, and build tooling directly from the database. Chip designers, compiler developers, and spec writers can all work from the same validated source, ensuring consistency across the entire RISC-V ecosystem.
+
+## The Database
+
+At the heart of UDB is a structured database containing instructions, CSRs, extensions, profiles, and architectural definitions for the RISC-V ISA.
+
+UDB stores its records in plain-text YAML files. Each folder, such as `inst` or `ext`, holds one kind of record. Each YAML file is one record. Records refer to each other by name, for example an instruction names the extension that defines it.
+
+```
+📁 spec/std/isa/inst/    →    📁 Kind: instructions
+  📄 add.yaml            →    📋 Record
+  📄 sub.yaml            →    📋 Record
+  📄 mul.yaml            →    📋 Record
+
+📁 spec/std/isa/ext/     →    📁 Kind: extensions
+  📄 M.yaml              →    📋 Record
+  📄 A.yaml              →    📋 Record
+```
+
+The YAML files follow a [strict data schema](/docs/schemas) defined using [JSON Schema](https://json-schema.org/).
+
+## Configuration
+
+UDB contains the **entire** RISC-V specification — all ISAs, all extensions, all privilege modes. But your project doesn't need everything. Maybe you're building an RV32I core with just the M extension, or an RVA23 application processor.
+
+**Configuration lets you select what matters:**
+
+- Choose your base ISA (RV32I, RV64I, etc.)
+- Select extensions (M, A, F, D, C, and many more)
+- Pick privilege modes (M-mode only, M+S, M+S+U)
+- Define implementation parameters (MXLEN, number of PMP entries, address space size, etc.)
+- Use standard profiles or create fully custom configurations
+
+UDB tools can then generate artifacts tailored to your exact configuration — headers with only your parameters, encodings for only your extensions, and documentation for only your instructions. `udb validate cfg` checks that your configuration is consistent.
+
+See the [Configuration documentation](/docs/use/configurations) to learn how to define and use configurations.
+
+## Customization
+
+The RISC-V specification is designed for customization — vendors can add custom extensions, instructions, and CSRs to meet their specific needs. UDB embraces this through **data overlays**.
+
+**Overlays let you extend or modify the standard spec:**
+
+- Add custom instructions unique to your design
+- Define vendor-specific CSRs and their behavior
+- Modify instruction encodings for your implementation
+- Add implementation-specific parameters and constraints
+
+Give your overlay to `udb` with `--overlay`. UDB merges your changes with the standard data, so every command and generator works with your customized specification.
+
+See [Overlays](/docs/use/overlays) to learn how to make and use an overlay.
+
+## Working with UDB Data
+
+UDB is designed as **input to tools** that transform, serve, or integrate the data into your workflow. The source YAML files use inheritance, so one file is not always a complete record. To read the data directly, use the [resolved database](/docs/getting-started/data), where each file is one complete record.
+
+<div
+  style={{
+    background: "var(--ifm-color-emphasis-100)",
+    padding: "1.5rem",
+    borderRadius: "8px",
+    margin: "2rem 0",
+    fontFamily: "monospace",
+    fontSize: "0.95rem",
+  }}
+>
+  <div style={{ marginBottom: "0.75rem" }}>
+    <strong>Example workflows:</strong>
+  </div>
+  <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+    <div>
+      ⛁ Database + ⚙️ Config (RV32IMC) → 📄 Generator → C Header → 💻 Firmware
+    </div>
+    <div>
+      ⛁ Database + ⚙️ Config (RV64GC) → 🔎 udb inspect → Terminal Report
+    </div>
+    <div>
+      ⛁ Database + ⚙️ Custom Config → 🐍 Python API → Script → 📦 Your Artifact
+    </div>
+  </div>
+</div>
+
+**Different patterns for different needs:**
+
+- **Generators** produce files (C and SystemVerilog headers, extension documents, a C++ ISS) that you integrate into projects
+- **Commands** provide on-demand queries, validation, and architecture inspection
+- **Libraries** let you embed the Python UDB package directly into your toolchain
+- **Validators** (`udb validate`) check your data and configurations
+
+**Why so many tools?**
+
+UDB aims to serve many audiences — chip designers, compiler writers, educators, spec authors — each with different workflows. Rather than forcing everyone through a single interface, UDB provides building blocks you can compose or extend to fit your needs.
+
+See [Use UDB](/docs/use) to explore what's available and [Generators documentation](/docs/use/generators) for artifact generation specifically.
+
+## Learn More
+
+Ready to dive deeper? Choose your path:
+
+- **[Install and Use UDB](/docs/getting-started/users)** — Query the database and generate artifacts
+- **[Write Data](/docs/data/spec-writers)** — Contribute specification data
+- **[Develop UDB](/docs/develop/setup)** — Build custom generators and extend UDB
+- **[Use UDB](/docs/use)** — Explore what UDB can generate
+- **[Get the Data](/docs/getting-started/data)** — Browse or download the resolved database

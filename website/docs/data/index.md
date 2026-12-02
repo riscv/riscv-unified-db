@@ -1,6 +1,6 @@
 ---
 title: Data Format
-sidebar_position: 1
+sidebar_position: 2
 ---
 
 # Data Format
@@ -20,7 +20,7 @@ UDB uses this approach:
 - The standard data in `spec/std/isa/` covers all implementation options. Most data is
   structured YAML. Complex behavior, such as an instruction operation, is in
   [IDL](/docs/idl/overview).
-- A [configuration](/docs/concepts/configurations/overview) in `cfgs/` gives the parameter values
+- A [configuration](/docs/use/configurations) in `cfgs/` gives the parameter values
   and the extensions of an implementation.
 - The `udb` tools apply a configuration to the data. They remove the behavior that does not apply
   and merge the behavior that more than one extension changes.
@@ -42,8 +42,9 @@ The standard data is in `spec/std/isa/`. Each record has its own file.
 | `profile/`, `profile_release/`, `profile_family/` | Profiles                                      |
 | `manual/`, `manual_version/`                    | Manual structure                                |
 | `isa/`                                          | Shared IDL functions and globals                |
+| `prose/`                                        | Shared description text                         |
 
-Custom extensions are in `spec/custom/isa/`.
+Custom extensions are in `spec/custom/isa/`. See [Overlays](/docs/use/overlays).
 
 ## File header
 
@@ -65,7 +66,7 @@ its template. Do not edit a generated file. Edit the template, then run `mise ru
 
 An overlay is a directory of YAML files that changes the standard data. Use overlays to add
 custom extensions or to change standard records. Give overlays to the `udb` command with
-`--overlay <path>`, or set `arch_overlay` in a configuration.
+`--overlay <path>`. See [Overlays](/docs/use/overlays).
 
 UDB resolves the data in two steps:
 

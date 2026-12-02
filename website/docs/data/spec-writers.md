@@ -1,6 +1,6 @@
 ---
-title: For Spec Writers
-sidebar_position: 3
+title: Getting Started
+sidebar_position: 1
 ---
 
 # Getting Started for Spec Writers

@@ -1,6 +1,6 @@
 ---
 title: Migrating from Ruby to Python
-sidebar_position: 5
+sidebar_position: 3
 ---
 
 # Migrating from Ruby to Python
@@ -37,8 +37,8 @@ Spec writers and developers use [mise](https://mise.jdx.dev) and uv in a checkou
   Run `mise tasks` to see all tasks.
 - **Run the checkout code.** `uv run udb ...` runs the `udb` command from your checkout.
 
-See [Getting Started for Developers](./developers.md) and
-[Getting Started for Spec Writers](./spec-writers.md).
+See [Getting Started for Developers](../develop/setup.md) and
+[Getting Started for Spec Writers](../data/spec-writers.md).
 
 ### For everyone: easier to use
 
@@ -52,14 +52,14 @@ See [Getting Started for Developers](./developers.md) and
 - **Structured output.** `udb list` and `udb show` work for all kinds of records, with
   `-f json` or `-f yaml`.
 - **A Python API.** Scripts import `udb`, not `Udb::Resolver`. The
-  [Python API guide](/docs/tools/python-api) gives the details.
+  [Python API guide](/docs/use/python-api) gives the details.
 
 ## What changed
 
 ### Releases
 
-- Versioned releases of `riscv-udb` are published to PyPI. Until the first PyPI release, install
-  from GitHub.
+- Versioned releases of `riscv-udb` are published to
+  [PyPI](https://pypi.org/project/riscv-udb/).
 - Each release is also a [GitHub release](https://github.com/riscv/riscv-unified-db/releases).
   It has the wheel, the sdist, and the resolved database as a `.tar.gz` archive.
 - The Ruby gems and the toolchain container get no more releases.
@@ -80,13 +80,15 @@ See [Getting Started for Developers](./developers.md) and
 The configuration files have the same format. These things changed in how you select them:
 
 - **Configuration names.** The Ruby tools found any file in `cfgs/` by its name, for example
-  `--config qc_iu`. `udb` knows only three names: `_`, `rv32` and `rv64`. These are in the
-  package. For all other configurations, give the path to the file:
+  `--config qc_iu`. `udb` knows only the
+  [bundled configurations](../use/configurations.md#bundled-configurations): `_`, `rv32`,
+  `rv64`, and one for each profile, for example `RVA23U64`. For all other configurations, give
+  the path to the file:
 
   ```bash
-  udb inspect extensions -c rv64                    # a name in the package
+  udb inspect extensions -c rv64                    # a bundled configuration
+  udb validate cfg -c RVA23U64                      # a bundled profile configuration
   udb inspect extensions -c cfgs/MC100-32.yaml      # a file
-  udb validate cfg -c cfgs/profile/RVA23U64.yaml    # a profile configuration
   ```
 
 - **Overlays.** The Ruby tools used `arch_overlay` in the configuration to find the overlay. For
@@ -119,7 +121,7 @@ site does not publish their output. Use these sources in their place:
 | The ISA Explorer                     | The [RISC-V ISA Explorer](https://tech.riscv.org/isa-explorer/)    |
 | The configuration HTML documentation | `udb generate extension-document [-c CFG]` for each extension        |
 | The PRM PDF                          | No replacement                                                     |
-| The Ruby API documentation           | The [Python API guide](/docs/tools/python-api)                     |
+| The Ruby API documentation           | The [Python API guide](/docs/use/python-api)                     |
 
 ## Command translation
 
@@ -169,9 +171,9 @@ configuration.
 | Ruby                           | Python                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
 | `./do gen:resolved_arch CFG=_` | `udb generate resolved-database -o DIR`                                 |
-| `./do gen:schemas`             | `udb generate schema-bundle -o DIR`                                     |
-| `./do gen:arch`                | `udb author layouts` (also in `mise run gen`)                           |
-| `./do gen:cfg`                 | `udb generate profile-configs -o cfgs/profile` (also in `mise run gen`) |
+| `./do gen:schemas`             | `udb dev schema-bundle -o DIR`                                          |
+| `./do gen:arch`                | `udb dev layouts` (also in `mise run gen`)                              |
+| `./do gen:cfg`                 | `udb dev profile-configs -o cfgs/profile` (also in `mise run gen`)      |
 | `./do gen:c_header`            | `udb generate encoding --format c`                                      |
 | `./do gen:sverilog`            | `udb generate encoding --format sv`                                     |
 | `./do gen:go`                  | `udb generate encoding --format go`                                     |
@@ -196,7 +198,7 @@ configuration.
 | `./bin/regress --all`       | `mise run check` and `mise run test` |
 | `./bin/chore gen all`       | `mise run gen`                       |
 
-See [Getting Started for Developers](./developers.md) for the full task list.
+See [Getting Started for Developers](../develop/setup.md) for the full task list.
 
 ## API translation
 
@@ -312,4 +314,4 @@ A presence query returns a `QueryPresence`: `MANDATORY`, `POSSIBLE`, `ABSENT` or
 - `Csr#address`, `length(xlen)`, `CsrField#location(xlen)` and `type(xlen)`: read the YAML, for
   example `csr["address"]` and `field.data["location"]`.
 - `Portfolio#to_cfg_arch` and the in-scope portfolio queries: use
-  `udb generate profile-configs`, then configure the profile configuration.
+  the bundled profile configuration, for example `database.configure("RVA23U64")`.

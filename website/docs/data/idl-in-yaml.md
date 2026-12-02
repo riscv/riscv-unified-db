@@ -1,6 +1,6 @@
 ---
 title: IDL in YAML
-sidebar_position: 6
+sidebar_position: 7
 ---
 
 # YAML Styles for IDL Fields

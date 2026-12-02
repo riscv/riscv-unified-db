@@ -1,12 +1,12 @@
 ---
 title: Package layout
-sidebar_position: 4
+sidebar_position: 2
 ---
 
 # Package layout
 
 This page is for developers who change the `udb` Python package. Users need only the
-[public API](./python-api.md).
+[public API](../use/python-api.md).
 
 The data goes through the packages in this order:
 

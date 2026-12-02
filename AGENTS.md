@@ -52,14 +52,14 @@ interpreter directly.
 - The public Python API is `udb.__all__`, `udb.idl.__all__`, and `udb.generators.__all__` (see
   `tests/python/test_public_api.py`). All other modules are internal.
 - Keep `__init__.py` files to imports and `__all__`. Put code in regular modules.
-- `website/docs/tools/package-layout.md` explains each package and the import rules. Use
+- `website/docs/develop/package-layout.md` explains each package and the import rules. Use
   absolute imports in `src/udb`.
 - `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
   sources (`tests/isa/`). `tests/python/` has one directory for each package area. Each area
   keeps its test data and goldens in its own `data/` directory.
 - `mise-tasks/` — mise file tasks (native builds and tests). `editors/eclipse/` and
   `editors/vscode/` — IDL editor support. `.github/scripts/` — CI scripts (Pages, schema publishing).
-- `website/` — Docusaurus documentation site. `website/docs/tools/python-api.md` — Python API guide.
+- `website/` — Docusaurus documentation site. `website/docs/use/python-api.md` — Python API guide.
 - `gen/` — generated output (not committed). `ext/` — git submodules.
 
 ## Data model

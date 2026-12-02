@@ -1,8 +1,8 @@
 {
-  "label": "Data Format",
+  "label": "Write Data",
   "position": 4,
   "link": {
     "type": "doc",
-    "id": "data/index"
+    "id": "data/spec-writers"
   }
 }

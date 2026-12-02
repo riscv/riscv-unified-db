@@ -1,12 +1,7 @@
 ---
-sidebar_position: 4
+sidebar_position: 7
 title: Literals
-status: complete
 ---
-
-:::info[Status: Complete]
-This documentation is complete and ready to use.
-:::
 
 ## Integer Literals
 
@@ -49,7 +44,7 @@ Literals may contain any number of underscores after the initial digit for clari
 # 4'hff       # compilation error: value does not fit in 4 bits
 ```
 
-:::warning Negating an unsigned literal discards the sign bit
+:::warning[Negating an unsigned literal discards the sign bit]
 To negate a Verilog-style literal and get a negative value, the literal must be declared signed (prefix `s`). The `s` prefix unconditionally adds a sign bit, making the literal `N+1` bits wide for an `N`-bit base width. Without `s`, the literal is unsigned — negation wraps in two's complement and the sign bit is lost:
 
 ```idl
@@ -95,7 +90,7 @@ The `s` prefix does not help when the declared width is already too narrow to re
 -13         # 3 decimal: literal is 13, unsigned, 4-bit; sign bit lost when negated
 ```
 
-:::warning Unsigned C-style literals lose the sign bit when negated
+:::warning[Unsigned C-style literals lose the sign bit when negated]
 A bare negative C-style literal like `-13` is **not** a negative number. It is the positive literal `13` (4-bit unsigned) with unary minus applied — and since the result has no sign bit, the high bit is discarded:
 
 ```idl

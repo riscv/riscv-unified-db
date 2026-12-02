@@ -1,5 +1,5 @@
 ---
-sidebar_position: 18
+sidebar_position: 2
 title: IDL for Spec Writers
 ---
 
@@ -152,6 +152,15 @@ Before submitting, verify:
 - [ ] Behavior guarded behind `implemented?()` where the extension may be absent.
 - [ ] No hardcoded widths — use configuration constants.
 - [ ] The description in any called function is present and accurate.
+
+## Check your IDL
+
+Type-check the IDL for a configuration:
+
+```bash
+uv run udb validate idl -c rv64
+mise run check:idl -c rv64      # the same check as a mise task
+```
 
 ## Useful references
 

@@ -4,12 +4,45 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import type {SidebarItemsGeneratorOption} from '@docusaurus/plugin-content-docs';
 
-const baseUrl = '/riscv-unified-db/';
+type SidebarItem = Awaited<ReturnType<SidebarItemsGeneratorOption>>[number];
+
+// Show the current version of each schema first, and put older versions in one collapsed
+// category. Each version's _category_.json names its current pages in customProps.current.
+function schemaSidebar(items: SidebarItem[]): SidebarItem[] {
+  return items.map((item) => {
+    if (item.type !== 'category' || item.link?.type !== 'doc' || item.link.id !== 'schemas/index') {
+      return item;
+    }
+    const current: SidebarItem[] = [];
+    const older: SidebarItem[] = [];
+    for (const version of item.items) {
+      if (version.type !== 'category') continue;
+      const names = (version.customProps?.current as string[] | undefined) ?? [];
+      const isCurrent = (doc: SidebarItem) =>
+        doc.type === 'doc' && names.includes(doc.id.split('/').pop() ?? '');
+      current.push(...version.items.filter(isCurrent));
+      const rest = version.items.filter((doc) => !isCurrent(doc));
+      if (rest.length > 0) older.push({...version, items: rest, collapsed: true});
+    }
+    const name = (doc: SidebarItem) => (doc.type === 'doc' ? (doc.id.split('/').pop() ?? '') : '');
+    current.sort((a, b) => name(a).localeCompare(name(b)));
+    older.reverse();
+    return {
+      ...item,
+      items: [
+        ...current,
+        {type: 'category', label: 'Older versions', collapsible: true, collapsed: true, items: older},
+      ],
+    };
+  });
+}
+
 
 const config: Config = {
   title: 'UDB — RISC-V Unified Database',
-  tagline: 'The single source of truth for the RISC-V specification',
+  tagline: 'A machine-readable description of the RISC-V ISA',
   favicon: 'img/udb-block.svg',
 
   future: {
@@ -20,7 +53,7 @@ const config: Config = {
   },
 
   url: 'https://riscv.github.io',
-  baseUrl,
+  baseUrl: '/riscv-unified-db/',
 
   organizationName: 'riscv',
   projectName: 'riscv-unified-db',
@@ -45,7 +78,9 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/riscv/riscv-unified-db/tree/main/doc/',
+          sidebarItemsGenerator: async ({defaultSidebarItemsGenerator, ...args}) =>
+            schemaSidebar(await defaultSidebarItemsGenerator(args)),
+          editUrl: 'https://github.com/riscv/riscv-unified-db/edit/main/website/',
           showLastUpdateTime: true,
         },
         blog: false,
@@ -57,13 +92,6 @@ const config: Config = {
   ],
 
   themeConfig: {
-    announcementBar: {
-      id: 'under_construction',
-      content: `🚧 This documentation site is under active construction. See <a href="${baseUrl}docs/intro/doc-status">Documentation Status</a> for details.`,
-      backgroundColor: '#ffa500',
-      textColor: '#000000',
-      isCloseable: true,
-    },
     colorMode: {
       respectPrefersColorScheme: true,
     },
@@ -73,44 +101,12 @@ const config: Config = {
         src: 'img/udb.svg',
       },
       items: [
-        {
-          type: 'dropdown',
-          label: 'Getting Started',
-          position: 'left',
-          items: [
-            {label: 'For Users', to: '/docs/getting-started/users'},
-            {label: 'For Spec Writers', to: '/docs/getting-started/spec-writers'},
-            {label: 'For Developers', to: '/docs/getting-started/developers'},
-          ],
-        },
-        {
-          type: 'dropdown',
-          label: 'Documentation',
-          position: 'left',
-          items: [
-            {label: 'Introduction', to: '/docs/intro/what-is-udb'},
-            {label: 'Configurations', to: '/docs/concepts/configurations/overview'},
-            {label: 'Data Format', to: '/docs/data'},
-            {label: 'Tools', to: '/docs/tools/overview'},
-            {label: 'Generators', to: '/docs/tools/generators'},
-            {label: 'Schema Reference', to: '/docs/schemas'},
-          ],
-        },
-        {
-          label: 'IDL',
-          to: '/docs/idl',
-          position: 'left',
-        },
-        {
-          label: 'Python API',
-          to: '/docs/tools/python-api',
-          position: 'left',
-        },
-        {
-          label: 'Contributing',
-          href: 'https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md',
-          position: 'left',
-        },
+        {label: 'Get Started', to: '/docs/getting-started/users', position: 'left'},
+        {label: 'Use UDB', to: '/docs/use', position: 'left'},
+        {label: 'Write Data', to: '/docs/data/spec-writers', position: 'left'},
+        {label: 'IDL', to: '/docs/idl', position: 'left'},
+        {label: 'Develop', to: '/docs/develop/setup', position: 'left'},
+        {label: 'Schemas', to: '/docs/schemas', position: 'left'},
         {
           label: 'Get the Data',
           to: '/docs/getting-started/data',
@@ -127,12 +123,26 @@ const config: Config = {
       style: 'dark',
       links: [
         {
-          title: 'Docs',
+          title: 'Start',
           items: [
-            {label: 'Getting Started', to: '/docs/getting-started/users'},
+            {label: 'Get Started', to: '/docs/getting-started/users'},
             {label: 'Get the Data', to: '/docs/getting-started/data'},
             {label: 'Migrating from Ruby', to: '/docs/getting-started/migrating-from-ruby'},
-            {label: 'IDL Language', to: '/docs/idl/overview'},
+          ],
+        },
+        {
+          title: 'Reference',
+          items: [
+            {label: 'Python API', to: '/docs/use/python-api'},
+            {label: 'IDL', to: '/docs/idl'},
+            {label: 'Schema Reference', to: '/docs/schemas'},
+          ],
+        },
+        {
+          title: 'Community',
+          items: [
+            {label: 'GitHub', href: 'https://github.com/riscv/riscv-unified-db'},
+            {label: 'Issues', href: 'https://github.com/riscv/riscv-unified-db/issues'},
             {
               label: 'Contributing',
               href: 'https://github.com/riscv/riscv-unified-db/blob/main/CONTRIBUTING.md',
@@ -142,25 +152,10 @@ const config: Config = {
         {
           title: 'Project',
           items: [
-            {
-              label: 'GitHub',
-              href: 'https://github.com/riscv/riscv-unified-db',
-            },
-            {
-              label: 'Issues',
-              href: 'https://github.com/riscv/riscv-unified-db/issues',
-            },
-            {
-              label: 'Releases',
-              href: 'https://github.com/riscv/riscv-unified-db/releases',
-            },
+            {label: 'Releases', href: 'https://github.com/riscv/riscv-unified-db/releases'},
             {
               label: 'License information',
               href: 'https://riscv.github.io/riscv-unified-db/reuse_bom.txt',
-            },
-            {
-              label: 'Usage statistics',
-              href: 'https://dhower-qc.github.io/udb-stats/riscv/riscv-unified-db/latest-report/report.html',
             },
           ],
         },

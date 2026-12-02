@@ -1,14 +1,9 @@
 ---
-sidebar_position: 15
-status: in-progress
+title: The IDL Compiler
+sidebar_position: 19
 ---
 
 # The IDL Compiler
-
-:::warning[Status: In Progress]
-The command-line workflow is documented here. The Python API reference is still
-being expanded.
-:::
 
 The IDL compiler is part of the Python `udb` package. It parses IDL into a
 source-aware abstract syntax tree, binds symbols, evaluates compile-time values,
