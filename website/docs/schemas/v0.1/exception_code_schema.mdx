@@ -9,34 +9,22 @@ custom_edit_url: null
 
 # Exception Code Schema
 
-<span class="badge badge--secondary">v0.1</span>
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/exception_code_schema.json/v0.1/exception_code_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`exception_code_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/exception_code_schema.json/v0.1/exception_code_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/exception_code_schema.json` and run `mise run gen`.
-:::
+A YAML file that starts with `$schema: "exception_code_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
 
-## Properties
+## Fields
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ |  |
-| `kind` | `any` | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `exception_code_schema.json#` (constant) | ✓ |  |
+| `kind` | `exception_code` (constant) | ✓ |  |
 | `name` | `string` | ✓ | Name of the exception, as a legal IDL variable name |
 | `display_name` | `string` | ✓ | Pretty display version of the name |
 | `num` | `integer` | ✓ | Exception number, as reported in the `*cause` CSRs |
-| `definedBy` | A condition (YAML structure or IDL function). See the conditions reference for details. | ✓ |  |
-
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | A condition (YAML structure or IDL function). See the conditions reference for details. |
+| `$source` | [`$source`](../v0.4/schema_defs.mdx#source) |  | Set by UDB tooling to the path of the source file. Do not set it. |
 
 
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/exception_code_schema.json</code> by <code>udb dev schema-docs</code>.</p>

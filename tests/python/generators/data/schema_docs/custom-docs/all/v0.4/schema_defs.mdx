@@ -1,65 +1,42 @@
 ---
-title: Schema Defs (v0.4)
-sidebar_label: Schema Defs
+title: Schema Definitions (v0.4)
+sidebar_label: Schema Definitions
 custom_edit_url: null
 # This file is auto-generated from schema_defs.json
 # Do not edit manually - run `mise run gen` to regenerate
 ---
 
 
-import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+# Schema Definitions
 
-<AnchorOpenDetails />
+<p className="schema-meta">Version `v0.4` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/schema_defs.json/v0.4/schema_defs.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-# Schema Defs
-
-<span class="badge badge--secondary">v0.4</span>
-
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`schema_defs.json` v0.4](https://riscv.github.io/riscv-unified-db/schemas/schema_defs.json/v0.4/schema_defs.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/schema_defs.json` and run `mise run gen`.
-:::
+Other schemas refer to these definitions with `schema_defs.json#/$defs/<name>`.
 
 
 ## Definitions
 
-<details id="version">
-<summary><strong><code>version</code></strong></summary>
+### `version`
 
-**Type:** `string`
+**Type:** `string`, pattern `^[0-9]+\.[0-9]+$`, minimum length `3`
 
-</details>
-
-<details id="name">
-<summary><strong><code>name</code></strong> — Item name</summary>
+### `name`
 
 Item name
 
 **Type:** `string`
 
-</details>
+### `alias`
 
-<details id="alias">
-<summary><strong><code>alias</code></strong></summary>
+Same as [`name`](#name).
 
-</details>
+### `item`
 
-<details id="item">
-<summary><strong><code>item</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | [`alias`](#alias) | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`alias`](#alias) | ✓ | Item name |
 | `version` | [`version`](#version) |  |  |
 
-</details>
 
 
-
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.4` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/schema_defs.json</code> by <code>udb dev schema-docs</code>.</p>

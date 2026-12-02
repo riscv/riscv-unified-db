@@ -1,12 +1,11 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""SchemaStore snapshots and explicit projection boundaries."""
+"""SchemaStore snapshots and the schema features that the pages support."""
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
@@ -77,16 +76,6 @@ _VOCABULARY = (
 )
 
 
-@dataclass(frozen=True)
-class ProjectionNotice:
-    """A located schema feature whose presentation is limited."""
-
-    schema: str
-    pointer: str
-    keyword: str
-    message: str
-
-
 def snapshot(store: SchemaStore | None) -> dict[str, dict[str, Any]]:
     if store is None:
         store = SchemaStore(package_data_root().joinpath("spec", "schemas"))
@@ -104,8 +93,8 @@ def snapshot(store: SchemaStore | None) -> dict[str, dict[str, Any]]:
     return schemas
 
 
-def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionNotice, ...]:
-    notices = []
+def validate_projection(schemas: dict[str, dict[str, Any]]) -> None:
+    """Raise SchemaDocsError for schema features that the pages cannot show."""
 
     def walk(node: Any, filename: str, pointer: str) -> None:
         if isinstance(node, bool):
@@ -118,24 +107,6 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
             raise SchemaDocsError(f"{filename}#: root references are unsupported")
         if not pointer and ("const" in node or "enum" in node):
             raise SchemaDocsError(f"{filename}#: root literals are unsupported")
-        if not pointer and "properties" in node and any(key in node for key in _ARRAYS):
-            notices.append(
-                ProjectionNotice(
-                    filename,
-                    "/properties",
-                    "properties",
-                    "composition presentation suppresses the root property table",
-                )
-            )
-        if "const" in node and "type" not in node:
-            notices.append(
-                ProjectionNotice(
-                    filename,
-                    f"{pointer}/const",
-                    "const",
-                    "constants without an explicit type are not displayed",
-                )
-            )
         for key, value in node.items():
             location = f"{pointer}/{key}"
             if key not in _VOCABULARY:
@@ -168,69 +139,6 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
                 )
             if key == "$ref":
                 validate_ref(value, filename, location, schemas)
-            if key in _VALIDATION:
-                notices.append(
-                    ProjectionNotice(
-                        filename,
-                        location,
-                        key,
-                        "validated by SchemaStore; MDX is not a complete constraint reference",
-                    )
-                )
-            if key == "items":
-                notices.append(
-                    ProjectionNotice(
-                        filename,
-                        location,
-                        key,
-                        "item presentation is limited to type strings and object mini-tables",
-                    )
-                )
-            if key in ("oneOf", "anyOf", "$ref") and re.fullmatch(r"/\$defs/[^/]+", pointer):
-                notices.append(
-                    ProjectionNotice(
-                        filename,
-                        location,
-                        key,
-                        "definition details do not expand this feature; property references may inline it",
-                    )
-                )
-            if key == "required" and any(name not in node.get("properties", {}) for name in value):
-                notices.append(
-                    ProjectionNotice(
-                        filename,
-                        location,
-                        key,
-                        "required fields without explicit properties do not have table rows",
-                    )
-                )
-            if key == "properties" and pointer and not re.fullmatch(r"/\$defs/[^/]+", pointer):
-                notices.append(
-                    ProjectionNotice(
-                        filename,
-                        location,
-                        key,
-                        "nested object properties are shown only in array-item mini-tables",
-                    )
-                )
-            if key == "type" and value == "null":
-                notices.append(
-                    ProjectionNotice(
-                        filename,
-                        location,
-                        key,
-                        "null placeholder is excluded from property tables",
-                    )
-                )
-            if key == "const" and value is False:
-                notices.append(
-                    ProjectionNotice(
-                        filename,
-                        location,
-                        key,
-                        "false constant is not displayed",
-                    )
-                )
             if key in _MAPS:
                 for name, child in value.items():
                     token = name.replace("~", "~0").replace("/", "~1")
@@ -264,7 +172,28 @@ def validate_projection(schemas: dict[str, dict[str, Any]]) -> tuple[ProjectionN
 
     for filename, schema in schemas.items():
         walk(schema, filename, "")
-    return tuple(notices)
+    for filename, schema in schemas.items():
+        for name in schema.get("$defs", {}):
+            _check_alias_cycle(schemas, filename, f"#/$defs/{name}")
+
+
+def _check_alias_cycle(schemas: dict[str, dict[str, Any]], filename: str, ref: str) -> None:
+    """Reject a definition that is only a chain of references back to itself."""
+    seen = set()
+    while True:
+        name, _, fragment = ref.partition("#")
+        filename = name or filename
+        if (filename, fragment) in seen:
+            raise SchemaDocsError(f"{filename}#{fragment}: cyclic reference")
+        seen.add((filename, fragment))
+        target: Any = schemas.get(filename)
+        for segment in unquote(fragment).strip("/").split("/") if fragment.strip("/") else []:
+            target = target[segment.replace("~1", "/").replace("~0", "~")]
+        if not isinstance(target, dict) or not isinstance(target.get("$ref"), str):
+            return
+        ref = target["$ref"]
+        if ref.startswith(("http://", "https://", "json-schema-draft-07.json")):
+            return
 
 
 def validate_ref(ref: str, filename: str, pointer: str, schemas: dict[str, dict[str, Any]]) -> None:

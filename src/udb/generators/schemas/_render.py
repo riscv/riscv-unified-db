@@ -10,22 +10,25 @@ from typing import Any
 
 from udb.database.serialization import SCHEMAS_BASE_URL
 from udb.generators.schemas._examples import (
-    SUMMARY,
-    details,
     full_examples,
     property_example,
     quick_start,
     value_text,
 )
-from udb.generators.schemas._types import TypeFormatter, truth
-
-TABLE = (
-    "| Property | Type | Required | Description |\n|----------|------|----------|-------------|\n"
+from udb.generators.schemas._types import (
+    TypeFormatter,
+    anchor_for,
+    choices,
+    heading_anchor,
+    is_object,
 )
+
+TABLE = "| Field | Type | Required | Description |\n|-------|------|----------|-------------|\n"
 
 
 WORDS = {
     "csr": "CSR",
+    "defs": "Definitions",
     "ext": "Extension",
     "inst": "Instruction",
     "isa": "ISA",
@@ -38,6 +41,35 @@ WORDS = {
 def title_for(name: str) -> str:
     words = name.removesuffix(".json").split("_")
     return " ".join(WORDS.get(word, word.capitalize()) for word in words)
+
+
+CONSTRAINTS = {
+    "pattern": "pattern",
+    "format": "format",
+    "minLength": "minimum length",
+    "maxLength": "maximum length",
+    "minimum": "minimum",
+    "maximum": "maximum",
+    "exclusiveMinimum": "greater than",
+    "exclusiveMaximum": "less than",
+    "multipleOf": "multiple of",
+    "minItems": "minimum items",
+    "maxItems": "maximum items",
+    "uniqueItems": "unique items",
+    "minProperties": "minimum keys",
+    "maxProperties": "maximum keys",
+    "default": "default",
+}
+
+
+def constraints(schema: Any) -> str:
+    if not isinstance(schema, dict):
+        return ""
+    return ", ".join(
+        f"{label} `{value_text(schema[key])}`"
+        for key, label in CONSTRAINTS.items()
+        if key in schema
+    )
 
 
 def escape_angles(text: str) -> str:
@@ -66,12 +98,11 @@ def escape_markdown(text: str) -> str:
 
 class PageRenderer(TypeFormatter):
     def generate(self) -> str:
-        self.consume(self.schema, "title", "$defs")
-        title = self.schema.get("title", title_for(self.name))
+        title = title_for(self.name)
         frontmatter = (
             "---\n"
             f"title: {title} ({self.version})\n"
-            f"sidebar_label: {title_for(self.name)}\n"
+            f"sidebar_label: {title}\n"
             "custom_edit_url: null\n"
             f"# This file is auto-generated from {self.name}\n"
             "# Do not edit manually - run `mise run gen` to regenerate\n"
@@ -80,31 +111,28 @@ class PageRenderer(TypeFormatter):
         body = [self.header(title)]
         examples = self.schema.get("examples")
         if examples is not None:
-            self.consume(self.schema, "examples")
             body.append(quick_start(examples))
-        composition = next((key for key in ("oneOf", "anyOf", "allOf") if key in self.schema), None)
         definitions = self.schema.get("$defs", {})
-        if composition:
-            variants = self.schema[composition]
-            if self.internal_object_refs(variants):
-                body.append(self.variants_section(composition, variants))
-                referenced = {variant["$ref"].rsplit("/", 1)[-1] for variant in variants}
-                remaining = {
-                    name: schema for name, schema in definitions.items() if name not in referenced
-                }
-                if remaining:
-                    body.append(self.defs_section(remaining))
-            else:
-                body.append(self.composition_section(composition, variants))
-                if "$defs" in self.schema:
-                    body.append(self.defs_section(definitions))
-        elif "$defs" in self.schema:
-            body.append(self.defs_section(definitions))
-        if self.schema.get("type") == "object" and "properties" in self.schema and not composition:
-            body.append("## Properties\n\n" + self.properties_table(self.schema))
+        key, options = choices(self.schema)
+        if options and self.internal_object_refs(options):
+            body.append(self.variants_section(key, options))
+            referenced = {option["$ref"].rsplit("/", 1)[-1] for option in options}
+            definitions = {
+                name: schema for name, schema in definitions.items() if name not in referenced
+            }
+        elif options:
+            body.append("## Structure\n\n" + self.options(key, options, ""))
+        has_fields = is_object(self.schema) and bool(self.rows(self.schema))
+        if has_fields:
+            body.append("## Fields\n\n" + self.table(self.schema, ""))
+        if definitions:
+            body.append(self.defs_section(definitions, has_fields or bool(options)))
         if examples is not None:
             body.append(full_examples(examples))
-        body.append(self.metadata())
+        body.append(
+            f'<p className="schema-footer">Generated from <code>spec/schemas/{self.name}</code> '
+            "by <code>udb dev schema-docs</code>.</p>\n"
+        )
         content = "\n\n".join(body)
         if "<details" in content:
             return (
@@ -115,260 +143,191 @@ class PageRenderer(TypeFormatter):
         return frontmatter + "\n\n" + content
 
     def header(self, title: str) -> str:
-        result = (
-            f"# {title}\n\n"
-            f'<span class="badge badge--secondary">{self.version}</span>\n\n'
-            "<br />\n\n:::note[Auto-generated]\n"
-            f"This page is generated from [`{self.name}` {self.version}]"
-            f"({SCHEMAS_BASE_URL}/{self.name}/{self.version}/{self.name}) "
-            "by `udb dev schema-docs`. "
-            f"To update this page, edit `spec/schemas/{self.name}` and run `mise run gen`.\n:::\n"
-        )
+        url = f"{SCHEMAS_BASE_URL}/{self.name}/{self.version}/{self.name}"
+        meta = f"Version `{self.version}` · [JSON file]({url})"
+        draft = re.search(r"draft-(\d+)", self.schema.get("$schema", ""))
+        if draft:
+            meta += f" · [JSON Schema draft {draft[1]}](https://json-schema.org/draft-{draft[1]})"
+        result = f'# {title}\n\n<p className="schema-meta">{meta}</p>\n\n'
         if self.schema.get("description"):
-            self.consume(self.schema, "description")
-            result += "\n" + escape_markdown(self.schema["description"]) + "\n"
-        return result
+            result += escape_markdown(self.schema["description"]) + "\n\n"
+        marker = self.schema.get("properties", {}).get("$schema", {})
+        if isinstance(marker, dict) and "const" in marker:
+            result += (
+                f'A YAML file that starts with `$schema: "{marker["const"]}"` must match this '
+                "schema. The fields table lists the keys of the file. A ✓ marks a required "
+                "field. Select a linked type to see its definition."
+            )
+        elif not self.rows(self.schema) and not choices(self.schema)[1]:
+            result += f"Other schemas refer to these definitions with `{self.name}#/$defs/<name>`."
+        else:
+            result += "A ✓ marks a required field. Select a linked type to see its definition."
+        return result + "\n"
 
-    def metadata(self) -> str:
-        self.consume(self.schema, "$id", "$schema")
-        result = (
-            "## Schema Information\n\n| Property | Value |\n|----------|-------|\n"
-            f"| Version | `{self.version}` |\n"
-        )
-        url = self.schema.get("$schema")
-        if url:
-            year = re.search(r"/draft/(\d{4}-\d{2})/", url)
-            number = re.search(r"draft-(\d+)", url)
-            if year:
-                value = f"[Draft {year[1]}](https://json-schema.org/draft/{year[1]})"
-            elif number:
-                value = f"[Draft {number[1]}](https://json-schema.org/draft-{number[1]})"
-            else:
-                value = f"[`{url}`]({url})"
-            result += f"| JSON Schema Version | {value} |\n"
-        return result
-
-    def internal_object_refs(self, variants: list[Any]) -> bool:
-        return bool(variants) and all(
-            isinstance(variant, dict)
-            and variant.get("$ref", "").startswith("#/$defs/")
-            and self.schema.get("$defs", {}).get(variant["$ref"].rsplit("/", 1)[-1], {}).get("type")
-            == "object"
-            for variant in variants
+    def internal_object_refs(self, options: list[Any]) -> bool:
+        definitions = self.schema.get("$defs", {})
+        return all(
+            isinstance(option, dict)
+            and option.get("$ref", "").startswith("#/$defs/")
+            and is_object(definitions.get(option["$ref"].rsplit("/", 1)[-1]))
+            for option in options
         )
 
     def variant_label(self, name: str, definition: dict[str, Any]) -> str:
         kind = definition.get("properties", {}).get("type", {})
-        if isinstance(kind, dict) and truth(kind.get("const")):
-            self.consume(kind, "const")
+        if isinstance(kind, dict) and kind.get("const") not in (None, False):
             return value_text(kind["const"])
         return name.replace("_", " ")
 
-    def variants_section(self, key: str, variants: list[dict[str, Any]]) -> str:
-        self.consume(self.schema, key)
-        label = {"oneOf": "one of", "anyOf": "any of", "allOf": "all of"}[key]
+    def variants_section(self, key: str, options: list[dict[str, Any]]) -> str:
+        label = {"oneOf": "one of", "anyOf": "any of"}[key]
         result = (
             "## Variants\n\n"
             f"This schema accepts **{label}** the following variants, distinguished by the `type` field:\n\n"
         )
-        names = [variant["$ref"].rsplit("/", 1)[-1] for variant in variants]
-        for variant in variants:
-            self.consume(variant, "$ref")
-        for name in names:
-            label = self.variant_label(name, self.schema["$defs"][name])
-            anchor = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
-            result += f"- [{label}](#{anchor})\n"
+        definitions = [
+            self.schema["$defs"][option["$ref"].rsplit("/", 1)[-1]] for option in options
+        ]
+        labels = [
+            self.variant_label(option["$ref"].rsplit("/", 1)[-1], definition)
+            for option, definition in zip(options, definitions, strict=True)
+        ]
+        for label in labels:
+            result += f"- [{label}](#{heading_anchor(label)})\n"
         result += "\n"
-        for name in names:
-            definition = self.schema["$defs"][name]
-            result += f"### `{self.variant_label(name, definition)}`\n\n"
+        for label, definition in zip(labels, definitions, strict=True):
+            result += f"### `{label}`\n\n"
             if "description" in definition:
-                self.consume(definition, "description")
                 result += escape_markdown(definition["description"]) + "\n\n"
-            result += self.properties_table(definition) + "\n"
+            parts = self.details_of(definition, anchor_for(label))
+            result += "\n\n".join(part.strip() for part in parts) + "\n\n"
         return result
 
-    def composition_section(self, key: str, variants: list[Any]) -> str:
-        self.consume(self.schema, key)
-        phrase = {
-            "oneOf": "accepts **one of** the following types",
-            "anyOf": "accepts **any of** the following types",
-            "allOf": "requires **all of** the following",
-        }[key]
-        result = f"## Schema Structure\n\nThis schema {phrase}:\n\n"
-        for variant in variants:
-            ref = variant.get("$ref", "") if isinstance(variant, dict) else ""
-            if ref.startswith("#/$defs/"):
-                self.consume(variant, "$ref")
-                name = ref.rsplit("/", 1)[-1]
-                result += f"- [`{name}`](#{name.lower().replace('_', '-')})\n"
-            elif isinstance(variant, dict) and "type" in variant:
-                self.consume(variant, "type")
-                result += f"- Type: `{variant['type']}`\n"
-            else:
-                result += "- (Complex type)\n"
-        return result
-
-    def defs_section(self, definitions: dict[str, Any]) -> str:
-        if not definitions:
-            return ""
+    def defs_section(self, definitions: dict[str, Any], referenced: bool) -> str:
         result = "## Definitions\n\n"
+        if referenced:
+            result += "Named types that the fields on this page refer to.\n\n"
         for name, definition in definitions.items():
-            anchor = name.lower().replace("_", "-")
-            result += f'<details id="{anchor}">\n<summary><strong><code>{name}</code></strong>'
-            if "description" in definition:
-                self.consume(definition, "description")
-                result += " — " + escape_angles(definition["description"].split("\n")[0])
-            result += "</summary>\n\n"
-            if "description" in definition:
-                result += escape_angles(definition["description"]) + "\n\n"
-            if definition.get("type") == "object":
-                result += self.properties_table(definition) + "\n"
-            elif "enum" in definition:
-                self.consume(definition, "enum")
-                result += (
-                    "**Allowed values:**\n\n"
-                    + "".join(f"- `{value_text(value)}`\n" for value in definition["enum"])
-                    + "\n"
-                )
-            elif "type" in definition:
-                self.consume(definition, "type")
-                result += f"**Type:** `{definition['type']}`\n\n"
-            result += "</details>\n\n"
+            anchor = heading_anchor(name)
+            parts = [f"### `{name}`"]
+            if definition.get("description"):
+                parts.append(escape_markdown(definition["description"]))
+            parts += self.definition_body(definition, anchor)
+            result += "\n\n".join(part.strip() for part in parts) + "\n\n"
         return result
 
-    def properties_table(self, schema: dict[str, Any]) -> str:
-        if "properties" not in schema:
-            return ""
-        self.consume(schema, "type")
-        self.consume(
-            schema,
-            "properties",
-            complete=not any(
-                isinstance(prop, dict) and prop.get("type") == "null"
-                for prop in schema["properties"].values()
-            ),
+    def definition_body(self, schema: dict[str, Any], anchor: str) -> list[str]:
+        details = self.details_of(schema, anchor)
+        parts = []
+        if "$ref" in schema:
+            parts.append(f"Same as {self.ref_link(schema['$ref'])}.")
+        elif "enum" in schema:
+            values = "".join(f"- `{value_text(value)}`\n" for value in schema["enum"])
+            parts.append("**Allowed values:**\n\n" + values)
+        limits = constraints(schema)
+        if not details and not parts:
+            parts.append(f"**Type:** {self.type_text(schema)}" + (f", {limits}" if limits else ""))
+        elif limits:
+            parts.append(f"**Constraints:** {limits}")
+        parts += details
+        if "examples" in schema:
+            parts.append(property_example(anchor, f"{anchor}-example", schema["examples"]))
+        return parts
+
+    def details_of(self, schema: Any, path: str) -> list[str]:
+        """Return the tables and options that describe the content of *schema*."""
+        if not isinstance(schema, dict) or "$ref" in schema:
+            return []
+        parts = []
+        if is_object(schema) and self.rows(schema):
+            parts.append(self.table(schema, path))
+        if schema.get("type") == "array" and self.has_details(schema.get("items")):
+            parts += ["Each item:", *self.details_of(schema["items"], anchor_for(path, "item"))]
+        key, options = choices(schema)
+        if any(self.option_has_details(option) for option in options):
+            parts.append(self.options(key, options, path))
+        return parts
+
+    def has_details(self, schema: Any) -> bool:
+        if not isinstance(schema, dict) or "$ref" in schema:
+            return False
+        if is_object(schema) and self.rows(schema):
+            return True
+        if schema.get("type") == "array":
+            return self.has_details(schema.get("items"))
+        return any(self.option_has_details(option) for option in choices(schema)[1])
+
+    def option_has_details(self, option: Any) -> bool:
+        return isinstance(option, dict) and (
+            "description" in option or bool(constraints(option)) or self.has_details(option)
         )
-        self.consume(
-            schema,
-            "required",
-            complete=all(
-                name != "$source"
-                and name in schema["properties"]
-                and not (
-                    isinstance(schema["properties"][name], dict)
-                    and schema["properties"][name].get("type") == "null"
-                )
-                for name in schema.get("required", [])
-            ),
-        )
-        result = TABLE
+
+    def options(self, key: str, options: list[Any], path: str) -> str:
+        parts = ["Exactly one of:" if key == "oneOf" else "One or more of:"]
+        for index, option in enumerate(options, 1):
+            text = f"**Option {index}:** {self.type_text(option)}"
+            description = table_description(self.description(option))
+            if description:
+                text += f" — {description}"
+            limits = constraints(option) if isinstance(option, dict) else ""
+            if limits:
+                text += f" ({limits})"
+            parts.append(text)
+            parts += self.details_of(option, anchor_for(path, f"option-{index}"))
+        return "\n\n".join(part.strip() for part in parts)
+
+    def rows(self, schema: dict[str, Any]) -> list[tuple[str, str, str, Any, bool]]:
+        """Return (label, summary, anchor key, schema, required) for each key of *schema*."""
         required = schema.get("required", [])
-        examples = []
-        items = []
-        source = False
+        properties = schema.get("properties", {})
         # Required properties first; equal keys keep their schema order.
-        properties = sorted(schema["properties"].items(), key=lambda item: item[0] not in required)
-        for name, prop in properties:
-            if isinstance(prop, dict) and prop.get("type") == "null":
-                continue
-            if name == "$source":
-                source = True
-                continue
-            description = (
-                table_description(prop.get("description", "")) if isinstance(prop, dict) else ""
-            )
-            self.consume(
-                prop,
-                "description",
-                complete="\n\n" not in prop.get("description", "")
-                if isinstance(prop, dict)
-                else True,
-            )
-            item_object = self.array_item_object(prop)
-            if item_object:
-                self.consume(prop, "type")
-                anchor = name.lower().replace("_", "-") + "-schema"
-                properties = item_object["properties"]
-                keys = ", ".join(f"`{key}`" for key in properties)
-                type_text = (
-                    f"Array&lt;\\{{{keys}\\}}&gt;"
-                    if len(properties) <= 3
-                    else "Array&lt;object&gt;"
-                )
-                type_text += f" [↓&nbsp;schema](#{anchor})"
-                items.append((name, item_object, anchor))
-            else:
-                type_text = self.format_type(prop)
-            if isinstance(prop, dict) and "examples" in prop:
-                self.consume(prop, "examples", complete=len(prop["examples"]) <= 1)
-                if description:
-                    description += f" [↓&nbsp;example](#{name.lower().replace('_', '-')}-example)"
-                examples.append((name, prop["examples"]))
-            result += (
-                f"| `{name}` | {type_text} | {'✓' if name in required else ''} | {description} |\n"
-            )
-        if items or examples:
-            result += "\n"
-            for name, item, anchor in items:
-                result += self.item_schema_block(name, item, anchor)
-            for name, values in examples:
-                result += property_example(name, values)
-        if source:
-            result += (
-                "\n:::note[Tooling field]\n`$source` is an optional field set automatically by UDB "
-                "tooling to record the file path this object was loaded from. You do not need to "
-                "set it manually.\n:::\n"
-            )
+        result = [
+            (f"`{name}`", f"<code>{name}</code>", name, value, name in required)
+            for name, value in sorted(properties.items(), key=lambda item: item[0] not in required)
+            if not (isinstance(value, dict) and value.get("type") == "null")
+        ]
+        patterns = schema.get("patternProperties", {})
+        for index, (pattern, value) in enumerate(patterns.items(), 1):
+            key = "key" if len(patterns) == 1 else f"key-{index}"
+            label = "Key matching `{}`".format(pattern.replace("|", "\\|"))
+            result.append((label, "each matching value", key, value, False))
+        other = schema.get("additionalProperties")
+        if isinstance(other, dict):
+            result.append(("Any other key", "each other value", "other-key", other, False))
         return result
 
-    def item_schema_block(self, name: str, item: dict[str, Any], anchor: str) -> str:
-        self.consume(item, "type")
-        self.consume(
-            item,
-            "properties",
-            complete=not any(
-                isinstance(prop, dict) and prop.get("type") == "null"
-                for prop in item["properties"].values()
-            ),
-        )
-        self.consume(
-            item,
-            "required",
-            complete=all(
-                key in item["properties"]
-                and not (
-                    isinstance(item["properties"][key], dict)
-                    and item["properties"][key].get("type") == "null"
-                )
-                for key in item.get("required", [])
-            ),
-        )
-        result = f"{details(anchor)}{SUMMARY}<code>{name}</code> item schema</summary>\n\n" + TABLE
-        for key, schema in item["properties"].items():
-            if isinstance(schema, dict) and schema.get("type") == "null":
-                continue
-            ref = schema.get("$ref", "") if isinstance(schema, dict) else ""
-            definition_name = ref.rsplit("/", 1)[-1]
-            definition = (
-                self.defs.get(definition_name)
-                if (ref.startswith("#/$defs/") or "schema_defs.json#/$defs/" in ref)
-                else None
+    def table(self, schema: dict[str, Any], path: str) -> str:
+        result = TABLE
+        blocks = ""
+        for label, summary, key, value, required in self.rows(schema):
+            anchor = anchor_for(path, key)
+            kind = self.type_text(value)
+            if self.has_details(value):
+                kind += f" [↓&nbsp;details](#{anchor}-schema)"
+                blocks += self.nested_block(summary, value, anchor)
+            description = (
+                "Set by UDB tooling to the path of the source file. Do not set it."
+                if key == "$source"
+                else table_description(self.description(value))
             )
-            if definition is not None:
-                self.consume(schema, "$ref")
-                kind = self.ref_type(definition_name, definition)
-                description = (
-                    schema["description"]
-                    if "description" in schema
-                    else self.ref_description(definition_name, definition)
-                )
-            else:
-                kind = self.format_type(schema)
-                description = schema.get("description", "") if isinstance(schema, dict) else ""
-            self.consume(schema, "description", complete="\n\n" not in description)
-            result += f"| `{key}` | {kind} | {'✓' if key in item.get('required', []) else ''} | {table_description(description)} |\n"
-        return result + "\n</details>\n\n"
+            if isinstance(value, dict) and "examples" in value:
+                description += f" [↓&nbsp;example](#{anchor}-example)"
+                blocks += property_example(key, f"{anchor}-example", value["examples"])
+            result += f"| {label} | {kind} | {'✓' if required else ''} | {description.strip()} |\n"
+        if blocks:
+            result += "\n" + blocks
+        return result
+
+    def nested_block(self, subject: str, schema: dict[str, Any], anchor: str) -> str:
+        content = "\n\n".join(part.strip() for part in self.details_of(schema, anchor))
+        if schema.get("type") == "array":
+            subject = f"each item of {subject}"
+            schema = schema.get("items", {})
+        noun = "Fields" if is_object(schema) and self.rows(schema) else "Options"
+        return (
+            f'<details id="{anchor}-schema" className="schema-details">\n'
+            f"<summary>{noun} of {subject}</summary>\n\n{content}\n\n</details>\n\n"
+        )
 
 
 def _version_key(version: str) -> tuple[int, ...]:

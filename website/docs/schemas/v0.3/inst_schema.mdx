@@ -13,133 +13,294 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 # Instruction Schema
 
-<span class="badge badge--secondary">v0.3</span>
+<p className="schema-meta">Version `v0.3` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/inst_schema.json/v0.3/inst_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`inst_schema.json` v0.3](https://riscv.github.io/riscv-unified-db/schemas/inst_schema.json/v0.3/inst_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/inst_schema.json` and run `mise run gen`.
-:::
+A YAML file that starts with `$schema: "inst_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
 
-## Definitions
+## Fields
 
-<details id="fully-resolved-opcodes">
-<summary><strong><code>fully_resolved_opcodes</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `location` | Location of a field in a register | ✓ |  |
-| `display_name` | `string` | ✓ | field name, displayed in encoding drawings |
-| `value` | One of: An integer, either native to JSON or a number-like string \| `object` | ✓ |  |
-| `$child_of` | One of: `string` \| Array&lt;`string`&gt; |  |  |
-
-</details>
-
-<details id="fully-resolved-variables">
-<summary><strong><code>fully_resolved_variables</code></strong></summary>
-
-
-</details>
-
-<details id="fully-resolved-format">
-<summary><strong><code>fully_resolved_format</code></strong></summary>
-
-</details>
-
-<details id="old-encoding">
-<summary><strong><code>old_encoding</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `match` | One of: `string` \| `string` \| `string` |  |  |
-| `variables` | Array&lt;[`field`](#field)&gt; |  |  |
-| `additionalProperties` | `never` |  |  |
-
-</details>
-
-<details id="type">
-<summary><strong><code>type</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$ref` | `string` | ✓ | Reference to an instruction type definition |
-
-</details>
-
-<details id="subtype">
-<summary><strong><code>subtype</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$ref` | `string` | ✓ | Reference to an instruction subtype definition |
-
-</details>
-
-<details id="variable-metadata">
-<summary><strong><code>variable_metadata</code></strong></summary>
-
-</details>
-
-<details id="field">
-<summary><strong><code>field</code></strong> — Decode field</summary>
-
-Decode field
-
-
-</details>
-
-
-
-## Properties
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `string` (const: `inst_schema.json#`) | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
-| `kind` | `string` (const: `instruction`) | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `inst_schema.json#` (constant) | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
+| `kind` | `instruction` (constant) | ✓ |  |
 | `name` | `string` | ✓ | Instruction mnemonic (must be lowercase) |
 | `long_name` | `string` | ✓ | One line description of the instruction |
-| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | Detailed description of the instruction |
-| `definedBy` | A condition (YAML structure or IDL function). See the conditions reference for details. | ✓ | Extension(s) that defines the instruction |
-| `access` | `object` | ✓ |  |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Detailed description of the instruction |
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension(s) that defines the instruction |
+| `access` | `object` [↓&nbsp;details](#access-schema) | ✓ |  |
 | `assembly` | `string` | ✓ | Assembly format of the instruction. Can use decode variables |
-| `hints` | Array&lt;\{`$ref`\}&gt; [↓&nbsp;schema](#hints-schema) |  | List of HINTs that use this instruction's codepoints |
+| `hints` | Array&lt;`object`&gt; [↓&nbsp;details](#hints-schema) |  | List of HINTs that use this instruction's codepoints |
 | `access_detail` | `string` |  | Extra detail about access when at least one mode is 'sometimes' |
 | `operation()` | `string` |  | Functional description of the instruction using IDL language |
 | `operation_ast` | `object` |  |  |
 | `data_independent_timing` | `boolean` |  | Whether or not the instruction must execute with data-independent timing when the Zkt extension is supported |
-| `pseudoinstructions` | Array&lt;\{`when`, `to`\}&gt; [↓&nbsp;schema](#pseudoinstructions-schema) |  | Variations of this instruction that form a pseudoinstruction |
-| `format` | `object` |  |  |
-| `encoding` | One of: [`old_encoding`](#old-encoding) \| `object` |  | Instruction encoding and decode variables |
+| `pseudoinstructions` | Array&lt;`object`&gt; [↓&nbsp;details](#pseudoinstructions-schema) |  | Variations of this instruction that form a pseudoinstruction |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+| `format` | One of: [`fully_resolved_format`](#fully_resolved_format) \| `object` [↓&nbsp;details](#format-schema) |  |  |
+| `encoding` | One of: [`old_encoding`](#old_encoding) \| `object` [↓&nbsp;details](#encoding-schema) |  | Instruction encoding and decode variables |
+| Key matching `^custom_[A-Za-z0-9_]+$` | `any` |  |  |
 
-<details id="hints-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>hints</code> item schema</summary>
+<details id="access-schema" className="schema-details">
+<summary>Fields of <code>access</code></summary>
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `s` | `always` \| `sometimes` \| `never` | ✓ |  |
+| `u` | `always` \| `sometimes` \| `never` | ✓ |  |
+| `vs` | `always` \| `sometimes` \| `never` | ✓ |  |
+| `vu` | `always` \| `sometimes` \| `never` | ✓ |  |
+| `m` | `always` \| `sometimes` \| `never` |  |  |
+
+</details>
+
+<details id="hints-schema" className="schema-details">
+<summary>Fields of each item of <code>hints</code></summary>
+
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `$ref` | `string` | ✓ | Ref to an instruction that is using a HINT codepoint(s) of this instruction |
 
 </details>
 
-<details id="pseudoinstructions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>pseudoinstructions</code> item schema</summary>
+<details id="pseudoinstructions-schema" className="schema-details">
+<summary>Fields of each item of <code>pseudoinstructions</code></summary>
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `when` | `string` |  | Condition when the instruction has an alias |
 | `to` | `string` |  | pseudoinstruction format |
 
 </details>
 
+<details id="format-schema" className="schema-details">
+<summary>Options of <code>format</code></summary>
 
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
+Exactly one of:
+
+**Option 1:** [`fully_resolved_format`](#fully_resolved_format)
+
+**Option 2:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$inherits` | One of: [`reference`](../v0.4/schema_defs.mdx#reference) \| Array&lt;[`reference`](../v0.4/schema_defs.mdx#reference)&gt; | ✓ |  |
+| `opcodes` | `object` [↓&nbsp;details](#format-option-2-opcodes-schema) | ✓ |  |
+
+<details id="format-option-2-opcodes-schema" className="schema-details">
+<summary>Fields of <code>opcodes</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `^[a-z][a-z0-9]*$` | `object` [↓&nbsp;details](#format-option-2-opcodes-key-schema) |  |  |
+
+<details id="format-option-2-opcodes-key-schema" className="schema-details">
+<summary>Fields of each matching value</summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `display_name` | `string` |  | field name, displayed in encoding drawings |
+| `value` | [`integer`](../v0.4/schema_defs.mdx#integer) |  | An integer, either native to JSON or a number-like string |
+| `$inherits` | `string` |  |  |
+
+</details>
+
+</details>
+
+</details>
+
+<details id="encoding-schema" className="schema-details">
+<summary>Options of <code>encoding</code></summary>
+
+Exactly one of:
+
+**Option 1:** [`old_encoding`](#old_encoding)
+
+**Option 2:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `RV32` | [`old_encoding`](#old_encoding) | ✓ |  |
+| `RV64` | [`old_encoding`](#old_encoding) | ✓ |  |
+
+</details>
 
 
-## Schema Information
 
-| Property | Value |
-|----------|-------|
-| Version | `v0.3` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+## Definitions
+
+Named types that the fields on this page refer to.
+
+### `fully_resolved_opcodes`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `location` | [`field_location`](../v0.4/schema_defs.mdx#field_location) | ✓ | Location of a field in a register |
+| `display_name` | `string` | ✓ | field name, displayed in encoding drawings |
+| `value` | One of: [`integer`](../v0.4/schema_defs.mdx#integer) \| `object` [↓&nbsp;details](#fully-resolved-opcodes-value-schema) | ✓ |  |
+| `$child_of` | One of: `string` \| Array&lt;`string`&gt; [↓&nbsp;details](#fully-resolved-opcodes-child-of-schema) |  |  |
+
+<details id="fully-resolved-opcodes-value-schema" className="schema-details">
+<summary>Options of <code>value</code></summary>
+
+Exactly one of:
+
+**Option 1:** [`integer`](../v0.4/schema_defs.mdx#integer) — An integer, either native to JSON or a number-like string
+
+**Option 2:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ |  |
+
+</details>
+
+<details id="fully-resolved-opcodes-child-of-schema" className="schema-details">
+<summary>Options of <code>$child_of</code></summary>
+
+Exactly one of:
+
+**Option 1:** `string` (pattern `^inst_.*/.*\.yaml#.*$`)
+
+**Option 2:** Array&lt;`string`&gt;
+
+</details>
+
+### `fully_resolved_variables`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `^[a-zA-Z0-9_]+$` | `object` [↓&nbsp;details](#fully-resolved-variables-key-schema) |  |  |
+
+<details id="fully-resolved-variables-key-schema" className="schema-details">
+<summary>Fields of each matching value</summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `type` | `object` [↓&nbsp;details](#fully-resolved-variables-key-type-schema) | ✓ |  |
+| `$child_of` | `string` |  |  |
+
+<details id="fully-resolved-variables-key-type-schema" className="schema-details">
+<summary>Fields of <code>type</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ |  |
+
+</details>
+
+</details>
+
+### `fully_resolved_format`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$child_of` | One of: [`reference`](../v0.4/schema_defs.mdx#reference) \| Array&lt;[`reference`](../v0.4/schema_defs.mdx#reference)&gt; | ✓ |  |
+| `type` | `object` [↓&nbsp;details](#fully-resolved-format-type-schema) | ✓ |  |
+| `subtype` | `object` [↓&nbsp;details](#fully-resolved-format-subtype-schema) | ✓ |  |
+| `opcodes` | `object` [↓&nbsp;details](#fully-resolved-format-opcodes-schema) | ✓ |  |
+| `variables` | [`fully_resolved_variables`](#fully_resolved_variables) |  |  |
+
+<details id="fully-resolved-format-type-schema" className="schema-details">
+<summary>Fields of <code>type</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ |  |
+
+</details>
+
+<details id="fully-resolved-format-subtype-schema" className="schema-details">
+<summary>Fields of <code>subtype</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ |  |
+
+</details>
+
+<details id="fully-resolved-format-opcodes-schema" className="schema-details">
+<summary>Fields of <code>opcodes</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `^[a-z][a-z0-9]*$` | [`fully_resolved_opcodes`](#fully_resolved_opcodes) |  |  |
+
+</details>
+
+### `old_encoding`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `match` | `string` [↓&nbsp;details](#old-encoding-match-schema) |  |  |
+| `variables` | Array&lt;[`field`](#field)&gt; |  |  |
+| `additionalProperties` | `never` |  |  |
+
+<details id="old-encoding-match-schema" className="schema-details">
+<summary>Options of <code>match</code></summary>
+
+Exactly one of:
+
+**Option 1:** `string` — 48-bit encoding (pattern `^[01-]{43}11111$`)
+
+**Option 2:** `string` — 32-bit encoding (pattern `^[01-]{30}11$`)
+
+**Option 3:** `string` — 16-bit encoding (pattern `^[01-]{14}((00)|(01)|(10))$`)
+
+</details>
+
+### `type`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ | Reference to an instruction type definition |
+
+### `subtype`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ | Reference to an instruction subtype definition |
+
+### `variable_metadata`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `sign_extend` | `boolean` |  | Whether or not the field should be sign extended when used |
+| `left_shift` | `integer` |  | Amount the field should be left shifted before use (e.g., for opcode[5:3], left_shift is 3) |
+| `alias` | `string` |  | Alias of the field. Used when a field can represent multiple things, e.g., when a source register is also the destination register |
+| `not` | One of: `integer` \| Array&lt;`integer`&gt; |  | Specific value(s) that are not permitted for this field. |
+
+### `field`
+
+Decode field
+
+Exactly one of:
+
+**Option 1:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | `string` |  |  |
+| `$inherits` | `string` |  | Reference to variable metadata |
+
+**Option 2:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | `string` | ✓ |  |
+| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `$child_of` | `string` |  | Cookie crumb of the reference to variable metadata |
+| `sign_extend` | `boolean` |  | Whether or not the field should be sign extended when used |
+| `left_shift` | `integer` |  | Amount the field should be left shifted before use (e.g., for opcode[5:3], left_shift is 3) |
+| `alias` | `string` |  | Alias of the field. Used when a field can represent multiple things, e.g., when a source register is also the destination register |
+| `not` | One of: `integer` \| Array&lt;`integer`&gt; |  | Specific value(s) that are not permitted for this field. |
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/inst_schema.json</code> by <code>udb dev schema-docs</code>.</p>

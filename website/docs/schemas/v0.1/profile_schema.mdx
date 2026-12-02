@@ -13,64 +13,112 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 # Profile Schema
 
-<span class="badge badge--secondary">v0.1</span>
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/profile_schema.json/v0.1/profile_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`profile_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/profile_schema.json/v0.1/profile_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/profile_schema.json` and run `mise run gen`.
-:::
+A YAML file that starts with `$schema: "profile_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
 
-## Properties
+## Fields
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ |  |
-| `kind` | `any` | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `profile_schema.json#` (constant) | ✓ |  |
+| `kind` | `profile` (constant) | ✓ |  |
 | `name` | `string` | ✓ | Name (database key) of this Profile |
 | `long_name` | `string` | ✓ | One line description of profile |
 | `base` | `integer` | ✓ | 32 for RV32I or 64 for RV64I |
 | `$inherits` | `string` |  |  |
 | `$parent_of` | `string` |  |  |
 | `$child_of` | `string` |  |  |
-| `requirements` | A condition (YAML structure or IDL function). See the conditions reference for details. |  |  |
+| `requirements` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | A condition (YAML structure or IDL function). See the conditions reference for details. |
 | `marketing_name` | `string` |  |  |
 | `mode` | `M` \| `S` \| `U` \| `Unpriv` |  |  |
-| `release` | `object` |  |  |
+| `release` | `object` [↓&nbsp;details](#release-schema) |  |  |
 | `introduction` | `string` |  |  |
-| `recommendations` | Array&lt;\{`text`\}&gt; [↓&nbsp;schema](#recommendations-schema) |  |  |
-| `extra_notes` | Array&lt;\{`text`, `presence`\}&gt; [↓&nbsp;schema](#extra-notes-schema) |  |  |
-| `extensions` | `object` |  |  |
+| `recommendations` | Array&lt;`object`&gt; [↓&nbsp;details](#recommendations-schema) |  |  |
+| `extra_notes` | Array&lt;`object`&gt; [↓&nbsp;details](#extra-notes-schema) |  |  |
+| `extensions` | `object` [↓&nbsp;details](#extensions-schema) |  |  |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
 
-<details id="recommendations-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>recommendations</code> item schema</summary>
+<details id="release-schema" className="schema-details">
+<summary>Fields of <code>release</code></summary>
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ |  |
+
+</details>
+
+<details id="recommendations-schema" className="schema-details">
+<summary>Fields of each item of <code>recommendations</code></summary>
+
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `text` | `string` | ✓ |  |
 
 </details>
 
-<details id="extra-notes-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>extra_notes</code> item schema</summary>
+<details id="extra-notes-schema" className="schema-details">
+<summary>Fields of each item of <code>extra_notes</code></summary>
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `text` | `string` | ✓ |  |
 | `presence` | `optional` \| `mandatory` | ✓ |  |
 
 </details>
 
+<details id="extensions-schema" className="schema-details">
+<summary>Fields of <code>extensions</code></summary>
 
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `\$inherits` | One of: `string` \| Array&lt;`string`&gt; [↓&nbsp;details](#extensions-key-1-schema) |  |  |
+| Key matching `[A-Z][a-z0-9]*` | `object` [↓&nbsp;details](#extensions-key-2-schema) |  |  |
+
+<details id="extensions-key-1-schema" className="schema-details">
+<summary>Options of each matching value</summary>
+
+Exactly one of:
+
+**Option 1:** `string` (pattern `^profile/.*#/extensions$`)
+
+**Option 2:** Array&lt;`string`&gt;
+
+</details>
+
+<details id="extensions-key-2-schema" className="schema-details">
+<summary>Fields of each matching value</summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `presence` | One of: `mandatory` \| `optional` \| `object` [↓&nbsp;details](#extensions-key-2-presence-schema) | ✓ |  |
+| `version` | [`version_requirements`](../v0.4/schema_defs.mdx#version_requirements) | ✓ | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
+| `note` | `string` |  |  |
+
+<details id="extensions-key-2-presence-schema" className="schema-details">
+<summary>Options of <code>presence</code></summary>
+
+Exactly one of:
+
+**Option 1:** `mandatory` \| `optional`
+
+**Option 2:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `optional` | `expansion` \| `localized` \| `development` | ✓ |  |
+
+</details>
+
+</details>
+
+</details>
 
 
-## Schema Information
 
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/profile_schema.json</code> by <code>udb dev schema-docs</code>.</p>

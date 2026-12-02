@@ -1,5 +1,5 @@
 ---
-title: Psych Compatibility (v0.1)
+title: Config Schema (v0.1)
 sidebar_label: Config Schema
 custom_edit_url: null
 # This file is auto-generated from config_schema.json
@@ -11,15 +11,11 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 <AnchorOpenDetails />
 
-# Psych Compatibility
+# Config Schema
 
-<span class="badge badge--secondary">v0.1</span>
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/config_schema.json/v0.1/config_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`config_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/config_schema.json/v0.1/config_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/config_schema.json` and run `mise run gen`.
-:::
+A ✓ marks a required field. Select a linked type to see its definition.
 
 
 ## Quick Start
@@ -64,17 +60,17 @@ merge: '<<'
 
 
 
-## Properties
+## Fields
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `bound` | `number` (min: 1e+20, max: 1e-07) |  |  |
-| `constant` | `number` (const: `1e+20`) |  |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `bound` | [`bound`](../v0.2/schema_defs.mdx#bound) |  |  |
+| `constant` | `1e+20` (constant) |  |  |
 | `choices` | `1e+20` \| `1e-07` \| `-3832926594478627.5` |  |  |
-| `text` | `string` |  |  |
+| `text` | `string` |  | [↓&nbsp;example](#text-example) |
 
-<details id="text-example" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>text</code> example</summary>
+<details id="text-example" className="schema-details">
+<summary><code>text</code> example</summary>
 
 ```yaml
 body: "line1\n\n"
@@ -89,8 +85,8 @@ merge: '<<'
 
 ## Examples
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Example 1</summary>
+<details className="schema-details">
+<summary>Example 1</summary>
 
 ```yaml
 long: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
@@ -99,8 +95,8 @@ long: word word word word word word word word word word word word word word word
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Example 2</summary>
+<details className="schema-details">
+<summary>Example 2</summary>
 
 ```yaml
 body: "first \nsecond"
@@ -112,8 +108,8 @@ numbers:
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Example 3</summary>
+<details className="schema-details">
+<summary>Example 3</summary>
 
 ```yaml
 - null
@@ -126,8 +122,8 @@ numbers:
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Example 4</summary>
+<details className="schema-details">
+<summary>Example 4</summary>
 
 ```yaml
 1e+20
@@ -137,9 +133,4 @@ numbers:
 
 
 
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/config_schema.json</code> by <code>udb dev schema-docs</code>.</p>

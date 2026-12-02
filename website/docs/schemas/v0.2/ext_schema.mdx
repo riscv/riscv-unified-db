@@ -13,13 +13,7 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 # Extension Schema
 
-<span class="badge badge--secondary">v0.2</span>
-
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`ext_schema.json` v0.2](https://riscv.github.io/riscv-unified-db/schemas/ext_schema.json/v0.2/ext_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/ext_schema.json` and run `mise run gen`.
-:::
+<p className="schema-meta">Version `v0.2` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/ext_schema.json/v0.2/ext_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
 An ISA extension defines a named set of instructions, CSRs, and behaviors that can be implemented by a RISC-V processor. Each extension has one or more versioned releases, with various ratification states (development, frozen, public-review, ratification-ready, ratified, or nonstandard-released).
 
@@ -33,6 +27,8 @@ An ISA extension defines a named set of instructions, CSRs, and behaviors that c
 - `requirements`: Optional condition that must be true for the extension to be implementable (e.g., requires another extension)
 - `company`: Organization that developed the extension (defaults to RISC-V International for standard extensions)
 - `doc_license`: License for the extension documentation
+
+A YAML file that starts with `$schema: "ext_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
 
 ## Quick Start
@@ -54,50 +50,100 @@ versions:
 
 
 
-## Properties
+## Fields
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `string` (const: `ext_schema.json#`) | ✓ | Schema reference - must be `ext_schema.json#` |
-| `kind` | `string` (const: `extension`) | ✓ | Document type identifier - must be `extension` |
-| `name` | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `ext_schema.json#` (constant) | ✓ | Schema reference - must be `ext_schema.json#` |
+| `kind` | `extension` (constant) | ✓ | Document type identifier - must be `extension` |
+| `name` | [`extension_name`](../v0.4/schema_defs.mdx#extension_name) | ✓ | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) |
 | `long_name` | `string` | ✓ | One-line human-readable name for the extension (e.g., `Address generation`, `Bit Manipulation`) |
-| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | Full AsciiDoc documentation of the extension. May include multiple paragraphs, code examples, and cross-references. |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Full AsciiDoc documentation of the extension. May include multiple paragraphs, code examples, and cross-references. |
 | `type` | `unprivileged` \| `privileged` | ✓ | Privilege level of the extension. `unprivileged` extensions add instructions or behaviors accessible in user mode; `privileged` extensions add supervisor- or machine-mode functionality. |
-| `versions` | Array&lt;object&gt; [↓&nbsp;schema](#versions-schema) | ✓ | Ordered list of versioned releases of this extension, from oldest to newest. |
+| `versions` | Array&lt;`object`&gt; [↓&nbsp;details](#versions-schema) | ✓ | Ordered list of versioned releases of this extension, from oldest to newest. |
 | `rvi_jira_issue` | `string` |  | JIRA issue number tracking this extension in the RISC-V International issue tracker |
-| `company` | A company |  | Organization that developed this extension. Omit for RISC-V International standard extensions. |
-| `doc_license` | License that applies to the textual documentation for this extension |  | License for the extension documentation |
-| `requirements` | A condition (YAML structure or IDL function). See the conditions reference for details. |  | Condition that must be true for this extension to be implementable. If the condition is false, the extension cannot be implemented. Typically used to express that one extension requires another (e.g., `D` requires `F`). |
+| `company` | [`company`](../v0.4/schema_defs.mdx#company) |  | Organization that developed this extension. Omit for RISC-V International standard extensions. |
+| `doc_license` | [`license`](../v0.4/schema_defs.mdx#license) |  | License for the extension documentation |
+| `requirements` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | Condition that must be true for this extension to be implementable. If the condition is false, the extension cannot be implemented. Typically used to express that one extension requires another (e.g., `D` requires `F`). |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
 
-<details id="versions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>versions</code> item schema</summary>
+<details id="versions-schema" className="schema-details">
+<summary>Fields of each item of <code>versions</code></summary>
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `version` | `string` | ✓ | Version number in `MAJOR.MINOR.PATCH` format (e.g., `1.0.0`, `2.1.0`) |
-| `state` | `development` \| `frozen` \| `public-review` \| `ratification-ready` \| `ratified` \| `nonstandard-released` | ✓ | Ratification state of this version. See `spec_state` in schema_defs for all possible values and their meanings. |
-| `repositories` | Array&lt;object&gt; |  | Source repositories where this version of the extension is developed |
-| `ratification_date` | One of: `string` \| `string` \| `null` |  | Month when this version was ratified, in `YYYY-MM` format. Use `unknown` if the date is not recorded. Required when `state` is `ratified`. |
-| `release_date` | One of: `string` \| `string` \| `null` |  |  |
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `version` | [`extension_version`](../v0.4/schema_defs.mdx#extension_version) | ✓ | Version number in `MAJOR.MINOR.PATCH` format (e.g., `1.0.0`, `2.1.0`) |
+| `state` | [`spec_state`](../v0.4/schema_defs.mdx#spec_state) | ✓ | Ratification state of this version. See `spec_state` in schema_defs for all possible values and their meanings. |
+| `repositories` | Array&lt;`object`&gt; [↓&nbsp;details](#versions-item-repositories-schema) |  | Source repositories where this version of the extension is developed |
+| `ratification_date` | One of: `string` \| `null` [↓&nbsp;details](#versions-item-ratification-date-schema) |  | Month when this version was ratified, in `YYYY-MM` format. Use `unknown` if the date is not recorded. Required when `state` is `ratified`. |
+| `release_date` | One of: `string` \| `null` [↓&nbsp;details](#versions-item-release-date-schema) |  |  |
 | `changes` | Array&lt;`string`&gt; |  | List of changes introduced in this version relative to the previous version |
 | `breaking` | `boolean` |  | Whether this release starts a new compatibility range and is incompatible with every earlier version |
 | `url` | `string` |  | URL to the ratified specification document (e.g., a PDF on the RISC-V website) |
-| `contributors` | Array&lt;object&gt; |  | People who contributed to this version of the extension |
-| `requirements` | `boolean` \| `object` \| `object` \| `object` \| `object` \| `object` \| `object` |  | Additional condition that must be true for this specific version to be implementable, beyond any requirements on the extension overall. If the condition is false, this version cannot be implemented. |
+| `contributors` | Array&lt;`object`&gt; [↓&nbsp;details](#versions-item-contributors-schema) |  | People who contributed to this version of the extension |
+| `requirements` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | Additional condition that must be true for this specific version to be implementable, beyond any requirements on the extension overall. If the condition is false, this version cannot be implemented. |
+
+<details id="versions-item-repositories-schema" className="schema-details">
+<summary>Fields of each item of <code>repositories</code></summary>
+
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `url` | `string` |  | Repository URL |
+| `branch` | `string` |  | Branch or tag containing the work for this version |
+
+</details>
+
+<details id="versions-item-ratification-date-schema" className="schema-details">
+<summary>Options of <code>ratification_date</code></summary>
+
+Exactly one of:
+
+**Option 1:** `string` — A specific year and month in YYYY-MM format (pattern `^20[0-9][0-9]-(0[1-9]|1[0-2])$`)
+
+**Option 2:** `string` (pattern `^unknown$`)
+
+**Option 3:** `null`
+
+</details>
+
+<details id="versions-item-release-date-schema" className="schema-details">
+<summary>Options of <code>release_date</code></summary>
+
+Exactly one of:
+
+**Option 1:** `string` — A specific year and month in YYYY-MM format (pattern `^20[0-9][0-9]-(0[1-9]|1[0-2])$`)
+
+**Option 2:** `string` (pattern `^unknown$`)
+
+**Option 3:** `null`
+
+</details>
+
+<details id="versions-item-contributors-schema" className="schema-details">
+<summary>Fields of each item of <code>contributors</code></summary>
+
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | `string` |  | Contributor name in `GIVEN_NAME SURNAME` format |
+| `company` | `string` |  | Company the contributor worked for at the time, or `Individual` |
+| `email` | `string` |  | Contributor email address |
+
+</details>
 
 </details>
 
 
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
-
 
 ## Examples
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Extension with Requirements (B)</summary>
+<details className="schema-details">
+<summary>Extension with Requirements (B)</summary>
 
 ```yaml
 $schema: ext_schema.json#
@@ -133,9 +179,4 @@ versions:
 
 
 
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.2` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/ext_schema.json</code> by <code>udb dev schema-docs</code>.</p>

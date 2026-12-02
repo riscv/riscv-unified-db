@@ -13,89 +13,61 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 # Manual Version Schema
 
-<span class="badge badge--secondary">v0.1</span>
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/manual_version_schema.json/v0.1/manual_version_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
+A YAML file that starts with `$schema: "manual_version_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
-:::note[Auto-generated]
-This page is generated from [`manual_version_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/manual_version_schema.json/v0.1/manual_version_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/manual_version_schema.json` and run `mise run gen`.
-:::
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `manual_version_schema.json#` (constant) | ✓ |  |
+| `kind` | `manual version` (constant) | ✓ |  |
+| `name` | `string` | ✓ | Name (database key) of this version |
+| `long_name` | `string` | ✓ | One line description of the instruction |
+| `manual` | `object` [↓&nbsp;details](#manual-schema) | ✓ |  |
+| `version` | [`semantic_version`](../v0.4/schema_defs.mdx#semantic_version) | ✓ | Semantic version number within the manual |
+| `marketing_version` | `string` | ✓ | The publicly displayed version number |
+| `state` | [`spec_state`](../v0.4/schema_defs.mdx#spec_state) | ✓ | State of this version |
+| `volumes` | Array&lt;[`volume`](#volume)&gt; | ✓ | List of volumes in this version |
+| `url` | `string` |  | URL to the version, if stored external to the database |
+| `uses_isa_manual` | `boolean` |  | Whether or not this manual version is derived from riscv-isa-manual |
+| `isa_manual_tree` | `string` |  | The git tree-ish of the riscv-isa-manual repository used to generate this version |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+<details id="manual-schema" className="schema-details">
+<summary>Fields of <code>manual</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` |  | Pointer to the manual |
+
+</details>
+
 
 
 ## Definitions
 
-<details id="volume">
-<summary><strong><code>volume</code></strong></summary>
+Named types that the fields on this page refer to.
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+### `volume`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `title` | `string` | ✓ | Title of the volume |
 | `description` | `string` | ✓ | Description of the volume |
-| `authors` | Array&lt;\{`name`, `email`, `organization`\}&gt; [↓&nbsp;schema](#authors-schema) | ✓ |  |
+| `authors` | Array&lt;[`author`](../v0.4/schema_defs.mdx#author)&gt; | ✓ |  |
 | `chapters` | Array&lt;[`chapter`](#chapter)&gt; |  | Ordered (in display order) list of chapters |
-| `extensions` | Array&lt;\{`name`, `version`\}&gt; [↓&nbsp;schema](#extensions-schema) |  | List of extensions defined in this volume, with version numbers |
+| `extensions` | Array&lt;[`extension_with_version`](../v0.4/schema_defs.mdx#extension_with_version)&gt; |  | List of extensions defined in this volume, with version numbers |
 | `changes` | Array&lt;`string`&gt; |  | List of changes made since the last version |
 
-<details id="authors-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>authors</code> item schema</summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | `string` | ✓ | Author's full name |
-| `email` | `string` |  | Author's email address |
-| `organization` | `object` |  | Author's organization, which should be an RVI member (or individual) |
-
-</details>
-
-<details id="extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>extensions</code> item schema</summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | `string` | ✓ | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) |
-| `version` | `string` | ✓ | Exact version in `MAJOR[.MINOR[.PATCH]]` format (e.g., `2.1.0`, `2.1`, `2`) |
-
-</details>
-
-
-</details>
-
-<details id="chapter">
-<summary><strong><code>chapter</code></strong> — Relative (to the contents.yaml file) path to the chapter source</summary>
+### `chapter`
 
 Relative (to the contents.yaml file) path to the chapter source
 
 **Type:** `string`
 
-</details>
 
 
-
-## Properties
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ |  |
-| `kind` | `any` | ✓ |  |
-| `name` | `string` | ✓ | Name (database key) of this version |
-| `long_name` | `string` | ✓ | One line description of the instruction |
-| `manual` | `object` | ✓ |  |
-| `version` | `string` (pattern: `^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$`) | ✓ | Semantic version number within the manual |
-| `marketing_version` | `string` | ✓ | The publicly displayed version number |
-| `state` | Ratification state of a specification or extension version: `development` (actively being worked on), `frozen` (feature-complete, under review), `public-review` (open for public comment), `ratification-ready` (approved by the task group, awaiting board vote), `ratified` (officially approved by RISC-V International), or `nonstandard-released` (released but not part of the RISC-V standard). | ✓ | State of this version |
-| `volumes` | Array&lt;[`volume`](#volume)&gt; | ✓ | List of volumes in this version |
-| `url` | `string` |  | URL to the version, if stored external to the database |
-| `uses_isa_manual` | `boolean` |  | Whether or not this manual version is derived from riscv-isa-manual |
-| `isa_manual_tree` | `string` |  | The git tree-ish of the riscv-isa-manual repository used to generate this version |
-
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
-
-
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/manual_version_schema.json</code> by <code>udb dev schema-docs</code>.</p>

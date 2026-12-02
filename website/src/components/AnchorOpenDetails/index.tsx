@@ -26,7 +26,7 @@ function openDetailsForId(id: string): void {
   // Walk up the DOM looking for Docusaurus's <Details> component wrapper
   // or native HTML <details> elements.
   // Docusaurus renders <details> as a div with data-collapsed="true" when closed.
-  let el: HTMLElement | null = target.parentElement;
+  let el: HTMLElement | null = target;
   while (el) {
     if (el.dataset.collapsed === 'true') {
       const summary = el.querySelector(':scope > summary') as HTMLElement | null;

@@ -7,32 +7,40 @@ custom_edit_url: null
 ---
 
 
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
 # Instruction Opcode Schema
 
-<span class="badge badge--secondary">v0.2</span>
-
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`inst_opcode_schema.json` v0.2](https://riscv.github.io/riscv-unified-db/schemas/inst_opcode_schema.json/v0.2/inst_opcode_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/inst_opcode_schema.json` and run `mise run gen`.
-:::
+<p className="schema-meta">Version `v0.2` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/inst_opcode_schema.json/v0.2/inst_opcode_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
 Schema for instruction opcode definitions
 
+A YAML file that starts with `$schema: "inst_opcode_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
-## Properties
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ |  |
-| `kind` | `any` | ✓ |  |
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `inst_opcode_schema.json#` (constant) | ✓ |  |
+| `kind` | `instruction_opcode` (constant) | ✓ |  |
 | `name` | `string` | ✓ |  |
-| `data` | `object` | ✓ |  |
+| `data` | `object` [↓&nbsp;details](#data-schema) | ✓ |  |
+
+<details id="data-schema" className="schema-details">
+<summary>Fields of <code>data</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `location` | [`field_location`](../v0.4/schema_defs.mdx#field_location) |  | Location of a field in a register |
+| `value` | [`integer`](../v0.4/schema_defs.mdx#integer) |  | An integer, either native to JSON or a number-like string |
+| `display_name` | `string` |  |  |
+| `$parent_of` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+
+</details>
 
 
-## Schema Information
 
-| Property | Value |
-|----------|-------|
-| Version | `v0.2` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/inst_opcode_schema.json</code> by <code>udb dev schema-docs</code>.</p>

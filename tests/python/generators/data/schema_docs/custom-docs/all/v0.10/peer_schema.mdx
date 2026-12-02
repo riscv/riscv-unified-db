@@ -7,19 +7,11 @@ custom_edit_url: null
 ---
 
 
-import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
-
-<AnchorOpenDetails />
-
 # Peer Schema
 
-<span class="badge badge--secondary">v0.10</span>
+<p className="schema-meta">Version `v0.10` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/peer_schema.json/v0.10/peer_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`peer_schema.json` v0.10](https://riscv.github.io/riscv-unified-db/schemas/peer_schema.json/v0.10/peer_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/peer_schema.json` and run `mise run gen`.
-:::
+A ✓ marks a required field. Select a linked type to see its definition.
 
 
 ## Variants
@@ -33,33 +25,27 @@ This schema accepts **one of** the following variants, distinguished by the `typ
 
 First &lt;object&gt;
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `type` | `string` (const: `Full Variant!`) |  |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `type` | `Full Variant!` (constant) |  |  |
 | `value` | `alpha` \| `beta` |  |  |
 
 ### `Other Variant`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `type` | `string` (const: `Other Variant`) |  |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `type` | `Other Variant` (constant) |  |  |
 
 
 
 ## Definitions
 
-<details id="remote">
-<summary><strong><code>remote</code></strong></summary>
+Named types that the fields on this page refer to.
 
-**Type:** `integer`
+### `remote`
 
-</details>
-
+**Type:** `integer`, minimum `0`, maximum `15`
 
 
-## Schema Information
 
-| Property | Value |
-|----------|-------|
-| Version | `v0.10` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/peer_schema.json</code> by <code>udb dev schema-docs</code>.</p>

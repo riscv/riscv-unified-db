@@ -1,5 +1,5 @@
 ---
-title: MMR description (v0.1)
+title: MMR Schema (v0.1)
 sidebar_label: MMR Schema
 custom_edit_url: null
 # This file is auto-generated from mmr_schema.json
@@ -7,42 +7,44 @@ custom_edit_url: null
 ---
 
 
-# MMR description
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
-<span class="badge badge--secondary">v0.1</span>
+<AnchorOpenDetails />
 
-<br />
+# MMR Schema
 
-:::note[Auto-generated]
-This page is generated from [`mmr_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/mmr_schema.json/v0.1/mmr_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/mmr_schema.json` and run `mise run gen`.
-:::
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/mmr_schema.json/v0.1/mmr_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
 A memory-mapped register specification
 
+A YAML file that starts with `$schema: "mmr_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
-## Properties
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
-| `kind` | `any` | ✓ | Object type |
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `mmr_schema.json#` (constant) | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
+| `kind` | `mmr` (constant) | ✓ | Object type |
 | `name` | `string` | ✓ | MMR name |
 | `long_name` | `string` | ✓ | One line description for the MMR |
-| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | Function of the register |
-| `definedBy` | A condition (YAML structure or IDL function). See the conditions reference for details. | ✓ | Extension(s) that define the MMR |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Function of the register |
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension(s) that define the MMR |
 | `physical_address` | `integer` | ✓ | Physical memory address of the register |
 | `writable` | `boolean` | ✓ | Whether or not the register can be written by software |
 | `length` | `8` \| `16` \| `32` \| `64` \| `128` | ✓ | Length, in bits, of the register. Must be a fixed integer (no XLEN-dependent lengths for MMIO). |
-| `fields` | `object` |  | fields of this MMR |
+| `fields` | `object` [↓&nbsp;details](#fields-schema) |  | fields of this MMR |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
 
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
+<details id="fields-schema" className="schema-details">
+<summary>Fields of <code>fields</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `^[a-zA-Z].*$` | [`csr_field`](../v0.3/csr_schema.mdx#csr_field) |  | Field in a CSR register |
+
+</details>
 
 
-## Schema Information
 
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/mmr_schema.json</code> by <code>udb dev schema-docs</code>.</p>

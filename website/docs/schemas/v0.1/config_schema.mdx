@@ -1,5 +1,5 @@
 ---
-title: Configuration Schema (v0.1)
+title: Config Schema (v0.1)
 sidebar_label: Config Schema
 custom_edit_url: null
 # This file is auto-generated from config_schema.json
@@ -11,15 +11,9 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 <AnchorOpenDetails />
 
-# Configuration Schema
+# Config Schema
 
-<span class="badge badge--secondary">v0.1</span>
-
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`config_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/config_schema.json/v0.1/config_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/config_schema.json` and run `mise run gen`.
-:::
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/config_schema.json/v0.1/config_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
 A configuration represents RISC-V architectural choices - ranging from complete design specifications to requirement sets to unconstrained baselines.
 
@@ -36,6 +30,8 @@ Configurations come in three forms:
 The variant is selected by the `type` field. Fields common to all variants: `name`, `description`, `arch_overlay`. The `params` field is available on `fully configured` and `partially configured` variants.
 
 > **Note:** Schema validation checks structural correctness only. A schema-valid file can still be semantically invalid - for example, referencing an extension version that does not exist in the database, or omitting a parameter that is required by the implemented extensions.
+
+A ✓ marks a required field. Select a linked type to see its definition.
 
 
 ## Quick Start
@@ -92,30 +88,33 @@ This schema accepts **one of** the following variants, distinguished by the `typ
 
 ### `fully configured`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ | Schema reference - must be `config_schema.json#` |
-| `kind` | `string` (const: `architecture configuration`) | ✓ | Document type identifier - must be `architecture configuration` |
-| `type` | `string` (const: `fully configured`) | ✓ | Configuration specificity level - `fully configured` means all extensions and parameters are explicitly specified |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `config_schema.json#` (constant) | ✓ | Schema reference - must be `config_schema.json#` |
+| `kind` | `architecture configuration` (constant) | ✓ | Document type identifier - must be `architecture configuration` |
+| `type` | `fully configured` (constant) | ✓ | Configuration specificity level - `fully configured` means all extensions and parameters are explicitly specified |
 | `name` | `string` | ✓ | Name of the configuration |
 | `description` | `string` | ✓ | Human-readable description of this configuration (AsciiDoc format) |
 | `params` | `object` | ✓ | Architecture parameters that define implementation choices (e.g., `MXLEN: 64`, privilege modes, physical address width, etc.). Parameter names and valid values are defined by the parameter data files in `spec/std/isa/param/`. |
-| `implemented_extensions` | Array&lt;\{`name`, `version`\}&gt; [↓&nbsp;schema](#implemented-extensions-schema) | ✓ | Extensions implemented by this architecture [↓&nbsp;example](#implemented-extensions-example) |
+| `implemented_extensions` | Array&lt;`object`&gt; [↓&nbsp;details](#fully-configured-implemented-extensions-schema) | ✓ | Extensions implemented by this architecture [↓&nbsp;example](#fully-configured-implemented-extensions-example) |
 | `arch_overlay` | `string` |  | Optional arch overlay to apply. Can be either the name of a directory under arch_overlay/ or an absolute or relative path to an overlay directory |
-| `compatible` | One of: `string` \| Array&lt;`string`&gt; |  | Declares that this configuration is compatible with one or more other configurations — meaning there exists at least one concrete hardware implementation that satisfies both this config and each listed config simultaneously. Each pointer is either the name of a config in the repository cfgs/ directory or a path to a config YAML file (absolute, or relative to this file). Compatibility is checked transitively: if config B lists config C as compatible, then this config must also be compatible with C. [↓&nbsp;example](#compatible-example) |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+| `compatible` | One of: `string` \| Array&lt;`string`&gt; |  | Declares that this configuration is compatible with one or more other configurations — meaning there exists at least one concrete hardware implementation that satisfies both this config and each listed config simultaneously. Each pointer is either the name of a config in the repository cfgs/ directory or a path to a config YAML file (absolute, or relative to this file). Compatibility is checked transitively: if config B lists config C as compatible, then this config must also be compatible with C. [↓&nbsp;example](#fully-configured-compatible-example) |
 
-<details id="implemented-extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>implemented_extensions</code> item schema</summary>
+<details id="fully-configured-implemented-extensions-schema" className="schema-details">
+<summary>Fields of each item of <code>implemented_extensions</code></summary>
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | `string` | ✓ | Extension name |
-| `version` | `string` | ✓ | Exact implemented extension version, either bare or prefixed with `=` (e.g., `2.1.0`, `2.1`, `= 2.1`) |
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`extension_name`](../v0.4/schema_defs.mdx#extension_name) | ✓ | Extension name |
+| `version` | [`implemented_extension_version`](../v0.4/schema_defs.mdx#implemented_extension_version) | ✓ | Exact implemented extension version, either bare or prefixed with `=` (e.g., `2.1.0`, `2.1`, `= 2.1`) |
 
 </details>
 
-<details id="implemented-extensions-example" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>implemented_extensions</code> example</summary>
+<details id="fully-configured-implemented-extensions-example" className="schema-details">
+<summary><code>implemented_extensions</code> example</summary>
 
 ```yaml
 - name: I
@@ -129,70 +128,36 @@ This schema accepts **one of** the following variants, distinguished by the `typ
 
 </details>
 
-<details id="compatible-example" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>compatible</code> example</summary>
+<details id="fully-configured-compatible-example" className="schema-details">
+<summary><code>compatible</code> example</summary>
 
 ```yaml
 profile/RVA23U64
 ```
 
 </details>
-
-
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
 
 ### `partially configured`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `string` (const: `config_schema.json#`) | ✓ | Schema reference - must be `config_schema.json#` |
-| `kind` | `string` (const: `architecture configuration`) | ✓ | Document type identifier - must be `architecture configuration` |
-| `type` | `string` (const: `partially configured`) | ✓ | Configuration specificity level - `partially configured` means some extensions/parameters are specified as requirements while others are left open |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `config_schema.json#` (constant) | ✓ | Schema reference - must be `config_schema.json#` |
+| `kind` | `architecture configuration` (constant) | ✓ | Document type identifier - must be `architecture configuration` |
+| `type` | `partially configured` (constant) | ✓ | Configuration specificity level - `partially configured` means some extensions/parameters are specified as requirements while others are left open |
 | `name` | `string` | ✓ | Name of the configuration |
 | `description` | `string` | ✓ | Human-readable description of this configuration (AsciiDoc format) |
-| `mandatory_extensions` | Array&lt;\{`name`, `version`\}&gt; [↓&nbsp;schema](#mandatory-extensions-schema) | ✓ | Extensions mandatory in this architecture |
+| `mandatory_extensions` | Array&lt;[`extension_requirement`](../v0.4/schema_defs.mdx#extension_requirement)&gt; | ✓ | Extensions mandatory in this architecture |
 | `params` | `object` |  | Architecture parameters that constrain compliant implementations. The entire `params` key may be omitted if no parameter constraints are needed. Parameter names and valid values are defined by the parameter data files in `spec/std/isa/param/`. |
 | `arch_overlay` | `string` |  | Optional arch overlay to apply. Can be either the name of a directory under arch_overlay/ or an absolute or relative path to an overlay directory |
-| `compatible` | One of: `string` \| Array&lt;`string`&gt; |  | Declares that this configuration is compatible with one or more other configurations — meaning there exists at least one concrete hardware implementation that satisfies both this config and each listed config simultaneously. Each pointer is either the name of a config in the repository cfgs/ directory or a path to a config YAML file (absolute, or relative to this file). Compatibility is checked transitively: if config B lists config C as compatible, then this config must also be compatible with C. [↓&nbsp;example](#compatible-example) |
-| `non_mandatory_extensions` | Array&lt;\{`name`, `version`\}&gt; [↓&nbsp;schema](#non-mandatory-extensions-schema) |  | Optional extensions with special significance in this architecture. For configurable IP, these are optionally supported extensions. For profiles, these are profile-optional extensions. |
-| `prohibited_extensions` | Array&lt;\{`name`, `version`\}&gt; [↓&nbsp;schema](#prohibited-extensions-schema) |  | Extensions explicitly prohibited in this architecture. Does *not* need to include extensions that are excluded because of a conflict-by-definition with a mandatory extension, as those will be calculated automatically |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+| `compatible` | One of: `string` \| Array&lt;`string`&gt; |  | Declares that this configuration is compatible with one or more other configurations — meaning there exists at least one concrete hardware implementation that satisfies both this config and each listed config simultaneously. Each pointer is either the name of a config in the repository cfgs/ directory or a path to a config YAML file (absolute, or relative to this file). Compatibility is checked transitively: if config B lists config C as compatible, then this config must also be compatible with C. [↓&nbsp;example](#partially-configured-compatible-example) |
+| `non_mandatory_extensions` | Array&lt;[`extension_requirement`](../v0.4/schema_defs.mdx#extension_requirement)&gt; |  | Optional extensions with special significance in this architecture. For configurable IP, these are optionally supported extensions. For profiles, these are profile-optional extensions. |
+| `prohibited_extensions` | Array&lt;[`extension_requirement`](../v0.4/schema_defs.mdx#extension_requirement)&gt; |  | Extensions explicitly prohibited in this architecture. Does *not* need to include extensions that are excluded because of a conflict-by-definition with a mandatory extension, as those will be calculated automatically |
 | `additional_extensions` | `boolean` |  | Whether a compliant instance may implement extensions beyond those listed in `mandatory_extensions`/`non_mandatory_extensions`. Defaults to `true` if omitted. |
-| `requirements` | A condition (YAML structure or IDL function). See the conditions reference for details. |  | Additional condition that must be satisfied for this configuration to be valid (e.g., a parameter constraint or extension dependency). |
+| `requirements` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | Additional condition that must be satisfied for this configuration to be valid (e.g., a parameter constraint or extension dependency). |
 
-<details id="mandatory-extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>mandatory_extensions</code> item schema</summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | `string` | ✓ | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) |
-| `version` | `string` \| Array&lt;`string`&gt; |  | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
-
-</details>
-
-<details id="non-mandatory-extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>non_mandatory_extensions</code> item schema</summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | `string` | ✓ | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) |
-| `version` | `string` \| Array&lt;`string`&gt; |  | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
-
-</details>
-
-<details id="prohibited-extensions-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>prohibited_extensions</code> item schema</summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | `string` | ✓ | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) |
-| `version` | `string` \| Array&lt;`string`&gt; |  | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
-
-</details>
-
-<details id="compatible-example" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>compatible</code> example</summary>
+<details id="partially-configured-compatible-example" className="schema-details">
+<summary><code>compatible</code> example</summary>
 
 ```yaml
 profile/RVA23U64
@@ -200,32 +165,24 @@ profile/RVA23U64
 
 </details>
 
-
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
-
 ### `unconfigured`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `string` (const: `config_schema.json#`) | ✓ | Schema reference - must be `config_schema.json#` |
-| `kind` | `string` (const: `architecture configuration`) | ✓ | Document type identifier - must be `architecture configuration` |
-| `type` | `string` (const: `unconfigured`) | ✓ | Configuration specificity level - `unconfigured` represents the entire RISC-V specification with all implementation choices left unresolved |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `config_schema.json#` (constant) | ✓ | Schema reference - must be `config_schema.json#` |
+| `kind` | `architecture configuration` (constant) | ✓ | Document type identifier - must be `architecture configuration` |
+| `type` | `unconfigured` (constant) | ✓ | Configuration specificity level - `unconfigured` represents the entire RISC-V specification with all implementation choices left unresolved |
 | `name` | `string` | ✓ | Name of the configuration |
 | `description` | `string` | ✓ | Human-readable description of this configuration (AsciiDoc format) |
 | `arch_overlay` | `string` |  | Optional arch overlay to apply. Can be either the name of a directory under arch_overlay/ or an absolute or relative path to an overlay directory |
-
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
 
 
 
 ## Examples
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Full Configuration Example (RV64)</summary>
+<details className="schema-details">
+<summary>Full Configuration Example (RV64)</summary>
 
 ```yaml
 $schema: config_schema.json#
@@ -260,8 +217,8 @@ implemented_extensions:
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Partial Configuration Example (Profile)</summary>
+<details className="schema-details">
+<summary>Partial Configuration Example (Profile)</summary>
 
 ```yaml
 $schema: config_schema.json#
@@ -295,8 +252,8 @@ additional_extensions: false
 
 </details>
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Unconfigured Example</summary>
+<details className="schema-details">
+<summary>Unconfigured Example</summary>
 
 ```yaml
 $schema: config_schema.json#
@@ -311,9 +268,4 @@ description: Generic unconfigured RISC-V architecture
 
 
 
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/config_schema.json</code> by <code>udb dev schema-docs</code>.</p>

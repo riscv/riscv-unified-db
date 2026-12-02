@@ -13,110 +13,92 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 # PRM Schema
 
-<span class="badge badge--secondary">v0.1</span>
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/prm_schema.json/v0.1/prm_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
+A YAML file that starts with `$schema: "prm_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
-:::note[Auto-generated]
-This page is generated from [`prm_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/prm_schema.json/v0.1/prm_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/prm_schema.json` and run `mise run gen`.
-:::
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `prm_schema.json#` (constant) | ✓ |  |
+| `kind` | `programmer reference manual` (constant) | ✓ |  |
+| `name` | [`specification_name`](#specification_name) | ✓ | Name (database key) of this PRM |
+| `description` | `string` | ✓ | Brief description of this PRM |
+| `processor_config` | `object` [↓&nbsp;details](#processor-config-schema) | ✓ |  |
+| `chapters` | Array&lt;[`prm_chapter`](#prm_chapter)&gt; | ✓ | Ordered list of chapters in the PRM |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+<details id="processor-config-schema" className="schema-details">
+<summary>Fields of <code>processor_config</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ | Reference to the processor configuration file this PRM documents |
+
+</details>
+
 
 
 ## Definitions
 
-<details id="identifier">
-<summary><strong><code>identifier</code></strong></summary>
+Named types that the fields on this page refer to.
 
-**Type:** `string`
+### `identifier`
 
-</details>
+**Type:** `string`, pattern `^[a-z][a-z0-9_]*$`
 
-<details id="specification-name">
-<summary><strong><code>specification_name</code></strong></summary>
+### `specification_name`
 
-**Type:** `string`
+**Type:** `string`, pattern `^[a-zA-Z_][a-zA-Z0-9_]*$`
 
-</details>
+### `prm_chapter`
 
-<details id="prm-chapter">
-<summary><strong><code>prm_chapter</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `id` | [`identifier`](#identifier) | ✓ | Unique identifier for the chapter |
 | `title` | `string` | ✓ | Human-readable title for the chapter |
 | `description` | `string` |  | Optional description of the chapter |
 | `level` | `integer` |  | AsciiDoc heading level (1-6) |
 | `type` | `standard` \| `appendix` |  | Type of chapter - standard or appendix |
 | `auto_generate` | Array&lt;`instructions` \| `csrs`&gt; |  | Auto-generate reference content for instructions and/or CSRs |
-| `external_documentation` | Array&lt;[`external_documentation`](#external-documentation)&gt; |  | External documentation sources to include |
-| `non_isa_specifications` | Array&lt;[`non_isa_specification`](#non-isa-specification)&gt; |  | UDB non-ISA specification references |
+| `external_documentation` | Array&lt;[`external_documentation`](#external_documentation)&gt; |  | External documentation sources to include |
+| `non_isa_specifications` | Array&lt;[`non_isa_specification`](#non_isa_specification)&gt; |  | UDB non-ISA specification references |
 
-</details>
-
-<details id="external-documentation">
-<summary><strong><code>external_documentation</code></strong> — External documentation source (ISA manuals, external specs, etc.)</summary>
+### `external_documentation`
 
 External documentation source (ISA manuals, external specs, etc.)
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `source` | `string` | ✓ | Source identifier (e.g., 'riscv-isa-manual', 'riscv-elf-psabi-doc') |
 | `type` | `isa_manual` \| `external_spec` | ✓ | Type of external documentation |
 | `path` | `string` | ✓ | Relative path from workspace root to documentation directory |
-| `version` | Version requirement or list of requirements (e.g., `>= 2.0` or `['>= 2.0', '< 3.0']`) |  | Version requirement |
-| `chapters` | Array&lt;[`external_chapter`](#external-chapter)&gt; |  | Specific chapters or sections to include |
+| `version` | [`version_requirements`](../v0.4/schema_defs.mdx#version_requirements) |  | Version requirement |
+| `chapters` | Array&lt;[`external_chapter`](#external_chapter)&gt; |  | Specific chapters or sections to include |
 | `resolve_includes` | `boolean` |  | Resolve AsciiDoc include directives |
 
-</details>
-
-<details id="non-isa-specification">
-<summary><strong><code>non_isa_specification</code></strong> — UDB non-ISA specification reference</summary>
+### `non_isa_specification`
 
 UDB non-ISA specification reference
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | [`specification_name`](#specification-name) | ✓ | Name of the UDB non-ISA specification |
-| `version` | Version requirement or list of requirements (e.g., `>= 2.0` or `['>= 2.0', '< 3.0']`) | ✓ | Version requirement for the specification |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`specification_name`](#specification_name) | ✓ | Name of the UDB non-ISA specification |
+| `version` | [`version_requirements`](../v0.4/schema_defs.mdx#version_requirements) | ✓ | Version requirement for the specification |
 
-</details>
-
-<details id="external-chapter">
-<summary><strong><code>external_chapter</code></strong> — Reference to external chapter or section</summary>
+### `external_chapter`
 
 Reference to external chapter or section
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `file` | `string` | ✓ | Filename to include (e.g., 'riscv-cc.adoc', 'rv32.adoc') |
 | `title` | `string` |  | Custom title for this chapter |
 | `exclude_content` | Array&lt;`string`&gt; |  | Content IDs to exclude (excludes entire sections/chapters and their subsections by AsciiDoc ID) |
 | `level_offset` | `integer` |  | Heading level offset |
 
-</details>
 
 
-
-## Properties
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ |  |
-| `kind` | `any` | ✓ |  |
-| `name` | [`specification_name`](#specification-name) | ✓ | Name (database key) of this PRM |
-| `description` | `string` | ✓ | Brief description of this PRM |
-| `processor_config` | `object` | ✓ |  |
-| `chapters` | Array&lt;[`prm_chapter`](#prm-chapter)&gt; | ✓ | Ordered list of chapters in the PRM |
-
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
-
-
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/prm_schema.json</code> by <code>udb dev schema-docs</code>.</p>

@@ -12,13 +12,11 @@ from pathlib import Path, PurePosixPath
 from udb.database.schema import SchemaStore
 from udb.database.serialization import dumps_json
 from udb.generators.files import AuthoringPlan, GeneratedFile
-from udb.generators.schemas._input import ProjectionNotice, snapshot, validate_projection
+from udb.generators.schemas._input import snapshot, validate_projection
 from udb.generators.schemas._render import PageRenderer, render_index
 from udb.generators.schemas._types import SchemaDocsError
-from udb.generators.schemas._usage import ProjectionUsage
 
 __all__ = [
-    "ProjectionNotice",
     "SchemaDocsError",
     "SchemaDocumentation",
     "SchemaDocumentationPlan",
@@ -28,10 +26,9 @@ __all__ = [
 
 @dataclass(frozen=True)
 class SchemaDocumentationPlan:
-    """Validated outputs plus disclosed presentation limits."""
+    """Validated outputs and the page history that they depend on."""
 
     authoring: AuthoringPlan
-    notices: tuple[ProjectionNotice, ...]
     current_pages: tuple[PurePosixPath, ...]
     history_pages: frozenset[PurePosixPath]
 
@@ -84,16 +81,10 @@ class SchemaDocumentation:
 
     def __init__(self, schemas: SchemaStore | None = None) -> None:
         self._schemas = snapshot(schemas)
-        notices = list(validate_projection(self._schemas))
-        usage = ProjectionUsage(self._schemas)
+        validate_projection(self._schemas)
         self._rendered = {
-            name: PageRenderer(name, self._schemas, usage).generate() for name in self._schemas
+            name: PageRenderer(name, self._schemas).generate() for name in self._schemas
         }
-        recorded = {(notice.schema, notice.pointer, notice.keyword) for notice in notices}
-        for omission in usage.omissions():
-            if omission[:3] not in recorded:
-                notices.append(ProjectionNotice(*omission))
-        self.notices = tuple(notices)
 
     @property
     def schema_names(self) -> tuple[str, ...]:
@@ -146,7 +137,7 @@ class SchemaDocumentation:
             outputs.append(generated(path, dumps_json(category, sort_keys=False)))
         outputs.append(generated(PurePosixPath("index.mdx"), render_index(pages, current)))
         return SchemaDocumentationPlan(
-            AuthoringPlan(tuple(outputs)), self.notices, tuple(current_pages), history_pages
+            AuthoringPlan(tuple(outputs)), tuple(current_pages), history_pages
         )
 
 

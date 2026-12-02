@@ -9,28 +9,19 @@ custom_edit_url: null
 
 # Profile Release Schema
 
-<span class="badge badge--secondary">v0.1</span>
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/profile_release_schema.json/v0.1/profile_release_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`profile_release_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/profile_release_schema.json/v0.1/profile_release_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/profile_release_schema.json` and run `mise run gen`.
-:::
+A YAML file that starts with `$schema: "profile_release_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
 
-## Properties
+## Fields
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ |  |
-| `kind` | `any` | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `profile_release_schema.json#` (constant) | ✓ |  |
+| `kind` | `profile release` (constant) | ✓ |  |
 | `name` | `string` | ✓ | Name (database key) of this Profile Release |
 | `long_name` | `string` | ✓ | One line description of this Profile Release |
 
 
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/profile_release_schema.json</code> by <code>udb dev schema-docs</code>.</p>

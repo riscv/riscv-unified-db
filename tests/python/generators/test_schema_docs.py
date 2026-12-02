@@ -106,16 +106,16 @@ def test_default_bundled_generation_is_offline_and_repository_independent(tmp_pa
 
 def test_api_uses_instance_snapshot_without_mutating_store(tmp_path):
     root = tmp_path / "schemas"
-    store = write_schema(root, title="One")
+    store = write_schema(root, description="One")
     first = SchemaDocumentation(store)
-    second = SchemaDocumentation(write_schema(root, title="Two"))
-    assert "title: One (v0.1)" in first.render("sample.json")
-    assert "title: Two (v0.1)" in second.render("sample.json")
+    second = SchemaDocumentation(write_schema(root, description="Two"))
+    assert "\nOne\n" in first.render("sample.json")
+    assert "\nTwo\n" in second.render("sample.json")
     assert store.versioned_uri("sample.json#") == "v0.1/sample.json#"
     assert (
         store.resolved_schemas(base_url="https://example.org")[
             PurePosixPath("sample.json/v0.1/sample.json")
-        ]["title"]
+        ]["description"]
         == "One"
     )
 
@@ -319,81 +319,6 @@ def test_cyclic_expandable_refs_fail_before_any_writes(tmp_path):
     assert not output.exists()
 
 
-def test_projection_notices_have_exact_locations():
-    docs = load_docs(ROOT / "spec/schemas")
-    assert all(notice.pointer.startswith("/") for notice in docs.notices)
-    assert any(
-        notice.schema == "csr_schema.json" and "suppresses" in notice.message
-        for notice in docs.notices
-    )
-
-
-@pytest.mark.parametrize(
-    ("schema", "pointer", "keyword"),
-    [
-        ("schema_defs.json", "/$defs/date/examples", "examples"),
-        (
-            "ext_schema.json",
-            "/properties/versions/items/properties/release_date/oneOf/0/description",
-            "description",
-        ),
-        (
-            "ext_schema.json",
-            "/properties/versions/items/properties/ratification_date/oneOf/0/examples",
-            "examples",
-        ),
-        (
-            "csr_schema.json",
-            "/$defs/csr_field/properties/reset_value/oneOf/0/description",
-            "description",
-        ),
-        (
-            "inst_schema.json",
-            "/$defs/old_encoding/properties/match/oneOf/2/description",
-            "description",
-        ),
-    ],
-)
-def test_real_omitted_annotations_are_disclosed(schema, pointer, keyword):
-    docs = load_docs(ROOT / "spec/schemas")
-    assert any(
-        (notice.schema, notice.pointer, notice.keyword) == (schema, pointer, keyword)
-        for notice in docs.notices
-    )
-
-
-def test_usage_reports_omitted_and_partial_but_not_rendered_content(tmp_path):
-    store = write_schema(
-        tmp_path / "schemas",
-        title="Rendered root title",
-        description="Rendered root description",
-        properties={
-            "field": {
-                "type": "string",
-                "title": "Omitted property title",
-                "description": "First paragraph.\n\nOmitted second paragraph.",
-                "examples": ["first", "second"],
-            },
-        },
-        **{
-            "$defs": {
-                "constant": {"type": "string", "const": "omitted", "title": "Omitted title"},
-                "described": {"type": "string", "description": "Rendered definition description"},
-                "values": {"enum": ["rendered", "values"]},
-            }
-        },
-    )
-    docs = SchemaDocumentation(store)
-    notices = {notice.pointer: notice.message for notice in docs.notices}
-    for pointer in ("/properties/field/title", "/$defs/constant/title", "/$defs/constant/const"):
-        assert "not rendered" in notices[pointer]
-    for pointer in ("/properties/field/description", "/properties/field/examples"):
-        assert "partially rendered" in notices[pointer]
-    for pointer in ("/title", "/description", "/$defs/described/description", "/$defs/values/enum"):
-        assert pointer not in notices
-    assert "Omitted second paragraph" not in docs.render("sample.json")
-
-
 def _schema_docs(*arguments: str) -> int:
     from udb.cli import main
 
@@ -456,52 +381,39 @@ def test_cli_outside_checkout_with_empty_path(tmp_path):
     assert page.read_text() == "deliberate drift"
 
 
-def test_all_suppressed_constraint_contexts_have_notices(tmp_path):
-    store = write_schema(
-        tmp_path / "schemas",
-        properties={
-            "null": {"type": "null"},
-            "typed": {"type": "integer", "enum": [1, 1.5]},
-            "a/b~c": {"type": "string", "title": "omitted", "pattern": "omitted"},
-            "nested": {"type": "object", "$schema": DIALECT},
-            "conjunctive": {
-                "type": "string",
-                "oneOf": [{"type": "integer", "description": "omitted"}],
-            },
-        },
-        required=["null"],
-    )
-    docs = load_docs(tmp_path / "schemas")
-    assert docs.schema_names == ("sample.json",)
-    messages = {notice.pointer: notice.message for notice in docs.notices}
-    for pointer in (
-        "/properties/typed/type",
-        "/properties/a~1b~0c/title",
-        "/properties/a~1b~0c/pattern",
-        "/properties/nested/$schema",
-        "/properties/conjunctive/oneOf",
-        "/properties/conjunctive/oneOf/0/type",
-        "/properties/conjunctive/oneOf/0/description",
-    ):
-        assert pointer in messages
-    assert "partially rendered" in messages["/required"]
-    assert "partially rendered" in messages["/properties"]
-    # Keep the caller's public store reusable, not mutated by notice collection.
-    assert any(
-        path.name == "sample.json"
-        for path in store.resolved_schemas(base_url="https://schemas.udb.invalid")
-    )
-
-
-def test_typeless_root_does_not_silently_drop_its_properties(tmp_path):
-    write_schema(tmp_path / "schemas", properties={"omitted": {"type": "string"}})
+def test_typeless_root_renders_its_properties(tmp_path):
+    write_schema(tmp_path / "schemas", properties={"shown": {"type": "string"}})
     schema = tmp_path / "schemas/sample.json"
     value = json.loads(schema.read_text())
     del value["type"]
     schema.write_text(json.dumps(value))
-    docs = load_docs(tmp_path / "schemas")
-    assert any(notice.pointer == "/properties" for notice in docs.notices)
-    assert "omitted" not in docs.render("sample.json")
+    assert "| `shown` | `string` |" in load_docs(tmp_path / "schemas").render("sample.json")
+
+
+def test_nested_objects_maps_and_options_are_rendered(tmp_path):
+    write_schema(
+        tmp_path / "schemas",
+        properties={
+            "map": {
+                "patternProperties": {
+                    "^[a-z]+$": {"properties": {"inner": {"type": "string"}}, "required": ["inner"]}
+                }
+            },
+            "match": {
+                "oneOf": [
+                    {"type": "string", "pattern": "^1+$", "description": "Ones"},
+                    {"type": "string", "pattern": "^0+$", "description": "Zeros"},
+                ]
+            },
+        },
+    )
+    page = load_docs(tmp_path / "schemas").render("sample.json")
+    assert "| `map` | `object` [↓&nbsp;details](#map-schema) |" in page
+    assert 'id="map-key-schema"' in page
+    assert "| `inner` | `string` | ✓ |" in page
+    assert "| `match` | `string` [↓&nbsp;details](#match-schema) |" in page
+    assert "**Option 1:** `string` — Ones (pattern `^1+$`)" in page
+    assert "**Option 2:** `string` — Zeros (pattern `^0+$`)" in page
 
 
 def test_required_properties_come_first_in_schema_order(tmp_path):

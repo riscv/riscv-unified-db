@@ -7,34 +7,25 @@ custom_edit_url: null
 ---
 
 
-import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
-
-<AnchorOpenDetails />
-
 # Register File Schema
 
-<span class="badge badge--secondary">v0.1</span>
-
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`register_file_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/register_file_schema.json/v0.1/register_file_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/register_file_schema.json` and run `mise run gen`.
-:::
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/register_file_schema.json/v0.1/register_file_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
 Schema for describing a register file
+
+Other schemas refer to these definitions with `register_file_schema.json#/$defs/<name>`.
 
 
 ## Definitions
 
-<details id="register-entry">
-<summary><strong><code>register_entry</code></strong></summary>
+### `register_entry`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | Register name | ✓ |  |
-| `abi_mnemonics` | Array&lt;Register alias or ABI mnemonic&gt; |  | ABI mnemonic names for the register |
-| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; |  |  |
-| `when` | A requirement on an extension. Can either specify just an extension name, in which case version '>= 0' is implied, or both a name and a requirement \| `object` |  |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`register_name`](../v0.4/schema_defs.mdx#register_name) | ✓ | Register name |
+| `abi_mnemonics` | Array&lt;[`register_alias`](../v0.4/schema_defs.mdx#register_alias)&gt; |  | ABI mnemonic names for the register |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) |  |  |
+| `when` | [`requires_entry`](../v0.4/schema_defs.mdx#requires_entry) |  |  |
 | `reset_value` | `string` |  | IDL literal expression for the reset value (e.g., '0'). Omit if reset state is unknown. |
 | `arch_read()` | `string` |  | Function describing the architecturally defined read behavior. Use this for architecturally mandated effects (e.g., x0 always reads as zero). |
 | `arch_write(value)` | `string` |  | Function describing the architecturally defined write behavior. Given a 'value', return the architecturally required result (e.g., x0 ignores writes and always yields zero). |
@@ -42,34 +33,21 @@ Schema for describing a register file
 | `callee_saved` | `boolean` |  | Whether the register is callee-saved |
 | `roles` | Array&lt;`zero` \| `return_address` \| `alternate_link_register` \| `stack_pointer` \| `global_pointer` \| `thread_pointer` \| `frame_pointer` \| `return_value` \| `argument` \| `temporary`&gt; |  |  |
 
-</details>
+### `register_file`
 
-<details id="register-file">
-<summary><strong><code>register_file</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
-| `kind` | `any` | ✓ |  |
-| `name` | Register file name | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `register_file_schema.json#` (constant) | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
+| `kind` | `register_file` (constant) | ✓ |  |
+| `name` | [`register_file_name`](../v0.4/schema_defs.mdx#register_file_name) | ✓ | Register file name |
 | `long_name` | `string` | ✓ |  |
-| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ |  |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ |  |
 | `register_length()` | `string` | ✓ | IDL function body returning the register width in bits. May reference params (MXLEN, VLEN) or implemented?(). Example: 'return MXLEN;' |
-| `registers` | Array&lt;[`register_entry`](#register-entry)&gt; | ✓ |  |
-| `definedBy` | A requirement on an extension. Can either specify just an extension name, in which case version '>= 0' is implied, or both a name and a requirement \| `object` |  |  |
+| `registers` | Array&lt;[`register_entry`](#register_entry)&gt; | ✓ |  |
+| `definedBy` | [`requires_entry`](../v0.4/schema_defs.mdx#requires_entry) |  |  |
 | `register_class` | `general_purpose` \| `floating_point` \| `vector` |  |  |
-
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
-
-</details>
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
 
 
 
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.1` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/register_file_schema.json</code> by <code>udb dev schema-docs</code>.</p>

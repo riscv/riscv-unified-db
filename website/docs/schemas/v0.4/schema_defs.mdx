@@ -1,6 +1,6 @@
 ---
-title: Common patterns used by all schemas (v0.4)
-sidebar_label: Schema Defs
+title: Schema Definitions (v0.4)
+sidebar_label: Schema Definitions
 custom_edit_url: null
 # This file is auto-generated from schema_defs.json
 # Do not edit manually - run `mise run gen` to regenerate
@@ -11,130 +11,104 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 <AnchorOpenDetails />
 
-# Common patterns used by all schemas
+# Schema Definitions
 
-<span class="badge badge--secondary">v0.4</span>
+<p className="schema-meta">Version `v0.4` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/schema_defs.json/v0.4/schema_defs.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`schema_defs.json` v0.4](https://riscv.github.io/riscv-unified-db/schemas/schema_defs.json/v0.4/schema_defs.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/schema_defs.json` and run `mise run gen`.
-:::
+Other schemas refer to these definitions with `schema_defs.json#/$defs/<name>`.
 
 
 ## Definitions
 
-<details id="$source">
-<summary><strong><code>$source</code></strong> — Path to the source file containing this object</summary>
+### `$source`
 
 Path to the source file containing this object
 
-**Type:** `string`
+**Type:** `string`, format `uri-reference`
 
-</details>
+### `semantic_version`
 
-<details id="semantic-version">
-<summary><strong><code>semantic_version</code></strong></summary>
+**Type:** `string`, pattern `^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$`
 
-**Type:** `string`
+### `rvi_version`
 
-</details>
+**Type:** `string`, pattern `^[0-9]+(\.[0-9]+(\.[0-9]+(-pre)?)?)?$`
 
-<details id="rvi-version">
-<summary><strong><code>rvi_version</code></strong></summary>
-
-**Type:** `string`
-
-</details>
-
-<details id="csr-name">
-<summary><strong><code>csr_name</code></strong> — CSR name</summary>
+### `csr_name`
 
 CSR name
 
-**Type:** `string`
+**Type:** `string`, pattern `^[a-z][a-z0-9_.]+$`
 
-</details>
-
-<details id="csr-field">
-<summary><strong><code>csr_field</code></strong> — CSR field</summary>
+### `csr_field`
 
 CSR field
 
-**Type:** `string`
+**Type:** `string`, pattern `^[a-z][a-z0-9_.]+\.[A-Z0-9]+$`
 
-</details>
-
-<details id="csr-field-bits">
-<summary><strong><code>csr_field_bits</code></strong> — CSR field</summary>
+### `csr_field_bits`
 
 CSR field
 
-**Type:** `string`
+**Type:** `string`, pattern `^[a-z][a-z0-9_.]+\.[A-Z0-9]+\[[0-9]+(:[0-9]+)?\]$`
 
-</details>
-
-<details id="field-location">
-<summary><strong><code>field_location</code></strong> — Location of a field in a register</summary>
+### `field_location`
 
 Location of a field in a register
 
-</details>
+Exactly one of:
 
-<details id="bit-length-value">
-<summary><strong><code>bit_length_value</code></strong> — Bit width value for a register or field</summary>
+**Option 1:** `integer` — Location of a single bit
+
+**Option 2:** `string` — Location range of a multi-bit field (pattern `^[0-9]+-[0-9]+$`)
+
+### `bit_length_value`
 
 Bit width value for a register or field
 
-</details>
+Exactly one of:
 
-<details id="register-name">
-<summary><strong><code>register_name</code></strong> — Register name</summary>
+**Option 1:** `integer` (minimum `1`)
+
+**Option 2:** `MXLEN` \| `FLEN` \| `VLEN` (minimum length `1`)
+
+### `register_name`
 
 Register name
 
-**Type:** `string`
+**Type:** `string`, pattern `^[A-Za-z][A-Za-z0-9_.-]*$`
 
-</details>
-
-<details id="register-file-name">
-<summary><strong><code>register_file_name</code></strong> — Register file name</summary>
+### `register_file_name`
 
 Register file name
 
-**Type:** `string`
+**Type:** `string`, pattern `^[A-Z]$`
 
-</details>
-
-<details id="register-alias">
-<summary><strong><code>register_alias</code></strong> — Register alias or ABI mnemonic</summary>
+### `register_alias`
 
 Register alias or ABI mnemonic
 
-**Type:** `string`
+**Type:** `string`, pattern `^[A-Za-z][A-Za-z0-9_.-]*$`
 
-</details>
-
-<details id="possibly-split-field-location">
-<summary><strong><code>possibly_split_field_location</code></strong> — Location specifier for a field</summary>
+### `possibly_split_field_location`
 
 Location specifier for a field
 
-</details>
+Exactly one of:
 
-<details id="revision-history-entry">
-<summary><strong><code>revision_history_entry</code></strong></summary>
+**Option 1:** `string` — bit range location, possibly split (pattern `^(([0-9]+)|([0-9]+-[0-9]+))(\|(([0-9]+)|([0-9]+-[0-9]+)))*$`)
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `revision` | [`semantic_version`](#semantic-version) | ✓ | Revision number |
+**Option 2:** `integer` — Single bit location (minimum `0`, maximum `31`)
+
+### `revision_history_entry`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `revision` | [`semantic_version`](#semantic_version) | ✓ | Revision number |
 | `date` | `string` | ✓ | The date of the change |
 | `changes` | Array&lt;`string`&gt; | ✓ | List of changes |
 
-</details>
-
-<details id="spec-state">
-<summary><strong><code>spec_state</code></strong> — Ratification state of a specification or extension version: `development` (actively being worked on), `frozen` (feature-complete, under review), `public-review` (open for public comment), `ratification-ready` (approved by the task group, awaiting board vote), `ratified` (officially approved by RISC-V International), or `nonstandard-released` (released but not part of the RISC-V standard).</summary>
+### `spec_state`
 
 Ratification state of a specification or extension version: `development` (actively being worked on), `frozen` (feature-complete, under review), `public-review` (open for public comment), `ratification-ready` (approved by the task group, awaiting board vote), `ratified` (officially approved by RISC-V International), or `nonstandard-released` (released but not part of the RISC-V standard).
 
@@ -147,327 +121,381 @@ Ratification state of a specification or extension version: `development` (activ
 - `ratified`
 - `nonstandard-released`
 
-</details>
+### `spec_text`
 
-<details id="spec-text">
-<summary><strong><code>spec_text</code></strong></summary>
+Exactly one of:
 
-</details>
+**Option 1:** `string` — Asciidoctor source
 
-<details id="conditional-text">
-<summary><strong><code>conditional_text</code></strong></summary>
+**Option 2:** Array&lt;[`conditional_text`](#conditional_text)&gt;
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+### `conditional_text`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `text` | `string` | ✓ | Asciidoctor source |
 | `when()` | `string` |  | IDL boolean expression. When true, the text applies |
 | `when_ast` | `object` |  |  |
 
-</details>
-
-<details id="license">
-<summary><strong><code>license</code></strong> — License that applies to the textual documentation for this extension</summary>
+### `license`
 
 License that applies to the textual documentation for this extension
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `name` | `string` |  | License name |
 | `id` | `string` |  | License identifier |
 | `url` | `string` |  | Link to license text |
 | `text_url` | `string` |  | Link to license text |
 
-</details>
-
-<details id="company">
-<summary><strong><code>company</code></strong> — A company</summary>
+### `company`
 
 A company
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `name` | `string` |  | Name of the company. Should be "RISC-V International" for standard extensions |
 | `url` | `string` |  | Website of the company. Should be "https://riscv.org" for standard extensions |
 
-</details>
+### `extension_presence`
 
-<details id="extension-presence">
-<summary><strong><code>extension_presence</code></strong></summary>
+Exactly one of:
 
-</details>
+**Option 1:** `mandatory` \| `optional` \| `prohibited`
 
-<details id="date">
-<summary><strong><code>date</code></strong> — A specific day in YYYY-MM-DD format</summary>
+**Option 2:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `optional` | `localized` \| `development` \| `expansion` \| `transitory` | ✓ |  |
+
+### `date`
 
 A specific day in YYYY-MM-DD format
 
-**Type:** `string`
+**Type:** `string`, format `date`
+
+<details id="date-example" className="schema-details">
+<summary><code>date</code> example</summary>
+
+```yaml
+2018-11-13
+```
 
 </details>
 
-<details id="extension-name">
-<summary><strong><code>extension_name</code></strong> — Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`)</summary>
+### `extension_name`
 
 Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`)
 
-**Type:** `string`
+**Type:** `string`, pattern `^(([A-WY])|([SXZ][a-z0-9]+))$`
 
-</details>
-
-<details id="extension-version">
-<summary><strong><code>extension_version</code></strong> — Exact version in `MAJOR[.MINOR[.PATCH]]` format (e.g., `2.1.0`, `2.1`, `2`)</summary>
+### `extension_version`
 
 Exact version in `MAJOR[.MINOR[.PATCH]]` format (e.g., `2.1.0`, `2.1`, `2`)
 
-</details>
+Same as [`rvi_version`](#rvi_version).
 
-<details id="implemented-extension-version">
-<summary><strong><code>implemented_extension_version</code></strong> — Exact implemented extension version, either bare or prefixed with `=` (e.g., `2.1.0`, `2.1`, `= 2.1`)</summary>
+### `implemented_extension_version`
 
 Exact implemented extension version, either bare or prefixed with `=` (e.g., `2.1.0`, `2.1`, `= 2.1`)
 
-**Type:** `string`
+**Type:** `string`, pattern `^(=\s*)?[0-9]+(\.[0-9]+(\.[0-9]+(-pre)?)?)?$`
 
-</details>
+### `requirement_string`
 
-<details id="requirement-string">
-<summary><strong><code>requirement_string</code></strong> — RISC-V version requirement string using `=`, `!=`, `&lt;`, `&lt;=`, `&gt;`, `&gt;=`, or `~&gt;` (e.g., `&gt;= 2.0`, `~&gt; 1.5`, `= 2.1`). A bare version means equality. The `~&gt;` operator accepts known versions at or above its boundary until the next release marked as breaking; RISC-V versions do not use Semantic Versioning compatibility rules.</summary>
+RISC-V version requirement string using `=`, `!=`, `<`, `<=`, `>`, `>=`, or `~>` (e.g., `>= 2.0`, `~> 1.5`, `= 2.1`). A bare version means equality. The `~>` operator accepts known versions at or above its boundary until the next release marked as breaking; RISC-V versions do not use Semantic Versioning compatibility rules.
 
-RISC-V version requirement string using `=`, `!=`, `&lt;`, `&lt;=`, `&gt;`, `&gt;=`, or `~&gt;` (e.g., `&gt;= 2.0`, `~&gt; 1.5`, `= 2.1`). A bare version means equality. The `~&gt;` operator accepts known versions at or above its boundary until the next release marked as breaking; RISC-V versions do not use Semantic Versioning compatibility rules.
+**Type:** `string`, pattern `^((>=)|(>)|(~>)|(<)|(<=)|(!=)|(=))?\s*[0-9]+(\.[0-9]+(\.[0-9]+(-pre)?)?)?$`
 
-**Type:** `string`
+### `version_requirements`
 
-</details>
+Version requirement or list of requirements (e.g., `>= 2.0` or `['>= 2.0', '< 3.0']`)
 
-<details id="version-requirements">
-<summary><strong><code>version_requirements</code></strong> — Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`)</summary>
+**Type:** One of: [`requirement_string`](#requirement_string) \| Array&lt;[`requirement_string`](#requirement_string)&gt;
 
-Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`)
-
-</details>
-
-<details id="extension-requirement">
-<summary><strong><code>extension_requirement</code></strong> — A requirement on an extension. Can either specify just an extension name, in which case version '&gt;= 0' is implied, or both a name and a requirement</summary>
+### `extension_requirement`
 
 A requirement on an extension. Can either specify just an extension name, in which case version '&gt;= 0' is implied, or both a name and a requirement
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | [`extension_name`](#extension-name) | ✓ |  |
-| `version` | [`version_requirements`](#version-requirements) |  |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`extension_name`](#extension_name) | ✓ | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) |
+| `version` | [`version_requirements`](#version_requirements) |  | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
 
-</details>
+### `param_name`
 
-<details id="param-name">
-<summary><strong><code>param_name</code></strong></summary>
+**Type:** `string`, pattern `^[A-Z][A-Z_0-9]*$`
 
-**Type:** `string`
+### `param_requirement`
 
-</details>
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`param_name`](#param_name) | ✓ |  |
+| `schema` | [`JSON Schema`](http://json-schema.org/draft-07/schema#) | ✓ |  |
 
-<details id="param-requirement">
-<summary><strong><code>param_requirement</code></strong></summary>
+### `requires_entry`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | [`param_name`](#param-name) | ✓ |  |
-| `schema` | [`json-schema-draft-07`](http://json-schema.org/draft-07/schema#) | ✓ |  |
+Exactly one of:
 
-</details>
+**Option 1:** [`extension_requirement`](#extension_requirement) — A requirement on an extension. Can either specify just an extension name, in which case version '&gt;= 0' is implied, or both a name and a requirement
 
-<details id="requires-entry">
-<summary><strong><code>requires_entry</code></strong></summary>
+**Option 2:** `object`
 
-</details>
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `anyOf` | Array&lt;[`requires_entry`](#requires_entry)&gt; |  |  |
+| `allOf` | Array&lt;[`requires_entry`](#requires_entry)&gt; |  |  |
+| `oneOf` | Array&lt;[`requires_entry`](#requires_entry)&gt; |  |  |
+| `not` | [`requires_entry`](#requires_entry) |  |  |
 
-<details id="extension-with-version">
-<summary><strong><code>extension_with_version</code></strong></summary>
+### `extension_with_version`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | [`extension_name`](#extension-name) | ✓ |  |
-| `version` | [`extension_version`](#extension-version) | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`extension_name`](#extension_name) | ✓ | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) |
+| `version` | [`extension_version`](#extension_version) | ✓ | Exact version in `MAJOR[.MINOR[.PATCH]]` format (e.g., `2.1.0`, `2.1`, `2`) |
 
-</details>
+### `author`
 
-<details id="author">
-<summary><strong><code>author</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `name` | `string` | ✓ | Author's full name |
 | `email` | `string` |  | Author's email address |
 | `organization` | [`organization`](#organization) |  | Author's organization, which should be an RVI member (or individual) |
 
-</details>
+### `organization`
 
-<details id="organization">
-<summary><strong><code>organization</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `name` | `string` | ✓ | Organization name |
 | `url` | `string` |  | Organization URL |
 
-</details>
+### `when_condition`
 
-<details id="when-condition">
-<summary><strong><code>when_condition</code></strong></summary>
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `version` | [`version_requirements`](#version_requirements) |  | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `version` | [`version_requirements`](#version-requirements) |  |  |
+### `parameter_constraint`
 
-</details>
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `schema` | [`JSON Schema`](http://json-schema.org/draft-07/schema#) |  |  |
+| `when` | [`when_condition`](#when_condition) |  |  |
 
-<details id="parameter-constraint">
-<summary><strong><code>parameter_constraint</code></strong></summary>
+### `encoding_match`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `schema` | [`json-schema-draft-07`](http://json-schema.org/draft-07/schema#) |  |  |
-| `when` | [`when_condition`](#when-condition) |  |  |
+Exactly one of:
 
-</details>
+**Option 1:** `string` — 48-bit encoding (pattern `^[01-]{43}11111$`)
 
-<details id="encoding-match">
-<summary><strong><code>encoding_match</code></strong></summary>
+**Option 2:** `string` — 32-bit encoding (pattern `^[01-]{30}11$`)
 
-</details>
+**Option 3:** `string` — 16-bit encoding (pattern `^[01-]{14}((00)|(01)|(10))$`)
 
-<details id="inst-type-name">
-<summary><strong><code>inst_type_name</code></strong></summary>
+### `inst_type_name`
 
-**Type:** `string`
+**Type:** `string`, pattern `[A-Z][A-Za-z0-9\-]*`
 
-</details>
+### `inst_subtype_name`
 
-<details id="inst-subtype-name">
-<summary><strong><code>inst_subtype_name</code></strong></summary>
+**Type:** `string`, pattern `[A-Z][A-Za-z0-9\-]*-[A-Za-z0-9\-]*`
 
-**Type:** `string`
-
-</details>
-
-<details id="reference">
-<summary><strong><code>reference</code></strong> — reference to another database object, as a JSON Reference</summary>
+### `reference`
 
 reference to another database object, as a JSON Reference
 
-**Type:** `string`
+**Type:** `string`, pattern `^.+\.yaml#(/.*)?$`
 
-</details>
-
-<details id="integer">
-<summary><strong><code>integer</code></strong> — An integer, either native to JSON or a number-like string</summary>
+### `integer`
 
 An integer, either native to JSON or a number-like string
 
-</details>
+Exactly one of:
 
-<details id="ref-url">
-<summary><strong><code>ref_url</code></strong></summary>
+**Option 1:** `integer`
 
-**Type:** `string`
+**Option 2:** `string` (pattern `^0b[01]+$`)
 
-</details>
+**Option 3:** `string` (pattern `^0x[a-fA-F0-9]+$`)
 
-<details id="ref-url-list">
-<summary><strong><code>ref_url_list</code></strong></summary>
+### `ref_url`
 
-</details>
+**Type:** `string`, pattern `^.*/.*\.yaml#.*$`
 
-<details id="extension-condition">
-<summary><strong><code>extension_condition</code></strong> — A logic condition specifying certain extension version requirements</summary>
+### `ref_url_list`
+
+**Type:** One of: [`ref_url`](#ref_url) \| Array&lt;[`ref_url`](#ref_url)&gt;
+
+### `extension_condition`
 
 A logic condition specifying certain extension version requirements
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `extension` | One of: [`extension_requirement`](#extension-requirement) \| `object` \| `object` | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `extension` | One of: [`extension_requirement`](#extension_requirement) \| `object` [↓&nbsp;details](#extension-condition-extension-schema) | ✓ |  |
+
+<details id="extension-condition-extension-schema" className="schema-details">
+<summary>Options of <code>extension</code></summary>
+
+Exactly one of:
+
+**Option 1:** [`extension_requirement`](#extension_requirement) — A requirement on an extension. Can either specify just an extension name, in which case version '&gt;= 0' is implied, or both a name and a requirement
+
+**Option 2:** `object` (minimum keys `1`, maximum keys `1`)
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `allOf` | Array&lt;[`extension_condition.extension`](#extension_condition)&gt; |  |  |
+| `anyOf` | Array&lt;[`extension_condition.extension`](#extension_condition)&gt; |  |  |
+| `oneOf` | Array&lt;[`extension_condition.extension`](#extension_condition)&gt; |  |  |
+| `noneOf` | Array&lt;[`extension_condition.extension`](#extension_condition)&gt; |  |  |
+| `not` | [`extension_condition.extension`](#extension_condition) |  |  |
+
+**Option 3:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `if` | [`condition`](#condition) | ✓ | A condition (YAML structure or IDL function). See the conditions reference for details. |
+| `then` | [`extension_condition.extension`](#extension_condition) | ✓ |  |
 
 </details>
 
-<details id="param-condition">
-<summary><strong><code>param_condition</code></strong></summary>
+### `param_condition`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `param` | One of: `object` \| `object` | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `param` | `object` [↓&nbsp;details](#param-condition-param-schema) | ✓ |  |
+
+<details id="param-condition-param-schema" className="schema-details">
+<summary>Options of <code>param</code></summary>
+
+Exactly one of:
+
+**Option 1:** `object` (minimum keys `2`, maximum keys `3`)
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`param_name`](#param_name) | ✓ |  |
+| `index` | `integer` |  |  |
+| `size` | `boolean` |  |  |
+| `equal` | One of: `integer` \| `string` \| `boolean` \| Array&lt;`integer`&gt; \| Array&lt;`string`&gt; \| Array&lt;`boolean`&gt; |  |  |
+| `oneOf` | `any` |  |  |
+| `notEqual` | One of: `integer` \| `string` \| `boolean` |  |  |
+| `greaterThan` | `integer` |  |  |
+| `lessThan` | `integer` |  |  |
+| `greaterThanOrEqual` | `integer` |  |  |
+| `lessThanOrEqual` | `integer` |  |  |
+| `includes` | One of: `integer` \| `string` \| `boolean` |  |  |
+| `reason` | `string` |  | Why the param condition exists |
+
+**Option 2:** `object` (minimum keys `1`, maximum keys `1`)
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `allOf` | Array&lt;[`param_condition.param`](#param_condition)&gt; |  |  |
+| `anyOf` | Array&lt;[`param_condition.param`](#param_condition)&gt; |  |  |
+| `oneOf` | Array&lt;[`param_condition.param`](#param_condition)&gt; |  |  |
+| `noneOf` | Array&lt;[`param_condition.param`](#param_condition)&gt; |  |  |
+| `not` | [`param_condition.param`](#param_condition) |  |  |
 
 </details>
 
-<details id="idl">
-<summary><strong><code>idl</code></strong> — IDL code</summary>
+### `idl`
 
 IDL code
 
 **Type:** `string`
 
-</details>
-
-<details id="idl-condition">
-<summary><strong><code>idl_condition</code></strong> — A condition expressed with IDL</summary>
+### `idl_condition`
 
 A condition expressed with IDL
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `idl()` | [`idl`](#idl) | ✓ | IDL function containing one or more implications (e.g., A -&gt; B). |
 | `idl_ast` | `object` |  |  |
 | `reason` | `string` |  | Why the constraint exists |
 
-</details>
+### `yaml_condition`
 
-<details id="yaml-condition">
-<summary><strong><code>yaml_condition</code></strong></summary>
+Exactly one of:
 
-</details>
+**Option 1:** `boolean`
 
-<details id="xlen-condition">
-<summary><strong><code>xlen_condition</code></strong></summary>
+**Option 2:** `object` (minimum keys `1`, maximum keys `1`)
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `allOf` | Array&lt;[`condition`](#condition)&gt; |  |  |
+| `anyOf` | Array&lt;[`condition`](#condition)&gt; |  |  |
+| `oneOf` | Array&lt;[`condition`](#condition)&gt; |  |  |
+| `noneOf` | Array&lt;[`condition`](#condition)&gt; |  |  |
+| `not` | [`condition`](#condition) |  | A condition (YAML structure or IDL function). See the conditions reference for details. |
+
+**Option 3:** `object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `if` | [`condition`](#condition) | ✓ | A condition (YAML structure or IDL function). See the conditions reference for details. |
+| `then` | [`condition`](#condition) | ✓ | A condition (YAML structure or IDL function). See the conditions reference for details. |
+
+**Option 4:** [`extension_condition`](#extension_condition) — A logic condition specifying certain extension version requirements
+
+**Option 5:** [`param_condition`](#param_condition)
+
+**Option 6:** [`xlen_condition`](#xlen_condition)
+
+### `xlen_condition`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
 | `xlen` | `32` \| `64` | ✓ |  |
 
-</details>
-
-<details id="condition">
-<summary><strong><code>condition</code></strong> — A condition (YAML structure or IDL function). See the conditions reference for details.</summary>
+### `condition`
 
 A condition (YAML structure or IDL function). See the conditions reference for details.
 
-</details>
+**Type:** One of: [`yaml_condition`](#yaml_condition) \| [`idl_condition`](#idl_condition)
 
-<details id="extension-requirement-list-item">
-<summary><strong><code>extension_requirement_list_item</code></strong> — A list of extension requirements, possibly with a condition</summary>
+### `extension_requirement_list_item`
 
 A list of extension requirements, possibly with a condition
 
-</details>
+Exactly one of:
 
-<details id="extension-requirement-list">
-<summary><strong><code>extension_requirement_list</code></strong></summary>
+**Option 1:** [`extension_requirement`](#extension_requirement) — A requirement on an extension. Can either specify just an extension name, in which case version '&gt;= 0' is implied, or both a name and a requirement
 
-</details>
+**Option 2:** `object` — A conditional extension requirement
 
-<details id="uint32">
-<summary><strong><code>uint32</code></strong></summary>
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`extension_name`](#extension_name) | ✓ | Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`) |
+| `when` | [`condition`](#condition) | ✓ | A condition (YAML structure or IDL function). See the conditions reference for details. |
+| `version` | [`version_requirements`](#version_requirements) |  | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
 
-**Type:** `integer`
+### `extension_requirement_list`
 
-</details>
+Exactly one of:
 
-<details id="uint64">
-<summary><strong><code>uint64</code></strong></summary>
+**Option 1:** `object`
 
-**Type:** `integer`
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `allOf` | Array&lt;[`extension_requirement_list_item`](#extension_requirement_list_item)&gt; |  |  |
 
-</details>
+**Option 2:** [`extension_requirement_list_item`](#extension_requirement_list_item) — A list of extension requirements, possibly with a condition
 
-<details id="32bit-unsigned-pow2">
-<summary><strong><code>32bit_unsigned_pow2</code></strong> — An unsigned power of 2 that fits in 32 bits</summary>
+### `uint32`
+
+**Type:** `integer`, minimum `0`, maximum `4294967295`
+
+### `uint64`
+
+**Type:** `integer`, minimum `0`, maximum `18446744073709551615`
+
+### `32bit_unsigned_pow2`
 
 An unsigned power of 2 that fits in 32 bits
 
@@ -506,10 +534,7 @@ An unsigned power of 2 that fits in 32 bits
 - `1073741824`
 - `2147483648`
 
-</details>
-
-<details id="64bit-unsigned-pow2">
-<summary><strong><code>64bit_unsigned_pow2</code></strong> — An unsigned power of 2 that fits in 64 bits</summary>
+### `64bit_unsigned_pow2`
 
 An unsigned power of 2 that fits in 64 bits
 
@@ -580,13 +605,6 @@ An unsigned power of 2 that fits in 64 bits
 - `4611686018427387904`
 - `9223372036854775808`
 
-</details>
 
 
-
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.4` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/schema_defs.json</code> by <code>udb dev schema-docs</code>.</p>

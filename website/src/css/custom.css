@@ -156,3 +156,65 @@
 .command-table td:first-child code {
   white-space: nowrap;
 }
+
+/* Schema reference pages */
+.schema-meta {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+}
+
+.schema-footer {
+  margin-top: 2rem;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.8rem;
+}
+
+.alert.schema-details {
+  --docusaurus-details-decoration-color: var(--ifm-color-emphasis-500);
+  margin: 0.5rem 0 1rem;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  border: none;
+  border-left: 2px solid var(--ifm-color-emphasis-300);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+.alert.schema-details > summary {
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.alert.schema-details > div > div {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+.alert.schema-details table {
+  font-size: 0.9rem;
+}
+
+.markdown:has(> .schema-meta) table {
+  display: table;
+  width: 100%;
+}
+
+.markdown:has(> .schema-meta) :is(th, td):nth-child(3) {
+  width: 1%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.markdown:has(> .schema-meta) td {
+  overflow-wrap: anywhere;
+}
+
+.markdown:has(> .schema-meta) :is(th, td):nth-child(1) {
+  width: 22%;
+}
+
+.markdown:has(> .schema-meta) :is(th, td):nth-child(2) {
+  width: 26%;
+}

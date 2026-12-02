@@ -12,19 +12,14 @@ from typing import Any
 from ruamel.yaml import YAML
 from ruamel.yaml.representer import SafeRepresenter
 
-STYLE = (
-    "{{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', "
-    "borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}"
-)
-
 
 def details(anchor: str | None = None) -> str:
     """Open a styled block. The anchor is on ``<details>``, so the site records it."""
     anchor_attribute = f' id="{anchor}"' if anchor else ""
-    return f"<details{anchor_attribute} style={STYLE}>\n"
+    return f'<details{anchor_attribute} className="schema-details">\n'
 
 
-SUMMARY = "<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>"
+SUMMARY = "<summary>"
 
 
 def value_text(value: Any) -> str:
@@ -117,8 +112,7 @@ def full_examples(examples: list[Any]) -> str:
     return text
 
 
-def property_example(name: str, examples: list[Any]) -> str:
-    anchor = name.lower().replace("_", "-") + "-example"
+def property_example(name: str, anchor: str, examples: list[Any]) -> str:
     example = examples[0] if examples else None
     return (
         f"{details(anchor)}{SUMMARY}<code>{name}</code> example"

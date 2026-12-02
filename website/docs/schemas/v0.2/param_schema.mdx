@@ -9,36 +9,24 @@ custom_edit_url: null
 
 # Param Schema
 
-<span class="badge badge--secondary">v0.2</span>
+<p className="schema-meta">Version `v0.2` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/param_schema.json/v0.2/param_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`param_schema.json` v0.2](https://riscv.github.io/riscv-unified-db/schemas/param_schema.json/v0.2/param_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/param_schema.json` and run `mise run gen`.
-:::
+A YAML file that starts with `$schema: "param_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
 
 
-## Properties
+## Fields
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `$schema` | `any` | ✓ |  |
-| `kind` | `any` | ✓ |  |
-| `name` | `string` (pattern: `^[A-Z][A-Z_0-9]*$`) | ✓ |  |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `param_schema.json#` (constant) | ✓ |  |
+| `kind` | `parameter` (constant) | ✓ |  |
+| `name` | [`param_name`](../v0.4/schema_defs.mdx#param_name) | ✓ |  |
 | `long_name` | `string` | ✓ | Short description of the parameter |
-| `description` | `string` \| Array&lt;[`conditional_text`](./schema_defs.mdx#conditional-text)&gt; | ✓ | Parameter description, including list of valid values |
-| `definedBy` | A condition (YAML structure or IDL function). See the conditions reference for details. | ✓ | Extension requirement condition that must be met for parameter to exist. The condition that the defining extension is implemented is implicit, and does not need to be explicitly listed |
-| `schema` | [`json-schema-draft-07`](http://json-schema.org/draft-07/schema#) | ✓ |  |
-| `requirements` | A condition (YAML structure or IDL function). See the conditions reference for details. |  |  |
-
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Parameter description, including list of valid values |
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension requirement condition that must be met for parameter to exist. The condition that the defining extension is implemented is implicit, and does not need to be explicitly listed |
+| `schema` | [`JSON Schema`](http://json-schema.org/draft-07/schema#) | ✓ |  |
+| `requirements` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | A condition (YAML structure or IDL function). See the conditions reference for details. |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
 
 
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.2` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/param_schema.json</code> by <code>udb dev schema-docs</code>.</p>

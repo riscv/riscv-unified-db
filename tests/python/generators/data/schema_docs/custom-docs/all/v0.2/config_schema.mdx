@@ -1,5 +1,5 @@
 ---
-title: Custom Schema (v0.2)
+title: Config Schema (v0.2)
 sidebar_label: Config Schema
 custom_edit_url: null
 # This file is auto-generated from config_schema.json
@@ -11,21 +11,17 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 <AnchorOpenDetails />
 
-# Custom Schema
+# Config Schema
 
-<span class="badge badge--secondary">v0.2</span>
-
-<br />
-
-:::note[Auto-generated]
-This page is generated from [`config_schema.json` v0.2](https://riscv.github.io/riscv-unified-db/schemas/config_schema.json/v0.2/config_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/config_schema.json` and run `mise run gen`.
-:::
+<p className="schema-meta">Version `v0.2` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/config_schema.json/v0.2/config_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
 
 Compare &lt;bound&gt; and `Bits<32>`.
 
 > Keep this blockquote.
 
 Use &gt;= 0 and &lt;= 10.
+
+A ✓ marks a required field. Select a linked type to see its definition.
 
 
 ## Quick Start
@@ -56,60 +52,24 @@ nil: null
 
 
 
-## Definitions
+## Fields
 
-<details id="local-type">
-<summary><strong><code>local_type</code></strong> — Local &lt;value&gt;</summary>
-
-Local &lt;value&gt;
-More detail
-
-**Allowed values:**
-
-- `yes`
-- `no`
-
-</details>
-
-<details id="inner-object">
-<summary><strong><code>inner_object</code></strong></summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `allowed` | `any` |  |  |
-| `forbidden` | `never` |  |  |
-
-</details>
-
-
-
-## Properties
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `kind` | `string` (const: `sample`) | ✓ |  |
-| `items` | Array&lt;\{`name`, `version`\}&gt; [↓&nbsp;schema](#items-schema) | ✓ | Item &lt;details&gt; Second line [↓&nbsp;example](#items-example) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `kind` | `sample` (constant) | ✓ |  |
+| `items` | Array&lt;[`item`](../v0.4/schema_defs.mdx#item)&gt; | ✓ | Item &lt;details&gt; Second line [↓&nbsp;example](#items-example) |
 | `anything` | `any` |  |  |
 | `nothing` | `never` |  |  |
-| `local` | [`local_type`](#local-type) |  |  |
-| `peer` | [`peer_schema#-$defs-remote`](../v0.10/peer_schema.mdx#-$defs-remote) |  |  |
-| `meta` | [`json-schema-draft-07`](http://json-schema.org/draft-07/schema#) |  |  |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+| `local` | [`local_type`](#local_type) |  | Local &lt;value&gt; More detail |
+| `peer` | [`remote`](../v0.10/peer_schema.mdx#remote) |  |  |
+| `meta` | [`JSON Schema`](http://json-schema.org/draft-07/schema#) |  |  |
 | `web` | [`https://example.org/schema.json#/$defs/x`](https://example.org/schema.json#/$defs/x) |  |  |
-| `boolean_const` | `boolean` |  |  |
+| `boolean_const` | `false` (constant) |  |  |
 | `choices` | One of: `string` \| `integer` \| `never` |  |  |
 
-<details id="items-schema" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>items</code> item schema</summary>
-
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `name` | `string` | ✓ | Item name |
-| `version` | `string` |  |  |
-
-</details>
-
-<details id="items-example" style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}><code>items</code> example</summary>
+<details id="items-example" className="schema-details">
+<summary><code>items</code> example</summary>
 
 ```yaml
 - name: é
@@ -120,15 +80,34 @@ More detail
 </details>
 
 
-:::note[Tooling field]
-`$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
-:::
+
+## Definitions
+
+Named types that the fields on this page refer to.
+
+### `local_type`
+
+Local &lt;value&gt;
+More detail
+
+**Allowed values:**
+
+- `yes`
+- `no`
+
+### `inner_object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `allowed` | `any` |  |  |
+| `forbidden` | `never` |  |  |
+
 
 
 ## Examples
 
-<details style={{padding: '1rem', backgroundColor: 'var(--ifm-color-emphasis-100)', borderLeft: '4px solid var(--ifm-color-primary)', borderRadius: '4px', marginBottom: '1rem'}}>
-<summary style={{cursor: 'pointer', fontWeight: 'bold'}}>Multiline</summary>
+<details className="schema-details">
+<summary>Multiline</summary>
 
 ```yaml
 description: "First line\nSecond line\n"
@@ -143,9 +122,4 @@ string: The B standard extension comprises instructions provided by the Zba, Zbb
 
 
 
-## Schema Information
-
-| Property | Value |
-|----------|-------|
-| Version | `v0.2` |
-| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |
+<p className="schema-footer">Generated from <code>spec/schemas/config_schema.json</code> by <code>udb dev schema-docs</code>.</p>
