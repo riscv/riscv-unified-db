@@ -44,7 +44,7 @@ repos:
       - id: prettier
         priority: 20
         files: \.(json|toml|yml|yaml)$
-        exclude: schemas/json-schema-draft-07.json|cfgs/profile/.*|^src/udb/generators/extension_docs/assets/
+        exclude: schemas/json-schema-draft-07.json|cfgs/profile/.*|^src/udb/generators/extension_docs/assets/|^website/docs/schemas/
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: "v22.1.8"

@@ -2,5 +2,10 @@
   "label": "v0.10",
   "position": 3,
   "collapsible": true,
-  "collapsed": false
+  "collapsed": true,
+  "customProps": {
+    "current": [
+      "peer_schema"
+    ]
+  }
 }

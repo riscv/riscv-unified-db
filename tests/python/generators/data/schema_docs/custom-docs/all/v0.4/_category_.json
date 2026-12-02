@@ -2,5 +2,10 @@
   "label": "v0.4",
   "position": 1,
   "collapsible": true,
-  "collapsed": false
+  "collapsed": true,
+  "customProps": {
+    "current": [
+      "schema_defs"
+    ]
+  }
 }

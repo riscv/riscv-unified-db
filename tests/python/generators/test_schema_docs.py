@@ -109,8 +109,8 @@ def test_api_uses_instance_snapshot_without_mutating_store(tmp_path):
     store = write_schema(root, title="One")
     first = SchemaDocumentation(store)
     second = SchemaDocumentation(write_schema(root, title="Two"))
-    assert "sidebar_label: One" in first.render("sample.json")
-    assert "sidebar_label: Two" in second.render("sample.json")
+    assert "title: One (v0.1)" in first.render("sample.json")
+    assert "title: Two (v0.1)" in second.render("sample.json")
     assert store.versioned_uri("sample.json#") == "v0.1/sample.json#"
     assert (
         store.resolved_schemas(base_url="https://example.org")[
@@ -177,7 +177,7 @@ def test_stale_history_snapshot_is_rejected_before_writes(tmp_path):
         plan.apply(output)
     assert not (output / "v0.1/sample.mdx").exists()
     docs.plan(output).apply(output)
-    assert 'href="./v0.0/sample"' in (output / "index.mdx").read_text()
+    assert "(./v0.0/sample)" in (output / "index.mdx").read_text()
     assert (older / "sample.mdx").read_text() == "immutable old page"
 
 

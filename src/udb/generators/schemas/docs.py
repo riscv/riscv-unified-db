@@ -128,13 +128,23 @@ class SchemaDocumentation:
             current_pages.append(path)
             outputs.append(generated(path, self.render(name)))
             pages.setdefault(version, set()).add(name.removesuffix(".json"))
+        current = {path.stem: path.parts[0] for path in current_pages}
         versions = sorted({path.parts[0] for path in current_pages}, reverse=True)
         for position, version in enumerate(versions, 1):
-            category = {"label": version, "position": position, "collapsible": True}
-            category["collapsed"] = False
+            # The site sidebar shows the pages named in "current" first, and the others as
+            # older versions (schemaSidebar in website/docusaurus.config.ts).
+            category = {
+                "label": version,
+                "position": position,
+                "collapsible": True,
+                "collapsed": True,
+                "customProps": {
+                    "current": sorted(name for name, at in current.items() if at == version)
+                },
+            }
             path = PurePosixPath(version, "_category_.json")
             outputs.append(generated(path, dumps_json(category, sort_keys=False)))
-        outputs.append(generated(PurePosixPath("index.mdx"), render_index(pages)))
+        outputs.append(generated(PurePosixPath("index.mdx"), render_index(pages, current)))
         return SchemaDocumentationPlan(
             AuthoringPlan(tuple(outputs)), self.notices, tuple(current_pages), history_pages
         )

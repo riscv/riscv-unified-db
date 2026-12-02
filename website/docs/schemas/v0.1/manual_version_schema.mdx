@@ -17,8 +17,8 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 <br />
 
-:::note Auto-generated
-This page is generated from [`manual_version_schema.json`](https://github.com/riscv/riscv-unified-db/blob/main/spec/schemas/manual_version_schema.json) by the [schema doc generator](https://github.com/riscv/riscv-unified-db/blob/main/src/udb/generators/schemas/_render.py). To update this page, edit the schema file and run `mise run gen`.
+:::note[Auto-generated]
+This page is generated from [`manual_version_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/manual_version_schema.json/v0.1/manual_version_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/manual_version_schema.json` and run `mise run gen`.
 :::
 
 
@@ -88,7 +88,7 @@ Relative (to the contents.yaml file) path to the chapter source
 | `uses_isa_manual` | `boolean` |  | Whether or not this manual version is derived from riscv-isa-manual |
 | `isa_manual_tree` | `string` |  | The git tree-ish of the riscv-isa-manual repository used to generate this version |
 
-:::note Tooling field
+:::note[Tooling field]
 `$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
 :::
 

@@ -17,8 +17,8 @@ import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
 
 <br />
 
-:::note Auto-generated
-This page is generated from [`register_file_schema.json`](https://github.com/riscv/riscv-unified-db/blob/main/spec/schemas/register_file_schema.json) by the [schema doc generator](https://github.com/riscv/riscv-unified-db/blob/main/src/udb/generators/schemas/_render.py). To update this page, edit the schema file and run `mise run gen`.
+:::note[Auto-generated]
+This page is generated from [`register_file_schema.json` v0.1](https://riscv.github.io/riscv-unified-db/schemas/register_file_schema.json/v0.1/register_file_schema.json) by `udb dev schema-docs`. To update this page, edit `spec/schemas/register_file_schema.json` and run `mise run gen`.
 :::
 
 Schema for describing a register file
@@ -59,7 +59,7 @@ Schema for describing a register file
 | `definedBy` | A requirement on an extension. Can either specify just an extension name, in which case version '>= 0' is implied, or both a name and a requirement \| `object` |  |  |
 | `register_class` | `general_purpose` \| `floating_point` \| `vector` |  |  |
 
-:::note Tooling field
+:::note[Tooling field]
 `$source` is an optional field set automatically by UDB tooling to record the file path this object was loaded from. You do not need to set it manually.
 :::
 

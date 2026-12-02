@@ -6,12 +6,12 @@ sidebar_position: 1
 
 # Schema Reference
 
-UDB uses JSON Schema to define and validate the structure of YAML files in `spec/`. Each schema is versioned independently — the version shown on each card is that schema's current version.
+UDB uses JSON Schema to define and validate the structure of YAML files in `spec/`. Each card shows the current version of one schema.
 
 
 ## About Schema Versions
 
-Schemas are versioned independently of the UDB repository. Each schema file declares its version in the `$id` field. When a schema format changes, a new version is created to maintain backward compatibility with existing data files.
+Schemas are versioned independently of the UDB repository. Each schema file declares its version in the `$id` field. When a schema format changes, a new version is created to maintain backward compatibility with existing data files. See [Schema Versions](/docs/data/schema-versions).
 
 
 ## Schemas
@@ -24,12 +24,7 @@ Schemas are versioned independently of the UDB repository. Each schema file decl
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.2/csr_schema">Csr Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.2</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.3/csr_schema">Csr Schema</a></strong><br />
+  <strong><a href="./v0.3/csr_schema">CSR Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.3</span>
 </div>
 
@@ -39,67 +34,42 @@ Schemas are versioned independently of the UDB repository. Each schema file decl
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/ext_schema">Ext Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.2/ext_schema">Ext Schema</a></strong><br />
+  <strong><a href="./v0.2/ext_schema">Extension Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.2</span>
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/inst_opcode_schema">Inst Opcode Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.2/inst_opcode_schema">Inst Opcode Schema</a></strong><br />
+  <strong><a href="./v0.2/inst_opcode_schema">Instruction Opcode Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.2</span>
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/inst_schema">Inst Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.2/inst_schema">Inst Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.2</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.3/inst_schema">Inst Schema</a></strong><br />
+  <strong><a href="./v0.3/inst_schema">Instruction Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.3</span>
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/inst_subtype_schema">Inst Subtype Schema</a></strong><br />
+  <strong><a href="./v0.1/inst_subtype_schema">Instruction Subtype Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/inst_type_schema">Inst Type Schema</a></strong><br />
+  <strong><a href="./v0.1/inst_type_schema">Instruction Type Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/inst_var_schema">Inst Var Schema</a></strong><br />
+  <strong><a href="./v0.1/inst_var_schema">Instruction Variable Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/inst_var_type_schema">Inst Var Type Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.2/inst_var_type_schema">Inst Var Type Schema</a></strong><br />
+  <strong><a href="./v0.2/inst_var_type_schema">Instruction Variable Type Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.2</span>
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/inst_variable_metadatas">Inst Variable Metadatas</a></strong><br />
+  <strong><a href="./v0.1/inst_variable_metadatas">Instruction Variable Metadatas</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
 </div>
 
@@ -119,17 +89,12 @@ Schemas are versioned independently of the UDB repository. Each schema file decl
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/mmr_schema">Mmr Schema</a></strong><br />
+  <strong><a href="./v0.1/mmr_schema">MMR Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/non_isa_schema">Non Isa Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/param_schema">Param Schema</a></strong><br />
+  <strong><a href="./v0.1/non_isa_schema">Non ISA Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
 </div>
 
@@ -139,17 +104,7 @@ Schemas are versioned independently of the UDB repository. Each schema file decl
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/prm_schema">Prm Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/proc_cert_class_schema">Proc Cert Class Schema</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/proc_cert_model_schema">Proc Cert Model Schema</a></strong><br />
+  <strong><a href="./v0.1/prm_schema">PRM Schema</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
 </div>
 
@@ -174,23 +129,22 @@ Schemas are versioned independently of the UDB repository. Each schema file decl
 </div>
 
 <div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.1/schema_defs">Schema Defs</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.1</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.2/schema_defs">Schema Defs</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.2</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
-  <strong><a href="./v0.3/schema_defs">Schema Defs</a></strong><br />
-  <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.3</span>
-</div>
-
-<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>
   <strong><a href="./v0.4/schema_defs">Schema Defs</a></strong><br />
   <span className="badge badge--secondary" style={{marginTop: '0.4rem', display: 'inline-block'}}>v0.4</span>
 </div>
 
 </div>
+
+
+
+## Older versions
+
+- CSR Schema: [v0.2](./v0.2/csr_schema)
+- Extension Schema: [v0.1](./v0.1/ext_schema)
+- Instruction Opcode Schema: [v0.1](./v0.1/inst_opcode_schema)
+- Instruction Schema: [v0.2](./v0.2/inst_schema), [v0.1](./v0.1/inst_schema)
+- Instruction Variable Type Schema: [v0.1](./v0.1/inst_var_type_schema)
+- Param Schema: [v0.1](./v0.1/param_schema)
+- Proc Cert Class Schema (no longer used): [v0.1](./v0.1/proc_cert_class_schema)
+- Proc Cert Model Schema (no longer used): [v0.1](./v0.1/proc_cert_model_schema)
+- Schema Defs: [v0.3](./v0.3/schema_defs), [v0.2](./v0.2/schema_defs), [v0.1](./v0.1/schema_defs)
