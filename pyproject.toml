@@ -5,12 +5,14 @@
 build-backend = "hatchling.build"
 requires = [ "hatchling>=1.27" ]
 
+
 [project]
 name = "riscv-udb"
 version = "0.1.0a0"
 description = "RISC-V Unified Database"
 readme = "README.md"
-license = "BSD-3-Clause-Clear AND CC-BY-4.0 AND MIT AND OFL-1.1 AND mplus"
+keywords = [ "risc-v", "riscv", "riscv unified database", "udb" ]
+license = "BSD-3-Clause-Clear AND CC-BY-4.0"
 license-files = [
   "LICENSE-BSD-3-Clause-Clear.txt",
   "LICENSE-CC-BY.txt",
@@ -24,7 +26,6 @@ license-files = [
   "src/riscv_udb/generators/extension_docs/assets/fonts/OFL-P.txt",
   "src/riscv_udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt",
 ]
-authors = [ { name = "RISC-V UnifiedDB contributors" } ]
 requires-python = ">=3.12"
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -45,10 +46,21 @@ dependencies = [
   # z3 5.x returns "unknown" for some large array queries (see test_conditions.py).
   "z3-solver>=4.13,<5",
 ]
-urls.Homepage = "https://github.com/riscv/riscv-unified-db"
-urls.Issues = "https://github.com/riscv/riscv-unified-db/issues"
-scripts.riscv-udb = "riscv_udb.cli:main"
-scripts.udb = "riscv_udb.cli:main"
+
+[[project.authors]]
+name = "RISC-V UnifiedDB contributors"
+email = "sig-unifieddb@lists.riscv.org"
+
+[project.urls]
+Documentation = "https://riscv.github.io/riscv-unified-db/"
+Homepage = "https://riscv.github.io/riscv-unified-db/"
+Issues = "https://github.com/riscv/riscv-unified-db/issues"
+Repository = "https://github.com/riscv/riscv-unified-db"
+
+[project.scripts]
+riscv-udb = "riscv_udb.cli:main"
+udb = "riscv_udb.cli:main"
+
 
 [dependency-groups]
 dev = [
@@ -63,18 +75,24 @@ dev = [
   "ruff==0.16.9",
 ]
 
+
 [tool.hatch]
-build.hooks.custom.path = "hatch_build.py"
-build.targets.wheel.packages = [ "src/riscv_udb" ]
+
+[tool.hatch.build]
+hooks.custom.path = "hatch_build.py"
+targets.wheel.packages = [ "src/riscv_udb" ]
 # hatch_build.py copies the runtime to riscv_udb/_data without the native tests.
-build.targets.wheel.exclude = [ "/src/riscv_udb/generators/cpp_hart/runtime" ]
+targets.wheel.exclude = [ "/src/riscv_udb/generators/cpp_hart/runtime" ]
 # hatch_build.py adds the data files; hatchling adds the readme and license files.
-build.targets.sdist.only-include = [ "/src", "/hatch_build.py" ]
+targets.sdist.only-include = [ "/src", "/hatch_build.py" ]
+
 
 [tool.ruff]
 line-length = 100
 extend-exclude = [ "ext" ]
-lint.extend-select = [
+
+[tool.ruff.lint]
+extend-select = [
   "A005",   # flake8-builtins: stdlib module shadowing
   "B007",   # flake8-bugbear: unused loop control variable
   "B011",   # flake8-bugbear: assert False
@@ -102,16 +120,29 @@ lint.extend-select = [
   "W191",   # pycodestyle: tabs in indentation
 ]
 # Test packages share helpers with relative imports.
-lint.per-file-ignores."tests/**" = [ "TID252" ]
-lint.flake8-tidy-imports.ban-relative-imports = "all"
+per-file-ignores."tests/**" = [ "TID252" ]
+flake8-tidy-imports.ban-relative-imports = "all"
+
+
+[tool.pyproject-fmt]
+table_format = "long"
+sub_table_spacing = "\n"
+separate_root_table = "\n\n"
+# collapse_tables = [ "project.authors" ]
+
 
 [tool.pytest]
-ini_options.testpaths = [ "tests" ]
-ini_options.addopts = "-n auto -m 'not slow' --strict-markers"
-ini_options.markers = [
+
+[tool.pytest.ini_options]
+testpaths = [ "tests" ]
+addopts = "-n auto -m 'not slow' --strict-markers"
+markers = [
   "needs_tool(name): requires an external executable",
   "slow: expensive real-spec, renderer, compiler, or native acceptance",
 ]
 
+
 [tool.coverage]
-run.source = [ "riscv_udb" ]
+
+[tool.coverage.run]
+source = [ "riscv_udb" ]
