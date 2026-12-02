@@ -21,7 +21,7 @@ def test_schema_cli_uses_custom_schemas_without_loading_isa(
         pytest.fail("schema documentation must not load an ISA database")
 
     monkeypatch.setattr("udb.database.database.Database.bundled", no_isa)
-    args = ["--schema-dir", str(FIXTURES / "custom-schemas"), "generate", "schema-docs"]
+    args = ["--schema-dir", str(FIXTURES / "custom-schemas"), "dev", "schema-docs"]
     args += ["--output", str(tmp_path)]
     assert cli.main(args) == 0
     expected = FIXTURES / "custom-docs/all"
@@ -35,7 +35,7 @@ def test_schema_cli_uses_custom_schemas_without_loading_isa(
 def test_schema_cli_replaces_current_pages_only_when_asked(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    args = ["generate", "schema-docs", "--output", str(tmp_path)]
+    args = ["dev", "schema-docs", "--output", str(tmp_path)]
     assert cli.main(args) == 0
     page = next(tmp_path.glob("v*/config_schema.mdx"))
     generated = page.read_bytes()
@@ -57,12 +57,12 @@ def test_schema_cli_rejects_isa_options_before_writing(
     tmp_path: Path, global_args: list[str]
 ) -> None:
     output = tmp_path / "output"
-    assert cli.main([*global_args, "generate", "schema-docs", "--output", str(output)]) == 2
+    assert cli.main([*global_args, "dev", "schema-docs", "--output", str(output)]) == 2
     assert not output.exists()
 
 
 def test_schema_cli_output_that_is_a_file_is_an_error(tmp_path: Path) -> None:
     output = tmp_path / "not-directory"
     output.write_text("keep")
-    assert cli.main(["generate", "schema-docs", "--output", str(output)]) == 2
+    assert cli.main(["dev", "schema-docs", "--output", str(output)]) == 2
     assert output.read_text() == "keep"

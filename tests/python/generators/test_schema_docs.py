@@ -397,7 +397,7 @@ def test_usage_reports_omitted_and_partial_but_not_rendered_content(tmp_path):
 def _schema_docs(*arguments: str) -> int:
     from udb.cli import main
 
-    return main(["generate", "schema-docs", *arguments])
+    return main(["dev", "schema-docs", *arguments])
 
 
 def test_cli_writes_checks_and_reports_io_errors(tmp_path, monkeypatch, capsys):
@@ -421,7 +421,7 @@ def test_cli_writes_checks_and_reports_io_errors(tmp_path, monkeypatch, capsys):
 
 def test_cli_outside_checkout_with_empty_path(tmp_path):
     output = tmp_path / "out"
-    command = [sys.executable, "-m", "udb", "generate", "schema-docs", "-o", str(output)]
+    command = [sys.executable, "-m", "udb", "dev", "schema-docs", "-o", str(output)]
     environment = {**os.environ, "PATH": "", "PYTHONPATH": str(ROOT / "src")}
     generated = subprocess.run(
         command, cwd=tmp_path, env=environment, capture_output=True, text=True, check=False

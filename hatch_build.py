@@ -21,6 +21,7 @@ DATA_PATHS = (
     "cfgs/_.yaml",
     "cfgs/rv32.yaml",
     "cfgs/rv64.yaml",
+    "cfgs/profile",
     "src/udb/generators/cpp_hart/runtime/CMakeLists.txt",
     "src/udb/generators/cpp_hart/runtime/c",
     "src/udb/generators/cpp_hart/runtime/cpp/include",

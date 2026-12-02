@@ -946,7 +946,8 @@ class Database(_Records):
         """Configure the architecture.
 
         *configuration* is a ``Configuration``, the name of a bundled configuration
-        (``_``, ``rv32``, ``rv64``), or the path of a configuration file.
+        (``_``, ``rv32``, ``rv64``, or a profile name such as ``RVA23U64``), or the path of a
+        configuration file.
         """
 
         from udb.architecture.configuration import Configuration

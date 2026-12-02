@@ -28,7 +28,7 @@ from udb.versions import parse_version_requirements
 _BANNER = """# SPDX-License-Identifier: CC0-1.0
 
 # AUTO-GENERATED FILE. DO NOT EDIT
-# To regenerate, run `udb generate profile-configs -o cfgs/profile`
+# To regenerate, run `udb dev profile-configs -o cfgs/profile`
 # The data comes from the resolved UDB profile definitions.
 
 """

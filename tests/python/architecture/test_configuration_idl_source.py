@@ -54,12 +54,20 @@ def test_source_text_is_immutable_nonsemantic_metadata() -> None:
         captured.source_text = "changed"
 
 
-@pytest.mark.parametrize("name", ["_", "rv32", "rv64"])
-def test_bundled_configuration_retains_its_source(name: str) -> None:
+@pytest.mark.parametrize(
+    ("name", "document"),
+    [
+        ("_", "cfgs/_.yaml"),
+        ("rv32", "cfgs/rv32.yaml"),
+        ("rv64", "cfgs/rv64.yaml"),
+        ("RVA23U64", "cfgs/profile/RVA23U64.yaml"),
+    ],
+)
+def test_bundled_configuration_retains_its_source(name: str, document: str) -> None:
     config = Configuration.load(name)
     assert isinstance(config.source_text, str)
     assert config.source_text
-    assert config.sources.document == f"configs/{name}.yaml"
+    assert config.sources.document == document
 
 
 def test_invalid_explicit_source_text_is_rejected() -> None:

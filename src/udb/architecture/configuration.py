@@ -51,7 +51,20 @@ class ExtensionSelection:
         object.__setattr__(self, "presence", Presence(self.presence))
 
 
-BUNDLED_CONFIGURATIONS = ("_", "rv32", "rv64")
+STANDARD_CONFIGURATIONS = ("_", "rv32", "rv64")
+
+
+def bundled_configurations() -> dict[str, str]:
+    """Map each bundled configuration name to its path under the package data root.
+
+    The names are the standard configurations, then one for each profile (for example
+    ``RVA23U64``).
+    """
+    names = {name: f"cfgs/{name}.yaml" for name in STANDARD_CONFIGURATIONS}
+    profiles = package_data_root().joinpath("cfgs", "profile")
+    for name in sorted(path.name for path in profiles.iterdir() if path.name.endswith(".yaml")):
+        names[name.removesuffix(".yaml")] = f"cfgs/profile/{name}"
+    return names
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -187,11 +200,13 @@ class Configuration:
     def load(
         cls, source: str | PathLike[str], *, schema_store: SchemaStore | None = None
     ) -> Configuration:
-        """Load a bundled configuration (``_``, ``rv32``, ``rv64``) or a configuration file."""
-        if isinstance(source, str) and source in BUNDLED_CONFIGURATIONS:
+        """Load a bundled configuration (``_``, ``rv32``, ``rv64``, or a profile name such as
+        ``RVA23U64``) or a configuration file."""
+        bundled = bundled_configurations().get(source) if isinstance(source, str) else None
+        if bundled is not None:
             return cls.from_yaml(
-                package_data_root().joinpath("cfgs", f"{source}.yaml").read_text(encoding="utf-8"),
-                source=f"configs/{source}.yaml",
+                package_data_root().joinpath(bundled).read_text(encoding="utf-8"),
+                source=bundled,
             )
         path = Path(source)
         try:

@@ -43,6 +43,7 @@ def check_resources() -> None:
         "_data/spec/std/isa/inst/Zaamo/amoadd.SIZE.AQRL.layout",
         "_data/spec/custom/isa/qc_iu/csr/Xqci/qc.mclicipN.layout",
         "_data/cfgs/rv32.yaml",
+        "_data/cfgs/profile/RVA23U64.yaml",
         "_data/src/udb/generators/cpp_hart/runtime/CMakeLists.txt",
         "_data/src/udb/generators/cpp_hart/runtime/cpp/include/udb/bits.hpp",
         "generators/extension_docs/templates/header.adoc",
@@ -67,6 +68,7 @@ def check_api() -> None:
     database.validate()
     architecture = database.configure("rv32")
     assert architecture.check().status is udb.ArchitectureCheckStatus.VALID
+    assert database.configure("RVA23U64").check().status is udb.ArchitectureCheckStatus.VALID
     assert database.profile("RVI20U64")["extensions"]["I"]["presence"] == "mandatory"
 
 

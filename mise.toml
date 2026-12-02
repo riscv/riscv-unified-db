@@ -84,7 +84,7 @@ depends = [
 [tasks."check:schema-versions"]
 description = "Compare generated schemas with their published versions (needs network)"
 run = [
-  "uv run udb generate schema-bundle -o gen/schemas",
+  "uv run udb dev schema-bundle -o gen/schemas",
   "uv run .github/scripts/check_schema_versions.py",
 ]
 
@@ -103,9 +103,9 @@ else
   check=
   schema_docs=--replace-current
 fi
-uv run udb author layouts $check
-uv run udb generate profile-configs -o cfgs/profile $check
-uv run udb generate schema-docs -o website/docs/schemas $schema_docs
+uv run udb dev layouts $check
+uv run udb dev profile-configs -o cfgs/profile $check
+uv run udb dev schema-docs -o website/docs/schemas $schema_docs
 node editors/vscode/generate-idl-grammar.js $check
 '''
 

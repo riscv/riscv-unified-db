@@ -308,7 +308,7 @@ def test_cli_writes_selected_profiles_and_checks_without_changes(cli_database, t
     args = [
         "--database",
         str(cli_database),
-        "generate",
+        "dev",
         "profile-configs",
         "-o",
         str(output),
@@ -334,7 +334,7 @@ def test_cli_reports_bad_selection_without_partial_output(cli_database, tmp_path
             [
                 "--database",
                 str(cli_database),
-                "generate",
+                "dev",
                 "profile-configs",
                 "-o",
                 str(output),

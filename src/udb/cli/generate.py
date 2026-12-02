@@ -26,7 +26,7 @@ from udb.cli.output import write_generated_source
 
 generate_app = typer.Typer(
     help="Generate headers, encodings, documents, and the C++ hart.",
-    epilog="Example: [bold]udb generate config-header -c rv64 -o config.h[/bold]",
+    epilog="Example: [bold]udb generate config-header -c my-full-config.yaml -o config.h[/bold]",
     no_args_is_help=True,
 )
 
@@ -66,7 +66,7 @@ def _write_file(text: str, output: Path | None, check: bool) -> int:
     return 1 if changed else 0
 
 
-def _report(paths: Sequence[PurePosixPath], check: bool) -> int:
+def report_paths(paths: Sequence[PurePosixPath], check: bool) -> int:
     """In check mode, print the paths that differ and fail if there are any."""
     if not check:
         return 0
@@ -198,7 +198,7 @@ def extension_document(
             )
         except PdfToolError as error:
             raise ExternalToolError(str(error)) from error
-        return _report(paths, check)
+        return report_paths(paths, check)
 
     run_action(context, action)
 
@@ -242,7 +242,7 @@ def cpp_hart(
             runtime_root=runtime_root,
             check=check,
         )
-        return _report(paths, check)
+        return report_paths(paths, check)
 
     run_action(context, action)
 
@@ -255,9 +255,9 @@ def _hart_selectors(selectors: list[str], all_configs: bool, config_dir: Path | 
     if not all_configs:
         return selectors
     if config_dir is None:
-        from udb.architecture.configuration import BUNDLED_CONFIGURATIONS
+        from udb.architecture.configuration import STANDARD_CONFIGURATIONS
 
-        return list(BUNDLED_CONFIGURATIONS)
+        return list(STANDARD_CONFIGURATIONS)
     paths = sorted(config_dir.glob("*.yaml"))
     if not paths:
         raise CliError(f"no configuration YAML files found in {config_dir}")
@@ -265,10 +265,10 @@ def _hart_selectors(selectors: list[str], all_configs: bool, config_dir: Path | 
 
 
 def _hart_configuration(state: CliState, selector: str, config_dir: Path | None):
-    from udb.architecture.configuration import BUNDLED_CONFIGURATIONS, Configuration
+    from udb.architecture.configuration import Configuration, bundled_configurations
     from udb.database.schema import SchemaStore
 
-    if selector in BUNDLED_CONFIGURATIONS and config_dir is None:
+    if selector in bundled_configurations() and config_dir is None:
         return Configuration.load(selector)
     path = Path(selector)
     if config_dir is not None and not path.is_file():
@@ -298,68 +298,12 @@ def _hart_overlays(configurations, overlays: list[Path]) -> list[tuple[Path, ...
     ]
 
 
-@generate_app.command("profile-configs", help="Generate a configuration file for each profile.")
-def profile_configs(
-    context: typer.Context,
-    output: OutputDir,
-    profile: Annotated[
-        list[str] | None, typer.Option("--profile", help="Only this profile. Repeat for more.")
-    ] = None,
-    check: Check = False,
-) -> None:
-    def action(progress):
-        database = load_database(context.ensure_object(CliState), progress=progress)
-        paths = generators.generate_profile_configs(
-            database, output, profiles=profile or None, check=check
-        )
-        return _report(paths, check)
-
-    run_action(context, action)
-
-
 @generate_app.command(
     "resolved-database", help="Generate the resolved database as a tree of YAML files."
 )
 def resolved_database(context: typer.Context, output: OutputDir, check: Check = False) -> None:
     def action(progress):
         database = load_database(context.ensure_object(CliState), progress=progress)
-        return _report(database.write(output, check=check), check)
-
-    run_action(context, action)
-
-
-@generate_app.command("schema-docs", help="Generate the schema documentation pages.")
-def schema_docs(
-    context: typer.Context,
-    output: OutputDir,
-    replace_current: Annotated[
-        bool,
-        typer.Option(
-            "--replace-current", help="Write the pages of the current schema versions again."
-        ),
-    ] = False,
-    check: Check = False,
-) -> None:
-    def action(progress):
-        state = context.ensure_object(CliState)
-        if state.database is not None or state.overlays:
-            raise CliError("generate schema-docs does not accept ISA database options")
-        paths = generators.generate_schema_docs(
-            output, schemas=state.schema_dir, replace_current=replace_current, check=check
-        )
-        return _report(paths, check)
-
-    run_action(context, action)
-
-
-@generate_app.command(
-    "schema-bundle", help="Generate the JSON Schemas with all references resolved."
-)
-def schema_bundle(context: typer.Context, output: OutputDir, check: Check = False) -> None:
-    def action(progress):
-        paths = generators.generate_schema_bundle(
-            output, schemas=context.ensure_object(CliState).schema_dir, check=check
-        )
-        return _report(paths, check)
+        return report_paths(database.write(output, check=check), check)
 
     run_action(context, action)

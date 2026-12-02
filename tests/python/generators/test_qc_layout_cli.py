@@ -27,7 +27,7 @@ def test_cli_qc_generation_reads_independent_explicit_source_tree(
         for item in source_plan.outputs
     }
     arguments = [
-        "author",
+        "dev",
         "layouts",
         "--root",
         str(output),
@@ -54,7 +54,7 @@ def test_cli_both_collections_check_reports_exact_drift_without_writes(
     assert (
         cli.main(
             [
-                "author",
+                "dev",
                 "layouts",
                 "--root",
                 str(tmp_path),
@@ -76,7 +76,7 @@ def test_cli_both_collections_check_reports_exact_drift_without_writes(
 
 
 def test_cli_unknown_collection_fails_explicitly_before_writes(tmp_path: Path) -> None:
-    assert cli.main(["author", "layouts", "--root", str(tmp_path), "--collection", "unknown"]) == 2
+    assert cli.main(["dev", "layouts", "--root", str(tmp_path), "--collection", "unknown"]) == 2
     assert not tuple(tmp_path.rglob("*.yaml"))
 
 
@@ -86,7 +86,7 @@ def test_cli_missing_explicit_source_never_falls_back(
     assert (
         cli.main(
             [
-                "author",
+                "dev",
                 "layouts",
                 "--root",
                 str(tmp_path / "output"),

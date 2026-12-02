@@ -234,7 +234,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/mise-setup
       - run: mise run check:schema-versions
-      - run: uv run udb generate schema-docs -o website/docs/schemas --check
+      - run: uv run udb dev schema-docs -o website/docs/schemas --check
 
   # Build the artifacts that pages.yml deploys. Upload them only on a push to main.
   artifacts:

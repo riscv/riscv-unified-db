@@ -218,6 +218,6 @@ def test_cli_check_reports_drift_without_rewriting(
         return drift
 
     monkeypatch.setattr("udb.generators.layouts.generate_layouts", fake_generate)
-    assert cli.main(["author", "layouts", "--root", str(tmp_path), "--check"]) == 1
+    assert cli.main(["dev", "layouts", "--root", str(tmp_path), "--check"]) == 1
     assert calls == [(tmp_path, True)]
     assert capsys.readouterr().out == "spec/std/isa/out.yaml\n"
