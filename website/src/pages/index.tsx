@@ -6,137 +6,126 @@ import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import CodeBlock from '@theme/CodeBlock';
 import styles from './index.module.css';
 
 // Import UDB logo as React component for CSS variable support
 import UdbLogo from '@site/static/img/udb-navbar.svg';
 
-function HeroSection(): ReactNode {
+function Hero(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   return (
     <header className={styles.hero}>
       <div className="container">
-        <div className={styles.heroContent}>
-          <UdbLogo className={styles.heroLogo} />
-          <Heading as="h1" className={styles.heroTitle}>
-            RISC-V Unified Database
-          </Heading>
-          <p className={styles.heroTagline}>{siteConfig.tagline}</p>
-          <div className={styles.heroButtons}>
-            <Link
-              className="button button--primary button--lg"
-              to="/docs/getting-started/users">
-              Get Started
-            </Link>
-            <Link
-              className="button button--secondary button--lg"
-              to="/docs/getting-started/data">
-              Get the Data
-            </Link>
-            <Link
-              className="button button--secondary button--lg"
-              href="https://github.com/riscv/riscv-unified-db"
-              target="_blank"
-              rel="noopener noreferrer">
-              GitHub
-            </Link>
-          </div>
-        </div>
+        <UdbLogo className={styles.heroLogo} />
+        <Heading as="h1" className={styles.heroTitle}>
+          RISC-V Unified Database
+        </Heading>
+        <p className={styles.heroTagline}>{siteConfig.tagline}</p>
+        <p className={styles.heroSummary}>
+          Extensions, instructions, CSRs, parameters, and profiles as validated YAML. Use the{' '}
+          <code>udb</code> command or the Python API to query the data and generate headers,
+          encodings, documents, and a C++ ISS.
+        </p>
+        <p className={styles.notice}>
+          The UDB tools are now in Python.{' '}
+          <Link to="/docs/getting-started/migrating-from-ruby">Migrating from Ruby →</Link>
+        </p>
       </div>
     </header>
   );
 }
 
-function MigrationNotice(): ReactNode {
+const install = `uv tool install riscv-udb
+udb --help`;
+
+const tryIt = `udb list extension                    # all extensions
+udb show instruction add              # one record as YAML
+udb inspect extensions -c rv64        # extensions in a configuration
+udb generate encoding --format c      # a C encoding header`;
+
+function QuickStart(): ReactNode {
   return (
-    <section className={styles.noticeSection}>
+    <section className={styles.section}>
       <div className="container">
-        <div className={`alert alert--info ${styles.notice}`} role="note">
-          <strong>The UDB tools are now in Python.</strong> The Ruby gems, Rake tasks, and{' '}
-          <code>./bin</code> commands are replaced by one <code>udb</code> command and Python
-          API.{' '}
-          <Link to="/docs/getting-started/migrating-from-ruby">Read the migration guide →</Link>
+        <div className={styles.quickStart}>
+          <div>
+            <Heading as="h2" className={styles.sectionTitle}>
+              Install
+            </Heading>
+            <p>
+              You need only <a href="https://docs.astral.sh/uv/">uv</a>. The package includes the
+              database.
+            </p>
+            <CodeBlock language="bash">{install}</CodeBlock>
+          </div>
+          <div>
+            <Heading as="h2" className={styles.sectionTitle}>
+              Try it
+            </Heading>
+            <p>
+              Run <code>udb --help</code> at any command level to see the options.
+            </p>
+            <CodeBlock language="bash">{tryIt}</CodeBlock>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function WhatIsUDB(): ReactNode {
-  return (
-    <section className={styles.section}>
-      <div className="container">
-        <p className={styles.summary}>
-          The RISC-V Unified Database (UDB) is a comprehensive, machine-readable repository
-          of the RISC-V ISA specification. It serves as the single source of truth for
-          instruction encodings, CSR definitions, and architectural state, enabling automated
-          generation of documentation, simulators, compilers, and verification tools.
-        </p>
-        <Link to="/docs/intro/what-is-udb" className={styles.learnMore}>
-          Learn more →
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-interface FeatureCard {
-  icon: string;
+interface Item {
   title: string;
   description: string;
-  link: string;
-  isExternal?: boolean;
+  to: string;
+  command?: string;
 }
 
-const features: FeatureCard[] = [
+const audiences: Item[] = [
   {
-    icon: '🔍',
-    title: 'Get the RISC-V data',
-    description: 'Browse or download every extension, instruction, and CSR as resolved YAML, with the JSON schemas.',
-    link: '/docs/getting-started/data',
+    title: 'What is UDB?',
+    description: 'The database, configurations, and overlays in more detail.',
+    to: '/docs/what-is-udb',
   },
   {
-    icon: '⚙️',
-    title: 'Generate artifacts for your design',
-    description: 'Use UDB tools to generate C headers, SystemVerilog, documentation, and more for your custom RISC-V implementation.',
-    link: '/docs/getting-started/users',
+    title: 'Get started',
+    description: 'Install udb and run your first queries.',
+    to: '/docs/getting-started/users',
   },
   {
-    icon: '📝',
-    title: 'Contribute data',
-    description: 'Add new extensions, instructions, or CSRs to the database with structured YAML and IDL.',
-    link: '/docs/getting-started/spec-writers',
+    title: 'Use UDB',
+    description: 'Query the data, check configurations, and generate artifacts.',
+    to: '/docs/use',
   },
   {
-    icon: '🛠️',
-    title: 'Build tools / contribute code',
-    description: 'Create new generators, integrate UDB into your toolchain, or contribute to the project.',
-    link: '/docs/getting-started/developers',
+    title: 'Get the data',
+    description: 'Browse or download the resolved YAML and the JSON schemas.',
+    to: '/docs/getting-started/data',
+  },
+  {
+    title: 'Write data',
+    description: 'Add or change extensions, instructions, CSRs, and IDL.',
+    to: '/docs/data/spec-writers',
+  },
+  {
+    title: 'Develop UDB',
+    description: 'Work on the Python package, the generators, and the tools.',
+    to: '/docs/develop/setup',
   },
 ];
 
-function FeatureCards(): ReactNode {
+function Audiences(): ReactNode {
   return (
     <section className={styles.section}>
       <div className="container">
         <Heading as="h2" className={styles.sectionTitle}>
-          I want to...
+          Start here
         </Heading>
-        <div className={styles.featureGrid}>
-          {features.map((feature, idx) => (
-            <Link
-              key={idx}
-              to={feature.link}
-              className={styles.featureCard}
-              {...(feature.isExternal && {
-                target: '_blank',
-                rel: 'noopener noreferrer',
-              })}>
-              <div className={styles.featureIcon}>{feature.icon}</div>
-              <Heading as="h3" className={styles.featureTitle}>
-                {feature.title}
-              </Heading>
-              <p className={styles.featureDescription}>{feature.description}</p>
+        <div className={styles.audienceGrid}>
+          {audiences.map((item) => (
+            <Link key={item.title} to={item.to} className={styles.card}>
+              <strong>{item.title} →</strong>
+              <span>{item.description}</span>
             </Link>
           ))}
         </div>
@@ -145,80 +134,136 @@ function FeatureCards(): ReactNode {
   );
 }
 
-interface Generator {
-  name: string;
-  description: string;
-  link: string;
+interface Group {
+  title: string;
+  items: Item[];
 }
 
-const generators: Generator[] = [
+const capabilities: Group[] = [
   {
-    name: 'C Headers',
-    description: 'Instruction encoding and CSR definitions',
-    link: '/docs/tools/generators',
+    title: 'Query and check',
+    items: [
+      {
+        title: 'Read records',
+        command: 'udb list · udb show',
+        description: 'Any record as YAML or JSON',
+        to: '/docs/getting-started/users#query-the-database',
+      },
+      {
+        title: 'Ask about a configuration',
+        command: 'udb inspect',
+        description: 'Extensions, CSRs, and parameters of rv64, a profile, or your own design',
+        to: '/docs/use/configurations',
+      },
+      {
+        title: 'Check a configuration',
+        command: 'udb validate cfg',
+        description: 'Consistency and completeness, with clear errors',
+        to: '/docs/use/configurations#validate-a-configuration',
+      },
+      {
+        title: 'Customize the data',
+        command: 'udb --overlay',
+        description: 'Add custom extensions or change standard records',
+        to: '/docs/use/overlays',
+      },
+    ],
   },
   {
-    name: 'SystemVerilog',
-    description: 'Decode packages for RTL design',
-    link: '/docs/tools/generators',
+    title: 'Generate',
+    items: [
+      {
+        title: 'Configuration header',
+        command: 'config-header',
+        description: 'Parameter values as C or SystemVerilog',
+        to: '/docs/use/generators#configuration-header',
+      },
+      {
+        title: 'Encodings',
+        command: 'encoding',
+        description: 'Instruction encodings, CSR addresses, and exception codes as C, SystemVerilog, or Go',
+        to: '/docs/use/generators#encodings',
+      },
+      {
+        title: 'Instruction table',
+        command: 'instruction-table',
+        description: 'All instructions in one table',
+        to: '/docs/use/generators',
+      },
+      {
+        title: 'Extension documents',
+        command: 'extension-document',
+        description: 'AsciiDoc for extensions, with optional PDF',
+        to: '/docs/use/generators#extension-pdfs',
+      },
+      {
+        title: 'C++ ISS',
+        command: 'cpp-hart',
+        description: 'Trusim, a configured instruction-set simulator',
+        to: '/docs/use/cpp-iss',
+      },
+      {
+        title: 'Resolved database',
+        command: 'resolved-database',
+        description: 'One complete YAML file for each record',
+        to: '/docs/getting-started/data',
+      },
+    ],
   },
   {
-    name: 'Documentation',
-    description: 'Extension documentation and PDF generation',
-    link: '/docs/tools/generators',
+    title: 'Program and write data',
+    items: [
+      {
+        title: 'Python API',
+        command: 'import udb',
+        description: 'Everything the command does, from Python',
+        to: '/docs/use/python-api',
+      },
+      {
+        title: 'IDL',
+        command: 'udb idl',
+        description: 'The language that describes instruction and CSR behavior',
+        to: '/docs/idl',
+      },
+      {
+        title: 'Data format',
+        command: 'YAML + JSON Schema',
+        description: 'How the records, conditions, and versions are written',
+        to: '/docs/data',
+      },
+      {
+        title: 'Schema reference',
+        command: 'spec/schemas',
+        description: 'Every field of every record kind',
+        to: '/docs/schemas',
+      },
+    ],
   },
 ];
 
-function GeneratorShowcase(): ReactNode {
+function Capabilities(): ReactNode {
   return (
-    <section className={`${styles.section} ${styles.showcaseSection}`}>
+    <section className={`${styles.section} ${styles.shaded}`}>
       <div className="container">
         <Heading as="h2" className={styles.sectionTitle}>
-          What can UDB generate?
+          What UDB does
         </Heading>
-        <div className={styles.generatorGrid}>
-          {generators.map((gen, idx) => (
-            <Link key={idx} to={gen.link} className={styles.generatorCard}>
-              <Heading as="h4" className={styles.generatorName}>
-                {gen.name}
-              </Heading>
-              <p className={styles.generatorDescription}>{gen.description}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const quickLinks = [
-  {label: 'IDL Language Reference', to: '/docs/idl/overview'},
-  {label: 'Data Format', to: '/docs/data'},
-  {label: 'Schema Reference', to: '/docs/schemas'},
-  {label: 'Configurations', to: '/docs/concepts/configurations/overview'},
-  {label: 'Python API', to: '/docs/tools/python-api'},
-  {label: 'Migrating from Ruby', to: '/docs/getting-started/migrating-from-ruby'},
-  {label: 'GitHub Issues', href: 'https://github.com/riscv/riscv-unified-db/issues'},
-];
-
-function QuickLinks(): ReactNode {
-  return (
-    <section className={styles.quickLinksSection}>
-      <div className="container">
-        <div className={styles.quickLinks}>
-          {quickLinks.map((link, idx) => (
-            <Link
-              key={idx}
-              {...(link.to ? {to: link.to} : {href: link.href})}
-              className={styles.quickLink}
-              {...(link.href && {
-                target: '_blank',
-                rel: 'noopener noreferrer',
-              })}>
-              {link.label}
-            </Link>
-          ))}
-        </div>
+        {capabilities.map((group) => (
+          <div key={group.title} className={styles.group}>
+            <Heading as="h3" className={styles.groupTitle}>
+              {group.title}
+            </Heading>
+            <div className={styles.capabilityGrid}>
+              {group.items.map((item) => (
+                <Link key={item.title} to={item.to} className={styles.card}>
+                  <strong>{item.title}</strong>
+                  {item.command && <code className={styles.command}>{item.command}</code>}
+                  <span>{item.description}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -227,16 +272,12 @@ function QuickLinks(): ReactNode {
 export default function Home(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   return (
-    <Layout
-      title={siteConfig.title}
-      description={siteConfig.tagline}>
-      <HeroSection />
+    <Layout title={siteConfig.title} description={siteConfig.tagline}>
+      <Hero />
       <main>
-        <MigrationNotice />
-        <WhatIsUDB />
-        <FeatureCards />
-        <GeneratorShowcase />
-        <QuickLinks />
+        <QuickStart />
+        <Audiences />
+        <Capabilities />
       </main>
     </Layout>
   );

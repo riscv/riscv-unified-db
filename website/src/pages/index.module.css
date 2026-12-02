@@ -7,10 +7,14 @@
  * and scoped locally.
  */
 
-/* Hero Section */
+/* Hero */
 .hero {
-  background: linear-gradient(135deg, var(--ifm-color-primary-lighter) 0%, #ffffff 100%);
-  padding: 4rem 0 5rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ifm-color-primary-lighter) 65%, #ffffff) 0%,
+    #ffffff 100%
+  );
+  padding: 2.5rem 0 2rem;
   text-align: center;
 }
 
@@ -18,21 +22,16 @@
   background: linear-gradient(135deg, var(--ifm-color-primary-darkest) 0%, var(--ifm-background-color) 100%);
 }
 
-.heroContent {
-  max-width: 900px;
-  margin: 0 auto;
-}
-
 .heroLogo {
-  height: 80px;
+  height: 56px;
   width: auto;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .heroTitle {
-  font-size: 3rem;
+  font-size: 2.5rem;
   font-weight: 700;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   color: var(--ifm-color-primary-darkest);
 }
 
@@ -41,209 +40,127 @@
 }
 
 .heroTagline {
-  font-size: 1.5rem;
-  margin-bottom: 2rem;
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
   color: var(--ifm-color-emphasis-900);
 }
 
-[data-theme='dark'] .heroTagline {
-  color: var(--ifm-color-emphasis-700);
+.heroTagline,
+.heroSummary {
+  text-wrap: balance;
 }
 
-.heroButtons {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-/* Section Styles */
-.section {
-  padding: 3rem 0;
-}
-
-.sectionTitle {
-  text-align: center;
-  margin-bottom: 2.5rem;
-  font-size: 2.25rem;
-}
-
-/* What is UDB Summary */
-.summary {
-  font-size: 1.125rem;
-  line-height: 1.8;
-  max-width: 800px;
-  margin: 0 auto 1.5rem;
-  text-align: center;
-  color: var(--ifm-color-emphasis-800);
-}
-
-.learnMore {
-  display: block;
-  text-align: center;
-  font-size: 1.125rem;
-  font-weight: 500;
-  color: var(--ifm-color-primary);
-  text-decoration: none;
-}
-
-.learnMore:hover {
-  text-decoration: underline;
-}
-
-/* Migration notice */
-.noticeSection {
-  padding-top: 2rem;
+.heroSummary {
+  max-width: 720px;
+  margin: 0 auto 1rem;
+  color: var(--ifm-color-emphasis-900);
 }
 
 .notice {
-  max-width: 800px;
-  margin: 0 auto;
-  font-size: 1.0625rem;
+  display: inline-block;
+  margin: 0.25rem 0 0;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--ifm-color-primary-light);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
+  color: var(--ifm-color-emphasis-900);
 }
 
-/* Feature Cards */
-.featureGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 2rem;
-  margin-top: 2rem;
+.notice a {
+  font-weight: 600;
 }
 
-.featureCard {
-  padding: 2rem;
-  border: 1px solid var(--ifm-color-emphasis-200);
-  border-radius: 8px;
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  background: var(--ifm-background-surface-color);
+[data-theme='dark'] .notice {
+  background: rgba(0, 0, 0, 0.35);
 }
 
-.featureCard:hover {
-  border-color: var(--ifm-color-primary);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-  text-decoration: none;
-  color: inherit;
+/* Sections */
+.section {
+  padding: 2rem 0;
 }
 
-.featureIcon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
-
-.featureTitle {
-  font-size: 1.25rem;
-  margin-bottom: 0.75rem;
-  color: var(--ifm-color-primary);
-}
-
-.featureDescription {
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--ifm-color-emphasis-700);
-  margin: 0;
-}
-
-/* Generator Showcase */
-.showcaseSection {
+.shaded {
   background-color: var(--ifm-color-emphasis-100);
 }
 
-[data-theme='dark'] .showcaseSection {
+[data-theme='dark'] .shaded {
   background-color: var(--ifm-background-surface-color);
 }
 
-.generatorGrid {
+.sectionTitle {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Install and try it */
+.quickStart {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1.5rem;
-  margin-top: 2rem;
+  gap: 1rem;
 }
 
-.generatorCard {
-  padding: 1.5rem;
-  border: 1px solid var(--ifm-color-emphasis-200);
-  border-radius: 6px;
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.2s ease;
-  background: var(--ifm-background-color);
+/* Cards */
+.audienceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
 }
 
-.generatorCard:hover {
-  border-color: var(--ifm-color-primary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);
-  text-decoration: none;
-  color: inherit;
+.group {
+  margin-top: 1.25rem;
 }
 
-.generatorName {
-  font-size: 1.125rem;
-  font-weight: 600;
+.groupTitle {
+  font-size: 1.1rem;
   margin-bottom: 0.5rem;
-  color: var(--ifm-color-primary-dark);
+  color: var(--ifm-color-emphasis-800);
 }
 
-.generatorDescription {
-  font-size: 0.875rem;
-  color: var(--ifm-color-emphasis-600);
-  margin: 0;
+.capabilityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
 }
 
-/* Quick Links */
-.quickLinksSection {
-  padding: 2rem 0 3rem;
-  border-top: 1px solid var(--ifm-color-emphasis-200);
-}
-
-.quickLinks {
+.card {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.5rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  background: var(--ifm-background-color);
+  color: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease;
 }
 
-.quickLink {
-  font-size: 1rem;
-  color: var(--ifm-color-primary);
+.card:hover {
+  border-color: var(--ifm-color-primary);
+  color: inherit;
   text-decoration: none;
-  font-weight: 500;
 }
 
-.quickLink:hover {
-  text-decoration: underline;
+.card strong {
   color: var(--ifm-color-primary-dark);
+  font-size: 1rem;
 }
 
-/* Responsive adjustments */
+[data-theme='dark'] .card strong {
+  color: var(--ifm-color-primary-lighter);
+}
+
+.card span {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.command {
+  align-self: flex-start;
+  font-size: 0.8rem;
+}
+
 @media (max-width: 768px) {
   .heroTitle {
     font-size: 2rem;
-  }
-
-  .heroTagline {
-    font-size: 1.25rem;
-  }
-
-  .sectionTitle {
-    font-size: 1.75rem;
-  }
-
-  .featureGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .generatorGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .quickLinks {
-    flex-direction: column;
-    align-items: center;
   }
 }
