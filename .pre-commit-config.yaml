@@ -46,6 +46,13 @@ repos:
         files: \.(json|toml|yml|yaml)$
         exclude: schemas/json-schema-draft-07.json|cfgs/profile/.*|^src/riscv_udb/generators/extension_docs/assets/|^website/docs/schemas/
 
+  # Format pyproject.toml files
+  - repo: https://github.com/tox-dev/pyproject-fmt
+    rev: a72ae8edd6eeddb9d942168912362945651212f8 # frozen: v2.30.1
+    hooks:
+      - id: pyproject-fmt
+        priority: 20
+
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: "v22.1.8"
     hooks:

@@ -2,117 +2,116 @@
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
 [build-system]
-requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
+requires = [ "hatchling>=1.27" ]
 
 [project]
 name = "riscv-udb"
 version = "0.1.0a0"
-description = "Python access to the RISC-V Unified Database"
+description = "RISC-V Unified Database"
 readme = "README.md"
-requires-python = ">=3.12"
 license = "BSD-3-Clause-Clear AND CC-BY-4.0 AND MIT AND OFL-1.1 AND mplus"
-license-files = ["LICENSE-BSD-3-Clause-Clear.txt", "LICENSE-CC-BY.txt", "LICENSES/OFL-1.1.txt", "LICENSES/mplus.txt", "LICENSE-MIT.txt", "NOTICE", "REUSE.toml", "src/riscv_udb/generators/extension_docs/assets/NOTICE.txt", "src/riscv_udb/generators/extension_docs/assets/fonts/OFL-M.txt", "src/riscv_udb/generators/extension_docs/assets/fonts/OFL-P.txt", "src/riscv_udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt"]
-authors = [{ name = "RISC-V UnifiedDB contributors" }]
+license-files = [
+  "LICENSE-BSD-3-Clause-Clear.txt",
+  "LICENSE-CC-BY.txt",
+  "LICENSES/OFL-1.1.txt",
+  "LICENSES/mplus.txt",
+  "LICENSE-MIT.txt",
+  "NOTICE",
+  "REUSE.toml",
+  "src/riscv_udb/generators/extension_docs/assets/NOTICE.txt",
+  "src/riscv_udb/generators/extension_docs/assets/fonts/OFL-M.txt",
+  "src/riscv_udb/generators/extension_docs/assets/fonts/OFL-P.txt",
+  "src/riscv_udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt",
+]
+authors = [ { name = "RISC-V UnifiedDB contributors" } ]
+requires-python = ">=3.12"
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Topic :: Software Development :: Libraries :: Python Modules",
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "jsonschema>=4.26.0",
-    "referencing>=0.37.0",
-    "rich>=15.0.0",
-    "ruamel.yaml>=0.19.1",
-    "typer>=0.20.0",
-    # z3 5.x returns "unknown" for some large array queries (see test_conditions.py).
-    "z3-solver>=4.13,<5",
+  "jsonschema>=4.26",
+  "referencing>=0.37",
+  "rich>=15",
+  "ruamel-yaml>=0.19.1",
+  "typer>=0.20",
+  # z3 5.x returns "unknown" for some large array queries (see test_conditions.py).
+  "z3-solver>=4.13,<5",
 ]
-
-[project.scripts]
-riscv-udb = "riscv_udb.cli:main"
-udb = "riscv_udb.cli:main"
-
-[project.urls]
-Homepage = "https://github.com/riscv/riscv-unified-db"
-Issues = "https://github.com/riscv/riscv-unified-db/issues"
+urls.Homepage = "https://github.com/riscv/riscv-unified-db"
+urls.Issues = "https://github.com/riscv/riscv-unified-db/issues"
+scripts.riscv-udb = "riscv_udb.cli:main"
+scripts.udb = "riscv_udb.cli:main"
 
 [dependency-groups]
 dev = [
-    "hatchling>=1.27",
-    "pytest==9.1.1",
-    "pytest-xdist>=3.8.0",
-    "pillow>=12.3.0",
-    "pypdf>=6.19.0",
-    "pypdfium2>=5.13.0",
-    "reuse==6.2.0",
-    "ruff==0.16.9",
-    "pytest-cov>=7.1.0",
+  "hatchling>=1.27",
+  "pillow>=12.3",
+  "pypdf>=6.19",
+  "pypdfium2>=5.13",
+  "pytest==9.1.1",
+  "pytest-cov>=7.1",
+  "pytest-xdist>=3.8",
+  "reuse==6.2",
+  "ruff==0.16.9",
 ]
 
-[tool.hatch.build.hooks.custom]
-path = "hatch_build.py"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/riscv_udb"]
+[tool.hatch]
+build.hooks.custom.path = "hatch_build.py"
+build.targets.wheel.packages = [ "src/riscv_udb" ]
 # hatch_build.py copies the runtime to riscv_udb/_data without the native tests.
-exclude = ["/src/riscv_udb/generators/cpp_hart/runtime"]
-
-[tool.hatch.build.targets.sdist]
+build.targets.wheel.exclude = [ "/src/riscv_udb/generators/cpp_hart/runtime" ]
 # hatch_build.py adds the data files; hatchling adds the readme and license files.
-only-include = ["/src", "/hatch_build.py"]
+build.targets.sdist.only-include = [ "/src", "/hatch_build.py" ]
 
 [tool.ruff]
 line-length = 100
 extend-exclude = [ "ext" ]
-
-[tool.pytest.ini_options]
-addopts = "-n auto -m 'not slow' --strict-markers"
-testpaths = ["tests"]
-markers = [
-    "slow: expensive real-spec, renderer, compiler, or native acceptance",
-    "needs_tool(name): requires an external executable",
+lint.extend-select = [
+  "A005",   # flake8-builtins: stdlib module shadowing
+  "B007",   # flake8-bugbear: unused loop control variable
+  "B011",   # flake8-bugbear: assert False
+  "B034",   # flake8-bugbear: regex positional args
+  "E713",   # pycodestyle: not in
+  "E714",   # pycodestyle: is not
+  "E721",   # pycodestyle: direct type comparisons
+  "EXE003", # flake8-executable: Python shebangs
+  "F403",   # pyflakes: star import analysis blind spot
+  "F405",   # pyflakes: possibly undefined from star import
+  "F406",   # pyflakes: star import only at module level
+  "F722",   # pyflakes: forward annotation syntax error
+  "RUF001", # ruff: ambiguous Unicode in strings
+  "RUF002", # ruff: ambiguous Unicode in docstrings
+  "RUF003", # ruff: ambiguous Unicode in comments
+  "RUF006", # ruff: dangling asyncio task
+  "RUF021", # ruff: mixed and/or precedence
+  "RUF043", # ruff: pytest raises match ambiguity
+  "RUF061", # ruff: pytest raises/warns context manager
+  "RUF064", # ruff: non-octal permissions
+  "RUF102", # ruff: invalid rule code
+  "RUF103", # ruff: invalid suppression comment
+  "RUF104", # ruff: unmatched suppression comment
+  "TID252", # flake8-tidy-imports: relative imports
+  "W191",   # pycodestyle: tabs in indentation
 ]
-
-[tool.coverage.run]
-source = ["riscv_udb"]
-
-[tool.ruff.lint.flake8-tidy-imports]
-ban-relative-imports = "all"
-
-[tool.ruff.lint]
-extend-select = [
-    "A005",   # flake8-builtins: stdlib module shadowing
-    "TID252", # flake8-tidy-imports: relative imports
-    "B007",   # flake8-bugbear: unused loop control variable
-    "B011",   # flake8-bugbear: assert False
-    "B034",   # flake8-bugbear: regex positional args
-    "E713",   # pycodestyle: not in
-    "E714",   # pycodestyle: is not
-    "E721",   # pycodestyle: direct type comparisons
-    "EXE003", # flake8-executable: Python shebangs
-    "F403",   # pyflakes: star import analysis blind spot
-    "F405",   # pyflakes: possibly undefined from star import
-    "F406",   # pyflakes: star import only at module level
-    "F722",   # pyflakes: forward annotation syntax error
-    "RUF001", # ruff: ambiguous Unicode in strings
-    "RUF002", # ruff: ambiguous Unicode in docstrings
-    "RUF003", # ruff: ambiguous Unicode in comments
-    "RUF006", # ruff: dangling asyncio task
-    "RUF021", # ruff: mixed and/or precedence
-    "RUF043", # ruff: pytest raises match ambiguity
-    "RUF061", # ruff: pytest raises/warns context manager
-    "RUF064", # ruff: non-octal permissions
-    "RUF102", # ruff: invalid rule code
-    "RUF103", # ruff: invalid suppression comment
-    "RUF104", # ruff: unmatched suppression comment
-    "W191",   # pycodestyle: tabs in indentation
-]
-
-[tool.ruff.lint.per-file-ignores]
 # Test packages share helpers with relative imports.
-"tests/**" = ["TID252"]
+lint.per-file-ignores."tests/**" = [ "TID252" ]
+lint.flake8-tidy-imports.ban-relative-imports = "all"
+
+[tool.pytest]
+ini_options.testpaths = [ "tests" ]
+ini_options.addopts = "-n auto -m 'not slow' --strict-markers"
+ini_options.markers = [
+  "needs_tool(name): requires an external executable",
+  "slow: expensive real-spec, renderer, compiler, or native acceptance",
+]
+
+[tool.coverage]
+run.source = [ "riscv_udb" ]
