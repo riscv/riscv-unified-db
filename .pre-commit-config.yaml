@@ -13,15 +13,15 @@ repos:
       - id: end-of-file-fixer
         priority: 10
         # Exclude reference and generated files
-        exclude: (cfgs/profile.*|.*\.golden\.adoc$|.*\.svg|^tests/python/[a-z_]+/data/|^src/udb/generators/extension_docs/(assets|templates)/)
+        exclude: (cfgs/profile.*|.*\.golden\.adoc$|.*\.svg|^tests/python/[a-z_]+/data/|^src/riscv_udb/generators/extension_docs/(assets|templates)/)
       - id: trailing-whitespace
         priority: 11
         args: [--markdown-linebreak-ext=md]
-        exclude: \.svg$|cfgs/profile/.*\.yaml$|^tests/python/[a-z_]+/data/|^src/udb/generators/extension_docs/(assets|templates)/
+        exclude: \.svg$|cfgs/profile/.*\.yaml$|^tests/python/[a-z_]+/data/|^src/riscv_udb/generators/extension_docs/(assets|templates)/
       - id: mixed-line-ending
         priority: 12
         args: ["--fix=lf"]
-        exclude: ^.*\.bat$|^tests/python/[a-z_]+/data/|^src/udb/generators/extension_docs/(assets|templates)/
+        exclude: ^.*\.bat$|^tests/python/[a-z_]+/data/|^src/riscv_udb/generators/extension_docs/(assets|templates)/
       # Validators (parallel).
       - id: check-case-conflict
         priority: 30
@@ -44,7 +44,7 @@ repos:
       - id: prettier
         priority: 20
         files: \.(json|toml|yml|yaml)$
-        exclude: schemas/json-schema-draft-07.json|cfgs/profile/.*|^src/udb/generators/extension_docs/assets/|^website/docs/schemas/
+        exclude: schemas/json-schema-draft-07.json|cfgs/profile/.*|^src/riscv_udb/generators/extension_docs/assets/|^website/docs/schemas/
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: "v22.1.8"
@@ -55,7 +55,7 @@ repos:
         files: \.(hpp|cpp)$
         # TEMPORARILY DISABLE CLANG-FORMAT IN LIBHART
         # WIll RE-ENABLE WHEN NEXT PATCH COMES THROUGH
-        exclude: ^src/udb/generators/cpp_hart/runtime/|^tests/python/generators/data/cpp_hart/
+        exclude: ^src/riscv_udb/generators/cpp_hart/runtime/|^tests/python/generators/data/cpp_hart/
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.16.9
@@ -188,4 +188,4 @@ repos:
         files: ^(\.pre-commit-config\.yaml|spec/std/isa/csr/.*\.ya?ml)$
         pass_filenames: false
         language: system
-        entry: uv run udb validate csrs
+        entry: uv run riscv-udb validate csrs

@@ -20,12 +20,12 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from udb.database.schema import (
+from riscv_udb.database.schema import (
     SchemaError,
     SchemaStore,
 )
-from udb.errors import AuthoringError
-from udb.generators.schemas.docs import (
+from riscv_udb.errors import AuthoringError
+from riscv_udb.generators.schemas.docs import (
     SchemaDocsError,
     SchemaDocumentation,
     generate_schema_docs,
@@ -320,7 +320,7 @@ def test_cyclic_expandable_refs_fail_before_any_writes(tmp_path):
 
 
 def _schema_docs(*arguments: str) -> int:
-    from udb.cli import main
+    from riscv_udb.cli import main
 
     return main(["dev", "schema-docs", *arguments])
 
@@ -337,7 +337,7 @@ def test_cli_writes_checks_and_reports_io_errors(tmp_path, monkeypatch, capsys):
     assert _schema_docs("-o", str(output), "--check") == 1
     assert capsys.readouterr().out == "v0.1/config_schema.mdx\n"
     monkeypatch.setattr(
-        "udb.generators.schemas.docs.SchemaDocumentationPlan.apply",
+        "riscv_udb.generators.schemas.docs.SchemaDocumentationPlan.apply",
         lambda *args, **kwargs: (_ for _ in ()).throw(OSError("located test I/O error")),
     )
     assert _schema_docs("-o", str(output)) == 2
@@ -346,7 +346,7 @@ def test_cli_writes_checks_and_reports_io_errors(tmp_path, monkeypatch, capsys):
 
 def test_cli_outside_checkout_with_empty_path(tmp_path):
     output = tmp_path / "out"
-    command = [sys.executable, "-m", "udb", "dev", "schema-docs", "-o", str(output)]
+    command = [sys.executable, "-m", "riscv_udb", "dev", "schema-docs", "-o", str(output)]
     environment = {**os.environ, "PATH": "", "PYTHONPATH": str(ROOT / "src")}
     generated = subprocess.run(
         command, cwd=tmp_path, env=environment, capture_output=True, text=True, check=False

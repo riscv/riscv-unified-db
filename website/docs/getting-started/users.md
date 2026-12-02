@@ -10,16 +10,19 @@ of the repository. The package includes the database.
 
 ## Install
 
-You only need [uv](https://docs.astral.sh/uv/). The distribution name is `riscv-udb`. The
-command and the Python import name are `udb`.
+You only need [uv](https://docs.astral.sh/uv/). The package and the command are
+`riscv-udb`. The Python import name is `riscv_udb`.
 
 ```bash
-# Run udb one time
-uvx --from riscv-udb udb --help
+# Run riscv-udb one time
+uvx riscv-udb --help
 
-# Or install the udb command
+# Or install the riscv-udb command
 uv tool install riscv-udb
 ```
+
+An installed package also gives `udb`, a short name for `riscv-udb`. This guide uses
+`riscv-udb`. `uvx udb` does not work, because `udb` is not a package name.
 
 ## Query the database
 
@@ -27,9 +30,9 @@ uv tool install riscv-udb
 
 | Command | Output | Configuration |
 | --- | --- | --- |
-| `udb list KIND` | The names of all records of one kind | Not used |
-| `udb show KIND NAME` | One complete record, as YAML or JSON | Not used |
-| `udb inspect ...` | A report for a configured architecture: what is possible or mandatory, parameter values, encoding decode | `-c`, default `_` |
+| `riscv-udb list KIND` | The names of all records of one kind | Not used |
+| `riscv-udb show KIND NAME` | One complete record, as YAML or JSON | Not used |
+| `riscv-udb inspect ...` | A report for a configured architecture: what is possible or mandatory, parameter values, encoding decode | `-c`, default `_` |
 
 </div>
 
@@ -37,21 +40,21 @@ uv tool install riscv-udb
 about one configuration.
 
 ```bash
-udb list extension                          # list all extensions
-udb show instruction add                    # show one record as YAML
-udb show extension Zba -f json              # show one record as JSON
-udb inspect extension I -c rv64             # report on an extension in a configuration
-udb inspect encoding fff10093 --width 32    # decode an instruction encoding
+riscv-udb list extension                          # list all extensions
+riscv-udb show instruction add                    # show one record as YAML
+riscv-udb show extension Zba -f json              # show one record as JSON
+riscv-udb inspect extension I -c rv64             # report on an extension in a configuration
+riscv-udb inspect encoding fff10093 --width 32    # decode an instruction encoding
 ```
 
-Run `udb --help` at any command level to see the options.
+Run `riscv-udb --help` at any command level to see the options.
 
 ## Generate artifacts
 
 ```bash
-udb generate encoding --format c -o encoding.h
-udb generate instruction-table
-udb generate config-header -c my-full-config.yaml -o config.h   # needs a full configuration
+riscv-udb generate encoding --format c -o encoding.h
+riscv-udb generate instruction-table
+riscv-udb generate config-header -c my-full-config.yaml -o config.h   # needs a full configuration
 ```
 
 See [Generators](/docs/use/generators) for all generators.
@@ -66,8 +69,8 @@ of your own configuration file. See [Configurations](/docs/use/configurations).
 To check your configuration file:
 
 ```bash
-udb validate cfg -c my-config.yaml                    # check that the configuration is valid
-udb validate cfg -c my-config.yaml --strict-partial   # also require every choice to be fixed
+riscv-udb validate cfg -c my-config.yaml                    # check that the configuration is valid
+riscv-udb validate cfg -c my-config.yaml --strict-partial   # also require every choice to be fixed
 ```
 
 ## Use UDB from Python

@@ -5,13 +5,13 @@ from copy import deepcopy
 
 import pytest
 
-from udb import Database
-from udb.architecture.instruction_fields import (
+from riscv_udb import Database
+from riscv_udb.architecture.instruction_fields import (
     InstructionFieldError,
     instruction_fields,
 )
-from udb.errors import ReferenceError
-from udb.generators.instruction_table import generate_instruction_table
+from riscv_udb.errors import ReferenceError
+from riscv_udb.generators.instruction_table import generate_instruction_table
 
 
 def documents():

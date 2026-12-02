@@ -1,16 +1,16 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""The public API is the ``__all__`` of ``udb``, ``udb.idl``, and ``udb.generators``.
+"""The public API is the ``__all__`` of ``udb``, ``riscv_udb.idl``, and ``riscv_udb.generators``.
 
 Change it on purpose only.
 """
 
 from __future__ import annotations
 
-import udb
-import udb.generators
-import udb.idl
+import riscv_udb
+import riscv_udb.generators
+import riscv_udb.idl
 
 UDB_API = {
     "__version__",
@@ -91,19 +91,21 @@ GENERATORS_API = {
 
 
 def test_udb_public_api() -> None:
-    assert set(udb.__all__) == UDB_API
-    assert all(hasattr(udb, name) for name in udb.__all__)
+    assert set(riscv_udb.__all__) == UDB_API
+    assert all(hasattr(riscv_udb, name) for name in riscv_udb.__all__)
 
 
 def test_idl_public_api() -> None:
-    assert set(udb.idl.__all__) == IDL_API
-    assert all(hasattr(udb.idl, name) for name in udb.idl.__all__)
+    assert set(riscv_udb.idl.__all__) == IDL_API
+    assert all(hasattr(riscv_udb.idl, name) for name in riscv_udb.idl.__all__)
 
 
 def test_generators_public_api() -> None:
-    assert set(udb.generators.__all__) == GENERATORS_API
-    assert all(callable(getattr(udb.generators, name)) for name in udb.generators.__all__)
+    assert set(riscv_udb.generators.__all__) == GENERATORS_API
+    assert all(
+        callable(getattr(riscv_udb.generators, name)) for name in riscv_udb.generators.__all__
+    )
 
 
 def test_version_is_a_string() -> None:
-    assert isinstance(udb.__version__, str) and udb.__version__
+    assert isinstance(riscv_udb.__version__, str) and riscv_udb.__version__

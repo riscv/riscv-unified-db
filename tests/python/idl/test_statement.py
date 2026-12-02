@@ -8,12 +8,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from udb.idl import parse_constraint_body
-from udb.idl.ast import ConditionalStatement, Node, UnknownLiteral
-from udb.idl.errors import IdlInternalError, IdlTypeError, IdlValueUnknown
-from udb.idl.parser import parse_expression, parse_function_body, parse_isa
-from udb.idl.symbols import EnumDef, IdlEnvironment, SymbolTable, Var
-from udb.idl.types import BOOL_TYPE, VOID_TYPE, BitfieldType, Qualifier, StructType, Type, TypeKind
+from riscv_udb.idl import parse_constraint_body
+from riscv_udb.idl.ast import ConditionalStatement, Node, UnknownLiteral
+from riscv_udb.idl.errors import IdlInternalError, IdlTypeError, IdlValueUnknown
+from riscv_udb.idl.parser import parse_expression, parse_function_body, parse_isa
+from riscv_udb.idl.symbols import EnumDef, IdlEnvironment, SymbolTable, Var
+from riscv_udb.idl.types import (
+    BOOL_TYPE,
+    VOID_TYPE,
+    BitfieldType,
+    Qualifier,
+    StructType,
+    Type,
+    TypeKind,
+)
 
 from .semantics_helpers import make_symtab, run_semantic_case
 

@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import pytest
 
-from udb.idl import parse
-from udb.idl.passes import prune
-from udb.idl.passes._tree import isolated_symtab
-from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
-from udb.idl.types import Type, TypeKind
+from riscv_udb.idl import parse
+from riscv_udb.idl.passes import prune
+from riscv_udb.idl.passes._tree import isolated_symtab
+from riscv_udb.idl.symbols import IdlEnvironment, SymbolTable, Var
+from riscv_udb.idl.types import Type, TypeKind
 
 from .passes_helpers import _Csr
 
@@ -67,7 +67,7 @@ def test_pass_local_symbol_clone_owns_global_arrays_and_keeps_binding_metadata()
 
 
 def test_unknown_array_write_invalidates_only_selected_elements_not_index_variables():
-    from udb.idl.passes.pruning import _nullify
+    from riscv_udb.idl.passes.pruning import _nullify
 
     symtab = SymbolTable()
     bits = Type(TypeKind.BITS, width=8)

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from udb import cli
+from riscv_udb import cli
 
 from .test_schema_docs import ROOT
 
@@ -20,7 +20,7 @@ def test_schema_cli_uses_custom_schemas_without_loading_isa(
     def no_isa(*args, **kwargs):
         pytest.fail("schema documentation must not load an ISA database")
 
-    monkeypatch.setattr("udb.database.database.Database.bundled", no_isa)
+    monkeypatch.setattr("riscv_udb.database.database.Database.bundled", no_isa)
     args = ["--schema-dir", str(FIXTURES / "custom-schemas"), "dev", "schema-docs"]
     args += ["--output", str(tmp_path)]
     assert cli.main(args) == 0

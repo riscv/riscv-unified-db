@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from udb.cli import main
+from riscv_udb.cli import main
 
 FIXTURES = Path(__file__).parent / "data/instruction_table"
 

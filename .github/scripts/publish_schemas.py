@@ -120,7 +120,7 @@ def main() -> None:
     args = parser.parse_args()
     if not GEN_SCHEMAS_DIR.is_dir():
         raise FileNotFoundError(
-            "gen/schemas does not exist; run 'udb dev schema-bundle -o gen/schemas' first"
+            "gen/schemas does not exist; run 'riscv-udb dev schema-bundle -o gen/schemas' first"
         )
 
     for schema_name, version, version_dir in schema_versions(GEN_SCHEMAS_DIR):

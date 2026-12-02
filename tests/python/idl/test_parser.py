@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Unit tests for :mod:`udb.idl.parser` and :mod:`udb.idl.ast`.
+"""Unit tests for :mod:`riscv_udb.idl.parser` and :mod:`riscv_udb.idl.ast`.
 
 ``data/syntax/*.yaml`` holds a small corpus of parse expectations.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from udb.idl import (
+from riscv_udb.idl import (
     IdlSyntaxError,
     parse,
     parse_constraint_body,
@@ -23,7 +23,7 @@ from udb.idl import (
     parse_instruction_operation,
     parse_isa,
 )
-from udb.idl.ast import (
+from riscv_udb.idl.ast import (
     ArrayLiteral,
     ArraySize,
     BinaryExpression,

@@ -3,10 +3,9 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
 
 RISC-V Unified Database Python distribution
 
-The files installed under udb/_data/spec/std/isa are copied from spec/std/isa and retain
+The files installed under riscv_udb/_data/spec/std/isa are copied from spec/std/isa and retain
 their source copyright and SPDX license notices.
 
-The files installed under udb/_data/spec/schemas are copied from spec/schemas. The
+The files installed under riscv_udb/_data/spec/schemas are copied from spec/schemas. The
 REUSE.toml shipped with this distribution records their repository-level
-copyright and BSD-3-Clause-Clear license annotations, including the additional
-Synopsys, Inc. attribution for prm_schema.json.
+copyright and BSD-3-Clause-Clear license annotations.

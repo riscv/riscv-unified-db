@@ -5,15 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from udb.generators.cpp_hart.emitter import Emitter
-from udb.generators.cpp_hart.shared import structs
-from udb.generators.cpp_hart.types import (
+from riscv_udb.generators.cpp_hart.emitter import Emitter
+from riscv_udb.generators.cpp_hart.shared import structs
+from riscv_udb.generators.cpp_hart.types import (
     cpp_type,
     names,
 )
-from udb.idl.parser import parse_expression, parse_function_body, parse_isa
-from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
-from udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, EnumerationType, Qualifier, Type, TypeKind
+from riscv_udb.idl.parser import parse_expression, parse_function_body, parse_isa
+from riscv_udb.idl.symbols import IdlEnvironment, SymbolTable, Var
+from riscv_udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, EnumerationType, Qualifier, Type, TypeKind
 
 
 @pytest.mark.parametrize(

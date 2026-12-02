@@ -5,10 +5,10 @@
 
 import pytest
 
-from udb.idl.errors import IdlValueUnknown
-from udb.idl.parser import parse_function_body
-from udb.idl.symbols import SymbolTable, Var
-from udb.idl.types import BOOL_TYPE, Type, TypeKind
+from riscv_udb.idl.errors import IdlValueUnknown
+from riscv_udb.idl.parser import parse_function_body
+from riscv_udb.idl.symbols import SymbolTable, Var
+from riscv_udb.idl.types import BOOL_TYPE, Type, TypeKind
 
 
 def test_unknown_conditional_assignment_invalidates_written_binding():

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft7Validator
 
-from udb.conditions.domains import (
+from riscv_udb.conditions.domains import (
     ArrayDomain,
     BooleanDomain,
     Bound,
@@ -24,8 +24,8 @@ from udb.conditions.domains import (
     StringDomain,
     UnsupportedDomainError,
 )
-from udb.database.database import Database
-from udb.database.schema import SchemaStore
+from riscv_udb.database.database import Database
+from riscv_udb.database.schema import SchemaStore
 
 REPOSITORY_ROOT = Path(__file__).parents[3]
 ISA_ROOT = REPOSITORY_ROOT / "spec" / "std" / "isa"

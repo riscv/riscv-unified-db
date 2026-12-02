@@ -9,13 +9,13 @@ from pathlib import Path, PurePosixPath
 import pytest
 from ruamel.yaml import YAML
 
-from udb import Database
-from udb.cli import main
-from udb.database.database import SourceDatabase
-from udb.database.schema import SchemaStore
-from udb.database.serialization import dumps_json, dumps_yaml
-from udb.errors import SerializationError
-from udb.generators import generate_schema_bundle
+from riscv_udb import Database
+from riscv_udb.cli import main
+from riscv_udb.database.database import SourceDatabase
+from riscv_udb.database.schema import SchemaStore
+from riscv_udb.database.serialization import dumps_json, dumps_yaml
+from riscv_udb.errors import SerializationError
+from riscv_udb.generators import generate_schema_bundle
 
 REPOSITORY_ROOT = Path(__file__).parents[3]
 

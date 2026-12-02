@@ -5,7 +5,7 @@ sidebar_position: 1
 
 # Set Up a Checkout
 
-This guide tells how to work on the `udb` Python package, the generators, and the tools.
+This guide tells how to work on the `riscv_udb` Python package, the generators, and the tools.
 
 ## Install the tools
 
@@ -19,7 +19,7 @@ mise run setup     # install Python dependencies and the pre-commit hooks
 mise run test      # run the default tests
 ```
 
-In a checkout, run the `udb` command with `uv run udb ...`.
+In a checkout, run the command with `uv run riscv-udb ...`.
 
 ## Common tasks
 
@@ -42,8 +42,8 @@ in `mise-tasks/`. These are the most common:
 
 | Path                 | Contents                                                          |
 | -------------------- | ----------------------------------------------------------------- |
-| `src/udb/`           | Python package: database API, command line, IDL compiler          |
-| `src/udb/generators/` | Generators                                                       |
+| `src/riscv_udb/`           | Python package: database API, command line, IDL compiler          |
+| `src/riscv_udb/generators/` | Generators                                                       |
 | `tests/`             | Python, native, and ISA tests                                     |
 | `website/`               | This documentation site                                           |
 | `editors/`           | IDL editor support (VS Code, Eclipse, language server)            |
@@ -55,14 +55,14 @@ Some generated files are in the repository: the files made from layout templates
 configurations, the schema reference pages, and some test golden files. Run `mise run gen` to
 regenerate them. Run `mise run check:generated` to check that they are current.
 
-`mise run gen` uses the `udb dev` commands:
+`mise run gen` uses the `riscv-udb dev` commands:
 
 | Command | Writes |
 | --- | --- |
-| `udb dev layouts` | The architecture files made from `.layout` templates |
-| `udb dev profile-configs` | The profile configurations in `cfgs/profile/` |
-| `udb dev schema-docs` | The [Schema Reference](/docs/schemas) pages |
-| `udb dev schema-bundle` | The versioned, resolved JSON Schemas (for schema releases) |
+| `riscv-udb dev layouts` | The architecture files made from `.layout` templates |
+| `riscv-udb dev profile-configs` | The profile configurations in `cfgs/profile/` |
+| `riscv-udb dev schema-docs` | The [Schema Reference](/docs/schemas) pages |
+| `riscv-udb dev schema-bundle` | The versioned, resolved JSON Schemas (for schema releases) |
 
 ## More information
 

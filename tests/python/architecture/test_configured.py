@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from udb import (
+from riscv_udb import (
     ArchitectureCheckStatus,
     ArchitectureError,
     Configuration,
@@ -15,7 +15,7 @@ from udb import (
     OverlapKind,
     QueryPresence,
 )
-from udb.architecture.encoding import instruction_encodings
+from riscv_udb.architecture.encoding import instruction_encodings
 
 ROOT = Path(__file__).parents[3]
 

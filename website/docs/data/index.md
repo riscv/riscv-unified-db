@@ -22,7 +22,7 @@ UDB uses this approach:
   [IDL](/docs/idl/overview).
 - A [configuration](/docs/use/configurations) in `cfgs/` gives the parameter values
   and the extensions of an implementation.
-- The `udb` tools apply a configuration to the data. They remove the behavior that does not apply
+- The `riscv-udb` tools apply a configuration to the data. They remove the behavior that does not apply
   and merge the behavior that more than one extension changes.
 
 ## Directory layout
@@ -65,7 +65,7 @@ its template. Do not edit a generated file. Edit the template, then run `mise ru
 ## Overlays and resolution
 
 An overlay is a directory of YAML files that changes the standard data. Use overlays to add
-custom extensions or to change standard records. Give overlays to the `udb` command with
+custom extensions or to change standard records. Give overlays to the `riscv-udb` command with
 `--overlay <path>`. See [Overlays](/docs/use/overlays).
 
 UDB resolves the data in two steps:
@@ -75,13 +75,13 @@ UDB resolves the data in two steps:
 2. It applies the database operators. `$inherits` copies data from another record.
    `$remove` removes list items from the inherited data.
 
-`uv run udb show <kind> <name>` prints the resolved record. Use
-`uv run udb generate resolved-database -o <dir>` to write the resolved database.
+`uv run riscv-udb show <kind> <name>` prints the resolved record. Use
+`uv run riscv-udb generate resolved-database -o <dir>` to write the resolved database.
 
 ## Validate data
 
 ```bash
-uv run udb validate data   # resolve and schema-check all records
+uv run riscv-udb validate data   # resolve and schema-check all records
 mise run check:data        # the same check as a mise task
 mise run check             # all lint and data checks
 ```

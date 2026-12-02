@@ -11,8 +11,8 @@ The golden has the header and a few rows that show each row format. Run
 from functools import cache
 from pathlib import Path
 
-from udb import Database
-from udb.generators.instruction_table import generate_instruction_table
+from riscv_udb import Database
+from riscv_udb.generators.instruction_table import generate_instruction_table
 
 FIXTURES = Path(__file__).parent / "data/instruction_table"
 ROOT = Path(__file__).parents[3]

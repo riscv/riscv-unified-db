@@ -9,21 +9,21 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from udb import Configuration, Database, QueryPresence
-from udb.conditions.expressions import (
+from riscv_udb import Configuration, Database, QueryPresence
+from riscv_udb.conditions.expressions import (
     EvaluationContext,
     TruthValue,
     normalize,
     parse_condition,
 )
-from udb.idl import IdlSource
-from udb.idl.errors import IdlError
-from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
-from udb.idl.types import BOOL_TYPE, Qualifier, Type, TypeKind
+from riscv_udb.idl import IdlSource
+from riscv_udb.idl.errors import IdlError
+from riscv_udb.idl.symbols import IdlEnvironment, SymbolTable, Var
+from riscv_udb.idl.types import BOOL_TYPE, Qualifier, Type, TypeKind
 
 
 def _compile(text, symtab, **kwargs):
-    from udb.idl.conditions import compile_idl_condition
+    from riscv_udb.idl.conditions import compile_idl_condition
 
     return compile_idl_condition(text, symtab, **kwargs)
 
@@ -100,7 +100,7 @@ def test_configured_parameter_stays_symbolic():
 
 
 def test_nested_idl_resolution_preserves_plain_siblings_and_gating():
-    from udb.idl.conditions import resolve_idl_conditions
+    from riscv_udb.idl.conditions import resolve_idl_conditions
 
     original = parse_condition(
         {

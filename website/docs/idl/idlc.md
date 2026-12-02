@@ -5,7 +5,7 @@ sidebar_position: 19
 
 # The IDL Compiler
 
-The IDL compiler is part of the Python `udb` package. It parses IDL into a
+The IDL compiler is part of the Python `riscv_udb` package. It parses IDL into a
 source-aware abstract syntax tree, binds symbols, evaluates compile-time values,
 type-checks operations, and supplies semantic passes used by validation and
 generators.
@@ -14,10 +14,10 @@ For IDL language syntax, see the [Language Reference](./overview.mdx).
 
 ## Command-line use
 
-The installed command groups standalone compiler tools under `udb idl`:
+The installed command groups standalone compiler tools under `riscv-udb idl`:
 
 ```bash
-uv run udb idl --help
+uv run riscv-udb idl --help
 ```
 
 ### Parse and serialize syntax
@@ -26,9 +26,9 @@ uv run udb idl --help
 Select the grammar root that matches the input:
 
 ```bash
-uv run udb idl compile functions.isa
-uv run udb idl compile operation.idl --root instruction_operation --format json
-uv run udb idl compile expression.idl --root expression -o expression.json
+uv run riscv-udb idl compile functions.isa
+uv run riscv-udb idl compile operation.idl --root instruction_operation --format json
+uv run riscv-udb idl compile expression.idl --root expression -o expression.json
 ```
 
 Supported roots are `isa`, `function_body`, `instruction_operation`,
@@ -40,7 +40,7 @@ Supported roots are `isa`, `function_body`, `instruction_operation`,
 compile-time definitions:
 
 ```bash
-uv run udb idl eval "XLEN / 8" -D XLEN=64
+uv run riscv-udb idl eval "XLEN / 8" -D XLEN=64
 ```
 
 ### Type-check an instruction operation
@@ -50,7 +50,7 @@ compile-time values, while `--var NAME=WIDTH` declares instruction decode
 variables:
 
 ```bash
-uv run udb idl check instruction operation.idl \
+uv run riscv-udb idl check instruction operation.idl \
   -D XLEN=64 \
   --var rs1=5 \
   --var rs2=5 \
@@ -66,7 +66,7 @@ For IDL embedded in UDB instruction, CSR, and function definitions, use
 architecture validation:
 
 ```bash
-uv run udb validate idl --config rv64
+uv run riscv-udb validate idl --config rv64
 ```
 
 In a checkout, the same check is a mise task:
@@ -80,7 +80,7 @@ mise run check:idl -c rv64
 The compiler performs these stages:
 
 1. Parse the selected IDL grammar root and retain exact source locations.
-2. Build the typed Python AST under `udb.idl.ast`.
+2. Build the typed Python AST under `riscv_udb.idl.ast`.
 3. Construct an `IdlEnvironment` containing global functions, types,
    configuration values, instruction decode variables, and CSR context.
 4. Bind names and type-check expressions and statements. Non-strict checking may
@@ -89,15 +89,15 @@ The compiler performs these stages:
    discovery, return analysis, and C++ hart lowering.
 
 Architecture-aware compilation is done by the internal `ArchitectureCompiler` in
-`udb.architecture.compiler.compile`. A configured architecture can compile instruction and
+`riscv_udb.architecture.compiler.compile`. A configured architecture can compile instruction and
 CSR behavior directly, and `type_check()` checks all available architecture IDL.
 
 ## Python entry points
 
-The lower-level parser functions are exported from `udb.idl`:
+The lower-level parser functions are exported from `riscv_udb.idl`:
 
 ```python
-from udb.idl import parse_expression, parse_function_body, parse_isa
+from riscv_udb.idl import parse_expression, parse_function_body, parse_isa
 
 expression = parse_expression("64 / 8")
 functions = parse_isa(source_text, label="functions.isa")

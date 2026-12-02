@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from udb.idl import IdlTypeError
+from riscv_udb.idl import IdlTypeError
 
 from .semantics_helpers import compile_func_body, compile_isa, make_symtab, run_semantic_case
 

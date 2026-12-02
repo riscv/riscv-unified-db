@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.errors import DataError, LayoutError
-from udb.generators import layouts
-from udb.generators.prose import UNKNOWN, ProseError, ProseRenderer, is_prose, prose_label
+from riscv_udb import Configuration, Database
+from riscv_udb.errors import DataError, LayoutError
+from riscv_udb.generators import layouts
+from riscv_udb.generators.prose import UNKNOWN, ProseError, ProseRenderer, is_prose, prose_label
 
 
 def partial(name: str, params: dict | None = None, **extra) -> Configuration:

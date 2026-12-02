@@ -5,14 +5,14 @@
 
 import pytest
 
-from udb.conditions.expressions import (
+from riscv_udb.conditions.expressions import (
     normalize,
     parse_condition,
 )
-from udb.idl import IdlSource, parse_isa
-from udb.idl.conditions import compile_idl_condition
-from udb.idl.errors import IdlError
-from udb.idl.symbols import Var
+from riscv_udb.idl import IdlSource, parse_isa
+from riscv_udb.idl.conditions import compile_idl_condition
+from riscv_udb.idl.errors import IdlError
+from riscv_udb.idl.symbols import Var
 
 from ..architecture.test_idl_condition_integration import symtab
 

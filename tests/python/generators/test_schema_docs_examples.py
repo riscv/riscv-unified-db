@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from udb.database.serialization import dumps_yaml
-from udb.generators.schemas._examples import (
+from riscv_udb.database.serialization import dumps_yaml
+from riscv_udb.generators.schemas._examples import (
     dump,
     example_text,
     full_examples,

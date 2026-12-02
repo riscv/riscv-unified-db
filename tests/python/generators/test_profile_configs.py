@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.generators.profile_configs import (
+from riscv_udb import Configuration, Database
+from riscv_udb.generators.profile_configs import (
     profile_configuration,
     profile_configuration_plan,
 )
-from udb.versions import parse_version_requirements
+from riscv_udb.versions import parse_version_requirements
 
 ROOT = Path(__file__).parents[3]
 PROFILES = tuple(sorted(path.stem for path in (ROOT / "cfgs/profile").glob("*.yaml")))
@@ -102,7 +102,7 @@ def test_optional_subcategories_and_independently_mandatory_extension(subcategor
 
 
 def test_invalid_profile_configuration_is_not_emitted():
-    from udb.errors import DataError
+    from riscv_udb.errors import DataError
 
     with pytest.raises(DataError, match="the profile configuration is not valid"):
         profile_configuration(synthetic(requirements={"not": {"extension": {"name": "B"}}}), "P")
@@ -110,7 +110,7 @@ def test_invalid_profile_configuration_is_not_emitted():
 
 @pytest.mark.parametrize("presence", [None, "prohibited", {"optional": "other"}])
 def test_invalid_presence_is_explicit(presence):
-    from udb.errors import DataError
+    from riscv_udb.errors import DataError
 
     with pytest.raises(DataError, match="unsupported profile presence"):
         profile_configuration(synthetic(extensions={"A": {"presence": presence}}), "P")
@@ -131,7 +131,7 @@ def test_plan_is_deterministic_and_nonmutating_in_check_mode(tmp_path):
 
 
 def test_minimum_compatible_versions_must_be_jointly_consistent():
-    from udb.errors import DataError
+    from riscv_udb.errors import DataError
 
     original = synthetic()
     documents = {name: dict(value) for name, value in original.documents.items()}
@@ -173,7 +173,7 @@ def test_minimum_compatible_versions_must_be_jointly_consistent():
         },
     }
     database = Database(documents)
-    from udb import ArchitectureCheckStatus
+    from riscv_udb import ArchitectureCheckStatus
 
     assert (
         database.configure(profile_configuration(database, "P", strict=False)).check().status
@@ -192,7 +192,7 @@ def test_idl_requirements_survive_plan_write_and_reload(tmp_path):
     assert Configuration.load(tmp_path / "P.yaml").requirements == {
         "idl()": "-> implemented?(ExtensionName::B);\n"
     }
-    from udb import ArchitectureCheckStatus
+    from riscv_udb import ArchitectureCheckStatus
 
     assert (
         database.configure(Configuration.load(tmp_path / "P.yaml")).check().status
@@ -219,7 +219,7 @@ def test_idl_requirements_survive_plan_write_and_reload(tmp_path):
     ],
 )
 def test_unsafe_or_duplicate_selection_is_explicit(names):
-    from udb.errors import DataError
+    from riscv_udb.errors import DataError
 
     with pytest.raises(DataError):
         profile_configuration_plan(synthetic(), names)
@@ -239,7 +239,7 @@ def test_selected_generation_preserves_unselected_files(tmp_path):
 
 @pytest.mark.parametrize("check", [False, True])
 def test_plan_refuses_to_overwrite_source_profiles(cli_database, check):
-    from udb.errors import AuthoringError
+    from riscv_udb.errors import AuthoringError
 
     root = cli_database / "profile"
     source = root / "P.yaml"
@@ -259,7 +259,7 @@ def test_plan_refuses_to_overwrite_source_profiles(cli_database, check):
     ],
 )
 def test_plan_rejects_lossy_idl_serialization_before_writing(control, error, tmp_path):
-    from udb.errors import DataError
+    from riscv_udb.errors import DataError
 
     database = synthetic(requirements={"idl()": f"# comment{control}\n-> true;\n"})
     profile_configuration(database, "P")
@@ -276,9 +276,9 @@ def test_plan_preserves_lossless_unicode_in_valid_idl(tmp_path):
 
 
 def test_unknown_presence_cannot_be_silently_omitted(monkeypatch):
-    from udb import QueryPresence
-    from udb.architecture.configured import ConfiguredArchitecture
-    from udb.errors import DataError
+    from riscv_udb import QueryPresence
+    from riscv_udb.architecture.configured import ConfiguredArchitecture
+    from riscv_udb.errors import DataError
 
     monkeypatch.setattr(
         ConfiguredArchitecture,
@@ -291,7 +291,7 @@ def test_unknown_presence_cannot_be_silently_omitted(monkeypatch):
 
 @pytest.fixture
 def cli_database(tmp_path):
-    from udb.database.serialization import dumps_yaml
+    from riscv_udb.database.serialization import dumps_yaml
 
     root = tmp_path / "source"
     for name, document in synthetic().documents.items():
@@ -302,7 +302,7 @@ def cli_database(tmp_path):
 
 
 def test_cli_writes_selected_profiles_and_checks_without_changes(cli_database, tmp_path, capsys):
-    from udb.cli import main
+    from riscv_udb.cli import main
 
     output = tmp_path / "output"
     args = [
@@ -326,7 +326,7 @@ def test_cli_writes_selected_profiles_and_checks_without_changes(cli_database, t
 
 
 def test_cli_reports_bad_selection_without_partial_output(cli_database, tmp_path, capsys):
-    from udb.cli import main
+    from riscv_udb.cli import main
 
     output = tmp_path / "output"
     assert (

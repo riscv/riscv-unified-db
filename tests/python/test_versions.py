@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from udb import (
+from riscv_udb import (
     Database,
     DataError,
     ExtensionVersion,
@@ -17,8 +17,8 @@ from udb import (
     Version,
     VersionRequirement,
 )
-from udb.database.schema import SchemaStore
-from udb.versions import ExtensionVersionSet, RequirementOperator, parse_version_requirements
+from riscv_udb.database.schema import SchemaStore
+from riscv_udb.versions import ExtensionVersionSet, RequirementOperator, parse_version_requirements
 
 REPO_ROOT = Path(__file__).parents[2]
 

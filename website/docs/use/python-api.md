@@ -5,27 +5,27 @@ sidebar_position: 6
 
 # UDB Python API
 
-The `udb` package is the Python interface to the RISC-V Unified Database. It loads the bundled
+The `riscv_udb` package is the Python interface to the RISC-V Unified Database. It loads the bundled
 standard ISA data, resolves inheritance and overlays, validates data against the JSON schemas, and
 answers configuration queries with a solver.
 
 ## Installation
 
-Add the `riscv-udb` package to your project. The import name is `udb`.
+Add the `riscv-udb` package to your project. The import name is `riscv_udb`.
 
 ```shell
 uv add riscv-udb
 ```
 
-To install only the `udb` command, see [Install and Use UDB](../getting-started/users.md).
+To install only the `riscv-udb` command, see [Install and Use UDB](../getting-started/users.md).
 
-In a checkout, use `uv run python your_script.py` and `uv run udb --help`.
+In a checkout, use `uv run python your_script.py` and `uv run riscv-udb --help`.
 
 ## API stability
 
-The public API is the names in `udb.__all__`, `udb.idl.__all__`, and `udb.generators.__all__`,
+The public API is the names in `riscv_udb.__all__`, `riscv_udb.idl.__all__`, and `riscv_udb.generators.__all__`,
 and the methods and properties of the objects that they return. Use only these names. All other
-modules, for example `udb.database.resolver` or `udb.generators.cpp_hart`, are internal. They
+modules, for example `riscv_udb.database.resolver` or `riscv_udb.generators.cpp_hart`, are internal. They
 can change in any release without notice. `tests/python/test_public_api.py` lists the public
 names.
 
@@ -36,7 +36,7 @@ expanded. All calls in a process share one database, so the data loads only once
 is not configured. Use it to query all data, for example all extensions:
 
 ```python
-from udb import Database
+from riscv_udb import Database
 
 db = Database.bundled()
 for extension in db.extensions:
@@ -88,7 +88,7 @@ files are then parsed in `N` processes. Each worker process imports your main mo
 the script code under `if __name__ == "__main__":`:
 
 ```python
-from udb import Database
+from riscv_udb import Database
 
 
 def main() -> None:
@@ -111,7 +111,7 @@ version mismatch is an error. Validation does not insert `default` values or cha
 RISC-V versions and requirements are immutable values:
 
 ```python
-from udb import Database, Version, VersionRequirement
+from riscv_udb import Database, Version, VersionRequirement
 
 version = Version.parse("1.2")
 assert version.canonical == "1.2.0"
@@ -137,7 +137,7 @@ returned collections are immutable.
 Configuration declarations are immutable values, separate from architecture solving:
 
 ```python
-from udb import Configuration
+from riscv_udb import Configuration
 
 rv64 = Configuration.load("rv64")
 assert rv64.mxlen == 64
@@ -163,7 +163,7 @@ it.
 `Configuration`, the name of a bundled configuration, or the path of a configuration file:
 
 ```python
-from udb import Database, QueryPresence
+from riscv_udb import Database, QueryPresence
 
 db = Database.bundled()
 arch = db.configure("rv64")  # or db.configure("my-config.yaml")
@@ -201,7 +201,7 @@ IDL in the context of the configuration. The result holds the type-checked synta
 Conditions parse into immutable expressions that support three-valued evaluation and Z3 solving:
 
 ```python
-from udb import EvaluationContext, TruthValue, parse_condition
+from riscv_udb import EvaluationContext, TruthValue, parse_condition
 
 condition = parse_condition(
     {
@@ -230,10 +230,10 @@ conditions. Configured architectures do this before solver encoding.
 
 ## IDL
 
-`udb.idl` parses IDL text into source-aware syntax trees:
+`riscv_udb.idl` parses IDL text into source-aware syntax trees:
 
 ```python
-from udb import idl
+from riscv_udb import idl
 
 expression = idl.parse_expression("XLEN / 8")
 print(expression.to_idl())
@@ -244,25 +244,25 @@ The parse functions are `parse`, `parse_isa`, `parse_function_body`, `parse_inst
 `parse_expression`, `parse_constraint_body`, and `parse_for_loop`. Every syntax node is an
 `idl.Node` with `to_idl()` and `to_h()`. A parse failure raises `IdlSyntaxError`. Type errors raise
 `IdlTypeError` or `IdlSemanticError`. All IDL errors are `IdlError` instances. The node classes in
-`udb.idl.ast`, the symbol table, the type system, and the analysis passes are internal.
+`riscv_udb.idl.ast`, the symbol table, the type system, and the analysis passes are internal.
 
 ## Errors
 
-All errors that `udb` raises for bad data or bad input are `UdbError` instances. `DataError` is the
+All errors that `riscv_udb` raises for bad data or bad input are `UdbError` instances. `DataError` is the
 base for data, schema (`SchemaError`), configuration (`ConfigurationError`), condition
 (`ConditionError`), domain (`DomainError`), and architecture (`ArchitectureError`) errors. A lookup
 of a missing record raises `ObjectNotFoundError`.
 
 ## Generators
 
-`udb.generators` has one function for each `udb generate` command. The function name is
+`riscv_udb.generators` has one function for each `riscv-udb generate` command. The function name is
 `generate_<command>`, and it takes the same options. A function that makes one file returns its
 text. A function that makes a directory writes it and returns the relative paths that changed.
 With `check=True`, it writes nothing and returns the paths that are different.
 
 ```python
-from udb import Database
-from udb.generators import generate_config_header, generate_encoding
+from riscv_udb import Database
+from riscv_udb.generators import generate_config_header, generate_encoding
 
 db = Database.bundled()
 arch = db.configure("my-full-config.yaml")  # config-header needs a full configuration
@@ -277,15 +277,15 @@ The functions are `generate_config_header`, `generate_encoding`, `generate_instr
 
 ## Command line
 
-The `udb` command gives the same functions. `udb --help` lists the commands, and `--help` at
-each level shows the options. `python -m udb` gives the same commands.
+The `riscv-udb` command gives the same functions. `riscv-udb --help` lists the commands, and `--help` at
+each level shows the options. `python -m riscv_udb` gives the same commands.
 
 ```shell
-udb list extension
-udb show profile RVI20U64
-udb validate cfg -c rv64
-udb generate config-header -c my-config.yaml -o config.h
-udb generate cpp-hart -c rv64 -o build/hart
+riscv-udb list extension
+riscv-udb show profile RVI20U64
+riscv-udb validate cfg -c rv64
+riscv-udb generate config-header -c my-config.yaml -o config.h
+riscv-udb generate cpp-hart -c rv64 -o build/hart
 ```
 
 `--database`, `--schema-dir`, and `--overlay` select other data.

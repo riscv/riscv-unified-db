@@ -8,11 +8,11 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from udb import cli
-from udb.errors import LayoutError
-from udb.generators import layouts
-from udb.generators.layout_collections import LayoutCollection
-from udb.generators.layouts import (
+from riscv_udb import cli
+from riscv_udb.errors import LayoutError
+from riscv_udb.generators import layouts
+from riscv_udb.generators.layout_collections import LayoutCollection
+from riscv_udb.generators.layouts import (
     LayoutJob,
     generate_layouts,
     iter_layout_jobs,
@@ -43,8 +43,8 @@ def test_all_layouts_reproduce_every_tracked_output_byte_for_byte() -> None:
         assert output.content == (REPOSITORY_ROOT / output.path).read_bytes()
         assert output.dependencies == (
             PurePosixPath(output.owner.removeprefix("layout:")),
-            PurePosixPath("src/udb/generators/layouts.py"),
-            PurePosixPath("src/udb/generators/templates.py"),
+            PurePosixPath("src/riscv_udb/generators/layouts.py"),
+            PurePosixPath("src/riscv_udb/generators/templates.py"),
         )
 
 
@@ -217,7 +217,7 @@ def test_cli_check_reports_drift_without_rewriting(
         calls.append((root, check))
         return drift
 
-    monkeypatch.setattr("udb.generators.layouts.generate_layouts", fake_generate)
+    monkeypatch.setattr("riscv_udb.generators.layouts.generate_layouts", fake_generate)
     assert cli.main(["dev", "layouts", "--root", str(tmp_path), "--check"]) == 1
     assert calls == [(tmp_path, True)]
     assert capsys.readouterr().out == "spec/std/isa/out.yaml\n"

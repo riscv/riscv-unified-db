@@ -19,7 +19,7 @@ mise install       # install uv, Node.js, prek, and the other tools
 mise run setup     # install Python dependencies and the pre-commit hooks
 ```
 
-In a checkout, run the `udb` command with `uv run udb ...`.
+In a checkout, run the command with `uv run riscv-udb ...`.
 
 ## Change the data
 
@@ -33,7 +33,7 @@ In a checkout, run the `udb` command with `uv run udb ...`.
 ## Check your change
 
 ```bash
-uv run udb validate data        # schema-check all records
+uv run riscv-udb validate data        # schema-check all records
 mise run check:idl -c rv64      # type-check IDL for one configuration
 mise run check                  # all lint and data checks
 ```

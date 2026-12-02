@@ -7,15 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.conditions.expressions import (
+from riscv_udb import Configuration, Database
+from riscv_udb.conditions.expressions import (
     ParameterOperator,
     ParameterTerm,
 )
-from udb.database.schema import SchemaStore
-from udb.generators.extension_docs import ExtensionDocumentError
-from udb.generators.extension_docs.model import condition_adoc
-from udb.generators.extension_docs.xqci import xqci_selectors
+from riscv_udb.database.schema import SchemaStore
+from riscv_udb.generators.extension_docs import ExtensionDocumentError
+from riscv_udb.generators.extension_docs.model import condition_adoc
+from riscv_udb.generators.extension_docs.xqci import xqci_selectors
 
 ROOT = Path(__file__).parents[3]
 # The selectors that the original Xqci PDF script used.
@@ -89,7 +89,7 @@ def test_xqci_selection_matches_original_script():
 
 
 def test_full_config_uses_native_open_instruction_but_closed_csr_and_extension_links():
-    from udb.generators.extension_docs.links import LinkResolver
+    from riscv_udb.generators.extension_docs.links import LinkResolver
 
     configuration = Configuration.load(
         ROOT / "cfgs/mc100-32-full-example.yaml", schema_store=SchemaStore(ROOT / "spec/schemas")

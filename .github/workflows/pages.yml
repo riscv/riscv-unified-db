@@ -51,7 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          uv run udb dev schema-bundle -o gen/schemas
+          uv run riscv-udb dev schema-bundle -o gen/schemas
           uv run python .github/scripts/download_schema_releases.py \
             --gen-schemas-dir gen/schemas \
             --output-dir _site/schemas

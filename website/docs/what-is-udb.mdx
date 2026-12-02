@@ -38,7 +38,7 @@ UDB contains the **entire** RISC-V specification — all ISAs, all extensions, a
 - Define implementation parameters (MXLEN, number of PMP entries, address space size, etc.)
 - Use standard profiles or create fully custom configurations
 
-UDB tools can then generate artifacts tailored to your exact configuration — headers with only your parameters, encodings for only your extensions, and documentation for only your instructions. `udb validate cfg` checks that your configuration is consistent.
+UDB tools can then generate artifacts tailored to your exact configuration — headers with only your parameters, encodings for only your extensions, and documentation for only your instructions. `riscv-udb validate cfg` checks that your configuration is consistent.
 
 See the [Configuration documentation](/docs/use/configurations) to learn how to define and use configurations.
 
@@ -53,7 +53,7 @@ The RISC-V specification is designed for customization — vendors can add custo
 - Modify instruction encodings for your implementation
 - Add implementation-specific parameters and constraints
 
-Give your overlay to `udb` with `--overlay`. UDB merges your changes with the standard data, so every command and generator works with your customized specification.
+Give your overlay to `riscv-udb` with `--overlay`. UDB merges your changes with the standard data, so every command and generator works with your customized specification.
 
 See [Overlays](/docs/use/overlays) to learn how to make and use an overlay.
 
@@ -79,7 +79,7 @@ UDB is designed as **input to tools** that transform, serve, or integrate the da
       ⛁ Database + ⚙️ Config (RV32IMC) → 📄 Generator → C Header → 💻 Firmware
     </div>
     <div>
-      ⛁ Database + ⚙️ Config (RV64GC) → 🔎 udb inspect → Terminal Report
+      ⛁ Database + ⚙️ Config (RV64GC) → 🔎 riscv-udb inspect → Terminal Report
     </div>
     <div>
       ⛁ Database + ⚙️ Custom Config → 🐍 Python API → Script → 📦 Your Artifact
@@ -92,7 +92,7 @@ UDB is designed as **input to tools** that transform, serve, or integrate the da
 - **Generators** produce files (C and SystemVerilog headers, extension documents, a C++ ISS) that you integrate into projects
 - **Commands** provide on-demand queries, validation, and architecture inspection
 - **Libraries** let you embed the Python UDB package directly into your toolchain
-- **Validators** (`udb validate`) check your data and configurations
+- **Validators** (`riscv-udb validate`) check your data and configurations
 
 **Why so many tools?**
 

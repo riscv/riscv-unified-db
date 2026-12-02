@@ -4,12 +4,12 @@
 import importlib.util
 from pathlib import Path
 
-from udb.database.database import SourceDatabase
-from udb.generators.cpp_hart.resources import (
+from riscv_udb.database.database import SourceDatabase
+from riscv_udb.generators.cpp_hart.resources import (
     RUNTIME_SOURCE,
     RuntimeResources,
 )
-from udb.resources import package_data_root
+from riscv_udb.resources import package_data_root
 
 REPOSITORY_ROOT = Path(__file__).parents[2]
 BUILD_HOOK_SPEC = importlib.util.spec_from_file_location(

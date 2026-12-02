@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from udb import cli
-from udb.generators.layout_collections import get_layout_collection
-from udb.generators.layouts import layout_plan
+from riscv_udb import cli
+from riscv_udb.generators.layout_collections import get_layout_collection
+from riscv_udb.generators.layouts import layout_plan
 
 from .layout_helpers import QC_ROOT, STANDARD_ROOT, generated_files
 

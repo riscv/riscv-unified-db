@@ -11,7 +11,7 @@
 set -euo pipefail
 
 out="gen/cpp-hart/${usage_config}-${usage_build_type}"
-uv run udb generate cpp-hart -c "$usage_config" -o "$out" --build-type "$usage_build_type"
+uv run riscv-udb generate cpp-hart -c "$usage_config" -o "$out" --build-type "$usage_build_type"
 ignore=NO
 [ "${usage_ignore_undefined:-false}" = true ] && ignore=YES
 cmake -S "$out" -B "$out/build" -DIGNOREUNDEFINED="$ignore"

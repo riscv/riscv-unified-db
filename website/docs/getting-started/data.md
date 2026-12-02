@@ -5,7 +5,7 @@ sidebar_position: 2
 
 # Get the Data
 
-This site publishes the UDB data from the `main` branch. You can use it without the `udb` tool.
+This site publishes the UDB data from the `main` branch. You can use it without the `riscv-udb` tool.
 
 ## Resolved database
 
@@ -21,7 +21,7 @@ To download all files, get the resolved database archive from a
 To make the resolved database yourself, for example with an overlay:
 
 ```bash
-udb --overlay my-overlay generate resolved-database -o resolved
+riscv-udb --overlay my-overlay generate resolved-database -o resolved
 ```
 
 ## JSON schemas

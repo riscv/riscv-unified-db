@@ -60,7 +60,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          uv run udb generate resolved-database -o gen/resolved_spec
+          uv run riscv-udb generate resolved-database -o gen/resolved_spec
           mkdir -p release
           tar czf "release/resolved_spec-$VERSION.tar.gz" -C gen/resolved_spec .
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7

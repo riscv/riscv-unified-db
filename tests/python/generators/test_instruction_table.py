@@ -11,8 +11,8 @@ from uuid import uuid4
 
 import pytest
 
-from udb import ConfiguredArchitecture, Database, QueryPresence
-from udb.architecture.instruction_fields import (
+from riscv_udb import ConfiguredArchitecture, Database, QueryPresence
+from riscv_udb.architecture.instruction_fields import (
     BitRange,
     DecodeField,
     EncodingFields,
@@ -22,11 +22,11 @@ from udb.architecture.instruction_fields import (
     OpcodeField,
     instruction_fields,
 )
-from udb.generators.instruction_table import (
+from riscv_udb.generators.instruction_table import (
     generate_instruction_table,
     instruction_table_rows,
 )
-from udb.source import SourceMap, SourceSpan
+from riscv_udb.source import SourceMap, SourceSpan
 
 FIXTURES = Path(__file__).parent / "data/instruction_table"
 

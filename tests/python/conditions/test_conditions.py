@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from udb.conditions.domains import ParameterDomain
-from udb.conditions.expressions import (
+from riscv_udb.conditions.domains import ParameterDomain
+from riscv_udb.conditions.expressions import (
     FALSE,
     TRUE,
     AllOf,
@@ -32,9 +32,9 @@ from udb.conditions.expressions import (
     parse_condition,
     partial_evaluate,
 )
-from udb.database.database import Database
-from udb.database.schema import SchemaStore
-from udb.versions import ExtensionVersionSet, parse_version_requirements
+from riscv_udb.database.database import Database
+from riscv_udb.database.schema import SchemaStore
+from riscv_udb.versions import ExtensionVersionSet, parse_version_requirements
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
@@ -323,7 +323,7 @@ def test_malformed_conditions_are_rejected(data: dict) -> None:
 
 
 def _solver_module():
-    return pytest.importorskip("udb.conditions.solver")
+    return pytest.importorskip("riscv_udb.conditions.solver")
 
 
 def test_solver_checks_domains_implication_and_equivalence() -> None:

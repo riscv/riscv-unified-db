@@ -12,15 +12,15 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from udb import Configuration, Database
-from udb.cli.reports import (
+from riscv_udb import Configuration, Database
+from riscv_udb.cli.reports import (
     InstructionMatcher,
     ReportBuilder,
     render_extension,
     render_names,
     render_parameter,
 )
-from udb.cli.reports.formatting import condition_text
+from riscv_udb.cli.reports.formatting import condition_text
 
 ROOT = Path(__file__).parents[3]
 FIXTURES = Path(__file__).parent / "data/query_reports"
@@ -210,7 +210,7 @@ def test_custom_overlay_ambiguity_and_rv32_structural_filter(golden):
 def test_cli_config_declared_overlay_output():
     from typer.testing import CliRunner
 
-    from udb.cli import app
+    from riscv_udb.cli import app
 
     result = CliRunner().invoke(
         app,

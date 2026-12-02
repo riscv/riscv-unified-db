@@ -5,8 +5,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from udb import Configuration, Database
-from udb.cli.reports import (
+from riscv_udb import Configuration, Database
+from riscv_udb.cli.reports import (
     InstructionMatcher,
     MatchingError,
     parse_encoding,

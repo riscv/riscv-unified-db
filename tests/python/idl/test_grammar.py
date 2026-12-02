@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from udb.idl import IdlSyntaxError, parser
+from riscv_udb.idl import IdlSyntaxError, parser
 
 # (text, width, value, signed)
 LITERALS = [

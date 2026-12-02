@@ -5,10 +5,10 @@ sidebar_position: 4
 
 # Generators
 
-The `udb generate` command makes artifacts from the database. Generators that need a
+The `riscv-udb generate` command makes artifacts from the database. Generators that need a
 configuration take `-c <name-or-path>`, for example `-c rv64`. The default configuration is
-`_` (unconfigured). Run `udb generate <generator> --help` to see the options of a
-generator. Most generators also have a Python function, `udb.generators.generate_<generator>`
+`_` (unconfigured). Run `riscv-udb generate <generator> --help` to see the options of a
+generator. Most generators also have a Python function, `riscv_udb.generators.generate_<generator>`
 (see the [Python API](./python-api.md)).
 
 | Generator            | Output                                                                                               |
@@ -23,22 +23,22 @@ generator. Most generators also have a Python function, `udb.generators.generate
 Examples:
 
 ```bash
-udb generate encoding --format c -o encoding.h
-udb generate instruction-table
+riscv-udb generate encoding --format c -o encoding.h
+riscv-udb generate instruction-table
 ```
 
 ## Configuration header
 
-`udb generate config-header` needs a full configuration (`type: fully configured`), where each
+`riscv-udb generate config-header` needs a full configuration (`type: fully configured`), where each
 extension and parameter has one value. The standard configurations `rv32` and `rv64` are partial,
 so they do not work. See
 [The Three Types of Configurations](./configurations.md#the-three-types-of-configurations). The
 repository has an example in `cfgs/mc100-32-full-example.yaml`.
 
 ```bash
-udb validate cfg -c my-full-config.yaml                                     # check the file first
-udb generate config-header -c my-full-config.yaml -o config.h               # C
-udb generate config-header -c my-full-config.yaml --format sv -o config.svh # SystemVerilog
+riscv-udb validate cfg -c my-full-config.yaml                                     # check the file first
+riscv-udb generate config-header -c my-full-config.yaml -o config.h               # C
+riscv-udb generate config-header -c my-full-config.yaml --format sv -o config.svh # SystemVerilog
 ```
 
 The header has a `#define` (C) or `` `define `` (SystemVerilog) for each implemented extension
@@ -46,7 +46,7 @@ and each parameter value. The comment at the top of the header gives the naming 
 
 ## Encodings
 
-`udb generate encoding` writes the same content in each format (`--format c`, `sv`, or `go`).
+`riscv-udb generate encoding` writes the same content in each format (`--format c`, `sv`, or `go`).
 
 - Without `--xlen`, the output has RV32 and RV64. An instruction with a different RV32
   encoding also has an entry with the suffix `_rv32`.
@@ -55,19 +55,19 @@ and each parameter value. The comment at the top of the header gives the naming 
   `Zalrsc`).
 
 ```bash
-udb generate encoding --format sv --xlen 64 -e I -e M -o decode.svh
+riscv-udb generate encoding --format sv --xlen 64 -e I -e M -o decode.svh
 ```
 
 ## Extension PDFs
 
-`udb generate extension-document --pdf` also writes a PDF of the document. You must install
+`riscv-udb generate extension-document --pdf` also writes a PDF of the document. You must install
 `asciidoctor-pdf` separately. To use a different theme file, give `--pdf-theme`.
 
 ```bash
-udb generate extension-document -e Zba -o build/Zba --pdf
+riscv-udb generate extension-document -e Zba -o build/Zba --pdf
 ```
 
 ## C++ ISS
 
-`udb generate cpp-hart -c CFG -o DIR` writes the C++ sources. See
+`riscv-udb generate cpp-hart -c CFG -o DIR` writes the C++ sources. See
 [C++ ISS (Trusim)](./cpp-iss.md) to build and run the ISS.

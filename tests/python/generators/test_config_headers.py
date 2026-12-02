@@ -15,10 +15,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from udb import Configuration, Database
-from udb.cli import main
-from udb.database.serialization import dumps_json
-from udb.generators.config_headers import ConfigHeaderError, generate_config_header
+from riscv_udb import Configuration, Database
+from riscv_udb.cli import main
+from riscv_udb.database.serialization import dumps_json
+from riscv_udb.generators.config_headers import ConfigHeaderError, generate_config_header
 
 ROOT = Path(__file__).parents[3]
 CONFIG = ROOT / "cfgs/mc100-32-full-example.yaml"
@@ -330,7 +330,7 @@ def test_cli_utf8_subprocess_succeeds_with_pythonioencoding_ascii(
     args = [
         sys.executable,
         "-m",
-        "udb",
+        "riscv_udb",
         "--database",
         str(source),
         "generate",
@@ -400,7 +400,7 @@ def test_cli_closed_pipe_does_not_retry_at_shutdown(encoding_cli_inputs):
             [
                 sys.executable,
                 "-m",
-                "udb",
+                "riscv_udb",
                 "--database",
                 str(source),
                 "generate",

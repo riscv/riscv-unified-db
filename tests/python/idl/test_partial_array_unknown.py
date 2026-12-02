@@ -5,11 +5,11 @@
 
 import pytest
 
-from udb.idl import parse
-from udb.idl.errors import IdlInternalError, IdlTypeError, IdlValueUnknown
-from udb.idl.parser import parse_expression, parse_function_body
-from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
-from udb.idl.types import Type, TypeKind
+from riscv_udb.idl import parse
+from riscv_udb.idl.errors import IdlInternalError, IdlTypeError, IdlValueUnknown
+from riscv_udb.idl.parser import parse_expression, parse_function_body
+from riscv_udb.idl.symbols import IdlEnvironment, SymbolTable, Var
+from riscv_udb.idl.types import Type, TypeKind
 
 BITS8 = Type(TypeKind.BITS, width=8)
 ARRAY2 = Type(TypeKind.ARRAY, width=2, sub_type=BITS8)

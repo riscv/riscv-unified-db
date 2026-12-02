@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from udb.architecture.configuration import (
+from riscv_udb.architecture.configuration import (
     Configuration,
     ConfigurationError,
 )

@@ -6,17 +6,17 @@ from __future__ import annotations
 import pytest
 import z3
 
-import udb.architecture.configured as architecture_api
-import udb.conditions.solver_arrays as array_encoding
-from udb import ArchitectureCheckStatus, Configuration, Database
-from udb.conditions.domains import ParameterDomain
-from udb.conditions.expressions import (
+import riscv_udb.architecture.configured as architecture_api
+import riscv_udb.conditions.solver_arrays as array_encoding
+from riscv_udb import ArchitectureCheckStatus, Configuration, Database
+from riscv_udb.conditions.domains import ParameterDomain
+from riscv_udb.conditions.expressions import (
     EvaluationContext,
     TruthValue,
     all_of,
     parse_condition,
 )
-from udb.conditions.solver import (
+from riscv_udb.conditions.solver import (
     ConditionSolver,
     SolverContext,
     SolverError,

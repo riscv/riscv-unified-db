@@ -5,14 +5,14 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from udb import Configuration, Database
-from udb.cli.reports import (
+from riscv_udb import Configuration, Database
+from riscv_udb.cli.reports import (
     ParameterListReport,
     ReportBuilder,
     ReportError,
     catalog_names,
 )
-from udb.cli.reports.formatting import (
+from riscv_udb.cli.reports.formatting import (
     condition_text,
     schema_text,
 )

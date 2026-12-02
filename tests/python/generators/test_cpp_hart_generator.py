@@ -9,27 +9,27 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.architecture.compiler.csrs import _CsrFieldAdapter
-from udb.architecture.compiler.environment import symbol_table
-from udb.architecture.compiler.globals import global_ast
-from udb.cli.common import CliError
-from udb.cli.generate import _hart_overlays
-from udb.generators.cpp_hart import (
+from riscv_udb import Configuration, Database
+from riscv_udb.architecture.compiler.csrs import _CsrFieldAdapter
+from riscv_udb.architecture.compiler.environment import symbol_table
+from riscv_udb.architecture.compiler.globals import global_ast
+from riscv_udb.cli.common import CliError
+from riscv_udb.cli.generate import _hart_overlays
+from riscv_udb.generators.cpp_hart import (
     CONFIG_ARTIFACTS,
     SHARED_ARTIFACTS,
     CppGenerationError,
     CppHartGenerator,
     RuntimeResources,
 )
-from udb.generators.cpp_hart.catalog import Catalog
-from udb.generators.cpp_hart.context import Context
-from udb.generators.cpp_hart.csrs import _reset_order
-from udb.generators.cpp_hart.generator import (
+from riscv_udb.generators.cpp_hart.catalog import Catalog
+from riscv_udb.generators.cpp_hart.context import Context
+from riscv_udb.generators.cpp_hart.csrs import _reset_order
+from riscv_udb.generators.cpp_hart.generator import (
     _unavailable,
     build_type,
 )
-from udb.generators.cpp_hart.resources import (
+from riscv_udb.generators.cpp_hart.resources import (
     renode_repl,
     standalone_cmake,
 )
@@ -79,8 +79,8 @@ def _contents(plan):
 
 
 def _native_resource_sources():
-    backend = ROOT / "src/udb/generators/cpp_hart/runtime"
-    sources = {Path("src/udb/generators/cpp_hart/runtime/CMakeLists.txt")}
+    backend = ROOT / "src/riscv_udb/generators/cpp_hart/runtime"
+    sources = {Path("src/riscv_udb/generators/cpp_hart/runtime/CMakeLists.txt")}
     for directory, suffixes in (
         ("cpp/include/udb", {".hpp"}),
         ("c/include/udb", {".h"}),
@@ -197,7 +197,7 @@ def test_source_generation_is_offline(architecture, monkeypatch):
     monkeypatch.setattr(subprocess, "Popen", forbidden)
     # No package discovery occurs when the caller supplies source architectures
     # and the declared resource root.
-    from udb.generators.cpp_hart import resources
+    from riscv_udb.generators.cpp_hart import resources
 
     monkeypatch.setattr(resources, "package_data_root", forbidden)
     generated = CppHartGenerator([architecture], resources=RuntimeResources.from_path(ROOT)).plan()
@@ -205,12 +205,14 @@ def test_source_generation_is_offline(architecture, monkeypatch):
 
 
 def test_standalone_cmake_preserves_explicit_repository_override():
-    original = (ROOT / "src/udb/generators/cpp_hart/runtime/CMakeLists.txt").read_bytes()
+    original = (ROOT / "src/riscv_udb/generators/cpp_hart/runtime/CMakeLists.txt").read_bytes()
     text = standalone_cmake(original, ("rv32", "rv64")).decode()
     assert 'set(CONFIG_LIST "rv32;rv64")' in text
     assert 'if(NOT DEFINED UDB_ROOT OR UDB_ROOT STREQUAL "")' in text
     assert 'set(UDB_ROOT "${CMAKE_CURRENT_LIST_DIR}")' in text
-    assert (ROOT / "src/udb/generators/cpp_hart/runtime/CMakeLists.txt").read_bytes() == original
+    assert (
+        ROOT / "src/riscv_udb/generators/cpp_hart/runtime/CMakeLists.txt"
+    ).read_bytes() == original
     debug = standalone_cmake(original, ("rv32",), "Debug").decode()
     assert "SET(CMAKE_BUILD_TYPE Debug" in debug
     assert "IF(NOT CMAKE_BUILD_TYPE)" in debug
@@ -258,7 +260,7 @@ def test_bundled_runtime_uses_checkout_in_tree():
 
 
 def test_bundled_runtime_without_tests_is_independent_of_checkout(tmp_path, monkeypatch):
-    from udb.generators.cpp_hart import resources
+    from riscv_udb.generators.cpp_hart import resources
 
     data = tmp_path / "_data"
     original = {}
@@ -275,7 +277,7 @@ def test_bundled_runtime_without_tests_is_independent_of_checkout(tmp_path, monk
 
 
 def test_dynamic_field_location_uses_accessible_privilege_modes(monkeypatch):
-    from udb.architecture.compiler import environment as idl_environment
+    from riscv_udb.architecture.compiler import environment as idl_environment
 
     class Parent:
         _cfg_arch = object()
@@ -319,8 +321,8 @@ def test_configuration_overlays_apply_only_to_declaring_configuration(tmp_path):
 
 
 def test_cli_passes_cpp_hart_options(tmp_path, monkeypatch):
-    import udb.cli
-    from udb.cli import generate
+    import riscv_udb.cli
+    from riscv_udb.cli import generate
 
     loads, calls = [], []
 
@@ -342,7 +344,7 @@ def test_cli_passes_cpp_hart_options(tmp_path, monkeypatch):
     overlay = tmp_path / "overlay"
     arguments = ["--overlay", str(overlay), "generate", "cpp-hart", "-c", "rv32", "-c", "rv64"]
     arguments += ["--build-name", "both", "--build-type", "Debug", "-o", str(output), "--check"]
-    assert udb.cli.main(arguments) == 0
+    assert riscv_udb.cli.main(arguments) == 0
     assert loads == [(overlay,)]
     assert calls == [
         (

@@ -103,7 +103,7 @@ params: # Omit for unconfigured
 arch_overlay: my_overlay
 ```
 
-`udb` does not load the overlay from `arch_overlay`. Give the overlay directory with
+`riscv-udb` does not load the overlay from `arch_overlay`. Give the overlay directory with
 `--overlay`, and the directory name must be the same as `arch_overlay`. See
 [Overlays](./overlays.md).
 
@@ -111,7 +111,7 @@ See the [Configuration Schema Reference](/docs/schemas/v0.1/config_schema) for t
 
 ## Bundled configurations
 
-The `udb` package includes these configurations. Give the name to `-c`:
+The `riscv-udb` package includes these configurations. Give the name to `-c`:
 
 | Name | Configuration |
 | --- | --- |
@@ -126,8 +126,8 @@ they require. To make a configuration for your implementation, start from a copy
 files in `cfgs/profile/` in the repository, and add your choices.
 
 ```bash
-udb inspect extensions -c RVA23U64
-udb validate cfg -c RVA23U64
+riscv-udb inspect extensions -c RVA23U64
+riscv-udb validate cfg -c RVA23U64
 ```
 
 For all other configurations, give the path of the file.
@@ -137,7 +137,7 @@ For all other configurations, give the path of the file.
 To check that a configuration is satisfiable and complete, run:
 
 ```bash
-udb validate cfg -c my-config.yaml
+riscv-udb validate cfg -c my-config.yaml
 ```
 
 `-c` takes a [bundled name](#bundled-configurations) or the path of a configuration file.

@@ -10,20 +10,20 @@ import pytest
 import z3
 from ruamel.yaml import YAML
 
-import udb.conditions.solver_arrays as array_encoding
-from udb import ArchitectureCheckStatus, Configuration, Database, QueryPresence
-from udb.conditions.domains import (
+import riscv_udb.conditions.solver_arrays as array_encoding
+from riscv_udb import ArchitectureCheckStatus, Configuration, Database, QueryPresence
+from riscv_udb.conditions.domains import (
     ArrayDomain,
     ParameterDomain,
 )
-from udb.conditions.expressions import (
+from riscv_udb.conditions.expressions import (
     EvaluationContext,
     TruthValue,
     all_of,
     negate,
     parse_condition,
 )
-from udb.conditions.solver import (
+from riscv_udb.conditions.solver import (
     ConditionSolver,
     SolverContext,
     SolverError,

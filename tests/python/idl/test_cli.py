@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""The ``udb idl`` commands."""
+"""The ``riscv-udb idl`` commands."""
 
 import json
 import os
@@ -20,7 +20,7 @@ def _run(arguments, *, stdin=None, cwd=ROOT, environment=None):
     env = os.environ.copy()
     env.update(environment or {})
     return subprocess.run(
-        [sys.executable, "-m", "udb", "idl", *arguments],
+        [sys.executable, "-m", "riscv_udb", "idl", *arguments],
         input=None if stdin is None else stdin.encode("utf-8"),
         cwd=cwd,
         env=env,
@@ -186,7 +186,7 @@ def test_runs_outside_checkout_without_tools_and_with_ascii_stdout(tmp_path):
 def test_no_state_leaks_between_evaluations():
     from typer.testing import CliRunner
 
-    from udb.cli import app
+    from riscv_udb.cli import app
 
     runner = CliRunner()
     first = runner.invoke(app, ["idl", "eval", "-DA=1", "A"])

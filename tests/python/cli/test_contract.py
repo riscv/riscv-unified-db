@@ -13,23 +13,26 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from udb.cli import app
-from udb.cli import main as cli_main
-from udb.cli.common import (
+from riscv_udb.cli import app
+from riscv_udb.cli import main as cli_main
+from riscv_udb.cli.common import (
     CliState,
     _progress_enabled,
 )
-from udb.cli.output import write_generated_source
+from riscv_udb.cli.output import write_generated_source
 
 RUNNER = CliRunner()
 REPOSITORY_ROOT = Path(__file__).parents[3]
 
 
-def test_udb_is_the_only_installed_command() -> None:
+def test_installed_commands() -> None:
     metadata = tomllib.loads((REPOSITORY_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
     assert metadata["project"]["name"] == "riscv-udb"
-    assert metadata["project"]["scripts"] == {"udb": "udb.cli:main"}
+    assert metadata["project"]["scripts"] == {
+        "riscv-udb": "riscv_udb.cli:main",
+        "udb": "riscv_udb.cli:main",
+    }
 
 
 def test_version_and_usage_exit_codes() -> None:
@@ -37,7 +40,7 @@ def test_version_and_usage_exit_codes() -> None:
     invalid = RUNNER.invoke(app, ["not-a-command"])
 
     assert version.exit_code == 0
-    assert version.stdout.startswith("udb ")
+    assert version.stdout.startswith("riscv-udb ")
     assert invalid.exit_code == 2
 
 
@@ -52,7 +55,7 @@ def test_process_boundary_usage_errors_are_one_line(capsys: pytest.CaptureFixtur
 def test_progress_policy_respects_tty_quiet_and_terminal_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("udb.cli.common.sys.stderr.isatty", lambda: True)
+    monkeypatch.setattr("riscv_udb.cli.common.sys.stderr.isatty", lambda: True)
     monkeypatch.delenv("NO_COLOR", raising=False)
     monkeypatch.setenv("TERM", "xterm-256color")
 
@@ -97,7 +100,7 @@ def test_expected_negative_and_internal_exit_mapping(monkeypatch: pytest.MonkeyP
         del args, kwargs
         raise RuntimeError("broken invariant")
 
-    monkeypatch.setattr("udb.cli.query.run_list", fail)
+    monkeypatch.setattr("riscv_udb.cli.query.run_list", fail)
     normal = RUNNER.invoke(app, ["list", "extension"])
     debug = RUNNER.invoke(app, ["--debug", "list", "extension"])
 
@@ -137,7 +140,7 @@ def test_atomic_output_and_check_drift(tmp_path: Path, capsys: pytest.CaptureFix
 def test_closed_stdout_pipe_is_a_clean_error() -> None:
 
     process = subprocess.Popen(
-        [sys.executable, "-m", "udb", "list", "instruction"],
+        [sys.executable, "-m", "riscv_udb", "list", "instruction"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )

@@ -1,8 +1,8 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Tests for ``udb.architecture.compiler.environment`` (the architecture-environment adapter)
-and ``udb.idl.yaml_source`` (YAML->IDL source mapping).
+"""Tests for ``riscv_udb.architecture.compiler.environment`` (the architecture-environment adapter)
+and ``riscv_udb.idl.yaml_source`` (YAML->IDL source mapping).
 
 Tests exercise the adapters' pure logic directly: schema/parameter conversion,
 the structural register-width evaluator, extension-selection matching, real
@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.architecture.compiler.condition_environment import add_predicate_signatures
-from udb.architecture.compiler.environment import (
+from riscv_udb import Configuration, Database
+from riscv_udb.architecture.compiler.condition_environment import add_predicate_signatures
+from riscv_udb.architecture.compiler.environment import (
     _CsrFieldAdapter,
     _param_var,
     _ParameterAdapter,
@@ -29,18 +29,24 @@ from udb.architecture.compiler.environment import (
     idl_environment,
     symbol_table,
 )
-from udb.idl import value_bounds
-from udb.idl.ast import FunctionCallExpression
-from udb.idl.errors import IdlInternalError, IdlSyntaxError, IdlTypeError, IdlValueUnknown
-from udb.idl.parser import parse_expression, parse_function_body
-from udb.idl.source import IdlSource
-from udb.idl.symbols import BuiltinFunctionCallbacks, EnumDef, IdlEnvironment, SymbolTable, Var
-from udb.idl.types import BOOL_TYPE, FunctionType, TypeKind
-from udb.idl.yaml_source import (
+from riscv_udb.idl import value_bounds
+from riscv_udb.idl.ast import FunctionCallExpression
+from riscv_udb.idl.errors import IdlInternalError, IdlSyntaxError, IdlTypeError, IdlValueUnknown
+from riscv_udb.idl.parser import parse_expression, parse_function_body
+from riscv_udb.idl.source import IdlSource
+from riscv_udb.idl.symbols import (
+    BuiltinFunctionCallbacks,
+    EnumDef,
+    IdlEnvironment,
+    SymbolTable,
+    Var,
+)
+from riscv_udb.idl.types import BOOL_TYPE, FunctionType, TypeKind
+from riscv_udb.idl.yaml_source import (
     UnsupportedYamlIdlStyle,
     idl_field_source,
 )
-from udb.source import SourceText, parse_yaml
+from riscv_udb.source import SourceText, parse_yaml
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
@@ -113,7 +119,7 @@ def test_parameter_adapter_with_value() -> None:
 
 
 # ---------------------------------------------------------------------------
-# udb.idl.value_bounds
+# riscv_udb.idl.value_bounds
 # (TestTernaryMaxMinValue)
 # ---------------------------------------------------------------------------
 
@@ -371,7 +377,7 @@ def test_idl_field_source_literal_block_scalar_real_file() -> None:
 
     # First content line of a literal block scalar is the line *after* the
     # `sw_read(): |` key line; content_line_0based == span.start_line exactly
-    # (see udb.idl.yaml_source module docstring for why).
+    # (see riscv_udb.idl.yaml_source module docstring for why).
     lines = text.splitlines()
     first_content_line = lines[span.start_line]  # 0-based index == span.start_line
     assert first_content_line.strip() == value.splitlines()[0].strip()
@@ -475,7 +481,7 @@ class _FakeCfgArch:
 
 
 def test_selection_matches_requires_requirement_string_not_bare_version() -> None:
-    from udb.versions import VersionRequirement
+    from riscv_udb.versions import VersionRequirement
 
     cfg_arch = _FakeCfgArch({"S": _FakeExtension(["1.9.1", "1.10.0", "1.11.0"])})
     selection = _FakeSelection("S", [VersionRequirement.parse("= 1.9.1")])
@@ -635,9 +641,9 @@ def test_condition_bootstrap_is_symbolic_and_does_not_construct_solver(monkeypat
     def forbidden(*args, **kwargs):
         raise AssertionError("condition bootstrap called a configured architecture or solver")
 
-    monkeypatch.setattr("udb.conditions.solver.ConditionSolver.__init__", forbidden)
+    monkeypatch.setattr("riscv_udb.conditions.solver.ConditionSolver.__init__", forbidden)
     monkeypatch.setattr(
-        "udb.architecture.configured.ConfiguredArchitecture.condition_presence", forbidden
+        "riscv_udb.architecture.configured.ConfiguredArchitecture.condition_presence", forbidden
     )
     database = _database()
     first = condition_symbol_table(database)
@@ -728,7 +734,7 @@ def test_real_bootstrap_has_genuine_encoding_size_and_resource_safe_symbolic_arr
     def forbidden(*args, **kwargs):
         raise AssertionError("condition bootstrap called a solver")
 
-    monkeypatch.setattr("udb.conditions.solver.ConditionSolver.__init__", forbidden)
+    monkeypatch.setattr("riscv_udb.conditions.solver.ConditionSolver.__init__", forbidden)
     symtab = condition_symbol_table(database)
     assert symtab.get("INSTR_ENC_SIZE").value == 32
     assert symtab.get("HPM_EVENTS").value is None
@@ -990,7 +996,7 @@ def test_compiled_csr_field_results_are_computed_once_per_environment(monkeypatc
 
 
 def test_compiled_bodies_reuse_one_parse_but_return_independent_trees(monkeypatch):
-    from udb.architecture.compiler import compile as idl_architecture
+    from riscv_udb.architecture.compiler import compile as idl_architecture
 
     database = _database(
         {

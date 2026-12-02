@@ -15,7 +15,7 @@ import warnings
 from dataclasses import dataclass
 from typing import Any
 
-from udb.idl import (
+from riscv_udb.idl import (
     IdlInternalError,
     IdlSyntaxError,
     IdlTypeError,
@@ -26,9 +26,9 @@ from udb.idl import (
     parse_function_body,
     parse_isa,
 )
-from udb.idl.ast import FunctionDef, Isa
-from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
-from udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, Qualifier, Type, TypeKind, XregType
+from riscv_udb.idl.ast import FunctionDef, Isa
+from riscv_udb.idl.symbols import IdlEnvironment, SymbolTable, Var
+from riscv_udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, Qualifier, Type, TypeKind, XregType
 
 __all__ = [
     "assert_case_matches",

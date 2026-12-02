@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, is_dataclass
 from typing import Any
 
-from udb.idl import passes
+from riscv_udb.idl import passes
 
 __all__ = [
     "destination_registers",
@@ -99,7 +99,7 @@ def _record(value: Any) -> dict[str, Any]:
 
 
 def _type_from_spec(text: str, mxlen: int | None = None):
-    from udb.idl.types import WIDTH_UNKNOWN, Qualifier, Type, TypeKind
+    from riscv_udb.idl.types import WIDTH_UNKNOWN, Qualifier, Type, TypeKind
 
     qualifiers = []
     while text.split()[0] in {"const", "global", "signed", "known"}:
@@ -203,8 +203,8 @@ def run_synthetic_case(case: Mapping[str, Any]) -> dict[str, Any]:
     The parser root and the synthetic ``IdlEnvironment`` come from ``case["setup"]``.
     """
 
-    from udb.idl import ast, parse
-    from udb.idl.symbols import IdlEnvironment, SymbolTable, Var
+    from riscv_udb.idl import ast, parse
+    from riscv_udb.idl.symbols import IdlEnvironment, SymbolTable, Var
 
     @dataclass(frozen=True)
     class _RegisterFile:
@@ -252,7 +252,7 @@ def _register_records(refs):
 
 
 def _observations(node, symtab, case):
-    from udb.idl import IdlValueUnknown
+    from riscv_udb.idl import IdlValueUnknown
 
     setup = case.get("setup") or {}
     observations: dict[str, Any] = {}

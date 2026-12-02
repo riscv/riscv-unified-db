@@ -7,31 +7,31 @@ from __future__ import annotations
 
 import pytest
 
-from udb import ArchitectureCheckStatus, Configuration, Database, QueryPresence
-from udb.architecture.compiler.environment import symbol_table
-from udb.conditions.expressions import (
+from riscv_udb import ArchitectureCheckStatus, Configuration, Database, QueryPresence
+from riscv_udb.architecture.compiler.environment import symbol_table
+from riscv_udb.conditions.expressions import (
     AllOf,
     EvaluationContext,
     TruthValue,
     normalize,
     parse_condition,
 )
-from udb.idl import IdlSource, parse_isa
-from udb.idl.conditions import (
+from riscv_udb.idl import IdlSource, parse_isa
+from riscv_udb.idl.conditions import (
     compile_idl_condition,
     resolve_idl_conditions,
 )
-from udb.idl.errors import IdlError
-from udb.idl.symbols import (
+from riscv_udb.idl.errors import IdlError
+from riscv_udb.idl.symbols import (
     BuiltinFunctionCallbacks,
     EnumDef,
     IdlEnvironment,
     SymbolTable,
     Var,
 )
-from udb.idl.types import BOOL_TYPE, Qualifier, Type, TypeKind
-from udb.idl.yaml_source import idl_field_source
-from udb.source import parse_yaml
+from riscv_udb.idl.types import BOOL_TYPE, Qualifier, Type, TypeKind
+from riscv_udb.idl.yaml_source import idl_field_source
+from riscv_udb.source import parse_yaml
 
 
 @pytest.fixture

@@ -56,9 +56,9 @@ The repository has complete examples in `spec/custom/isa`.
 Give the overlay directory with `--overlay`, before the command name:
 
 ```bash
-udb --overlay my_overlay list extension
-udb --overlay my_overlay show csr marchid
-udb --overlay my_overlay inspect extensions -c my-config.yaml
+riscv-udb --overlay my_overlay list extension
+riscv-udb --overlay my_overlay show csr marchid
+riscv-udb --overlay my_overlay inspect extensions -c my-config.yaml
 ```
 
 To use more than one overlay, repeat `--overlay`. The overlays apply in the order that you give
@@ -67,7 +67,7 @@ them.
 In Python, give the overlay directories to the database:
 
 ```python
-from udb import Database
+from riscv_udb import Database
 
 database = Database.bundled(overlays=["my_overlay"])
 ```
@@ -80,15 +80,15 @@ A configuration can declare the overlay that it needs with `arch_overlay`:
 arch_overlay: my_overlay
 ```
 
-`udb` does not load the overlay from this name. You must still give `--overlay`, and the last
-part of the directory name must be the same as `arch_overlay`. If you do not give it, `udb`
+`riscv-udb` does not load the overlay from this name. You must still give `--overlay`, and the last
+part of the directory name must be the same as `arch_overlay`. If you do not give it, `riscv-udb`
 stops with an error.
 
 ## Check an overlay
 
 ```bash
-udb --overlay my_overlay validate cfg -c my-config.yaml
-udb --overlay my_overlay generate resolved-database -o resolved
+riscv-udb --overlay my_overlay validate cfg -c my-config.yaml
+riscv-udb --overlay my_overlay generate resolved-database -o resolved
 ```
 
 `generate resolved-database` writes each record after UDB applies the overlay. Use it to see the

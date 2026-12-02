@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from udb import ArchitectureCheckStatus, Configuration, Database
-from udb.idl.types import TypeKind
+from riscv_udb import ArchitectureCheckStatus, Configuration, Database
+from riscv_udb.idl.types import TypeKind
 
 ROOT = Path(__file__).resolve().parents[3]
 

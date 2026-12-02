@@ -5,8 +5,8 @@
 
 import pytest
 
-from udb.idl.conditions import compile_idl_condition
-from udb.idl.errors import IdlError
+from riscv_udb.idl.conditions import compile_idl_condition
+from riscv_udb.idl.errors import IdlError
 
 from ..architecture.test_idl_condition_integration import symtab
 

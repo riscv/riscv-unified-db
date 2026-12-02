@@ -8,9 +8,9 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from udb.errors import AuthoringError
-from udb.generators import files as authoring
-from udb.generators.files import (
+from riscv_udb.errors import AuthoringError
+from riscv_udb.generators import files as authoring
+from riscv_udb.generators.files import (
     AuthoringPlan,
     GeneratedFile,
 )

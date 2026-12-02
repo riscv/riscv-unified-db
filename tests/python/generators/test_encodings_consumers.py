@@ -15,8 +15,8 @@ from uuid import uuid4
 
 import pytest
 
-from udb import Database
-from udb.generators import generate_encoding
+from riscv_udb import Database
+from riscv_udb.generators import generate_encoding
 
 
 @pytest.fixture

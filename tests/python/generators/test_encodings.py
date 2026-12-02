@@ -12,9 +12,9 @@ from uuid import uuid4
 
 import pytest
 
-from udb import Database
-from udb.generators import generate_encoding
-from udb.generators.encodings import (
+from riscv_udb import Database
+from riscv_udb.generators import generate_encoding
+from riscv_udb.generators.encodings import (
     Encoding,
     EncodingGeneratorError,
     Encodings,
@@ -248,7 +248,7 @@ def test_format_limits():
 def _udb(*arguments: str):
     from typer.testing import CliRunner
 
-    from udb.cli import app
+    from riscv_udb.cli import app
 
     return CliRunner().invoke(app, list(arguments))
 

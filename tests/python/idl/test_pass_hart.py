@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.architecture.compiler.compile import ArchitectureCompiler
-from udb.idl import parse
-from udb.idl.passes import constexpr, control_flow, written
-from udb.idl.symbols import SymbolTable, Var
-from udb.idl.types import Type, TypeKind
+from riscv_udb import Configuration, Database
+from riscv_udb.architecture.compiler.compile import ArchitectureCompiler
+from riscv_udb.idl import parse
+from riscv_udb.idl.passes import constexpr, control_flow, written
+from riscv_udb.idl.symbols import SymbolTable, Var
+from riscv_udb.idl.types import Type, TypeKind
 
 ROOT = Path(__file__).resolve().parents[3]
 

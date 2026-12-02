@@ -6,10 +6,10 @@ from shutil import rmtree
 
 import pytest
 
-from udb import Database, DataError
-from udb.architecture.compiler.environment import condition_symbol_table
-from udb.architecture.compiler.globals import global_ast
-from udb.source import SourceText
+from riscv_udb import Database, DataError
+from riscv_udb.architecture.compiler.environment import condition_symbol_table
+from riscv_udb.architecture.compiler.globals import global_ast
+from riscv_udb.source import SourceText
 
 
 def _write(root: Path, path: str, text: str) -> None:

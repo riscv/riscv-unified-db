@@ -5,7 +5,7 @@
 # RISC-V Unified Database
 
 The RISC-V Unified Database (UnifiedDB or UDB) holds the information that describes RISC-V:
-extensions, instructions, CSRs, parameters, profiles, and documentation prose. The `udb` tool
+extensions, instructions, CSRs, parameters, profiles, and documentation prose. The `riscv-udb` tool
 queries and validates the data, and generates artifacts from it, such as documentation, headers,
 encodings, and a C++ instruction-set simulator.
 
@@ -28,20 +28,21 @@ standard through the
 ## Use UDB
 
 You need only [uv](https://docs.astral.sh/uv/). The package includes the database, so you do not
-need a checkout. The distribution name is `riscv-udb`. The command and the Python import name
-are `udb`.
+need a checkout. The package and the command are
+`riscv-udb`. The Python import name is `riscv_udb`. An installed package also gives the short
+command `udb`.
 
 ```bash
-# Run udb one time
-uvx --from riscv-udb udb --help
+# Run riscv-udb one time
+uvx riscv-udb --help
 
-# Or install the udb command
+# Or install the riscv-udb command
 uv tool install riscv-udb
-udb show instruction add
-udb inspect encoding fff10093 --width 32
+riscv-udb show instruction add
+riscv-udb inspect encoding fff10093 --width 32
 ```
 
-Run `udb --help` at any command level to see the options. To use UDB from Python, see the
+Run `riscv-udb --help` at any command level to see the options. To use UDB from Python, see the
 [Python API](https://riscv.github.io/riscv-unified-db/docs/use/python-api).
 
 ## Develop UDB
@@ -55,7 +56,7 @@ mise run setup     # install Python dependencies and the pre-commit hooks
 mise run test      # run the default tests
 ```
 
-In a checkout, run the `udb` command with `uv run udb ...`.
+In a checkout, run the command with `uv run riscv-udb ...`.
 
 ### Tasks
 
@@ -94,7 +95,7 @@ Tests that need a missing tool are skipped.
 | `spec/custom/isa/` | Non-standard extensions                                        |
 | `spec/schemas/`    | JSON schemas for the data                                      |
 | `cfgs/`            | Architecture configurations                                    |
-| `src/udb/`         | Python package: API, command line, IDL compiler, generators    |
+| `src/riscv_udb/`         | Python package: API, command line, IDL compiler, generators    |
 | `tests/`           | Python, native, and ISA tests                                  |
 | `website/`             | Documentation site (Docusaurus)                                |
 | `editors/`         | IDL editor support (VS Code, Eclipse, language server)         |

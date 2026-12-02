@@ -35,23 +35,24 @@ Spec writers and developers use [mise](https://mise.jdx.dev) and uv in a checkou
   wrappers in `bin/`.
 - **One task runner.** `mise run <task>` replaces `./do`, `./bin/regress` and `./bin/chore`.
   Run `mise tasks` to see all tasks.
-- **Run the checkout code.** `uv run udb ...` runs the `udb` command from your checkout.
+- **Run the checkout code.** `uv run riscv-udb ...` runs the command from your checkout.
 
 See [Getting Started for Developers](../develop/setup.md) and
 [Getting Started for Spec Writers](../data/spec-writers.md).
 
 ### For everyone: easier to use
 
-- **One command.** `udb` replaces `udb`, `idlc`, `udb-gen` and `./bin/generate`. Run
-  `udb --help` at any command level.
+- **One command.** `riscv-udb` replaces `udb`, `idlc`, `udb-gen` and `./bin/generate`. Run
+  `riscv-udb --help` at any command level. An installed package also gives `udb` as a short
+  name.
 - **Faster.** Commands and scripts run faster than with the Ruby tools.
-- **Better errors.** `udb` gives better error messages for invalid configurations.
+- **Better errors.** `riscv-udb` gives better error messages for invalid configurations.
 - **More than one overlay.** Repeat `--overlay`, or give `overlays=[...]` in Python. The
   overlays apply in the order that you give them.
-- **Shell completion.** Run `udb --install-completion`.
-- **Structured output.** `udb list` and `udb show` work for all kinds of records, with
+- **Shell completion.** Run `riscv-udb --install-completion`.
+- **Structured output.** `riscv-udb list` and `riscv-udb show` work for all kinds of records, with
   `-f json` or `-f yaml`.
-- **A Python API.** Scripts import `udb`, not `Udb::Resolver`. The
+- **A Python API.** Scripts import `riscv_udb`, not `Udb::Resolver`. The
   [Python API guide](/docs/use/python-api) gives the details.
 
 ## What changed
@@ -70,7 +71,7 @@ See [Getting Started for Developers](../develop/setup.md) and
 ### Command line
 
 - Options replace environment variables and Rake arguments. For example, use `-c` in place of
-  `CFG=` and `CONFIG=`, and `-o` in place of `OUTPUT_DIR=`. Use `udb --database <dir>` in place
+  `CFG=` and `CONFIG=`, and `-o` in place of `OUTPUT_DIR=`. Use `riscv-udb --database <dir>` in place
   of `UDB_ROOT=`.
 - A command writes only to the path that you give with `-o`. Without `-o`, a single-file
   generator writes to standard output. Nothing is written to `gen/` unless you ask for it.
@@ -80,15 +81,15 @@ See [Getting Started for Developers](../develop/setup.md) and
 The configuration files have the same format. These things changed in how you select them:
 
 - **Configuration names.** The Ruby tools found any file in `cfgs/` by its name, for example
-  `--config qc_iu`. `udb` knows only the
+  `--config qc_iu`. `riscv-udb` knows only the
   [bundled configurations](../use/configurations.md#bundled-configurations): `_`, `rv32`,
   `rv64`, and one for each profile, for example `RVA23U64`. For all other configurations, give
   the path to the file:
 
   ```bash
-  udb inspect extensions -c rv64                    # a bundled configuration
-  udb validate cfg -c RVA23U64                      # a bundled profile configuration
-  udb inspect extensions -c cfgs/MC100-32.yaml      # a file
+  riscv-udb inspect extensions -c rv64                    # a bundled configuration
+  riscv-udb validate cfg -c RVA23U64                      # a bundled profile configuration
+  riscv-udb inspect extensions -c cfgs/MC100-32.yaml      # a file
   ```
 
 - **Overlays.** The Ruby tools used `arch_overlay` in the configuration to find the overlay. For
@@ -97,10 +98,10 @@ The configuration files have the same format. These things changed in how you se
   command name:
 
   ```bash
-  udb --overlay spec/custom/isa/qc_iu validate idl -c cfgs/qc_iu.yaml
+  riscv-udb --overlay spec/custom/isa/qc_iu validate idl -c cfgs/qc_iu.yaml
   ```
 
-  If you do not give the overlay, or if the directory name is not `qc_iu`, `udb` stops with an
+  If you do not give the overlay, or if the directory name is not `qc_iu`, `riscv-udb` stops with an
   error.
 
 ### Data files
@@ -119,73 +120,73 @@ site does not publish their output. Use these sources in their place:
 | The instruction appendix             | The [RISC-V ISA manual](https://github.com/riscv/riscv-isa-manual) |
 | The profile release PDFs and HTML    | The [RISC-V ISA manual](https://github.com/riscv/riscv-isa-manual) |
 | The ISA Explorer                     | The [RISC-V ISA Explorer](https://tech.riscv.org/isa-explorer/)    |
-| The configuration HTML documentation | `udb generate extension-document [-c CFG]` for each extension        |
+| The configuration HTML documentation | `riscv-udb generate extension-document [-c CFG]` for each extension        |
 | The PRM PDF                          | No replacement                                                     |
 | The Ruby API documentation           | The [Python API guide](/docs/use/python-api)                     |
 
 ## Command translation
 
-For the difference between `udb list`, `udb show` and `udb inspect`, see
+For the difference between `riscv-udb list`, `riscv-udb show` and `riscv-udb inspect`, see
 [Query the database](./users.md#query-the-database).
 
 `CFG` is a configuration name or file. Where `-c` is in brackets, it is optional. Without it,
-`udb` uses `_`, the unconfigured architecture, which includes all of RISC-V.
+`riscv-udb` uses `_`, the unconfigured architecture, which includes all of RISC-V.
 
 ### `udb` gem
 
 | Ruby                                       | Python                                                                            |
 | ------------------------------------------ | --------------------------------------------------------------------------------- |
-| `udb version`                              | `udb --version`                                                                   |
-| `udb validate spec`                        | `udb validate data`                                                               |
-| `udb validate cfg NAME [--strict_partial]` | `udb validate cfg -c CFG [--strict-partial]`                                     |
-| `udb show extension NAME`                  | `udb inspect extension NAME [-c CFG]` (report)<br/>`udb show extension NAME` (YAML) |
-| `udb show parameter NAME`                  | `udb inspect parameter NAME [-c CFG]`                                               |
-| `udb list extensions --config CFG`         | `udb inspect extensions [-c CFG]`                                                   |
-| `udb list parameters [-e EXT...] [-f ...]` | `udb inspect parameters [-c CFG] [-e EXT]... [-f table\|json\|yaml]`                |
-| `udb list csrs`                            | `udb inspect csrs [-c CFG]`, or `udb list csr`                                      |
-| `udb disasm HEX`                           | `udb inspect encoding HEX [-c CFG]`                                                 |
+| `udb version`                              | `riscv-udb --version`                                                                   |
+| `riscv-udb validate spec`                        | `riscv-udb validate data`                                                               |
+| `riscv-udb validate cfg NAME [--strict_partial]` | `riscv-udb validate cfg -c CFG [--strict-partial]`                                     |
+| `riscv-udb show extension NAME`                  | `riscv-udb inspect extension NAME [-c CFG]` (report)<br/>`riscv-udb show extension NAME` (YAML) |
+| `riscv-udb show parameter NAME`                  | `riscv-udb inspect parameter NAME [-c CFG]`                                               |
+| `riscv-udb list extensions --config CFG`         | `riscv-udb inspect extensions [-c CFG]`                                                   |
+| `riscv-udb list parameters [-e EXT...] [-f ...]` | `riscv-udb inspect parameters [-c CFG] [-e EXT]... [-f table\|json\|yaml]`                |
+| `riscv-udb list csrs`                            | `riscv-udb inspect csrs [-c CFG]`, or `riscv-udb list csr`                                      |
+| `udb disasm HEX`                           | `riscv-udb inspect encoding HEX [-c CFG]`                                                 |
 
-`udb list KIND` and `udb show KIND NAME` now work for all kinds of records. They do not use a
+`riscv-udb list KIND` and `riscv-udb show KIND NAME` now work for all kinds of records. They do not use a
 configuration.
 
 ### `idlc`
 
 | Ruby                                | Python                                              |
 | ----------------------------------- | --------------------------------------------------- |
-| `idlc compile [--root RULE] FILE`   | `udb idl compile [--root RULE] FILE`                |
-| `idlc eval -DA=5 -DB=10 A+B`        | `udb idl eval -D A=5 -D B=10 'A+B'`                 |
-| `idlc tc inst -k KEY -d xs1=5 FILE` | `udb idl check instruction --key KEY -d xs1=5 FILE` |
+| `idlc compile [--root RULE] FILE`   | `riscv-udb idl compile [--root RULE] FILE`                |
+| `idlc eval -DA=5 -DB=10 A+B`        | `riscv-udb idl eval -D A=5 -D B=10 'A+B'`                 |
+| `idlc tc inst -k KEY -d xs1=5 FILE` | `riscv-udb idl check instruction --key KEY -d xs1=5 FILE` |
 
 ### `udb-gen` and `./bin/generate`
 
 | Ruby                                     | Python                                                     |
 | ---------------------------------------- | ---------------------------------------------------------- |
-| `udb-gen cfg-c-header -c CFG`            | `udb generate config-header -c CFG`                        |
-| `udb-gen cfg-svh-header -c CFG`          | `udb generate config-header -c CFG --format sv`            |
-| `udb-gen ext-doc EXT... -o DIR`          | `udb generate extension-document -e EXT... -o DIR [--pdf]` |
-| `udb-gen inst-table`                     | `udb generate instruction-table`                           |
+| `udb-gen cfg-c-header -c CFG`            | `riscv-udb generate config-header -c CFG`                        |
+| `udb-gen cfg-svh-header -c CFG`          | `riscv-udb generate config-header -c CFG --format sv`            |
+| `udb-gen ext-doc EXT... -o DIR`          | `riscv-udb generate extension-document -e EXT... -o DIR [--pdf]` |
+| `udb-gen inst-table`                     | `riscv-udb generate instruction-table`                           |
 | `udb-gen manual`, `udb-gen isa-explorer` | Removed                                                    |
 
 ### Rake tasks (`./do`)
 
 | Ruby                           | Python                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
-| `./do gen:resolved_arch CFG=_` | `udb generate resolved-database -o DIR`                                 |
-| `./do gen:schemas`             | `udb dev schema-bundle -o DIR`                                          |
-| `./do gen:arch`                | `udb dev layouts` (also in `mise run gen`)                              |
-| `./do gen:cfg`                 | `udb dev profile-configs -o cfgs/profile` (also in `mise run gen`)      |
-| `./do gen:c_header`            | `udb generate encoding --format c`                                      |
-| `./do gen:sverilog`            | `udb generate encoding --format sv`                                     |
-| `./do gen:go`                  | `udb generate encoding --format go`                                     |
-| `./do gen:cpp_hart CONFIG=...` | `udb generate cpp-hart -c CFG... -o DIR`                                |
+| `./do gen:resolved_arch CFG=_` | `riscv-udb generate resolved-database -o DIR`                                 |
+| `./do gen:schemas`             | `riscv-udb dev schema-bundle -o DIR`                                          |
+| `./do gen:arch`                | `riscv-udb dev layouts` (also in `mise run gen`)                              |
+| `./do gen:cfg`                 | `riscv-udb dev profile-configs -o cfgs/profile` (also in `mise run gen`)      |
+| `./do gen:c_header`            | `riscv-udb generate encoding --format c`                                      |
+| `./do gen:sverilog`            | `riscv-udb generate encoding --format sv`                                     |
+| `./do gen:go`                  | `riscv-udb generate encoding --format go`                                     |
+| `./do gen:cpp_hart CONFIG=...` | `riscv-udb generate cpp-hart -c CFG... -o DIR`                                |
 | `./do build:iss`               | `mise run build:hart [-c CFG]` (default `rv64`)                                            |
 | `./do test:cpp_hart`           | `mise run test:hart`                                                    |
 | `./do test:riscv_tests`        | `mise run test:riscv-tests --xlen 32\|64`                               |
 | `./do test:riscv_vector_tests` | `mise run test:riscv-vector-tests`                                      |
-| `./do test:schema`             | `udb validate data`                                                     |
-| `./do test:idl CFG=...`        | `udb validate idl [-c CFG]`, or `mise run check:idl [-c CFG]`               |
-| `./do test:inst_encodings`     | `udb validate encodings`                                                |
-| `./do test:csrs`               | `udb validate csrs`                                                     |
+| `./do test:schema`             | `riscv-udb validate data`                                                     |
+| `./do test:idl CFG=...`        | `riscv-udb validate idl [-c CFG]`, or `mise run check:idl [-c CFG]`               |
+| `./do test:inst_encodings`     | `riscv-udb validate encodings`                                                |
+| `./do test:csrs`               | `riscv-udb validate csrs`                                                     |
 | `./do test:llvm`               | `mise run test:llvm`                                                    |
 | `./do clean`                   | `mise run clean`                                                        |
 
@@ -216,7 +217,7 @@ cfg_arch.possible_extensions.each { |ext| puts ext.name }
 Python:
 
 ```python
-from udb import Database
+from riscv_udb import Database
 
 database = Database.bundled()
 arch = database.configure("rv64")
@@ -265,7 +266,7 @@ A lookup of a missing name raises `ObjectNotFoundError`. It does not return `nil
 | `implemented_csrs`, `possible_csrs`                                 | `mandatory_csrs`, `possible_csrs`                                                |
 | `implemented_exception_codes`, `implemented_interrupt_codes`        | `possible_exception_codes`, `possible_interrupt_codes`                           |
 | `csr.fields`                                                        | `arch.csr_fields(csr)`                                                           |
-| `type_check`                                                        | `udb validate idl [-c CFG]`                                                        |
+| `type_check`                                                        | `riscv-udb validate idl [-c CFG]`                                                        |
 | `inst.type_checked_operation_ast(xlen)`                             | `arch.instruction_operation(name, effective_xlen=xlen)`                          |
 | `csr.type_checked_sw_read_ast`                                      | `arch.csr_behavior(csr)`                                                         |
 | `inst.conflicting_instructions(xlen)`                               | `arch.encoding_overlaps()`                                                       |
@@ -301,16 +302,16 @@ A presence query returns a `QueryPresence`: `MANDATORY`, `POSSIBLE`, `ABSENT` or
 
 | Ruby                                   | Python                                |
 | -------------------------------------- | ------------------------------------- |
-| `Idl::Compiler.new.compile_file(path)` | `udb.idl.parse_isa(path.read_text())` |
-| `compile_func_body(...)`               | `udb.idl.parse_function_body(source)` |
-| `compile_expression(expr, symtab)`     | `udb.idl.parse_expression(source)`    |
+| `Idl::Compiler.new.compile_file(path)` | `riscv_udb.idl.parse_isa(path.read_text())` |
+| `compile_func_body(...)`               | `riscv_udb.idl.parse_function_body(source)` |
+| `compile_expression(expr, symtab)`     | `riscv_udb.idl.parse_expression(source)`    |
 | `ast.to_h`                             | `node.to_h()`                         |
-| `Idl::AstNode::TypeError`              | `udb.idl.IdlTypeError`                |
+| `Idl::AstNode::TypeError`              | `riscv_udb.idl.IdlTypeError`                |
 
 ### No direct replacement
 
 - `Instruction#encoding(xlen)`, `decode_variables` and `wavedrom_desc`: read `inst["encoding"]`.
-  `udb inspect encoding` decodes one encoding.
+  `riscv-udb inspect encoding` decodes one encoding.
 - `Csr#address`, `length(xlen)`, `CsrField#location(xlen)` and `type(xlen)`: read the YAML, for
   example `csr["address"]` and `field.data["location"]`.
 - `Portfolio#to_cfg_arch` and the in-scope portfolio queries: use

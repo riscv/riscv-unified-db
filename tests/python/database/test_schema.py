@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from udb.database.schema import (
+from riscv_udb.database.schema import (
     SchemaError,
     SchemaStore,
 )

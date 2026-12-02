@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from udb.idl import parser
-from udb.idl.ast import UnknownLiteral
-from udb.idl.errors import IdlTypeError, IdlValueUnknown
-from udb.idl.symbols import EnumDef, IdlEnvironment, SymbolTable, Var
-from udb.idl.types import BitfieldType, StructType, Type, TypeKind
+from riscv_udb.idl import parser
+from riscv_udb.idl.ast import UnknownLiteral
+from riscv_udb.idl.errors import IdlTypeError, IdlValueUnknown
+from riscv_udb.idl.symbols import EnumDef, IdlEnvironment, SymbolTable, Var
+from riscv_udb.idl.types import BitfieldType, StructType, Type, TypeKind
 
 # Error messages embed "In file <label>". The expectations use this label.
 EXPRESSION_LABEL = "[EXPRESSION]"

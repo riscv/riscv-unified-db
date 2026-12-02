@@ -6,8 +6,8 @@ import subprocess
 
 import pytest
 
-from udb.idl import parse
-from udb.idl.passes import (
+from riscv_udb.idl import parse
+from riscv_udb.idl.passes import (
     DecodeEncoding,
     DecodeGenerator,
     DecodeNodeKind,
@@ -17,8 +17,8 @@ from udb.idl.passes import (
     extract_decode_variable,
     to_option_adoc,
 )
-from udb.idl.symbols import SymbolTable, Var
-from udb.idl.types import BOOL_TYPE
+from riscv_udb.idl.symbols import SymbolTable, Var
+from riscv_udb.idl.types import BOOL_TYPE
 
 
 def test_tree_matches_linear_reference_for_all_small_encodings():

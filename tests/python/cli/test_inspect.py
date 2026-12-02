@@ -1,16 +1,16 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""The ``udb inspect`` report commands."""
+"""The ``riscv-udb inspect`` report commands."""
 
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
-from udb import Configuration
-from udb.cli import app
-from udb.cli.reports import InstructionMatcher
+from riscv_udb import Configuration
+from riscv_udb.cli import app
+from riscv_udb.cli.reports import InstructionMatcher
 
 from .test_query_matching import small_database
 
@@ -27,7 +27,7 @@ def invoke(*arguments: str):
 def small_architecture(monkeypatch):
     architecture = small_database().configure(Configuration.load("_"))
     monkeypatch.setattr(
-        "udb.cli.query.load_architecture", lambda state, config, progress=None: architecture
+        "riscv_udb.cli.query.load_architecture", lambda state, config, progress=None: architecture
     )
     return architecture
 

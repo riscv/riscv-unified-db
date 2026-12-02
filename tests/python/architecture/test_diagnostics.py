@@ -9,20 +9,20 @@ import pytest
 from ruamel.yaml import YAML
 from ruamel.yaml.scalarstring import LiteralScalarString
 
-from udb import (
+from riscv_udb import (
     ArchitectureCheck,
     ArchitectureCheckStatus,
     ArchitectureDiagnostic,
     Configuration,
     Database,
 )
-from udb.architecture.diagnostics import (
+from riscv_udb.architecture.diagnostics import (
     explain_conflict,
     format_check_diagnostics,
     summarize_value,
 )
-from udb.cli import main
-from udb.source import parse_yaml
+from riscv_udb.cli import main
+from riscv_udb.source import parse_yaml
 
 
 @pytest.mark.parametrize("length,index", [(32, 3), (20, 7), (17, 0)])

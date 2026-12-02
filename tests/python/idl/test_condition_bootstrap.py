@@ -7,14 +7,14 @@ from __future__ import annotations
 
 import pytest
 
-from udb import Database
-from udb.architecture.compiler.environment import condition_symbol_table
-from udb.conditions.expressions import (
+from riscv_udb import Database
+from riscv_udb.architecture.compiler.environment import condition_symbol_table
+from riscv_udb.conditions.expressions import (
     normalize,
     parse_condition,
 )
-from udb.idl import IdlSource
-from udb.idl.conditions import compile_idl_condition
+from riscv_udb.idl import IdlSource
+from riscv_udb.idl.conditions import compile_idl_condition
 
 
 def _param(name, **test):

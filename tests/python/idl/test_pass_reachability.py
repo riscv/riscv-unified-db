@@ -5,10 +5,10 @@
 
 import pytest
 
-from udb.idl import parse
-from udb.idl.passes import reachable_exceptions, reachable_functions
-from udb.idl.symbols import SymbolTable, Var
-from udb.idl.types import Type, TypeKind
+from riscv_udb.idl import parse
+from riscv_udb.idl.passes import reachable_exceptions, reachable_functions
+from riscv_udb.idl.symbols import SymbolTable, Var
+from riscv_udb.idl.types import Type, TypeKind
 
 
 def _environment(text):

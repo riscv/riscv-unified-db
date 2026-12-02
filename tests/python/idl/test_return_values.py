@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-from udb.idl.parser import parse
-from udb.idl.symbols import SymbolTable, Var
-from udb.idl.types import Type, TypeKind
+from riscv_udb.idl.parser import parse
+from riscv_udb.idl.symbols import SymbolTable, Var
+from riscv_udb.idl.types import Type, TypeKind
 
 from .passes_helpers import _observations, run_synthetic_case
 

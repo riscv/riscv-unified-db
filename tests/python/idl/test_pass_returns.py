@@ -1,9 +1,9 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-from udb.idl import parse
-from udb.idl.passes import return_values
-from udb.idl.symbols import SymbolTable
+from riscv_udb.idl import parse
+from riscv_udb.idl.passes import return_values
+from riscv_udb.idl.symbols import SymbolTable
 
 
 def test_all_prior_negations_and_nested_ternary_preserve_order_and_input():

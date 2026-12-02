@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.database.schema import SchemaStore
+from riscv_udb import Configuration, Database
+from riscv_udb.database.schema import SchemaStore
 
 ROOT = Path(__file__).parents[1]
 

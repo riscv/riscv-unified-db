@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Checked-in corpus tests for :mod:`udb.idl`.
+"""Checked-in corpus tests for :mod:`riscv_udb.idl`.
 
 Two independent corpora are exercised here without an external implementation:
 
@@ -19,8 +19,8 @@ from typing import Any
 import pytest
 from ruamel.yaml import YAML
 
-from udb import idl
-from udb.idl import IdlSyntaxError, ast, parse
+from riscv_udb import idl
+from riscv_udb.idl import IdlSyntaxError, ast, parse
 
 SYNTAX_CORPUS_DIR = Path(__file__).with_name("data") / "syntax"
 IDL_DATA_DIR = Path(__file__).with_name("data")

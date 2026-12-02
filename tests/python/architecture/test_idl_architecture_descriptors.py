@@ -7,17 +7,17 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.architecture.compiler.compile import ArchitectureCompiler
-from udb.architecture.compiler.environment import (
+from riscv_udb import Configuration, Database
+from riscv_udb.architecture.compiler.compile import ArchitectureCompiler
+from riscv_udb.architecture.compiler.environment import (
     idl_environment,
     symbol_table,
 )
-from udb.idl.errors import IdlTypeError, IdlValueUnknown
-from udb.idl.parser import parse_expression
-from udb.idl.symbols import SymbolTable
-from udb.idl.types import CsrFieldLike, CsrLike, FunctionType
-from udb.source import SourceText
+from riscv_udb.idl.errors import IdlTypeError, IdlValueUnknown
+from riscv_udb.idl.parser import parse_expression
+from riscv_udb.idl.symbols import SymbolTable
+from riscv_udb.idl.types import CsrFieldLike, CsrLike, FunctionType
+from riscv_udb.source import SourceText
 
 from .test_idl_architecture import _conditional_architecture
 from .test_idl_architecture_adapter import _architecture

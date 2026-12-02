@@ -3,7 +3,7 @@
 
 """Add repository data to the sdist and to standard wheels.
 
-The sdist keeps the repository paths. The wheel puts them under ``udb/_data``.
+The sdist keeps the repository paths. The wheel puts them under ``riscv_udb/_data``.
 Editable installs get no copy; they read the checkout directly.
 """
 
@@ -22,13 +22,13 @@ DATA_PATHS = (
     "cfgs/rv32.yaml",
     "cfgs/rv64.yaml",
     "cfgs/profile",
-    "src/udb/generators/cpp_hart/runtime/CMakeLists.txt",
-    "src/udb/generators/cpp_hart/runtime/c",
-    "src/udb/generators/cpp_hart/runtime/cpp/include",
-    "src/udb/generators/cpp_hart/runtime/cpp/src",
-    "src/udb/generators/cpp_hart/runtime/gdb",
-    "src/udb/generators/cpp_hart/runtime/renode",
-    "src/udb/generators/cpp_hart/runtime/cmake",
+    "src/riscv_udb/generators/cpp_hart/runtime/CMakeLists.txt",
+    "src/riscv_udb/generators/cpp_hart/runtime/c",
+    "src/riscv_udb/generators/cpp_hart/runtime/cpp/include",
+    "src/riscv_udb/generators/cpp_hart/runtime/cpp/src",
+    "src/riscv_udb/generators/cpp_hart/runtime/gdb",
+    "src/riscv_udb/generators/cpp_hart/runtime/renode",
+    "src/riscv_udb/generators/cpp_hart/runtime/cmake",
     "LICENSE-BSD-3-Clause-Clear.txt",
     "LICENSE-CC-BY.txt",
     "LICENSE-MIT.txt",
@@ -42,7 +42,7 @@ class CustomBuildHook(BuildHookInterface):
     def initialize(self, version: str, build_data: dict[str, Any]) -> None:
         if version == "editable":
             return
-        prefix = "udb/_data/" if self.target_name == "wheel" else ""
+        prefix = "riscv_udb/_data/" if self.target_name == "wheel" else ""
         force_include = build_data.setdefault("force_include", {})
         for path in DATA_PATHS:
             force_include[path] = prefix + path

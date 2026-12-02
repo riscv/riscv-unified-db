@@ -10,17 +10,17 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from udb import Configuration, Database
-from udb.errors import AuthoringError
-from udb.generators.extension_docs import (
+from riscv_udb import Configuration, Database
+from riscv_udb.errors import AuthoringError
+from riscv_udb.generators.extension_docs import (
     DocumentOptions,
     ExtensionDocumentError,
     generate_extension_document,
     render_extension_document,
     select_extensions,
 )
-from udb.generators.extension_docs.documents import template
-from udb.generators.extension_docs.model import basename_for
+from riscv_udb.generators.extension_docs.documents import template
+from riscv_udb.generators.extension_docs.model import basename_for
 
 ROOT = Path(__file__).parents[3]
 
@@ -125,9 +125,9 @@ def test_native_csr_content(database):
 
 
 def test_field_summary_flag_never_evaluates_excluded_descriptions(architecture):
-    from udb.generators.extension_docs.compiler import DocumentCompiler
-    from udb.generators.extension_docs.csrs import CsrSections
-    from udb.generators.extension_docs.model import SelectionQueries
+    from riscv_udb.generators.extension_docs.compiler import DocumentCompiler
+    from riscv_udb.generators.extension_docs.csrs import CsrSections
+    from riscv_udb.generators.extension_docs.model import SelectionQueries
 
     class Renderer:
         def render(self, text, label):
@@ -147,9 +147,9 @@ def test_field_summary_flag_never_evaluates_excluded_descriptions(architecture):
 
 
 def test_absent_native_operation_is_not_replaced_with_a_placeholder(architecture):
-    from udb.generators.extension_docs.compiler import DocumentCompiler
-    from udb.generators.extension_docs.instructions import InstructionSections
-    from udb.generators.extension_docs.model import SelectionQueries
+    from riscv_udb.generators.extension_docs.compiler import DocumentCompiler
+    from riscv_udb.generators.extension_docs.instructions import InstructionSections
+    from riscv_udb.generators.extension_docs.model import SelectionQueries
 
     instruction = next(
         item for item in architecture.database.instructions if item.data.get("operation()") is None
@@ -167,8 +167,8 @@ def test_absent_native_operation_is_not_replaced_with_a_placeholder(architecture
 
 
 def test_parameters_use_global_model_records_and_complete_schemas(architecture):
-    from udb.generators.extension_docs.model import SelectionQueries
-    from udb.generators.extension_docs.parameters import (
+    from riscv_udb.generators.extension_docs.model import SelectionQueries
+    from riscv_udb.generators.extension_docs.parameters import (
         parameters_for,
         render_parameter,
     )
@@ -192,7 +192,7 @@ def test_parameters_use_global_model_records_and_complete_schemas(architecture):
 def test_pdf_uses_the_document_company_theme(architecture, tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(
-        "udb.generators.extension_docs.pdf.render_extension_pdf",
+        "riscv_udb.generators.extension_docs.pdf.render_extension_pdf",
         lambda source, output, **options: calls.append((source, output, options)),
     )
     changed = generate_extension_document(architecture, ["Zba"], tmp_path, pdf=True)

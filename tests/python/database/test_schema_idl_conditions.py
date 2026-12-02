@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, ConfigurationError
-from udb.database.schema import SchemaStore
+from riscv_udb import Configuration, ConfigurationError
+from riscv_udb.database.schema import SchemaStore
 
 IDL = {"idl()": "-> true;", "reason": "An IDL leaf in a YAML tree"}
 PARAMETER = {"param": {"name": "P", "lessThan": 3}}

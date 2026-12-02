@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.generators.extension_docs import DocumentOptions, render_extension_document
-from udb.generators.extension_docs.xqci import xqci_selectors
+from riscv_udb import Configuration, Database
+from riscv_udb.generators.extension_docs import DocumentOptions, render_extension_document
+from riscv_udb.generators.extension_docs.xqci import xqci_selectors
 
 ROOT = Path(__file__).parents[3]
 FIXTURES = Path(__file__).parent / "data/extension_docs"

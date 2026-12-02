@@ -17,7 +17,7 @@ tests/python/cli/data/query_reports
 tests/python/generators/data/encodings
 # Preserve native extension-document captures and packaged renderer resources byte-for-byte.
 tests/python/generators/data/extension_docs
-src/udb/generators/extension_docs/assets
-src/udb/generators/extension_docs/templates
+src/riscv_udb/generators/extension_docs/assets
+src/riscv_udb/generators/extension_docs/templates
 # Preserve C++ source probes and byte-for-byte native oracle inputs.
 tests/python/generators/data/cpp_hart

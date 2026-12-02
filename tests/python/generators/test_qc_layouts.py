@@ -9,14 +9,14 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from udb.database.schema import SchemaStore
-from udb.errors import AuthoringError, LayoutError
-from udb.generators import layouts
-from udb.generators.layout_collections import (
+from riscv_udb.database.schema import SchemaStore
+from riscv_udb.errors import AuthoringError, LayoutError
+from riscv_udb.generators import layouts
+from riscv_udb.generators.layout_collections import (
     LayoutJob,
     get_layout_collection,
 )
-from udb.generators.layouts import (
+from riscv_udb.generators.layouts import (
     generate_layouts,
     layout_plan,
     render_job,

@@ -9,7 +9,7 @@ This guide is for contributors who are **writing** IDL — adding new instructio
 
 Each instruction definition in the database contains an `operation()` block written in IDL. That block is the authoritative behavioral description of what the instruction does. Similarly, CSR definitions contain `sw_read()` and `sw_write()` callbacks for fields whose behavior is non-trivial.
 
-Shared IDL functions and globals are in `spec/std/isa/isa/` (`.idl` and `.isa` files). The [IDL compiler](./idlc.md) in the `udb` package type-checks this code and the IDL in the YAML files, and gives it to the generators.
+Shared IDL functions and globals are in `spec/std/isa/isa/` (`.idl` and `.isa` files). The [IDL compiler](./idlc.md) in the `riscv_udb` package type-checks this code and the IDL in the YAML files, and gives it to the generators.
 
 ## Anatomy of an `operation()` body
 
@@ -158,7 +158,7 @@ Before submitting, verify:
 Type-check the IDL for a configuration:
 
 ```bash
-uv run udb validate idl -c rv64
+uv run riscv-udb validate idl -c rv64
 mise run check:idl -c rv64      # the same check as a mise task
 ```
 

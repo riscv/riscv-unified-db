@@ -9,10 +9,10 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from udb import Csr, DataError, Extension, Instruction, ObjectNotFoundError, Profile
-from udb.cli import main
-from udb.database.database import Database, SourceDatabase
-from udb.errors import UnknownKindError
+from riscv_udb import Csr, DataError, Extension, Instruction, ObjectNotFoundError, Profile
+from riscv_udb.cli import main
+from riscv_udb.database.database import Database, SourceDatabase
+from riscv_udb.errors import UnknownKindError
 
 REPO_ROOT = Path(__file__).parents[3]
 
@@ -224,7 +224,7 @@ def test_cli_reports_invalid_utf8_without_a_traceback(tmp_path: Path, capsys) ->
 def test_script_without_main_guard_can_load_the_bundled_database(tmp_path):
     script = tmp_path / "script.py"
     script.write_text(
-        "from udb import Database\nprint(len(Database.bundled().extensions) > 0)\n",
+        "from riscv_udb import Database\nprint(len(Database.bundled().extensions) > 0)\n",
         encoding="utf-8",
     )
     result = subprocess.run(

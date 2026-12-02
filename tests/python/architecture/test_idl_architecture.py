@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database, DataError
-from udb.architecture.compiler.compile import (
+from riscv_udb import Configuration, Database, DataError
+from riscv_udb.architecture.compiler.compile import (
     ArchitectureCompiler,
     ArchitectureTypeCheckResult,
 )
-from udb.architecture.compiler.environment import possible_xlens
-from udb.idl.errors import IdlTypeError, IdlValueUnknown
-from udb.idl.parser import parse_function_body
-from udb.idl.symbols import SymbolTable
-from udb.idl.yaml_source import idl_field_source
-from udb.source import SourceText, parse_yaml
+from riscv_udb.architecture.compiler.environment import possible_xlens
+from riscv_udb.idl.errors import IdlTypeError, IdlValueUnknown
+from riscv_udb.idl.parser import parse_function_body
+from riscv_udb.idl.symbols import SymbolTable
+from riscv_udb.idl.yaml_source import idl_field_source
+from riscv_udb.source import SourceText, parse_yaml
 
 from .test_idl_architecture_adapter import _architecture
 

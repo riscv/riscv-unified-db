@@ -5,6 +5,6 @@
 set -euo pipefail
 
 build=gen/native-bits
-cmake -S src/udb/generators/cpp_hart/runtime/cpp/test -B "$build" -DCMAKE_BUILD_TYPE=Debug
+cmake -S src/riscv_udb/generators/cpp_hart/runtime/cpp/test -B "$build" -DCMAKE_BUILD_TYPE=Debug
 cmake --build "$build" --parallel --target test_bits_random test_bits_directed
 ctest --test-dir "$build" --parallel "$(nproc)" --output-on-failure

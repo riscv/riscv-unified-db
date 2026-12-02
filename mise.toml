@@ -48,15 +48,15 @@ run = "prek run --all-files"
 
 [tasks."check:data"]
 description = "Validate all database documents against their schemas"
-run = "uv run udb validate data"
+run = "uv run riscv-udb validate data"
 
 [tasks."check:encodings"]
 description = "Check instruction encoding conflicts"
-run = "uv run udb validate encodings"
+run = "uv run riscv-udb validate encodings"
 
 [tasks."check:csrs"]
 description = "Check CSR address and indirect-key conflicts"
-run = "uv run udb validate csrs"
+run = "uv run riscv-udb validate csrs"
 
 [tasks."check:idl"]
 description = "Type-check IDL for one configuration"
@@ -64,7 +64,7 @@ usage = """
 flag "-c --config <config>" help="Configuration name or path" default="_"
 flag "--overlay <dir>" help="Overlay directory, for a configuration with arch_overlay"
 """
-run = 'uv run udb ${usage_overlay:+--overlay "$usage_overlay"} validate idl -c "${usage_config}"'
+run = 'uv run riscv-udb ${usage_overlay:+--overlay "$usage_overlay"} validate idl -c "${usage_config}"'
 
 [tasks."check:generated"]
 description = "Check committed generated files for drift"
@@ -84,7 +84,7 @@ depends = [
 [tasks."check:schema-versions"]
 description = "Compare generated schemas with their published versions (needs network)"
 run = [
-  "uv run udb dev schema-bundle -o gen/schemas",
+  "uv run riscv-udb dev schema-bundle -o gen/schemas",
   "uv run .github/scripts/check_schema_versions.py",
 ]
 
@@ -103,9 +103,9 @@ else
   check=
   schema_docs=--replace-current
 fi
-uv run udb dev layouts $check
-uv run udb dev profile-configs -o cfgs/profile $check
-uv run udb dev schema-docs -o website/docs/schemas $schema_docs
+uv run riscv-udb dev layouts $check
+uv run riscv-udb dev profile-configs -o cfgs/profile $check
+uv run riscv-udb dev schema-docs -o website/docs/schemas $schema_docs
 node editors/vscode/generate-idl-grammar.js $check
 '''
 

@@ -20,11 +20,11 @@ from importlib.resources import files
 from pathlib import Path
 from unittest.mock import patch
 
-import udb
+import riscv_udb
 
 
 def command(*arguments: str) -> subprocess.CompletedProcess[str]:
-    executable = Path(sys.executable).with_name("udb")
+    executable = Path(sys.executable).with_name("riscv-udb")
     result = subprocess.run(
         [str(executable), *arguments],
         check=False,
@@ -36,7 +36,7 @@ def command(*arguments: str) -> subprocess.CompletedProcess[str]:
 
 
 def check_resources() -> None:
-    package = files("udb")
+    package = files("riscv_udb")
     required = (
         "_data/spec/std/isa/ext/Zvkg.yaml",
         "_data/spec/schemas/inst_schema.json",
@@ -44,15 +44,15 @@ def check_resources() -> None:
         "_data/spec/custom/isa/qc_iu/csr/Xqci/qc.mclicipN.layout",
         "_data/cfgs/rv32.yaml",
         "_data/cfgs/profile/RVA23U64.yaml",
-        "_data/src/udb/generators/cpp_hart/runtime/CMakeLists.txt",
-        "_data/src/udb/generators/cpp_hart/runtime/cpp/include/udb/bits.hpp",
+        "_data/src/riscv_udb/generators/cpp_hart/runtime/CMakeLists.txt",
+        "_data/src/riscv_udb/generators/cpp_hart/runtime/cpp/include/udb/bits.hpp",
         "generators/extension_docs/templates/header.adoc",
         "generators/extension_docs/assets/fonts/JetBrainsMono-Regular.ttf",
     )
     assert all(package.joinpath(*Path(path).parts).is_file() for path in required)
     excluded = (
         "generators/cpp_hart/runtime",
-        "_data/src/udb/generators/cpp_hart/runtime/cpp/test",
+        "_data/src/riscv_udb/generators/cpp_hart/runtime/cpp/test",
         "_data/tests",
         "_data/cfgs/rv64-riscv-tests.yaml",
     )
@@ -60,35 +60,35 @@ def check_resources() -> None:
 
 
 def check_api() -> None:
-    assert "site-packages" in Path(udb.__file__).resolve().parts
+    assert "site-packages" in Path(riscv_udb.__file__).resolve().parts
     assert shutil.which("git") is None
     assert shutil.which("ruby") is None
-    database = udb.Database.bundled()
+    database = riscv_udb.Database.bundled()
     assert database.extension("Zvkg").name == "Zvkg"
     database.validate()
     architecture = database.configure("rv32")
-    assert architecture.check().status is udb.ArchitectureCheckStatus.VALID
-    assert database.configure("RVA23U64").check().status is udb.ArchitectureCheckStatus.VALID
+    assert architecture.check().status is riscv_udb.ArchitectureCheckStatus.VALID
+    assert database.configure("RVA23U64").check().status is riscv_udb.ArchitectureCheckStatus.VALID
     assert database.profile("RVI20U64")["extensions"]["I"]["presence"] == "mandatory"
 
 
 def check_qc_layout(root: Path) -> None:
-    from udb.generators.layout_collections import get_layout_collection
-    from udb.generators.layouts import generate_layouts
+    from riscv_udb.generators.layout_collections import get_layout_collection
+    from riscv_udb.generators.layouts import generate_layouts
 
     collection = get_layout_collection("qc_iu")
     representative = replace(collection, jobs=(collection.jobs[0],))
     generated = generate_layouts(root, collections=(representative,))
     assert tuple(map(str, generated)) == ("spec/custom/isa/qc_iu/csr/Xqci/qc.mclicip0.yaml",)
     output = root / generated[0]
-    packaged = files("udb").joinpath(
+    packaged = files("riscv_udb").joinpath(
         "_data", "spec", "custom", "isa", "qc_iu", "csr", "Xqci", "qc.mclicip0.yaml"
     )
     assert output.read_bytes() == packaged.read_bytes()
 
 
 def check_pdf_command(source: Path, output: Path) -> None:
-    from udb.generators.extension_docs import pdf
+    from riscv_udb.generators.extension_docs import pdf
 
     captured: dict[str, object] = {}
 
@@ -121,7 +121,7 @@ def check_pdf_command(source: Path, output: Path) -> None:
 
 def check_cli(root: Path, full_config: Path) -> None:
     version = command("--version")
-    assert version.stdout.startswith("udb ") and not version.stderr
+    assert version.stdout.startswith("riscv-udb ") and not version.stderr
 
     listed = command("list", "extension")
     assert "I\n" in listed.stdout and not listed.stderr

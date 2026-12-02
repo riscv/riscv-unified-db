@@ -6,8 +6,8 @@ sidebar_position: 5
 # C++ ISS (Trusim)
 
 Trusim is an instruction set simulator (ISS). The UDB C++ hart generator
-(`udb generate cpp-hart`) generates its sources. The C++ runtime that the generated sources use
-is in `src/udb/generators/cpp_hart/runtime/`.
+(`riscv-udb generate cpp-hart`) generates its sources. The C++ runtime that the generated sources use
+is in `src/riscv_udb/generators/cpp_hart/runtime/`.
 
 To build Trusim, you need a [checkout](../develop/setup.md) and a C++23 compiler.
 

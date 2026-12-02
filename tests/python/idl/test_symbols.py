@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Tests for ``udb.idl.symbols``."""
+"""Tests for ``riscv_udb.idl.symbols``."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from dataclasses import dataclass, field
 
 import pytest
 
-from udb.idl.errors import IdlInternalError
-from udb.idl.symbols import (
+from riscv_udb.idl.errors import IdlInternalError
+from riscv_udb.idl.symbols import (
     DuplicateSymbolError,
     EnumDef,
     IdlEnvironment,
@@ -18,7 +18,7 @@ from udb.idl.symbols import (
     SymbolTable,
     Var,
 )
-from udb.idl.types import EnumerationType, Type, TypeKind
+from riscv_udb.idl.types import EnumerationType, Type, TypeKind
 
 BITS8 = Type(TypeKind.BITS, width=8)
 BITS32 = Type(TypeKind.BITS, width=32)
@@ -406,7 +406,7 @@ def test_global_clone_has_independent_global_bindings() -> None:
 
 
 def test_frozen_globals_are_copied_on_access_per_clone() -> None:
-    from udb.idl.parser import parse_isa
+    from riscv_udb.idl.parser import parse_isa
 
     symtab = SymbolTable()
     symtab.add("g", Var("g", BITS8, [1, 2]))
@@ -789,7 +789,7 @@ def test_deep_clone_has_independent_memo() -> None:
 
 
 def test_builtin_funcs_stored_and_callable() -> None:
-    from udb.idl.symbols import BuiltinFunctionCallbacks
+    from riscv_udb.idl.symbols import BuiltinFunctionCallbacks
 
     callbacks = BuiltinFunctionCallbacks(
         implemented=lambda name: name == "Zicsr",

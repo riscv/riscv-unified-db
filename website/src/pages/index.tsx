@@ -24,7 +24,7 @@ function Hero(): ReactNode {
         <p className={styles.heroTagline}>{siteConfig.tagline}</p>
         <p className={styles.heroSummary}>
           Extensions, instructions, CSRs, parameters, and profiles as validated YAML. Use the{' '}
-          <code>udb</code> command or the Python API to query the data and generate headers,
+          <code>riscv-udb</code> command or the Python API to query the data and generate headers,
           encodings, documents, and a C++ ISS.
         </p>
         <p className={styles.notice}>
@@ -37,12 +37,12 @@ function Hero(): ReactNode {
 }
 
 const install = `uv tool install riscv-udb
-udb --help`;
+riscv-udb --help`;
 
-const tryIt = `udb list extension                    # all extensions
-udb show instruction add              # one record as YAML
-udb inspect extensions -c rv64        # extensions in a configuration
-udb generate encoding --format c      # a C encoding header`;
+const tryIt = `riscv-udb list extension                    # all extensions
+riscv-udb show instruction add              # one record as YAML
+riscv-udb inspect extensions -c rv64        # extensions in a configuration
+riscv-udb generate encoding --format c      # a C encoding header`;
 
 function QuickStart(): ReactNode {
   return (
@@ -64,7 +64,7 @@ function QuickStart(): ReactNode {
               Try it
             </Heading>
             <p>
-              Run <code>udb --help</code> at any command level to see the options.
+              Run <code>riscv-udb --help</code> at any command level to see the options.
             </p>
             <CodeBlock language="bash">{tryIt}</CodeBlock>
           </div>
@@ -89,7 +89,7 @@ const audiences: Item[] = [
   },
   {
     title: 'Get started',
-    description: 'Install udb and run your first queries.',
+    description: 'Install riscv-udb and run your first queries.',
     to: '/docs/getting-started/users',
   },
   {
@@ -145,25 +145,25 @@ const capabilities: Group[] = [
     items: [
       {
         title: 'Read records',
-        command: 'udb list · udb show',
+        command: 'riscv-udb list · riscv-udb show',
         description: 'Any record as YAML or JSON',
         to: '/docs/getting-started/users#query-the-database',
       },
       {
         title: 'Ask about a configuration',
-        command: 'udb inspect',
+        command: 'riscv-udb inspect',
         description: 'Extensions, CSRs, and parameters of rv64, a profile, or your own design',
         to: '/docs/use/configurations',
       },
       {
         title: 'Check a configuration',
-        command: 'udb validate cfg',
+        command: 'riscv-udb validate cfg',
         description: 'Consistency and completeness, with clear errors',
         to: '/docs/use/configurations#validate-a-configuration',
       },
       {
         title: 'Customize the data',
-        command: 'udb --overlay',
+        command: 'riscv-udb --overlay',
         description: 'Add custom extensions or change standard records',
         to: '/docs/use/overlays',
       },
@@ -215,13 +215,13 @@ const capabilities: Group[] = [
     items: [
       {
         title: 'Python API',
-        command: 'import udb',
+        command: 'import riscv_udb',
         description: 'Everything the command does, from Python',
         to: '/docs/use/python-api',
       },
       {
         title: 'IDL',
-        command: 'udb idl',
+        command: 'riscv-udb idl',
         description: 'The language that describes instruction and CSR behavior',
         to: '/docs/idl',
       },

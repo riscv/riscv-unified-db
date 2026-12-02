@@ -9,13 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from udb import Database
-from udb.cli import main
-from udb.database.resolver import (
+from riscv_udb import Database
+from riscv_udb.cli import main
+from riscv_udb.database.resolver import (
     YamlResolver,
     merge_patch,
 )
-from udb.errors import ResolutionError
+from riscv_udb.errors import ResolutionError
 
 
 @pytest.mark.parametrize(

@@ -5,16 +5,16 @@
 
 import pytest
 
-from udb import Configuration, Database, DataError
-from udb.architecture.compiler.compile import ArchitectureCompiler
-from udb.architecture.compiler.environment import (
+from riscv_udb import Configuration, Database, DataError
+from riscv_udb.architecture.compiler.compile import ArchitectureCompiler
+from riscv_udb.architecture.compiler.environment import (
     condition_symbol_table,
     symbol_table,
 )
-from udb.architecture.compiler.globals import global_ast
-from udb.idl.errors import IdlInternalError, IdlTypeError
-from udb.idl.types import Qualifier
-from udb.source import SourceText, parse_yaml
+from riscv_udb.architecture.compiler.globals import global_ast
+from riscv_udb.idl.errors import IdlInternalError, IdlTypeError
+from riscv_udb.idl.types import Qualifier
+from riscv_udb.source import SourceText, parse_yaml
 
 
 def _architecture(*, sources=None, operation="Bits<16> enc = $encoding; g = imm;"):

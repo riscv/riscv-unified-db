@@ -12,7 +12,7 @@ description = "Python access to the RISC-V Unified Database"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "BSD-3-Clause-Clear AND CC-BY-4.0 AND MIT AND OFL-1.1 AND mplus"
-license-files = ["LICENSE-BSD-3-Clause-Clear.txt", "LICENSE-CC-BY.txt", "LICENSES/OFL-1.1.txt", "LICENSES/mplus.txt", "LICENSE-MIT.txt", "NOTICE", "REUSE.toml", "src/udb/generators/extension_docs/assets/NOTICE.txt", "src/udb/generators/extension_docs/assets/fonts/OFL-M.txt", "src/udb/generators/extension_docs/assets/fonts/OFL-P.txt", "src/udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt"]
+license-files = ["LICENSE-BSD-3-Clause-Clear.txt", "LICENSE-CC-BY.txt", "LICENSES/OFL-1.1.txt", "LICENSES/mplus.txt", "LICENSE-MIT.txt", "NOTICE", "REUSE.toml", "src/riscv_udb/generators/extension_docs/assets/NOTICE.txt", "src/riscv_udb/generators/extension_docs/assets/fonts/OFL-M.txt", "src/riscv_udb/generators/extension_docs/assets/fonts/OFL-P.txt", "src/riscv_udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt"]
 authors = [{ name = "RISC-V UnifiedDB contributors" }]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -34,7 +34,8 @@ dependencies = [
 ]
 
 [project.scripts]
-udb = "udb.cli:main"
+riscv-udb = "riscv_udb.cli:main"
+udb = "riscv_udb.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/riscv/riscv-unified-db"
@@ -57,9 +58,9 @@ dev = [
 path = "hatch_build.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/udb"]
-# hatch_build.py copies the runtime to udb/_data without the native tests.
-exclude = ["/src/udb/generators/cpp_hart/runtime"]
+packages = ["src/riscv_udb"]
+# hatch_build.py copies the runtime to riscv_udb/_data without the native tests.
+exclude = ["/src/riscv_udb/generators/cpp_hart/runtime"]
 
 [tool.hatch.build.targets.sdist]
 # hatch_build.py adds the data files; hatchling adds the readme and license files.
@@ -78,7 +79,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["udb"]
+source = ["riscv_udb"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"

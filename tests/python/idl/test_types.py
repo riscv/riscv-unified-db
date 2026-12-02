@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Tests for ``udb.idl.types``.
+"""Tests for ``riscv_udb.idl.types``.
 
 Includes:
 
@@ -19,8 +19,8 @@ import copy
 
 import pytest
 
-from udb.idl.errors import IdlInternalError
-from udb.idl.types import (
+from riscv_udb.idl.errors import IdlInternalError
+from riscv_udb.idl.types import (
     BOOL_TYPE,
     STRING_TYPE,
     VOID_TYPE,
@@ -386,7 +386,7 @@ def test_comparable_to_enum_requires_convertable_bits() -> None:
 
 
 def test_comparable_to_function_is_always_false() -> None:
-    from udb.idl.symbols import SymbolTable
+    from riscv_udb.idl.symbols import SymbolTable
 
     class _FakeFuncDef:
         argument_nodes: tuple[object, ...] = ()

@@ -28,7 +28,7 @@ jobs:
         uses: ./.github/actions/mise-setup
 
       - name: Generate resolved schemas
-        run: uv run udb dev schema-bundle -o gen/schemas
+        run: uv run riscv-udb dev schema-bundle -o gen/schemas
 
       - name: Publish changed schema versions
         env:

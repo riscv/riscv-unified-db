@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from udb import Database, ObjectNotFoundError, SchemaError
-from udb.database.references import DataReference, SchemaReference
-from udb.errors import ReferenceError, ResolutionError
+from riscv_udb import Database, ObjectNotFoundError, SchemaError
+from riscv_udb.database.references import DataReference, SchemaReference
+from riscv_udb.errors import ReferenceError, ResolutionError
 
 REPO_ROOT = Path(__file__).parents[3]
 

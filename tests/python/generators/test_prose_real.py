@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from udb import Configuration, Database
-from udb.database.database import Record
-from udb.generators.prose import ProseError, ProseRenderer, is_prose, prose_label
+from riscv_udb import Configuration, Database
+from riscv_udb.database.database import Record
+from riscv_udb.generators.prose import ProseError, ProseRenderer, is_prose, prose_label
 
 ROOT = Path(__file__).parents[3]
 DATA = ROOT / "tests/python/generators/data/prose"

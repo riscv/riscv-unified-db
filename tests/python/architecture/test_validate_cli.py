@@ -8,9 +8,14 @@ import pytest
 from ruamel.yaml import YAML
 from ruamel.yaml.scalarstring import LiteralScalarString
 
-from udb import ArchitectureCheck, ArchitectureCheckStatus, ArchitectureDiagnostic, Configuration
-from udb.architecture.configured import ConfiguredArchitecture
-from udb.cli import main
+from riscv_udb import (
+    ArchitectureCheck,
+    ArchitectureCheckStatus,
+    ArchitectureDiagnostic,
+    Configuration,
+)
+from riscv_udb.architecture.configured import ConfiguredArchitecture
+from riscv_udb.cli import main
 
 
 def write_yaml(path, data):

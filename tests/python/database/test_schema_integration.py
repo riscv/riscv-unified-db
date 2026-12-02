@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from udb import Database, SchemaError
-from udb.cli import main
-from udb.database.database import SourceDatabase
-from udb.database.schema import SchemaStore
+from riscv_udb import Database, SchemaError
+from riscv_udb.cli import main
+from riscv_udb.database.database import SourceDatabase
+from riscv_udb.database.schema import SchemaStore
 
 
 def write_extension(root: Path, body: str) -> None:

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 #
 # GENERATED WITH https://github.com/riscv/riscv-unified-db
-# "udb generate instruction-table"
+# "riscv-udb generate instruction-table"
 #
 # Each line of the instruction table should have the following format:
 # NAME BASE FIXED_BITS [VARIABLE_LIST]

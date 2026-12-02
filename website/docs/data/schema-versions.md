@@ -61,7 +61,7 @@ examples.
 1. Change the `$id` of the changed schema to the new version, for example `v0.2`. Schemas that
    did not change keep their `$id`.
 2. Run `mise run gen`. This regenerates the [Schema Reference](/docs/schemas) pages.
-3. Optional: run `uv run udb dev schema-bundle -o gen/schemas` to write the resolved
+3. Optional: run `uv run riscv-udb dev schema-bundle -o gen/schemas` to write the resolved
    schemas to `gen/schemas/<schema_name>/<version>/`. Run `mise run check:schema-versions` to
    compare them with the published versions. This check needs network access.
 4. Merge the change to `main`. The **Schema Release** workflow
