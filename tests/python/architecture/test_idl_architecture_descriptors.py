@@ -49,6 +49,7 @@ def test_public_symbol_table_has_descriptor_protocol_and_ro_value():
     assert isinstance(csr, CsrLike)
     assert isinstance(field, CsrFieldLike)
     assert csr.address == 0x100
+    assert csr.value is None
     assert field.defined_in_all_bases is True
     assert field.defined_in_base32 is True
     assert field.defined_in_base64 is True

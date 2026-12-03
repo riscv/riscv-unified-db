@@ -356,7 +356,7 @@ class _CsrAdapter:
         total = 0
         for field in fields:
             reset = field.reset_value
-            if not isinstance(reset, int):
+            if not isinstance(reset, int) or "location" not in field._data:
                 return None
             total |= reset << field.location().start
         return total
