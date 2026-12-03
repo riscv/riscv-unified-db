@@ -26,11 +26,12 @@ license-files = [
   "src/riscv_udb/generators/extension_docs/assets/fonts/OFL-P.txt",
   "src/riscv_udb/generators/extension_docs/assets/fonts/LICENSE-mplus.txt",
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",

@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, TypeAlias
 
 from riscv_udb.architecture.instruction_fields import InstructionFieldBuilder
 from riscv_udb.conditions.expressions import (
@@ -31,7 +31,7 @@ from riscv_udb.conditions.expressions import (
 from riscv_udb.database.database import Database, Record
 from riscv_udb.errors import DataError
 
-type EncodingFormat = Literal["c", "sv", "go"]
+EncodingFormat: TypeAlias = Literal["c", "sv", "go"]
 
 
 def generate_encoding(
@@ -287,6 +287,9 @@ def format_c(content: Encodings) -> str:
     insts = [(macro(item.name), item) for item in content.instructions]
     csrs = [(macro(name), address) for name, address in content.csrs]
     codes = [(macro(name), name, number) for name, number in content.exceptions]
+    match_masks = lines(
+        f"#define MATCH_{n} 0x{i.value:x}\n#define MASK_{n} 0x{i.mask:x}" for n, i in insts
+    )
     return f"""/* SPDX-License-Identifier: BSD-3-Clause-Clear */
 /* Copyright (c) 2023 RISC-V International */
 /*
@@ -295,7 +298,7 @@ def format_c(content: Encodings) -> str:
 
 #ifndef RISCV_ENCODING_H
 #define RISCV_ENCODING_H
-{lines(f"#define MATCH_{n} 0x{i.value:x}\n#define MASK_{n} 0x{i.mask:x}" for n, i in insts)}
+{match_masks}
 {lines(f"#define CSR_{n} 0x{address:x}" for n, address in csrs)}
 {lines(f"#define CAUSE_{n} 0x{number:x}" for n, _, number in codes)}
 {lines(fields)}#endif

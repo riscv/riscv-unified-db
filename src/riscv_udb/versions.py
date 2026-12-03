@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import total_ordering
 from itertools import pairwise
-from typing import Any, Self
+from typing import Any, Self, TypeAlias
 
 from riscv_udb.copies import read_only_copy
 
@@ -124,7 +124,7 @@ class Version:
         return self.canonical
 
 
-type VersionLike = Version | str
+VersionLike: TypeAlias = Version | str
 
 
 class RequirementOperator(StrEnum):
@@ -198,7 +198,7 @@ class VersionRequirement:
         return f"{self.operator.value} {self.version.canonical}"
 
 
-type RequirementLike = VersionRequirement | str
+RequirementLike: TypeAlias = VersionRequirement | str
 
 
 def parse_version_requirements(

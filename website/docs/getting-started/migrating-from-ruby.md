@@ -15,7 +15,7 @@ what changed and gives the new name for each old command and API.
 
 Users install only the Python package.
 
-- **One install.** You only need [uv](https://docs.astral.sh/uv/) (or Python 3.12 or later and
+- **One install.** You only need [uv](https://docs.astral.sh/uv/) (or Python 3.11 or later and
   `pip`). You do not need Ruby, Bundler, a container, or a checkout of the repository. The
   package includes the database and the schemas.
 - **Fewer dependencies.** The package installs everything it needs, including the Z3 solver.

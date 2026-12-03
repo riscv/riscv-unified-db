@@ -10,15 +10,15 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from posixpath import dirname, isabs, join, normpath
 from types import MappingProxyType
-from typing import Any
+from typing import Any, TypeAlias
 
 from ruamel.yaml import YAML
 from ruamel.yaml.nodes import MappingNode, Node, SequenceNode
 
 from riscv_udb.errors import DataError
 
-type PathPart = str | int
-type ValuePath = tuple[PathPart, ...]
+PathPart: TypeAlias = str | int
+ValuePath: TypeAlias = tuple[PathPart, ...]
 
 
 @dataclass(frozen=True, slots=True)

@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import PurePosixPath
-from typing import Any
+from typing import Any, TypeAlias
 
 from riscv_udb.errors import ResolutionError
 from riscv_udb.source import SourceMap, SourceSpan, synthetic_source_map
@@ -17,8 +17,8 @@ from riscv_udb.source import SourceMap, SourceSpan, synthetic_source_map
 _PROVENANCE_KEYS = frozenset(("$child_of", "$parent_of"))
 _MISSING = object()
 
-type _PathPart = str | int
-type _Location = tuple[str, tuple[_PathPart, ...]]
+_PathPart: TypeAlias = str | int
+_Location: TypeAlias = tuple[str, tuple[_PathPart, ...]]
 
 
 @dataclass(slots=True)

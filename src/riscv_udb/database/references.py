@@ -9,7 +9,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeAlias
 from urllib.parse import unquote, urlsplit
 
 from riscv_udb.errors import ReferenceError
@@ -18,7 +18,7 @@ from riscv_udb.source import SourceSpan, json_pointer
 if TYPE_CHECKING:
     from riscv_udb.database.database import Database
 
-type PathPart = str | int
+PathPart: TypeAlias = str | int
 _ARRAY_INDEX = re.compile(r"0|[1-9][0-9]*")
 
 

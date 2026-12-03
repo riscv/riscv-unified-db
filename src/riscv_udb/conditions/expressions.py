@@ -9,7 +9,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from types import MappingProxyType
-from typing import Any
+from typing import Any, TypeAlias
 
 from riscv_udb.copies import plain_copy, read_only_copy
 from riscv_udb.errors import DataError
@@ -413,7 +413,7 @@ class UnresolvedIdlCondition(Condition):
         return result
 
 
-type ConditionLike = Condition | bool | Mapping[str, Any]
+ConditionLike: TypeAlias = Condition | bool | Mapping[str, Any]
 
 _LOGICAL_KEYS = ("allOf", "anyOf", "oneOf", "noneOf", "not")
 _TERM_KEYS = ("extension", "param", "xlen", "free", "idl()")

@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Literal, TypeAlias
 
 from riscv_udb.architecture.configuration import ConfigurationKind
 from riscv_udb.architecture.configured import ConfiguredArchitecture
@@ -15,7 +15,7 @@ from riscv_udb.architecture.diagnostics import format_check_diagnostics
 from riscv_udb.errors import DataError
 from riscv_udb.versions import Version
 
-type HeaderFormat = Literal["c", "sv"]
+HeaderFormat: TypeAlias = Literal["c", "sv"]
 
 
 class ConfigHeaderError(DataError):

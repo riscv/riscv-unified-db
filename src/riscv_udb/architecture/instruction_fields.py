@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, NoReturn
+from typing import Any, NoReturn, TypeAlias
 
 from riscv_udb.architecture.compiler.condition_binding import IdlConditionBinding
 from riscv_udb.architecture.configuration import Configuration
@@ -19,8 +19,8 @@ from riscv_udb.database.references import DataReference, ResolvedNode
 from riscv_udb.errors import DataError, ObjectNotFoundError
 from riscv_udb.source import SourceSpan, json_pointer
 
-type ArchitectureSource = Database | ConfiguredArchitecture
-type FieldPath = tuple[str | int, ...]
+ArchitectureSource: TypeAlias = Database | ConfiguredArchitecture
+FieldPath: TypeAlias = tuple[str | int, ...]
 _METADATA = {"$child_of", "$parent_of"}
 
 

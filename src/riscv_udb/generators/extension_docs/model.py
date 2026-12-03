@@ -10,6 +10,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from typing import TypeAlias
 
 from riscv_udb.architecture.configuration import ConfigurationKind
 from riscv_udb.architecture.configured import ConfiguredArchitecture, QueryPresence
@@ -305,7 +306,7 @@ def entities(text: str) -> str:
     return text
 
 
-type TextTransform = Callable[[str], str]
+TextTransform: TypeAlias = Callable[[str], str]
 
 
 def version_subset_pretty(extension: Extension, versions: Sequence[ExtensionVersion]) -> str:

@@ -35,13 +35,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.12', '3.13', '3.14']
-        runner: [ubuntu-latest, ubuntu-24.04-arm]
-        # Measure coverage in one job only.
+        # Alternate Python versions between x86 and Arm runners.
         include:
+          - python: '3.11'
+            runner: ubuntu-24.04-arm
+          - python: '3.12'
+            runner: ubuntu-latest
+          - python: '3.13'
+            runner: ubuntu-24.04-arm
+          # Measure coverage in one job only.
           - python: '3.14'
             runner: ubuntu-latest
             coverage: true
+          - python: '3.15'
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/mise-setup

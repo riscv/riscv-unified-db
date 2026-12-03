@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
+from typing import TypeAlias
 
 import pytest
 
@@ -61,7 +62,7 @@ def database_for(config: Configuration) -> Database:
     return database(config.overlay)
 
 
-type Field = tuple[Record, tuple[str | int, ...]]
+Field: TypeAlias = tuple[Record, tuple[str | int, ...]]
 
 
 def prose_fields(db: Database) -> list[Field]:
