@@ -35,6 +35,19 @@ fields:
       * 3 - DEAD
     type: RW-H
     sw_write(csr_value): |
+      # CSRRW/CSRRWI with rd == x0 write seed without calling sw_read(),
+      # so the mode-based access control is checked here as well.
+      if (mode() == PrivilegeMode::U && CSR[mseccfg].USEED == 1'b0) {
+        raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
+      } else if (mode() == PrivilegeMode::S && CSR[mseccfg].SSEED == 1'b0) {
+        raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
+      } else if (mode() == PrivilegeMode::VS || mode() == PrivilegeMode::VU) {
+        if (CSR[mseccfg].SSEED == 1'b1) {
+          raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
+        } else {
+          raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
+        }
+      }
       write_seed();
       return CSR[seed].OPST;
     reset_value: 0
