@@ -96,15 +96,6 @@ SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
 path = [
-    "cfgs/prm_demo_rv32.yaml",
-    "spec/schemas/prm_schema.json",
-    "spec/custom/non_isa/prm_example/prm_demo_rv32_with_external.yaml"
-]
-SPDX-FileCopyrightText = "Copyright (c) 2025 Synopsys, Inc."
-SPDX-License-Identifier = "BSD-3-Clause-Clear"
-
-[[annotations]]
-path = [
     "renovate.json",
     "uv.lock",
 ]

@@ -87,7 +87,6 @@ jobs:
           - check:idl -c cfgs/example_rv64_with_overlay.yaml --overlay spec/custom/isa/example
           - check:idl -c cfgs/MC100-32.yaml
           - check:idl -c cfgs/mc100-32-full-example.yaml
-          - check:idl -c cfgs/prm_demo_rv32.yaml
           - check:idl -c cfgs/qc_iu.yaml --overlay spec/custom/isa/qc_iu
           - check:idl -c cfgs/regress.yaml --overlay spec/custom/isa/regress
           - check:idl -c cfgs/rv32.yaml

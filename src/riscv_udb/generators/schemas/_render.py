@@ -33,7 +33,6 @@ WORDS = {
     "inst": "Instruction",
     "isa": "ISA",
     "mmr": "MMR",
-    "prm": "PRM",
     "var": "Variable",
 }
 

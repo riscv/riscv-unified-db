@@ -33,8 +33,6 @@ class RecordKind(str, Enum):
     INSTRUCTION_VARIABLE = "instruction-variable"
     INSTRUCTION_VARIABLE_TYPE = "instruction-variable-type"
     INTERRUPT_CODE = "interrupt-code"
-    MANUAL = "manual"
-    MANUAL_VERSION = "manual-version"
     PARAMETER = "parameter"
     PROFILE = "profile"
     PROFILE_FAMILY = "profile-family"
@@ -55,8 +53,6 @@ class RecordKinds(str, Enum):
     INSTRUCTION_VARIABLE = "instruction-variables"
     INSTRUCTION_VARIABLE_TYPE = "instruction-variable-types"
     INTERRUPT_CODE = "interrupt-codes"
-    MANUAL = "manuals"
-    MANUAL_VERSION = "manual-versions"
     PARAMETER = "parameters"
     PROFILE = "profiles"
     PROFILE_FAMILY = "profile-families"
@@ -264,7 +260,6 @@ _INTERNAL_KIND = {
     "instruction-variable": "instruction_variable",
     "instruction-variable-type": "instruction_variable_type",
     "interrupt-code": "interrupt_code",
-    "manual-version": "manual version",
     "profile-family": "profile family",
     "profile-release": "profile release",
     "register-file": "register_file",

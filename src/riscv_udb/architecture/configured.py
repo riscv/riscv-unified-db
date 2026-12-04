@@ -494,32 +494,6 @@ class ConfiguredArchitecture:
     def profile_presence(self, profile: str | Record) -> QueryPresence:
         return self.condition_presence(self.profile_condition(profile))
 
-    def manual_version_extensions(self, manual_version: str) -> tuple[ExtensionVersion, ...]:
-        record = self.database.get("manual version", manual_version)
-        found: list[ExtensionVersion] = []
-        for volume in record.data.get("volumes", ()):
-            if not isinstance(volume, Mapping):
-                continue
-            for declaration in volume.get("extensions", ()):
-                if not isinstance(declaration, Mapping):
-                    continue
-                name = declaration.get("name")
-                version = declaration.get("version")
-                if not isinstance(name, str) or not isinstance(version, str):
-                    continue
-                found.append(self.database.extension(name).version(version))
-        return tuple(found)
-
-    def manual_versions_for_extension(self, extension: str) -> tuple[Record, ...]:
-        self._require_extension(extension)
-        return tuple(
-            record
-            for record in self.database.objects("manual version")
-            if any(
-                item.extension == extension for item in self.manual_version_extensions(record.name)
-            )
-        )
-
     def compatible_with(self, other: ConfiguredArchitecture | Configuration) -> ArchitectureCheck:
         """Check two explicit configurations in one fresh solver context."""
 

@@ -61,8 +61,6 @@ Each record kind has a typed record class, a plural property, and a singular loo
 | profile           | `Profile`        | `profiles`          | `profile(name)`             |
 | profile family    | `ProfileFamily`  | `profile_families`  | `profile_family(name)`      |
 | profile release   | `ProfileRelease` | `profile_releases`  | `profile_release(name)`     |
-| manual            | `Manual`         | `manuals`           | `manual(name)`              |
-| manual version    | `ManualVersion`  | `manual_versions`   | `manual_version(name)`      |
 
 All records are `Record` instances. A record is an immutable mapping of its YAML data, with
 `name`, `long_name`, `description`, `path` (the source path), and `to_dict()` (a mutable copy).

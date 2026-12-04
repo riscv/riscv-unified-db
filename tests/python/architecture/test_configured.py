@@ -108,13 +108,6 @@ def database():
             "extensions": {"B": {"presence": "mandatory", "version": ">= 1"}},
             "requirements": True,
         },
-        "manual/M.yaml": {"kind": "manual", "name": "M"},
-        "manual_version/M/V.yaml": {
-            "kind": "manual version",
-            "name": "V",
-            "manual": {"$ref": "manual/M.yaml#"},
-            "volumes": [{"extensions": [{"name": "A", "version": "1.0.0"}]}],
-        },
     }
     return Database(documents)
 
@@ -262,11 +255,9 @@ def test_idl_requirements_are_compiled(database):
     assert behavior.return_value() == 3
 
 
-def test_profile_and_manual_membership(database):
+def test_profile_presence(database):
     architecture = database.configure(config())
     assert architecture.profile_presence("P1") is QueryPresence.POSSIBLE
-    assert [str(item) for item in architecture.manual_version_extensions("V")] == ["A@1.0.0"]
-    assert [item.name for item in architecture.manual_versions_for_extension("A")] == ["V"]
 
 
 def encoding_database():

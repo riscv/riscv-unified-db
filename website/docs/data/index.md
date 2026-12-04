@@ -40,7 +40,6 @@ The standard data is in `spec/std/isa/`. Each record has its own file.
 | `inst_opcode/`, `inst_type/`, `inst_subtype/`   | Instruction formats                             |
 | `inst_var/`, `inst_var_type/`                   | Instruction encoding variables                  |
 | `profile/`, `profile_release/`, `profile_family/` | Profiles                                      |
-| `manual/`, `manual_version/`                    | Manual structure                                |
 | `isa/`                                          | Shared IDL functions and globals                |
 | `prose/`                                        | Shared description text                         |
 

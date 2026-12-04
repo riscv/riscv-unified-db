@@ -62,8 +62,6 @@ _KIND_DIRECTORIES = {
     "instruction_variable": "inst_var",
     "instruction_variable_type": "inst_var_type",
     "interrupt_code": "interrupt_code",
-    "manual": "manual",
-    "manual version": "manual_version",
     "parameter": "param",
     "profile": "profile",
     "profile family": "profile_family",
@@ -80,7 +78,6 @@ _ALIASES = {
     "params": "parameter",
     "parameters": "parameter",
     "profiles": "profile",
-    "manual_version": "manual version",
     "profile_families": "profile family",
     "profile_family": "profile family",
     "profile_release": "profile release",
@@ -267,22 +264,12 @@ class ProfileRelease(Record):
     """A profile release."""
 
 
-class Manual(Record):
-    """A specification manual."""
-
-
-class ManualVersion(Record):
-    """One version of a specification manual."""
-
-
 _RECORD_TYPES: dict[str, type[Record]] = {
     "csr": Csr,
     "exception_code": ExceptionCode,
     "extension": Extension,
     "instruction": Instruction,
     "interrupt_code": InterruptCode,
-    "manual": Manual,
-    "manual version": ManualVersion,
     "parameter": Parameter,
     "profile": Profile,
     "profile family": ProfileFamily,
@@ -372,14 +359,6 @@ class _Records:
     def profile_releases(self) -> tuple[ProfileRelease, ...]:
         return self.objects("profile release")  # type: ignore[return-value]
 
-    @property
-    def manuals(self) -> tuple[Manual, ...]:
-        return self.objects("manual")  # type: ignore[return-value]
-
-    @property
-    def manual_versions(self) -> tuple[ManualVersion, ...]:
-        return self.objects("manual version")  # type: ignore[return-value]
-
     def extension(self, name: str) -> Extension:
         return self.get("extension", name)  # type: ignore[return-value]
 
@@ -409,12 +388,6 @@ class _Records:
 
     def profile_release(self, name: str) -> ProfileRelease:
         return self.get("profile release", name)  # type: ignore[return-value]
-
-    def manual(self, name: str) -> Manual:
-        return self.get("manual", name)  # type: ignore[return-value]
-
-    def manual_version(self, name: str) -> ManualVersion:
-        return self.get("manual version", name)  # type: ignore[return-value]
 
     def _canonical_kind(self, kind: str) -> str:
         normalized = kind.strip().lower().replace("-", "_")

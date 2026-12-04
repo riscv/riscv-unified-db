@@ -38,8 +38,6 @@ UDB_API = {
     "Instruction",
     "InstructionOverlap",
     "InterruptCode",
-    "Manual",
-    "ManualVersion",
     "ObjectNotFoundError",
     "OverlapKind",
     "Parameter",
