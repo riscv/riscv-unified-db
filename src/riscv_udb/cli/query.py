@@ -42,6 +42,28 @@ class RecordKind(str, Enum):
     REGISTER_FILE = "register-file"
 
 
+class RecordKinds(str, Enum):
+    """Plural record kinds for `list`. Member names match `RecordKind`."""
+
+    CSR = "csrs"
+    EXCEPTION_CODE = "exception-codes"
+    EXTENSION = "extensions"
+    INSTRUCTION = "instructions"
+    INSTRUCTION_OPCODE = "instruction-opcodes"
+    INSTRUCTION_SUBTYPE = "instruction-subtypes"
+    INSTRUCTION_TYPE = "instruction-types"
+    INSTRUCTION_VARIABLE = "instruction-variables"
+    INSTRUCTION_VARIABLE_TYPE = "instruction-variable-types"
+    INTERRUPT_CODE = "interrupt-codes"
+    MANUAL = "manuals"
+    MANUAL_VERSION = "manual-versions"
+    PARAMETER = "parameters"
+    PROFILE = "profiles"
+    PROFILE_FAMILY = "profile-families"
+    PROFILE_RELEASE = "profile-releases"
+    REGISTER_FILE = "register-files"
+
+
 class ListFormat(str, Enum):
     NAMES = "names"
     JSON = "json"
@@ -78,7 +100,7 @@ def register(app: typer.Typer) -> None:
     app.command(
         "list",
         help="List database record names.",
-        epilog="Example: [bold]riscv-udb list instruction -f json[/bold]",
+        epilog="Example: [bold]riscv-udb list instructions -f json[/bold]",
     )(list_records)
     app.command(
         "show",
@@ -90,16 +112,17 @@ def register(app: typer.Typer) -> None:
 
 def list_records(
     context: typer.Context,
-    kind: Annotated[RecordKind, typer.Argument(metavar="KIND")],
+    kinds: Annotated[RecordKinds, typer.Argument(metavar="KINDS")],
     format_: Annotated[ListFormat, typer.Option("-f", "--format")] = ListFormat.NAMES,
     output: Annotated[Path | None, typer.Option("-o", "--output")] = None,
 ) -> None:
     """List sorted record names in text, JSON, or YAML."""
 
     state = context.ensure_object(CliState)
+    kind = RecordKind[kinds.name].value
     run_action(
         context,
-        lambda progress: run_list(state, kind.value, format_.value, output, progress=progress),
+        lambda progress: run_list(state, kind, format_.value, output, progress=progress),
     )
 
 
@@ -137,6 +160,15 @@ def inspect_parameter(
     config: Annotated[str, typer.Option("-c", "--config")] = "_",
 ) -> None:
     _inspect(context, "parameter", config=config, name=name)
+
+
+@inspect_app.command("csr", help="Show a human-readable CSR report.")
+def inspect_csr(
+    context: typer.Context,
+    name: str,
+    config: Annotated[str, typer.Option("-c", "--config")] = "_",
+) -> None:
+    _inspect(context, "csr", config=config, name=name)
 
 
 @inspect_app.command("extensions", help="List possible extensions.")
@@ -296,6 +328,7 @@ def run_inspect(
     from riscv_udb.cli.reports.matching import InstructionMatcher, parse_encoding
     from riscv_udb.cli.reports.reports import (
         ReportBuilder,
+        render_csr,
         render_extension,
         render_names,
         render_parameter,
@@ -310,6 +343,9 @@ def run_inspect(
         elif subject == "parameter":
             name = str(options["name"])
             text = render_parameter(builder.parameter(name), name)
+        elif subject == "csr":
+            name = str(options["name"])
+            text = render_csr(builder.csr(name), name)
         elif subject == "extensions":
             text = render_names(builder.extensions())
         elif subject == "parameters":
@@ -341,6 +377,6 @@ def run_inspect(
         artifact=f"{subject} report",
         create_parents=True,
     )
-    if subject in ("extension", "parameter") and text.startswith("Could not find "):
+    if subject in ("csr", "extension", "parameter") and text.startswith("Could not find "):
         return 1
     return 0

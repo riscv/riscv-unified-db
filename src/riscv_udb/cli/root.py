@@ -24,7 +24,7 @@ app = typer.Typer(
     name="riscv-udb",
     help="Explore, validate, and generate artifacts from the RISC-V Unified Database.",
     epilog=(
-        "Examples: [bold]riscv-udb list extension[/bold] · "
+        "Examples: [bold]riscv-udb list extensions[/bold] · "
         "[bold]riscv-udb inspect encoding fff10093 --width 32[/bold] · "
         "[bold]riscv-udb generate instruction-table[/bold]"
     ),

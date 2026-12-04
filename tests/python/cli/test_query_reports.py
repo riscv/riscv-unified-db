@@ -16,6 +16,7 @@ from riscv_udb import Configuration, Database
 from riscv_udb.cli.reports import (
     InstructionMatcher,
     ReportBuilder,
+    render_csr,
     render_extension,
     render_names,
     render_parameter,
@@ -76,6 +77,18 @@ def test_entire_parameter_human_report(builders, golden, name):
     golden(
         native(f"show-parameter-{name}"), render_parameter(builders["_"].parameter(lookup), lookup)
     )
+
+
+@pytest.mark.parametrize("name", ["mstatus", "vsstatus", "missing"])
+def test_entire_csr_human_report(builders, golden, name):
+    lookup = "no_such_csr" if name == "missing" else name
+    golden(native(f"show-csr-{name}"), render_csr(builders["rv64"].csr(lookup), lookup))
+
+
+def test_csr_field_presence_follows_configuration(builders):
+    fields = {row.name: row.presence for row in builders["rv32"].csr("mstatus").fields}
+    assert fields["MDT"] == "absent"
+    assert fields["MPP"] == "mandatory"
 
 
 def test_parameter_value_heading_is_schema_not_configured_value(builders, golden):

@@ -30,7 +30,7 @@ An installed package also gives `udb`, a short name for `riscv-udb`. This guide 
 
 | Command | Output | Configuration |
 | --- | --- | --- |
-| `riscv-udb list KIND` | The names of all records of one kind | Not used |
+| `riscv-udb list KINDS` | The names of all records of one kind, for example `list csrs` | Not used |
 | `riscv-udb show KIND NAME` | One complete record, as YAML or JSON | Not used |
 | `riscv-udb inspect ...` | A report for a configured architecture: what is possible or mandatory, parameter values, encoding decode | `-c`, default `_` |
 
@@ -40,10 +40,11 @@ An installed package also gives `udb`, a short name for `riscv-udb`. This guide 
 about one configuration.
 
 ```bash
-riscv-udb list extension                          # list all extensions
+riscv-udb list extensions                         # list all extensions
 riscv-udb show instruction add                    # show one record as YAML
 riscv-udb show extension Zba -f json              # show one record as JSON
 riscv-udb inspect extension I -c rv64             # report on an extension in a configuration
+riscv-udb inspect csr mstatus -c rv64             # report on a CSR and its fields in a configuration
 riscv-udb inspect encoding fff10093 --width 32    # decode an instruction encoding
 ```
 

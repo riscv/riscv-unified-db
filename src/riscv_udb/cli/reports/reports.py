@@ -50,6 +50,52 @@ class ExtensionReport:
 
 
 @dataclass(frozen=True, slots=True)
+class CsrFieldRow:
+    name: str
+    location: str
+    presence: str
+    long_name: str
+
+
+@dataclass(frozen=True, slots=True)
+class CsrReport:
+    name: str
+    long_name: str
+    addresses: tuple[tuple[str, str], ...]
+    priv_mode: str
+    length: str
+    presence: str
+    defined_by_pretty: str
+    description: str
+    fields: tuple[CsrFieldRow, ...]
+
+    def render(self) -> str:
+        description = "\n".join(
+            f"    {line}".rstrip() for line in self.description.rstrip("\n").splitlines()
+        )
+        text = f"{self.name} CSR\n  {self.long_name}\n\n"
+        for label, address in self.addresses:
+            text += f"  {label}: {address}\n"
+        text += (
+            f"  Privilege mode: {self.priv_mode}\n  Length: {self.length}\n"
+            f"  Presence: {self.presence}\n\n"
+            f"  Defined by:\n  {self.defined_by_pretty}\n\n"
+            f"  Description:\n{description}\n"
+        )
+        if self.fields:
+            rows = [(row.name, row.location, row.presence, row.long_name) for row in self.fields]
+            widths = [max(len(row[column]) for row in rows) for column in range(3)]
+            text += "\nFields:\n" + "".join(
+                "  "
+                + "  ".join(value.ljust(width) for value, width in zip(row, widths, strict=False))
+                + f"  {row[3]}".rstrip()
+                + "\n"
+                for row in rows
+            )
+        return text
+
+
+@dataclass(frozen=True, slots=True)
 class ParameterRow:
     name: str
     exts: str
@@ -151,6 +197,41 @@ class ReportBuilder:
             schema_text(schema),
             name in params,
             params.get(name),
+        )
+
+    def csr(self, name: str) -> CsrReport | None:
+        try:
+            record = self.database.csr(name)
+        except ObjectNotFoundError:
+            return None
+        addresses = tuple(
+            (label, f"{record[key]:#x}")
+            for key, label in (
+                ("address", "Address"),
+                ("indirect_address", "Indirect address"),
+                ("indirect_slot", "Indirect slot"),
+                ("virtual_address", "Virtual address"),
+            )
+            if key in record
+        )
+        return CsrReport(
+            record.name,
+            self._text(record, "long_name"),
+            addresses,
+            str(record.get("priv_mode", "")),
+            str(record.get("length", "")),
+            self.architecture.object_presence(record).value,
+            self._definition_text(record, pretty=True),
+            self._text(record, "description"),
+            tuple(
+                CsrFieldRow(
+                    field.name,
+                    _field_location(field.data),
+                    self.architecture.object_presence(field).value,
+                    str(field.data.get("long_name", "")),
+                )
+                for field in self.architecture.csr_fields(record)
+            ),
         )
 
     def extensions(self) -> tuple[str, ...]:
@@ -293,6 +374,20 @@ class ReportBuilder:
 
 def render_extension(report: ExtensionReport | None, name: str) -> str:
     return report.render() if report else f"Could not find an extension named '{name}'\n"
+
+
+def _field_location(data: Mapping[str, Any]) -> str:
+    if "location" in data:
+        return str(data["location"])
+    return ", ".join(
+        f"RV{xlen}: {data[key]}"
+        for xlen, key in (("32", "location_rv32"), ("64", "location_rv64"))
+        if key in data
+    )
+
+
+def render_csr(report: CsrReport | None, name: str) -> str:
+    return report.render() if report else f"Could not find a CSR named '{name}'\n"
 
 
 def render_parameter(report: ParameterReport | None, name: str) -> str:

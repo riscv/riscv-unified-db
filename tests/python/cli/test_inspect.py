@@ -39,6 +39,9 @@ def test_dispatch_output_file_and_semantics(small_architecture, tmp_path):
     result = invoke("inspect", "parameter", "missing")
     assert result.exit_code == 1
     assert result.stdout == "Could not find parameter named missing\n"
+    result = invoke("inspect", "csr", "missing")
+    assert result.exit_code == 1
+    assert result.stdout == "Could not find a CSR named 'missing'\n"
     output = tmp_path / "names.txt"
     assert invoke("inspect", "extensions", "-o", str(output)).exit_code == 0
     assert output.read_bytes() == b"I\nX\n"
@@ -64,6 +67,7 @@ def test_config_declared_overlay_must_be_supplied():
     [
         ("inspect", "parameters", "--format", "csv"),
         ("inspect", "extension"),
+        ("inspect", "csr"),
         ("inspect", "encoding", "13", "--width", "64"),
     ],
 )

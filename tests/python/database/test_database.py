@@ -195,7 +195,7 @@ def test_unknown_kind_and_name_are_descriptive(real_database: SourceDatabase) ->
 
 
 def test_cli_lists_and_shows_bundled_records(capsys) -> None:
-    assert main(["list", "extension"]) == 0
+    assert main(["list", "extensions"]) == 0
     assert "Zvkg" in capsys.readouterr().out.splitlines()
 
     assert main(["show", "extension", "Zvkg"]) == 0
@@ -204,7 +204,7 @@ def test_cli_lists_and_shows_bundled_records(capsys) -> None:
 
 
 def test_cli_reports_data_errors_without_a_traceback(tmp_path: Path, capsys) -> None:
-    assert main(["--database", str(tmp_path / "missing"), "list", "extension"]) == 2
+    assert main(["--database", str(tmp_path / "missing"), "list", "extensions"]) == 2
     stderr = capsys.readouterr().err
     assert stderr.startswith("Error:")
     assert "Traceback" not in stderr
@@ -215,7 +215,7 @@ def test_cli_reports_invalid_utf8_without_a_traceback(tmp_path: Path, capsys) ->
     invalid_path.parent.mkdir(parents=True)
     invalid_path.write_bytes(b"kind: extension\nname: Invalid\nvalue: \xff\n")
 
-    assert main(["--database", str(tmp_path), "list", "extension"]) == 2
+    assert main(["--database", str(tmp_path), "list", "extensions"]) == 2
     stderr = capsys.readouterr().err
     assert "ext/Invalid.yaml" in stderr
     assert "Traceback" not in stderr

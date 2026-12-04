@@ -281,7 +281,7 @@ The `riscv-udb` command gives the same functions. `riscv-udb --help` lists the c
 each level shows the options. `python -m riscv_udb` gives the same commands.
 
 ```shell
-riscv-udb list extension
+riscv-udb list extensions
 riscv-udb show profile RVI20U64
 riscv-udb validate cfg -c rv64
 riscv-udb generate config-header -c my-config.yaml -o config.h

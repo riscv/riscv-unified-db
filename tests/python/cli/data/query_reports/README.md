@@ -19,4 +19,4 @@ configurations and `overlay/` are hand-written inputs and expectations. The
 update option does not change them.
 
 All files are compared byte for byte. Formatting hooks must not change them.
-Attribution is in `.license` sidecars.
+`REUSE.toml` gives the attribution for all files in this directory.

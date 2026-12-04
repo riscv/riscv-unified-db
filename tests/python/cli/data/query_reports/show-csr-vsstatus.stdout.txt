@@ -1,0 +1,34 @@
+vsstatus CSR
+  Virtual Supervisor Status
+
+  Address: 0x200
+  Virtual address: 0x100
+  Privilege mode: VS
+  Length: VSXLEN
+  Presence: possible
+
+  Defined by:
+  Extension H, version 0
+
+  Description:
+    The vsstatus register tracks and controls the hart's current operating state.
+
+    It is VS-mode's version of `sstatus`, and substitutes for it when in VS-mode
+    (_i.e._, in VS-mode CSR address 0x100 is `vsstatus`, not `sstatus`).
+
+    Unlike the relationship between `sstatus` and `mstatus`, none of the bits in `vsstatus` are
+    aliases of another field.
+
+Fields:
+  SD     RV32: 31, RV64: 63  possible
+  UXL    33-32               possible
+  SPELP  23                  possible  VS-mode Previous Expected Landing Pad state
+  MXR    19                  possible
+  SUM    18                  possible
+  XS     16-15               possible
+  FS     14-13               possible
+  VS     10-9                possible
+  SPP    8                   possible
+  UBE    6                   possible
+  SPIE   5                   possible
+  SIE    1                   possible

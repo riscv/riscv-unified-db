@@ -69,7 +69,7 @@ def test_progress_policy_respects_tty_quiet_and_terminal_environment(
 
 
 def test_global_options_must_precede_the_command() -> None:
-    result = RUNNER.invoke(app, ["list", "extension", "--quiet"])
+    result = RUNNER.invoke(app, ["list", "extensions", "--quiet"])
 
     assert result.exit_code == 2
     assert "No such option" in result.output
@@ -101,8 +101,8 @@ def test_expected_negative_and_internal_exit_mapping(monkeypatch: pytest.MonkeyP
         raise RuntimeError("broken invariant")
 
     monkeypatch.setattr("riscv_udb.cli.query.run_list", fail)
-    normal = RUNNER.invoke(app, ["list", "extension"])
-    debug = RUNNER.invoke(app, ["--debug", "list", "extension"])
+    normal = RUNNER.invoke(app, ["list", "extensions"])
+    debug = RUNNER.invoke(app, ["--debug", "list", "extensions"])
 
     assert normal.exit_code == 4
     assert "internal error: broken invariant" in normal.stderr
@@ -140,7 +140,7 @@ def test_atomic_output_and_check_drift(tmp_path: Path, capsys: pytest.CaptureFix
 def test_closed_stdout_pipe_is_a_clean_error() -> None:
 
     process = subprocess.Popen(
-        [sys.executable, "-m", "riscv_udb", "list", "instruction"],
+        [sys.executable, "-m", "riscv_udb", "list", "instructions"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )

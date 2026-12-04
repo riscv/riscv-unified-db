@@ -17,18 +17,23 @@ from riscv_udb.cli.reports.matching import (
     possible_xlens,
 )
 from riscv_udb.cli.reports.reports import (
+    CsrFieldRow,
+    CsrReport,
     ExtensionReport,
     ParameterListReport,
     ParameterReport,
     ParameterRow,
     ReportBuilder,
     catalog_names,
+    render_csr,
     render_extension,
     render_names,
     render_parameter,
 )
 
 __all__ = [
+    "CsrFieldRow",
+    "CsrReport",
     "DecodedVariable",
     "DisassemblyReport",
     "ExtensionReport",
@@ -46,6 +51,7 @@ __all__ = [
     "decode_variable",
     "parse_encoding",
     "possible_xlens",
+    "render_csr",
     "render_extension",
     "render_names",
     "render_parameter",

@@ -56,7 +56,7 @@ The repository has complete examples in `spec/custom/isa`.
 Give the overlay directory with `--overlay`, before the command name:
 
 ```bash
-riscv-udb --overlay my_overlay list extension
+riscv-udb --overlay my_overlay list extensions
 riscv-udb --overlay my_overlay show csr marchid
 riscv-udb --overlay my_overlay inspect extensions -c my-config.yaml
 ```

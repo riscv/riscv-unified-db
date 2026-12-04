@@ -142,10 +142,10 @@ For the difference between `riscv-udb list`, `riscv-udb show` and `riscv-udb ins
 | `riscv-udb show parameter NAME`                  | `riscv-udb inspect parameter NAME [-c CFG]`                                               |
 | `riscv-udb list extensions --config CFG`         | `riscv-udb inspect extensions [-c CFG]`                                                   |
 | `riscv-udb list parameters [-e EXT...] [-f ...]` | `riscv-udb inspect parameters [-c CFG] [-e EXT]... [-f table\|json\|yaml]`                |
-| `riscv-udb list csrs`                            | `riscv-udb inspect csrs [-c CFG]`, or `riscv-udb list csr`                                      |
+| `riscv-udb list csrs`                            | `riscv-udb inspect csrs [-c CFG]`, or `riscv-udb list csrs`                                     |
 | `udb disasm HEX`                           | `riscv-udb inspect encoding HEX [-c CFG]`                                                 |
 
-`riscv-udb list KIND` and `riscv-udb show KIND NAME` now work for all kinds of records. They do not use a
+`riscv-udb list KINDS` and `riscv-udb show KIND NAME` now work for all kinds of records. They do not use a
 configuration.
 
 ### `idlc`

@@ -123,7 +123,7 @@ def check_cli(root: Path, full_config: Path) -> None:
     version = command("--version")
     assert version.stdout.startswith("riscv-udb ") and not version.stderr
 
-    listed = command("list", "extension")
+    listed = command("list", "extensions")
     assert "I\n" in listed.stdout and not listed.stderr
     validated = command("validate", "cfg", "-c", "rv32")
     assert validated.stdout == "Configuration `rv32` is valid\n" and not validated.stderr
