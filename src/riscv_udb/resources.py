@@ -12,6 +12,16 @@ from typing import Any
 _CHECKOUT = Path(__file__).resolve().parents[2]
 
 
+def _bundled_data_root() -> Any:
+    return resources.files("riscv_udb").joinpath("_data")
+
+
+def is_wheel_install() -> bool:
+    """Return whether the package runs from a wheel with bundled data, not a source checkout."""
+
+    return _bundled_data_root().is_dir()
+
+
 def package_data_root() -> Any:
     """Return the root that holds repository-relative data such as ``spec/std/isa``.
 
@@ -19,7 +29,7 @@ def package_data_root() -> Any:
     editable install, uses the repository files directly.
     """
 
-    bundled = resources.files("riscv_udb").joinpath("_data")
+    bundled = _bundled_data_root()
     if bundled.is_dir():
         return bundled
     if (_CHECKOUT / "pyproject.toml").is_file() and (_CHECKOUT / "spec/std/isa").is_dir():

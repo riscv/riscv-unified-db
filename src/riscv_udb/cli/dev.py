@@ -21,6 +21,7 @@ from riscv_udb.cli.common import (
 )
 from riscv_udb.cli.generate import Check, OutputDir, report_paths
 from riscv_udb.progress import ProgressCallback
+from riscv_udb.resources import is_wheel_install
 
 
 class LayoutCollection(str, Enum):
@@ -36,7 +37,8 @@ dev_app = typer.Typer(
 
 
 def register(app: typer.Typer) -> None:
-    app.add_typer(dev_app, name="dev")
+    # Wheel users have no checkout to update, so keep the commands out of their help.
+    app.add_typer(dev_app, name="dev", hidden=is_wheel_install())
 
 
 @dev_app.command(
