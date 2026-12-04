@@ -20,8 +20,7 @@ work in progress.
 ## Setup and commands
 
 ```bash
-mise install                  # install uv, Node.js, prek, CMake, and the shell linters
-mise run setup                # uv sync and install the pre-commit hooks
+mise run setup                # install the tools, Python dependencies, and pre-commit hooks
 mise tasks                    # list all tasks
 mise run test                 # default Python tests
 mise run test:slow -- <paths> # slow Python tests

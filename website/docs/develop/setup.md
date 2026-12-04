@@ -14,8 +14,7 @@ Development uses [mise](https://mise.jdx.dev). Install mise, then run these comm
 ```bash
 git clone https://github.com/riscv/riscv-unified-db.git
 cd riscv-unified-db
-mise install       # install uv, Node.js, prek, CMake, and the shell linters
-mise run setup     # install Python dependencies and the pre-commit hooks
+mise run setup     # install the tools, Python dependencies, and pre-commit hooks
 mise run test      # run the default tests
 ```
 

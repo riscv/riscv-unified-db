@@ -28,9 +28,8 @@ See [Getting Started for Users](./users.md) for install commands.
 
 Spec writers and developers use [mise](https://mise.jdx.dev) and uv in a checkout.
 
-- **Two setup commands.** `mise install` installs the tools: uv, Node.js, prek, CMake and the
-  shell linters. `mise run setup` installs Python, the Python dependencies and the pre-commit
-  hooks.
+- **One setup command.** `mise run setup` installs the tools (uv, Node.js, prek, CMake and the
+  shell linters), Python, the Python dependencies and the pre-commit hooks.
 - **No Ruby toolchain.** You do not need Ruby, Bundler, the toolchain container or the
   wrappers in `bin/`.
 - **One task runner.** `mise run <task>` replaces `./do`, `./bin/regress` and `./bin/chore`.
@@ -194,7 +193,7 @@ configuration.
 
 | Ruby                        | Python                               |
 | --------------------------- | ------------------------------------ |
-| `./bin/setup`               | `mise install` then `mise run setup` |
+| `./bin/setup`               | `mise run setup`                     |
 | `./bin/regress --tag smoke` | `mise run test`                      |
 | `./bin/regress --all`       | `mise run check` and `mise run test` |
 | `./bin/chore gen all`       | `mise run gen`                       |
