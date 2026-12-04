@@ -138,6 +138,7 @@ separate_root_table = "\n\n"
 testpaths = [ "tests" ]
 addopts = "-n auto -m 'not slow' --strict-markers"
 markers = [
+  "golden: compares output with golden files (added automatically)",
   "needs_tool(name): requires an external executable",
   "slow: expensive real-spec, renderer, compiler, or native acceptance",
 ]

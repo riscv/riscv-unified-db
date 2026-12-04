@@ -90,7 +90,8 @@ language documentation is in `website/docs/idl/`.
 
 - Mark slow tests with `@pytest.mark.slow`. Mark tests that need an external program with
   `@pytest.mark.needs_tool("<program>")`.
-- Golden files: run pytest with `--update-goldens` to rewrite them, then review the diff.
+- Golden files: run `mise run gen:goldens` to rewrite them, then review the diff. Tests that use
+  the `golden` fixture get the `golden` marker automatically.
 
 ## Contributions
 

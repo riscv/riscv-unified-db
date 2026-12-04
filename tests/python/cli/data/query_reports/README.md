@@ -9,7 +9,7 @@ The `*.stdout.txt` files are reviewed goldens for reports made from the real
 repository data. After a data change, run:
 
 ```bash
-uv run pytest --update-goldens tests/python/cli/test_query_reports.py
+mise run gen:goldens -- tests/python/cli/test_query_reports.py
 ```
 
 Review the diff before you commit it.

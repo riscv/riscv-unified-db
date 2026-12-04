@@ -109,6 +109,10 @@ uv run riscv-udb dev schema-docs -o website/docs/schemas $schema_docs
 node editors/vscode/generate-idl-grammar.js $check
 '''
 
+[tasks."gen:goldens"]
+description = "Rewrite the golden test files, including slow ones (pass pytest paths after --)"
+run = "uv run pytest -m golden --update-goldens"
+
 # Documentation
 
 [tasks."docs:build"]
