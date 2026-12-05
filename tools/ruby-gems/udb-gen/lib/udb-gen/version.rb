@@ -5,5 +5,5 @@
 # frozen_string_literal: true
 
 module UdbGen
-  def self.version = "0.1.17"
+  def self.version = "0.1.18"
 end
