@@ -13183,7 +13183,7 @@ c.lui xd, imm
 Encoding::
 [wavedrom, ,svg,subs='attributes',width="100%"]
 ....
-{"reg":[{"bits":2,"name": 0x1,"type":2},{"bits":5,"name": "imm[16:12]","type":4},{"bits":5,"name": "xd != {0,2}","type":4},{"bits":1,"name": "imm[17]","type":4},{"bits":3,"name": 0x3,"type":2}]}
+{"reg":[{"bits":2,"name": 0x1,"type":2},{"bits":5,"name": "imm != 0[16:12]","type":4},{"bits":5,"name": "xd != {0,2}","type":4},{"bits":1,"name": "imm != 0[17]","type":4},{"bits":3,"name": 0x3,"type":2}]}
 ....
 
 Description::
