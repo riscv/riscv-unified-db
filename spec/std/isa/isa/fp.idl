@@ -1390,7 +1390,7 @@ function softfloat_addMagsF32 {
         # if significand is even, remove trailing zero
         sigZ = sigZ >> 1;
         # pack the sign, exponent and significand
-        return (32'h0 + (signZ << 31) + (expZ << 23) + sigZ);
+        return packToF32UI(signZ, expZ, sigZ);
       }
 
       sigZ = sigZ << 6;

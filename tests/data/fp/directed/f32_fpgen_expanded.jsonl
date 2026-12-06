@@ -78,3 +78,7 @@
 {"source":"fpgen_directed","kind":"signed_zero","op":"f32_sqrt","rm":"RNE","a":"0x80000000"}
 {"source":"fpgen_directed","kind":"invalid","op":"f32_sqrt","rm":"RNE","a":"0xbf800000"}
 {"source":"fpgen_directed","kind":"nan","op":"f32_sqrt","rm":"RNE","a":"0x7fc00000"}
+{"source":"fpgen_directed","kind":"same_exponent","op":"f32_add","rm":"RNE","a":"0x3f800000","b":"0x3f800000"}
+{"source":"fpgen_directed","kind":"same_exponent","op":"f32_add","rm":"RNE","a":"0x3fc00000","b":"0x3f800000"}
+{"source":"fpgen_directed","kind":"same_exponent","op":"f32_add","rm":"RNE","a":"0xc0400000","b":"0xc0400000"}
+{"source":"fpgen_directed","kind":"same_exponent","op":"f32_sub","rm":"RNE","a":"0xbf800000","b":"0x3f800000"}
