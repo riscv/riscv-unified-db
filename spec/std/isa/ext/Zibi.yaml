@@ -24,5 +24,6 @@ description: |
   encode the values 1 through 31.
 type: unprivileged
 versions:
-  - version: "0.99.0"
-    state: frozen
+  - version: "1.0.0"
+    state: ratified
+    ratification_date: 2026-12
