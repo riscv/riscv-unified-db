@@ -1485,7 +1485,7 @@ function current_translation_mode {
             # not supported in this XLEN
             return SatpMode::Reserved;
           }
-          if (effective_mode == PrivilegeMode::U && CSR[sstatus].UXL != $bits(XRegWidth::XLEN32)) {
+          if (effective_mode == PrivilegeMode::U && CSR[mstatus].UXL != $bits(XRegWidth::XLEN32)) {
             # not supported in this XLEN
             return SatpMode::Reserved;
           }
@@ -1502,7 +1502,7 @@ function current_translation_mode {
           # not supported in this XLEN
           return SatpMode::Reserved;
         }
-        if (effective_mode == PrivilegeMode::U && CSR[sstatus].UXL != $bits(XRegWidth::XLEN64)) {
+        if (effective_mode == PrivilegeMode::U && CSR[mstatus].UXL != $bits(XRegWidth::XLEN64)) {
           # not supported in this XLEN
           return SatpMode::Reserved;
         }
@@ -1518,7 +1518,7 @@ function current_translation_mode {
           # not supported in this XLEN
           return SatpMode::Reserved;
         }
-        if (effective_mode == PrivilegeMode::U && CSR[sstatus].UXL != $bits(XRegWidth::XLEN64)) {
+        if (effective_mode == PrivilegeMode::U && CSR[mstatus].UXL != $bits(XRegWidth::XLEN64)) {
           # not supported in this XLEN
           return SatpMode::Reserved;
         }
@@ -1534,7 +1534,7 @@ function current_translation_mode {
           # not supported in this XLEN
           return SatpMode::Reserved;
         }
-        if (effective_mode == PrivilegeMode::U && CSR[sstatus].UXL != $bits(XRegWidth::XLEN64)) {
+        if (effective_mode == PrivilegeMode::U && CSR[mstatus].UXL != $bits(XRegWidth::XLEN64)) {
           # not supported in this XLEN
           return SatpMode::Reserved;
         }
