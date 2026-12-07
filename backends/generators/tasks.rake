@@ -128,3 +128,47 @@ namespace :gen do
     end
   end
 end
+
+C_HEADER_OUTPUT = "#{$root}/gen/c_header/encoding.out.h"
+C_HEADER_GOLDEN = "#{$root}/tests/golden/encoding.out.golden.h"
+
+# The C header golden is built from the default config in the default output directory
+def check_c_header_golden_env
+  return if ENV.fetch("CONFIG", "_") == "_" && !ENV.key?("OUTPUT_DIR")
+
+  raise "The C header golden uses the default config and output directory; unset CONFIG and OUTPUT_DIR"
+end
+
+namespace :chore do
+  desc "Update golden C encoding header"
+  task :update_golden_c_header do
+    check_c_header_golden_env
+    Rake::Task["gen:c_header"].invoke
+    cp C_HEADER_OUTPUT, C_HEADER_GOLDEN
+  end
+end
+
+namespace :test do
+  desc "Check the generated C encoding header against the stored golden output"
+  task :c_header do
+    check_c_header_golden_env
+    Rake::Task["gen:c_header"].invoke
+
+    sh "diff -u #{C_HEADER_GOLDEN} #{C_HEADER_OUTPUT}" do |ok, _res|
+      if ok
+        puts "PASSED"
+      else
+        warn <<~MSG
+
+          The generated C encoding header has changed. If this is expected, run:
+
+          ./do chore:update_golden_c_header
+          git add tests/golden/encoding.out.golden.h
+
+          And commit.
+        MSG
+        exit 1
+      end
+    end
+  end
+end

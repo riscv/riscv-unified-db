@@ -115,6 +115,7 @@ gen_subcmd_usage() {
   echo "  cfg-headers:   Generate golden cfg header files for regression testing"
   echo "  xqci           Generate Xqci spec used for Golden regressions"
   echo "  instruction-appendix: Generate golden instruction appendix adoc for regression testing"
+  echo "  c-header:      Generate golden C encoding header for regression testing"
   echo "  udb-gen:       Generate test case fixtures for udb-gen"
   echo "  profile-extensions: Generate golden 'profile-extensions' reference for regression testing"
   echo ""
@@ -379,6 +380,7 @@ do_gen_all() {
   do_gen_profile_cfgs
   do_gen_xqci_golden
   do_gen_instruction_appendix_golden
+  do_gen_c_header_golden
   do_gen_schema_docs
   do_gen_cfg_headers_golden
   do_gen_udb_gen_fixtures
@@ -448,6 +450,14 @@ do_gen_xqci_golden() {
 do_gen_instruction_appendix_golden() {
   echo "Generating instruction appendix golden adoc"
   "$UDB_ROOT/do" chore:update_golden_appendix
+}
+
+#
+# Generate golden C encoding header file
+#
+do_gen_c_header_golden() {
+  echo "Generating C encoding header golden file"
+  "$UDB_ROOT/do" chore:update_golden_c_header
 }
 
 #
@@ -694,6 +704,10 @@ case "$subcommand" in
         ;;
       instruction-appendix )
         do_gen_instruction_appendix_golden
+        exit 0
+        ;;
+      c-header )
+        do_gen_c_header_golden
         exit 0
         ;;
       udb-gen )

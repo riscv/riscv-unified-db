@@ -548,8 +548,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up mise environment
         uses: ./.github/actions/mise-setup
+      - name: Run generator unit tests
+        run: ./bin/uv run pytest backends/generators/test_generator.py -v
       - name: Generate c_header code
         run: ./do gen:c_header
+      - name: Check c_header result
+        run: ./do test:c_header
 
   regress-gen-sverilog:
     runs-on: ubuntu-latest
