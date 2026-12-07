@@ -62125,7 +62125,7 @@ Included in::
 == vnclip.wi
 
 Synopsis::
-Vector narrowing signed clip with immediate
+Vector Narrowing Signed Fixed-Point Clip with Immediate
 
 Base::
 
@@ -62147,7 +62147,7 @@ Encoding::
 ....
 
 Description::
-Performs narrowing signed clip operation on double-width elements from vector register vs2 using immediate clip value and stores results in vector register vd, using vector mask vm. The operation clips values to a specified range and packs the result into a narrower destination.
+Performs signed arithmetic right shift on the 2*SEW elements of vs2 using the zero-extended 5-bit immediate imm as the shift amount, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], saturates the result to fit into a signed SEW-bit value, and stores results in vd, according to mask vm. Only the low lg2(2*SEW) bits of the shift amount are used. If the result saturates, the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -62178,7 +62178,7 @@ Included in::
 == vnclip.wv
 
 Synopsis::
-Vector narrowing signed clip
+Vector Narrowing Signed Fixed-Point Clip Vector
 
 Base::
 
@@ -62200,7 +62200,7 @@ Encoding::
 ....
 
 Description::
-Performs narrowing signed clip operation on double-width elements from vector register vs2 using clip values from vector register vs1 and stores results in vector register vd, using vector mask vm. The operation clips values to a specified range and packs the result into a narrower destination.
+Performs signed arithmetic right shift on the 2*SEW elements of vs2 using shift amounts from vs1, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], saturates the result to fit into a signed SEW-bit value, and stores results in vd, according to mask vm. Only the low lg2(2*SEW) bits of the shift amount are used. If the result saturates, the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -62231,7 +62231,7 @@ Included in::
 == vnclip.wx
 
 Synopsis::
-Vector narrowing signed clip with scalar
+Vector Narrowing Signed Fixed-Point Clip with Scalar
 
 Base::
 
@@ -62253,7 +62253,7 @@ Encoding::
 ....
 
 Description::
-Performs narrowing signed clip operation on double-width elements from vector register vs2 using scalar clip value from register xs1 and stores results in vector register vd, using vector mask vm. The operation clips values to a specified range and packs the result into a narrower destination.
+Performs signed arithmetic right shift on the 2*SEW elements of vs2 using the shift amount from xs1, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], saturates the result to fit into a signed SEW-bit value, and stores results in vd, according to mask vm. Only the low lg2(2*SEW) bits of the shift amount are used. If the result saturates, the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -62284,7 +62284,7 @@ Included in::
 == vnclipu.wi
 
 Synopsis::
-Vector narrowing unsigned clip with immediate
+Vector Narrowing Unsigned Fixed-Point Clip with Immediate
 
 Base::
 
@@ -62306,7 +62306,7 @@ Encoding::
 ....
 
 Description::
-Performs narrowing unsigned clip operation on double-width elements from vector register vs2 using immediate clip value and stores results in vector register vd, using vector mask vm. The operation clips values to a specified range and packs the result into a narrower destination.
+Performs logical right shift on the 2*SEW elements of vs2 using the zero-extended 5-bit immediate imm as the shift amount, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], saturates the result to fit into an unsigned SEW-bit value, and stores results in vd, according to mask vm. Only the low lg2(2*SEW) bits of the shift amount are used. If the result saturates, the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -62337,7 +62337,7 @@ Included in::
 == vnclipu.wv
 
 Synopsis::
-Vector narrowing unsigned clip
+Vector Narrowing Unsigned Fixed-Point Clip Vector
 
 Base::
 
@@ -62359,7 +62359,7 @@ Encoding::
 ....
 
 Description::
-Performs narrowing unsigned clip operation on double-width elements from vector register vs2 using clip values from vector register vs1 and stores results in vector register vd, using vector mask vm. The operation clips values to a specified range and packs the result into a narrower destination.
+Performs logical right shift on the 2*SEW elements of vs2 using shift amounts from vs1, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], saturates the result to fit into an unsigned SEW-bit value, and stores results in vd, according to mask vm. Only the low lg2(2*SEW) bits of the shift amount are used. If the result saturates, the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -62390,7 +62390,7 @@ Included in::
 == vnclipu.wx
 
 Synopsis::
-Vector narrowing unsigned clip with scalar
+Vector Narrowing Unsigned Fixed-Point Clip with Scalar
 
 Base::
 
@@ -62412,7 +62412,7 @@ Encoding::
 ....
 
 Description::
-Performs narrowing unsigned clip operation on double-width elements from vector register vs2 using scalar clip value from register xs1 and stores results in vector register vd, using vector mask vm. The operation clips values to a specified range and packs the result into a narrower destination.
+Performs logical right shift on the 2*SEW elements of vs2 using the shift amount from xs1, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], saturates the result to fit into an unsigned SEW-bit value, and stores results in vd, according to mask vm. Only the low lg2(2*SEW) bits of the shift amount are used. If the result saturates, the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -66617,7 +66617,7 @@ Included in::
 == vsmul.vv
 
 Synopsis::
-Vector signed multiplication
+Vector Single-Width Fractional Multiply with Rounding and Saturation Vector
 
 Base::
 
@@ -66639,7 +66639,7 @@ Encoding::
 ....
 
 Description::
-Performs signed multiplication on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm.
+Performs signed multiplication on elements from vs2 and vs1 to produce a 2*SEW product, shifts the product right by SEW-1 bits, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], saturates the result to fit into SEW bits, and stores results in vd, according to mask vm. If the result saturates, the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -66670,7 +66670,7 @@ Included in::
 == vsmul.vx
 
 Synopsis::
-Vector signed multiplication with scalar
+Vector Single-Width Fractional Multiply with Rounding and Saturation with Scalar
 
 Base::
 
@@ -66692,7 +66692,7 @@ Encoding::
 ....
 
 Description::
-Performs signed multiplication on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm.
+Performs signed multiplication on elements from vs2 and scalar xs1 to produce a 2*SEW product, shifts the product right by SEW-1 bits, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], saturates the result to fit into SEW bits, and stores results in vd, according to mask vm. If the result saturates, the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -70405,7 +70405,7 @@ Included in::
 == vssra.vi
 
 Synopsis::
-Vector signed shift right arithmetic with immediate
+Vector Single-Width Scaling Shift Right Arithmetic with Immediate
 
 Base::
 
@@ -70427,7 +70427,7 @@ Encoding::
 ....
 
 Description::
-Performs signed arithmetic right shift on elements from vector register vs2 by immediate shift amount and stores results in vector register vd, using vector mask vm. The operation preserves the sign bit.
+Performs signed arithmetic right shift on elements from vs2 using the zero-extended 5-bit immediate imm as the shift amount, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], and stores results in vd, according to mask vm. Only the low lg2(SEW) bits of the shift amount are used.
 
 
 Decode Variables::
@@ -70458,7 +70458,7 @@ Included in::
 == vssra.vv
 
 Synopsis::
-Vector signed shift right arithmetic
+Vector Single-Width Scaling Shift Right Arithmetic Vector
 
 Base::
 
@@ -70480,7 +70480,7 @@ Encoding::
 ....
 
 Description::
-Performs signed arithmetic right shift on elements from vector register vs2 by shift amounts from vector register vs1 and stores results in vector register vd, using vector mask vm. The operation preserves the sign bit.
+Performs signed arithmetic right shift on elements from vs2 using shift amounts from vs1, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], and stores results in vd, according to mask vm. Only the low lg2(SEW) bits of the shift amount are used.
 
 
 Decode Variables::
@@ -70511,7 +70511,7 @@ Included in::
 == vssra.vx
 
 Synopsis::
-Vector signed shift right arithmetic with scalar
+Vector Single-Width Scaling Shift Right Arithmetic with Scalar
 
 Base::
 
@@ -70533,7 +70533,7 @@ Encoding::
 ....
 
 Description::
-Performs signed arithmetic right shift on elements from vector register vs2 by shift amount from scalar register xs1 and stores results in vector register vd, using vector mask vm. The operation preserves the sign bit.
+Performs signed arithmetic right shift on elements from vs2 using the shift amount from xs1, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], and stores results in vd, according to mask vm. Only the low lg2(SEW) bits of the shift amount are used.
 
 
 Decode Variables::
@@ -70564,7 +70564,7 @@ Included in::
 == vssrl.vi
 
 Synopsis::
-Vector shift right logical by immediate
+Vector Single-Width Scaling Shift Right Logical with Immediate
 
 Base::
 
@@ -70586,7 +70586,7 @@ Encoding::
 ....
 
 Description::
-Performs a logical right shift on each element in vector register vs2 by the immediate shift amount, storing results in vector register vd according to mask vm. This is not a memory operation but a shift operation.
+Performs logical right shift on elements from vs2 using the zero-extended 5-bit immediate imm as the shift amount, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], and stores results in vd, according to mask vm. Only the low lg2(SEW) bits of the shift amount are used.
 
 
 Decode Variables::
@@ -70617,7 +70617,7 @@ Included in::
 == vssrl.vv
 
 Synopsis::
-No synopsis available
+Vector Single-Width Scaling Shift Right Logical Vector
 
 Base::
 
@@ -70639,7 +70639,7 @@ Encoding::
 ....
 
 Description::
-No description available.
+Performs logical right shift on elements from vs2 using shift amounts from vs1, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], and stores results in vd, according to mask vm. Only the low lg2(SEW) bits of the shift amount are used.
 
 
 Decode Variables::
@@ -70670,7 +70670,7 @@ Included in::
 == vssrl.vx
 
 Synopsis::
-Vector shift right logical by vector
+Vector Single-Width Scaling Shift Right Logical with Scalar
 
 Base::
 
@@ -70692,7 +70692,7 @@ Encoding::
 ....
 
 Description::
-Performs a logical right shift on each element in vector register vs2 by the shift amount in vector register vs1, storing results in vector register vd according to mask vm. This is not a memory operation but a shift operation.
+Performs logical right shift on elements from vs2 using the shift amount from xs1, rounds off the shifted-out bits according to xref:csrs:vxrm.adoc#udb:doc:csr:vxrm[vxrm], and stores results in vd, according to mask vm. Only the low lg2(SEW) bits of the shift amount are used.
 
 
 Decode Variables::
@@ -72207,7 +72207,7 @@ Included in::
 == vssub.vv
 
 Synopsis::
-Vector subtraction
+Vector Single-Width Saturating Subtract Signed Vector
 
 Base::
 
@@ -72229,7 +72229,7 @@ Encoding::
 ....
 
 Description::
-Performs subtraction on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm.
+Performs saturating signed subtraction on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -72260,7 +72260,7 @@ Included in::
 == vssub.vx
 
 Synopsis::
-Vector subtraction with scalar
+Vector Single-Width Saturating Subtract Signed with Scalar
 
 Base::
 
@@ -72282,7 +72282,7 @@ Encoding::
 ....
 
 Description::
-Performs subtraction on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm.
+Performs saturating signed subtraction on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -72313,7 +72313,7 @@ Included in::
 == vssubu.vv
 
 Synopsis::
-Vector unsigned subtraction
+Vector Single-Width Saturating Subtract Unsigned Vector
 
 Base::
 
@@ -72335,7 +72335,7 @@ Encoding::
 ....
 
 Description::
-Performs unsigned subtraction on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm.
+Performs saturating unsigned subtraction on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
@@ -72366,7 +72366,7 @@ Included in::
 == vssubu.vx
 
 Synopsis::
-Vector unsigned subtraction with scalar
+Vector Single-Width Saturating Subtract Unsigned with Scalar
 
 Base::
 
@@ -72388,7 +72388,7 @@ Encoding::
 ....
 
 Description::
-Performs unsigned subtraction on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm.
+Performs saturating unsigned subtraction on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the xref:csrs:vxsat.adoc#udb:doc:csr:vxsat[vxsat] bit is set.
 
 
 Decode Variables::
