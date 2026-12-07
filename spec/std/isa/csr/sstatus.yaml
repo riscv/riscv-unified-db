@@ -15,6 +15,9 @@ description: |
   The sstatus register tracks and controls the hart's current operating state.
 
   All fields in sstatus are aliases of the same field in mstatus.
+  sstatus has no storage of its own: reads return the matching bits of mstatus
+  (see `sw_read()`), and writes are forwarded to mstatus, with the same legal-value
+  rules as a write through mstatus.
 definedBy:
   extension:
     name: S
@@ -42,8 +45,21 @@ fields:
 
       Alias of `mstatus.UXL`.
 
-    type: RO
-    reset_value: 2
+    type(): |
+      return ($array_size(UXLEN) > 1) ? CsrFieldType::RW : CsrFieldType::RO;
+    reset_value(): |
+      if ($array_size(UXLEN) == 1 && UXLEN[0] == 32) {
+        return 1;
+      } else {
+        return 2;
+      }
+    sw_write(csr_value): |
+      # Same legal values as mstatus.UXL: 1 or 2, and not wider than SXL.
+      # An illegal value leaves mstatus.UXL unchanged.
+      if (csr_value.UXL >= 1 && csr_value.UXL <= 2 && csr_value.UXL <= CSR[mstatus].SXL) {
+        CSR[mstatus].UXL = csr_value.UXL;
+      }
+      return 0;
   SDT:
     alias: mstatus.SDT
     location: 24
@@ -59,7 +75,10 @@ fields:
       if (CSR[menvcfg].DTE == 0) {
         return 0;
       }
-      return csr_value.SDT;
+      # As sstatus is an alias of mstatus, forward the write.
+      CSR[mstatus].SDT = csr_value.SDT;
+      # As sstatus is an alias, there is no storage for it; return 0 to avoid warnings.
+      return 0;
   SPELP:
     alias: mstatus.SPELP
     location: 23
@@ -72,6 +91,9 @@ fields:
       extension:
         name: Zicfilp
     reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      CSR[mstatus].SPELP = csr_value.SPELP;
+      return 0;
   MXR:
     alias: mstatus.MXR
     location: 19
@@ -82,6 +104,9 @@ fields:
 
     type: RW
     reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      CSR[mstatus].MXR = csr_value.MXR;
+      return 0;
   SUM:
     alias: mstatus.SUM
     location: 18
@@ -90,8 +115,23 @@ fields:
 
       Alias of `mstatus.SUM`.
 
-    type: RW
-    reset_value: UNDEFINED_LEGAL
+    type(): |
+      # only writable if there is some translation supported
+      if (has_virt_mem?()) {
+        return CsrFieldType::RW;
+      } else {
+        return CsrFieldType::RO;
+      }
+    reset_value(): |
+      if (has_virt_mem?()) {
+        return UNDEFINED_LEGAL;
+      } else {
+        # read-only zero when there is no virtual memory
+        return 0;
+      }
+    sw_write(csr_value): |
+      CSR[mstatus].SUM = csr_value.SUM;
+      return 0;
   XS:
     alias: mstatus.XS
     location: 16-15
@@ -115,6 +155,12 @@ fields:
       extension:
         name: F
     reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      # Same legal values as mstatus.FS; an illegal value leaves mstatus.FS unchanged.
+      if ($array_includes?(MSTATUS_FS_LEGAL_VALUES, csr_value.FS)) {
+        CSR[mstatus].FS = csr_value.FS;
+      }
+      return 0;
   VS:
     alias: mstatus.VS
     location: 10-9
@@ -128,6 +174,12 @@ fields:
     definedBy:
       extension:
         name: Zvl32b
+    sw_write(csr_value): |
+      # Same legal values as mstatus.VS; an illegal value leaves mstatus.VS unchanged.
+      if ($array_includes?(MSTATUS_VS_LEGAL_VALUES, csr_value.VS)) {
+        CSR[mstatus].VS = csr_value.VS;
+      }
+      return 0;
   SPP:
     alias: mstatus.SPP
     location: 8
@@ -140,6 +192,9 @@ fields:
       extension:
         name: S
     reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      CSR[mstatus].SPP = csr_value.SPP;
+      return 0;
   UBE:
     alias: mstatus.UBE
     location: 6
@@ -147,11 +202,22 @@ fields:
       *U-mode Big Endian*
 
       Alias of `mstatus.UBE`.
-    type: RO
+    type(): |
+      return (U_MODE_ENDIANNESS == "dynamic") ? CsrFieldType::RW : CsrFieldType::RO;
     definedBy:
       extension:
         name: S
-    reset_value: UNDEFINED_LEGAL
+    reset_value(): |
+      if (U_MODE_ENDIANNESS == "little") {
+        return 0;
+      } else if (U_MODE_ENDIANNESS == "big") {
+        return 1;
+      } else {
+        return UNDEFINED_LEGAL;
+      }
+    sw_write(csr_value): |
+      CSR[mstatus].UBE = csr_value.UBE;
+      return 0;
   SPIE:
     alias: mstatus.SPIE
     location: 5
@@ -165,6 +231,9 @@ fields:
       extension:
         name: S
     reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      CSR[mstatus].SPIE = csr_value.SPIE;
+      return 0;
   SIE:
     alias: mstatus.SIE
     location: 1
@@ -175,3 +244,29 @@ fields:
 
     type: RW-H
     reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      CSR[mstatus].SIE = csr_value.SIE;
+      return 0;
+sw_read(): |
+  # sstatus has no storage of its own; it is a restricted view of mstatus.
+  Bits<64> mstatus_value = $bits(CSR[mstatus]);
+
+  # Fields at the same bit position in both registers: SIE (1), SPIE (5), UBE (6),
+  # SPP (8), VS (10:9), FS (14:13), XS (16:15), SUM (18), MXR (19), SPELP (23),
+  # SDT (24), and UXL (33:32).
+  Bits<64> value = mstatus_value & 64'h00000003018de762;
+
+  # SD is the most-significant bit: bit 31 or 63 of mstatus depending on MXLEN,
+  # and bit 31 or 63 of sstatus depending on SXLEN.
+  Bits<1> sd = (MXLEN == 32) ? mstatus_value[31] : mstatus_value[63];
+  if (MXLEN == 32) {
+    return (sd == 1) ? (value | (64'1 << 31)) : value;
+  } else {
+    if (CSR[mstatus].SXL == $bits(XRegWidth::XLEN32)) {
+      # UXL does not exist when SXLEN is 32
+      value = value & 64'h00000000ffffffff;
+      return (sd == 1) ? (value | (64'1 << 31)) : value;
+    } else {
+      return (sd == 1) ? (value | (64'1 << 63)) : value;
+    }
+  }
