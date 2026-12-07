@@ -39354,7 +39354,7 @@ if pass:[(]CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1'b1) {
       if pass:[(]effective_mode == PrivilegeMode::S && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SXL[SXL] != $bits(XRegWidth::XLEN32)) {
         return SatpMode::Reserved;
       }
-      if pass:[(]effective_mode == PrivilegeMode::U && CSR[xref:#udb-csr-sstatus[sstatus]].xref:#udb-csrfield-sstatus-UXL[UXL] != $bits(XRegWidth::XLEN32)) {
+      if pass:[(]effective_mode == PrivilegeMode::U && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-UXL[UXL] != $bits(XRegWidth::XLEN32)) {
         return SatpMode::Reserved;
       }
     }
@@ -39366,7 +39366,7 @@ if pass:[(]CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1'b1) {
     if pass:[(]effective_mode == PrivilegeMode::S && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SXL[SXL] != $bits(XRegWidth::XLEN64)) {
       return SatpMode::Reserved;
     }
-    if pass:[(]effective_mode == PrivilegeMode::U && CSR[xref:#udb-csr-sstatus[sstatus]].xref:#udb-csrfield-sstatus-UXL[UXL] != $bits(XRegWidth::XLEN64)) {
+    if pass:[(]effective_mode == PrivilegeMode::U && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-UXL[UXL] != $bits(XRegWidth::XLEN64)) {
       return SatpMode::Reserved;
     }
     if pass:[(]!xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::Sv39)) {
@@ -39377,7 +39377,7 @@ if pass:[(]CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1'b1) {
     if pass:[(]effective_mode == PrivilegeMode::S && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SXL[SXL] != $bits(XRegWidth::XLEN64)) {
       return SatpMode::Reserved;
     }
-    if pass:[(]effective_mode == PrivilegeMode::U && CSR[xref:#udb-csr-sstatus[sstatus]].xref:#udb-csrfield-sstatus-UXL[UXL] != $bits(XRegWidth::XLEN64)) {
+    if pass:[(]effective_mode == PrivilegeMode::U && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-UXL[UXL] != $bits(XRegWidth::XLEN64)) {
       return SatpMode::Reserved;
     }
     if pass:[(]!xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::Sv48)) {
@@ -39388,7 +39388,7 @@ if pass:[(]CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1'b1) {
     if pass:[(]effective_mode == PrivilegeMode::S && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SXL[SXL] != $bits(XRegWidth::XLEN64)) {
       return SatpMode::Reserved;
     }
-    if pass:[(]effective_mode == PrivilegeMode::U && CSR[xref:#udb-csr-sstatus[sstatus]].xref:#udb-csrfield-sstatus-UXL[UXL] != $bits(XRegWidth::XLEN64)) {
+    if pass:[(]effective_mode == PrivilegeMode::U && CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-UXL[UXL] != $bits(XRegWidth::XLEN64)) {
       return SatpMode::Reserved;
     }
     if pass:[(]!xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::Sv57)) {
