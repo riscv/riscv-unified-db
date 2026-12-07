@@ -8,7 +8,7 @@ kind: instruction
 name: vmv.v.v
 long_name: "Vector register move"
 description: |
-  Copies elements from vector register vs2 to vector register vd, using vector mask vm. This operation performs a simple register-to-register copy.
+  Copies elements from vector register vs1 to vector register vd. This operation performs a simple register-to-register copy.
 definedBy:
   extension:
     name: Zvl32b

@@ -6,9 +6,9 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: vfmv.s.f
-long_name: "Vector scalar to floating-point move"
+long_name: "Vector floating-point scalar move to element 0"
 description: |
-  Moves scalar floating-point value from register fs1 to all elements of vector register vd, using vector mask vm. This operation broadcasts a scalar to a vector.
+  Copies the scalar floating-point register fs1 to element 0 of vector register vd. The other elements of vd are treated as tail elements according to the tail policy. If vstart >= vl, no operation is performed and vd is not updated.
 definedBy:
   extension:
     anyOf:
