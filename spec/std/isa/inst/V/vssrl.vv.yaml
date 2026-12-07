@@ -6,9 +6,9 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: vssrl.vv
-long_name: No synopsis available
+long_name: "Vector Single-Width Scaling Shift Right Logical Vector"
 description: |
-  No description available.
+  Performs logical right shift on elements from vs2 using shift amounts from vs1, rounds off the shifted-out bits according to `vxrm`, and stores results in vd, according to mask vm. Only the low lg2(SEW) bits of the shift amount are used.
 definedBy:
   extension:
     name: Zvl32b

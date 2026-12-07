@@ -6,9 +6,9 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: vssra.vx
-long_name: "Vector signed shift right arithmetic with scalar"
+long_name: "Vector Single-Width Scaling Shift Right Arithmetic with Scalar"
 description: |
-  Performs signed arithmetic right shift on elements from vector register vs2 by shift amount from scalar register xs1 and stores results in vector register vd, using vector mask vm. The operation preserves the sign bit.
+  Performs signed arithmetic right shift on elements from vs2 using the shift amount from xs1, rounds off the shifted-out bits according to `vxrm`, and stores results in vd, according to mask vm. Only the low lg2(SEW) bits of the shift amount are used.
 definedBy:
   extension:
     name: Zvl32b

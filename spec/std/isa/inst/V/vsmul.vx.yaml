@@ -6,9 +6,9 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: vsmul.vx
-long_name: "Vector signed multiplication with scalar"
+long_name: "Vector Single-Width Fractional Multiply with Rounding and Saturation with Scalar"
 description: |
-  Performs signed multiplication on elements from vector register vs2 and scalar register xs1 and stores results in vector register vd, using vector mask vm.
+  Performs signed multiplication on elements from vs2 and scalar xs1 to produce a 2*SEW product, shifts the product right by SEW-1 bits, rounds off the shifted-out bits according to `vxrm`, saturates the result to fit into SEW bits, and stores results in vd, according to mask vm. If the result saturates, the `vxsat` bit is set.
 definedBy:
   extension:
     name: Zvl32b

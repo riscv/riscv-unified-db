@@ -6,9 +6,9 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: vssubu.vv
-long_name: "Vector unsigned subtraction"
+long_name: "Vector Single-Width Saturating Subtract Unsigned Vector"
 description: |
-  Performs unsigned subtraction on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm.
+  Performs saturating unsigned subtraction on elements from vector registers vs2 and vs1 and stores results in vector register vd, using vector mask vm. If the result would overflow the destination, the result is replaced with the closest representable value, and the `vxsat` bit is set.
 definedBy:
   extension:
     name: Zvl32b
