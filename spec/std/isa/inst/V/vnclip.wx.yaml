@@ -6,9 +6,9 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: vnclip.wx
-long_name: "Vector narrowing signed clip with scalar"
+long_name: "Vector Narrowing Signed Fixed-Point Clip with Scalar"
 description: |
-  Performs narrowing signed clip operation on double-width elements from vector register vs2 using scalar clip value from register xs1 and stores results in vector register vd, using vector mask vm. The operation clips values to a specified range and packs the result into a narrower destination.
+  Performs signed arithmetic right shift on the 2*SEW elements of vs2 using the shift amount from xs1, rounds off the shifted-out bits according to `vxrm`, saturates the result to fit into a signed SEW-bit value, and stores results in vd, according to mask vm. Only the low lg2(2*SEW) bits of the shift amount are used. If the result saturates, the `vxsat` bit is set.
 definedBy:
   extension:
     name: Zvl32b

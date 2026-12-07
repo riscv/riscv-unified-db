@@ -6,9 +6,9 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: vnclipu.wv
-long_name: "Vector narrowing unsigned clip"
+long_name: "Vector Narrowing Unsigned Fixed-Point Clip Vector"
 description: |
-  Performs narrowing unsigned clip operation on double-width elements from vector register vs2 using clip values from vector register vs1 and stores results in vector register vd, using vector mask vm. The operation clips values to a specified range and packs the result into a narrower destination.
+  Performs logical right shift on the 2*SEW elements of vs2 using shift amounts from vs1, rounds off the shifted-out bits according to `vxrm`, saturates the result to fit into an unsigned SEW-bit value, and stores results in vd, according to mask vm. Only the low lg2(2*SEW) bits of the shift amount are used. If the result saturates, the `vxsat` bit is set.
 definedBy:
   extension:
     name: Zvl32b
