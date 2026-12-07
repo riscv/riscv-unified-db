@@ -345,6 +345,13 @@ module Udb
     sig { returns(T::Boolean) }
     def array_comparison? = @yaml.key?("index") || @yaml.key?("size") || @yaml.key?("includes")
 
+    # whether this term compares the whole value of an array parameter
+    # (for example, SXLEN == [64]) instead of one element, the size, or a member
+    sig { returns(T::Boolean) }
+    def whole_array_comparison?
+      !array_comparison? && comparison_type != ParameterComparisonType::OneOf && comparison_value.is_a?(Array)
+    end
+
     sig { returns(ValueType) }
     def comparison_value
       @yaml.fetch(comparison_type.serialize)
@@ -490,6 +497,8 @@ module Udb
       return SatisfiedResult::Maybe if val.nil?
 
       if val.is_a?(Array)
+        # a whole-array term (e.g., SXLEN == [64]) compares the complete value
+        return eval_value(val) if whole_array_comparison?
         raise "Missing index, includes, or size key in #{@yaml}" unless array_comparison?
 
         if @yaml.key?("index")
@@ -730,12 +739,38 @@ module Udb
             self_implies_other
           end
         elsif @yaml.key?("size")
-          scalar_relation_to(other_param, self_implies_other, self_implies_not_other)
+          # a size cannot be compared with a whole array value as a scalar; the
+          # whole-array term gives the relation from its side
+          unless other_param.whole_array_comparison?
+            scalar_relation_to(other_param, self_implies_other, self_implies_not_other)
+          end
         elsif @yaml.key?("index") && other_param.to_h.key?("index") && @yaml.fetch("index") == other_param.to_h.fetch("index")
           scalar_relation_to(other_param, self_implies_other, self_implies_not_other)
         end
+      elsif whole_array_comparison? && other_param.array_comparison?
+        whole_array_relation_to(other_param, self_implies_other, self_implies_not_other)
       else
         scalar_relation_to(other_param, self_implies_other, self_implies_not_other)
+      end
+    end
+
+    # @api private
+    # self compares the whole array value, so an index, size, or includes term on the
+    # same parameter can be decided by evaluating it against that value
+    sig { params(other_param: ParameterTerm, self_implies_other: LogicNode, self_implies_not_other: LogicNode).returns(T.nilable(LogicNode)) }
+    def whole_array_relation_to(other_param, self_implies_other, self_implies_not_other)
+      # knowing that the array is *not* one value says nothing about its contents
+      return nil unless comparison_type == ParameterComparisonType::Equal
+
+      value = T.cast(comparison_value, T::Array[T.any(Integer, String, T::Boolean)])
+      other_index = other_param.index
+      return nil if !other_index.nil? && other_index >= value.size
+
+      case other_param.partial_eval({ name => value })
+      when SatisfiedResult::Yes
+        self_implies_other
+      when SatisfiedResult::No
+        self_implies_not_other
       end
     end
 

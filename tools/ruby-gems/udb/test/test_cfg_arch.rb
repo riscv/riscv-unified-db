@@ -823,4 +823,160 @@ class TestCfgArch < Minitest::Test
       end
     end
   end
+
+  # write a copy of the example_rv64_with_overlay full config that points at `compatible`
+  def write_full_config_with_compatible(dir, name, compatible)
+    yaml = (Udb.repo_root / "cfgs" / "example_rv64_with_overlay.yaml").read
+    yaml = yaml.sub(/^name: example_rv64_with_overlay$/, "name: #{name}")
+    yaml = yaml.sub(/^arch_overlay: example$/, "arch_overlay: example\ncompatible: #{compatible}")
+    path = Pathname.new(dir) / "#{name}.yaml"
+    path.write(yaml)
+    path
+  end
+
+  # A fully configured config lists every extension it implements, so `compatible`
+  # treats the extensions it leaves out as absent
+  def test_compatible_full_config
+    Dir.mktmpdir do |dir|
+      # example_rv64_with_overlay does not implement Sha, which RVA23S64 mandates
+      path = write_full_config_with_compatible(dir, "compat_full_rva23s64", "profile/RVA23S64")
+      result = @resolver.cfg_arch_for(path).valid?
+      refute result.valid, "Expected a full config without Sha to be incompatible with RVA23S64"
+      assert result.reasons.any? { |r| r.include?("not compatible with 'RVA23S64'") && r.include?("Sha") },
+        "Expected a 'not compatible with' reason that names Sha, got: #{result.reasons}"
+      refute result.reasons.any? { |r| r.include?("Cannot resolve compatible pointer") },
+        "Did not expect a pointer resolution error, got: #{result.reasons}"
+
+      # a parameter conflict is reported as an incompatibility, not as a pointer error
+      incompat_32_path = Pathname.new(dir) / "compat_full_incompat_32.yaml"
+      incompat_32_path.write(<<~YAML)
+        $schema: config_schema.json#
+        kind: architecture configuration
+        type: partially configured
+        name: compat_full_incompat_32
+        description: 32-bit config that no RV64 full config can meet
+        params:
+          MXLEN: 32
+        mandatory_extensions:
+          - name: "I"
+            version: ">= 0"
+          - name: "Sm"
+            version: ">= 0"
+      YAML
+      path = write_full_config_with_compatible(dir, "compat_full_mxlen", incompat_32_path.to_s)
+      result = @resolver.cfg_arch_for(path).valid?
+      refute result.valid, "Expected a 64-bit full config to be incompatible with a 32-bit config"
+      assert result.reasons.any? { |r| r.include?("not compatible with 'compat_full_incompat_32'") && r.include?("MXLEN") },
+        "Expected a 'not compatible with' reason that names MXLEN, got: #{result.reasons}"
+      refute result.reasons.any? { |r| r.include?("Cannot resolve compatible pointer") },
+        "Did not expect a pointer resolution error, got: #{result.reasons}"
+
+      # two full configs with different extensions are incompatible, and the reasons name
+      # what differs even though both set array parameters such as SXLEN
+      path = write_full_config_with_compatible(dir, "compat_full_full", "rv64-riscv-tests")
+      result = @resolver.cfg_arch_for(path).valid?
+      refute result.valid, "Expected two full configs with different extensions to be incompatible"
+      assert result.reasons.any? { |r| r.include?("not compatible with 'rv64-riscv-tests'") && r.include?("Smrnmi") },
+        "Expected a 'not compatible with' reason that names Smrnmi, got: #{result.reasons}"
+      refute result.reasons.any? { |r| r.include?("Cannot check") || r.include?("Cannot resolve compatible pointer") },
+        "Did not expect a check or pointer resolution error, got: #{result.reasons}"
+
+      # a full config stays compatible with targets it does meet
+      path = write_full_config_with_compatible(dir, "compat_full_met", "[profile/RVI20U64, rv64]")
+      result = @resolver.cfg_arch_for(path).valid?
+      assert result.valid, "Expected a full config to be compatible with RVI20U64 and rv64, got: #{result.reasons}"
+    end
+  end
+
+  # A real conflict is reported as an incompatibility even when the conflicting terms
+  # cannot be listed
+  def test_compatible_conflict_is_not_a_pointer_error
+    Dir.mktmpdir do |dir|
+      no_u_path = Pathname.new(dir) / "compat_no_u.yaml"
+      no_u_path.write(<<~YAML)
+        $schema: config_schema.json#
+        kind: architecture configuration
+        type: partially configured
+        name: compat_no_u
+        description: Config without U-mode
+        params:
+          MXLEN: 64
+        mandatory_extensions:
+          - name: "I"
+            version: ">= 0"
+          - name: "Sm"
+            version: ">= 0"
+        prohibited_extensions:
+          - name: "U"
+            version: ">= 0"
+      YAML
+
+      cfg_path = Pathname.new(dir) / "compat_with_u.yaml"
+      cfg_path.write(<<~YAML)
+        $schema: config_schema.json#
+        kind: architecture configuration
+        type: partially configured
+        name: compat_with_u
+        description: Config that needs U-mode
+        compatible: ./compat_no_u.yaml
+        params:
+          MXLEN: 64
+        mandatory_extensions:
+          - name: "I"
+            version: ">= 0"
+          - name: "Sm"
+            version: ">= 0"
+          - name: "U"
+            version: ">= 0"
+      YAML
+
+      result = @resolver.cfg_arch_for(cfg_path).valid?
+      refute result.valid, "Expected a config that needs U to be incompatible with one that prohibits U"
+      assert result.reasons.any? { |r| r.include?("not compatible with 'compat_no_u'") },
+        "Expected 'not compatible with' in reasons, got: #{result.reasons}"
+      refute result.reasons.any? { |r| r.include?("Cannot resolve compatible pointer") },
+        "Did not expect a pointer resolution error, got: #{result.reasons}"
+    end
+  end
+
+  # The same applies when the config that `compatible` points to is fully configured
+  def test_compatible_pointer_to_full_config
+    partial_yaml = lambda do |ext|
+      <<~YAML
+        $schema: config_schema.json#
+        kind: architecture configuration
+        type: partially configured
+        name: compat_partial_needs_#{ext}
+        description: Partial config that points at the rv64-riscv-tests full config
+        compatible: rv64-riscv-tests
+        params:
+          MXLEN: 64
+        mandatory_extensions:
+          - name: "I"
+            version: ">= 0"
+          - name: "Sm"
+            version: ">= 0"
+          - name: "#{ext}"
+            version: ">= 0"
+      YAML
+    end
+
+    # rv64-riscv-tests does not implement A
+    Tempfile.create(%w/cfg .yaml/) do |f|
+      f.write(partial_yaml.call("A"))
+      f.flush
+      result = @resolver.cfg_arch_for(Pathname.new(f.path)).valid?
+      refute result.valid, "Expected a config that needs A to be incompatible with rv64-riscv-tests"
+      assert result.reasons.any? { |r| r.include?("not compatible with 'rv64-riscv-tests'") && r.include?("A>=0") },
+        "Expected a 'not compatible with' reason that names A, got: #{result.reasons}"
+    end
+
+    # rv64-riscv-tests implements M
+    Tempfile.create(%w/cfg .yaml/) do |f|
+      f.write(partial_yaml.call("M"))
+      f.flush
+      result = @resolver.cfg_arch_for(Pathname.new(f.path)).valid?
+      assert result.valid, "Expected a config that needs M to be compatible with rv64-riscv-tests, got: #{result.reasons}"
+    end
+  end
 end

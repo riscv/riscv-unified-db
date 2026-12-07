@@ -1401,6 +1401,53 @@ module Udb
         end
     end
 
+    # represent the config as a Condition for checking a `compatible` pointer
+    #
+    # A fully configured config lists every extension it implements, so for this check
+    # each extension known to `checker` that the config does not list is treated as
+    # absent. Partially configured and unconfigured configs only constrain what they
+    # mention, so they keep the meaning of #to_condition.
+    #
+    # @param checker The config whose architecture is used to solve the check
+    sig { params(checker: ConfiguredArchitecture).returns(AbstractCondition) }
+    def compatibility_condition(checker)
+      return to_condition unless fully_configured?
+
+      implemented_names = implemented_extension_versions.map(&:name).to_set
+      absent = checker.extensions.reject { |ext| implemented_names.include?(ext.name) }
+      return to_condition if absent.empty?
+
+      # build the result in checker's architecture, which knows every extension named here
+      Condition.conjunction([to_condition, *absent.map { |ext| -ext.to_condition }], checker)
+    end
+    protected :compatibility_condition
+
+    # the separate statements this config makes about an implementation (extensions it
+    # implements or requires, parameter values, prohibited extensions, and extra
+    # requirements), used to explain why two configs are not compatible
+    sig { returns(T::Array[AbstractCondition]) }
+    def compatibility_statements
+      statements = T.let(
+        params_with_value.map do |pv|
+          Condition.new({ "param" => { "name" => pv.name, "equal" => pv.value } }, self)
+        end,
+        T::Array[AbstractCondition]
+      )
+      if fully_configured?
+        statements = implemented_extension_versions.map(&:to_condition) + statements
+      elsif partially_configured?
+        partial_config = T.cast(@config, PartialConfig)
+        statements = mandatory_extension_reqs.map(&:to_condition) + statements
+        partial_config.prohibited_extensions.each do |e|
+          statements << -extension_requirement(T.cast(e.fetch("name"), String), e.fetch("version")).to_condition
+        end
+        reqs = partial_config.requirements
+        statements << Condition.new(reqs, self) unless reqs.nil?
+      end
+      statements
+    end
+    protected :compatibility_statements
+
     # a condition where both mandatory and non-mandatory extensions are required
     sig { returns(Condition) }
     def in_scope_condition
@@ -1813,24 +1860,67 @@ module Udb
       return if visited.include?(other.name)
       visited.add(other.name)
 
-      combined = to_condition & other.to_condition
-      unless combined.satisfiable_by_cfg_arch?(self)
-        combined.to_logic_tree(expand: true).minimal_unsat_subsets.each do |min|
-          reasons << "Config '#{name}' is not compatible with '#{other.name}': not satisfiable: #{min.to_s(format: LogicNode::LogicSymbolFormat::C)}"
+      begin
+        combined = compatibility_condition(self) & other.compatibility_condition(self)
+        unless combined.satisfiable_by_cfg_arch?(self)
+          reasons.concat(incompatibility_reasons(other, combined))
         end
+      rescue => e
+        # for example, the other config holds data that cannot be turned into a condition
+        reasons << "Cannot check whether config '#{name}' is compatible with '#{other.name}': #{e.message}"
       end
 
       # Resolve transitive pointers relative to `other`'s directory, not self's.
       Array(other.config.compatible).each do |pointer|
-        begin
-          trans = other.send(:resolve_compatible_pointer, pointer)
-          check_compatible_with(trans, reasons, visited)
-        rescue => e
-          reasons << "Cannot resolve transitive compatible pointer '#{pointer}': #{e.message}"
-        end
+        trans =
+          begin
+            other.send(:resolve_compatible_pointer, pointer)
+          rescue => e
+            reasons << "Cannot resolve transitive compatible pointer '#{pointer}': #{e.message}"
+            next
+          end
+        check_compatible_with(trans, reasons, visited)
       end
     end
     private :check_compatible_with
+
+    # explain why `combined`, already known to be unsatisfiable, makes this config
+    # incompatible with `other`
+    sig { params(other: ConfiguredArchitecture, combined: AbstractCondition).returns(T::Array[String]) }
+    def incompatibility_reasons(other, combined)
+      prefix = "Config '#{name}' is not compatible with '#{other.name}'"
+
+      if fully_configured? || other.fully_configured?
+        # Listing every minimal conflict takes far too long once a full config rules out
+        # all the extensions it does not list. A full config fixes every extension and
+        # parameter, so name the statements of the other config that it does not meet.
+        unmet = T.let([], T::Array[String])
+        [[self, other], [other, self]].each do |full, stated_by|
+          next unless full.fully_configured?
+
+          stated_by.compatibility_statements.each do |statement|
+            if statement.satisfied_by_cfg_arch?(full) == SatisfiedResult::No
+              unmet << "#{prefix}: '#{full.name}' does not meet #{statement} from '#{stated_by.name}'"
+            end
+          end
+        end
+        return unmet.empty? ? ["#{prefix}: not satisfiable"] : unmet
+      end
+
+      subsets =
+        begin
+          combined.to_logic_tree(expand: true).minimal_unsat_subsets
+        rescue => e
+          # the solver has already shown the conflict, so report it even if it cannot be explained
+          return ["#{prefix}: could not list the conflicting terms: #{e.message}"]
+        end
+      return ["#{prefix}: not satisfiable"] if subsets.empty?
+
+      subsets.map do |min|
+        "#{prefix}: not satisfiable: #{min.to_s(format: LogicNode::LogicSymbolFormat::C)}"
+      end
+    end
+    private :incompatibility_reasons
 
     sig { params(reasons: T::Array[String]).void }
     def validate_compatible(reasons)
@@ -1842,12 +1932,14 @@ module Udb
       # during the recursive descent.
       visited = T.let(Set.new([name]), T::Set[String])
       Array(@config.compatible).each do |pointer|
-        begin
-          other = resolve_compatible_pointer(pointer)
-          check_compatible_with(other, reasons, visited.dup)
-        rescue => e
-          reasons << "Cannot resolve compatible pointer '#{pointer}': #{e.message}"
-        end
+        other =
+          begin
+            resolve_compatible_pointer(pointer)
+          rescue => e
+            reasons << "Cannot resolve compatible pointer '#{pointer}': #{e.message}"
+            next
+          end
+        check_compatible_with(other, reasons, visited.dup)
       end
     end
     private :validate_compatible

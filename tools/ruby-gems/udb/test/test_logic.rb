@@ -314,6 +314,65 @@ class TestLogic < Minitest::Test
     assert_raises { term.eval_value(5) }
   end
 
+  # assert that `relation` is "a implies b" (or "a implies not b" when negated is true)
+  def assert_implication(relation, a, b, negated:)
+    refute_nil relation, "Expected a relation between #{a} and #{b}"
+    assert_equal LogicNodeType::If, relation.type
+    assert_same a, relation.node_children.fetch(0).children.fetch(0)
+    consequent = relation.node_children.fetch(1)
+    if negated
+      assert_equal LogicNodeType::Not, consequent.type
+      consequent = consequent.node_children.fetch(0)
+    else
+      assert_equal LogicNodeType::Term, consequent.type
+    end
+    assert_same b, consequent.children.fetch(0)
+  end
+
+  # a term that sets the whole value of an array parameter, as a full config does
+  def test_whole_array_param_relations
+    exact = ParameterTerm.new("name" => "SXLEN", "equal" => [64])
+    includes_64 = ParameterTerm.new("name" => "SXLEN", "includes" => 64)
+    includes_32 = ParameterTerm.new("name" => "SXLEN", "includes" => 32)
+
+    assert exact.whole_array_comparison?
+    refute includes_64.whole_array_comparison?
+    refute ParameterTerm.new("name" => "MXLEN", "equal" => 64).whole_array_comparison?
+    refute ParameterTerm.new("name" => "MXLEN", "oneOf" => [32, 64]).whole_array_comparison?
+
+    # a whole-array term evaluates against the complete value
+    assert_equal SatisfiedResult::Yes, exact.partial_eval({ "SXLEN" => [64] })
+    assert_equal SatisfiedResult::No, exact.partial_eval({ "SXLEN" => [32, 64] })
+    assert_equal SatisfiedResult::Yes, ParameterTerm.new("name" => "SXLEN", "notEqual" => [64]).partial_eval({ "SXLEN" => [32, 64] })
+
+    assert_implication exact.relation_to(includes_64), exact, includes_64, negated: false
+    assert_implication exact.relation_to(includes_32), exact, includes_32, negated: true
+
+    index_0_is_64 = ParameterTerm.new("name" => "SXLEN", "index" => 0, "equal" => 64)
+    index_0_is_32 = ParameterTerm.new("name" => "SXLEN", "index" => 0, "equal" => 32)
+    assert_implication exact.relation_to(index_0_is_64), exact, index_0_is_64, negated: false
+    assert_implication exact.relation_to(index_0_is_32), exact, index_0_is_32, negated: true
+    assert_nil exact.relation_to(ParameterTerm.new("name" => "SXLEN", "index" => 1, "equal" => 64))
+
+    size_is_1 = ParameterTerm.new("name" => "SXLEN", "size" => true, "equal" => 1)
+    size_over_1 = ParameterTerm.new("name" => "SXLEN", "size" => true, "greaterThan" => 1)
+    assert_implication exact.relation_to(size_is_1), exact, size_is_1, negated: false
+    assert_implication exact.relation_to(size_over_1), exact, size_over_1, negated: true
+
+    # the other direction gives no relation: a size does not fix the whole value,
+    # and the relation above already covers the contrapositive
+    assert_nil size_is_1.relation_to(exact)
+    assert_nil size_over_1.relation_to(exact)
+    assert_nil includes_32.relation_to(exact)
+
+    # knowing that the array is not [64] says nothing about what it includes
+    assert_nil ParameterTerm.new("name" => "SXLEN", "notEqual" => [64]).relation_to(includes_64)
+
+    # two whole-array values still compare as values
+    other_exact = ParameterTerm.new("name" => "SXLEN", "equal" => [32, 64])
+    assert_implication exact.relation_to(other_exact), exact, other_exact, negated: true
+  end
+
   def test_scalar_param_terms
     h = {
       "name" => "SCOUNTENABLE_EN",
