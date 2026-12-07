@@ -44506,7 +44506,7 @@ Encoding::
 ....
 
 Description::
-Moves floating-point element from vector register vs2 to scalar floating-point register fd, using vector mask vm. This operation extracts a single element from the vector.
+Moves floating-point element from vector register vs2 to scalar floating-point register fd. This operation extracts a single element from the vector.
 
 
 Decode Variables::
@@ -44535,7 +44535,7 @@ Included in::
 == vfmv.s.f
 
 Synopsis::
-Vector scalar to floating-point move
+Vector floating-point scalar move to element 0
 
 Base::
 
@@ -44557,7 +44557,7 @@ Encoding::
 ....
 
 Description::
-Moves scalar floating-point value from register fs1 to all elements of vector register vd, using vector mask vm. This operation broadcasts a scalar to a vector.
+Copies the scalar floating-point register fs1 to element 0 of vector register vd. The other elements of vd are treated as tail elements according to the tail policy. If vstart >= vl, no operation is performed and vd is not updated.
 
 
 Decode Variables::
@@ -44608,7 +44608,7 @@ Encoding::
 ....
 
 Description::
-Moves floating-point element from scalar register fs1 to vector register vd, using vector mask vm. This operation creates a vector with a single floating-point value.
+Moves floating-point element from scalar register fs1 to vector register vd. This operation creates a vector with a single floating-point value.
 
 
 Decode Variables::
@@ -61682,7 +61682,7 @@ Encoding::
 ....
 
 Description::
-Copies elements from vector register vs2 to vector register vd, using vector mask vm. This operation performs a simple register-to-register copy.
+Copies elements from vector register vs1 to vector register vd. This operation performs a simple register-to-register copy.
 
 
 Decode Variables::
@@ -61733,7 +61733,7 @@ Encoding::
 ....
 
 Description::
-Broadcasts scalar register xs1 to all elements of vector register vd, using vector mask vm. This operation creates a vector with identical elements.
+Broadcasts scalar register xs1 to all elements of vector register vd. This operation creates a vector with identical elements.
 
 
 Decode Variables::

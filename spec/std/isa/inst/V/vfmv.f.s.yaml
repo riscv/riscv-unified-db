@@ -8,7 +8,7 @@ kind: instruction
 name: vfmv.f.s
 long_name: "Vector floating-point to scalar move"
 description: |
-  Moves floating-point element from vector register vs2 to scalar floating-point register fd, using vector mask vm. This operation extracts a single element from the vector.
+  Moves floating-point element from vector register vs2 to scalar floating-point register fd. This operation extracts a single element from the vector.
 definedBy:
   extension:
     anyOf:
