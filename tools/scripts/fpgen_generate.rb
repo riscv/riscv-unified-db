@@ -38,7 +38,7 @@ module Udb
 
     ROUNDING_MODES = %w[RNE RTZ RDN RUP RMM].freeze
     F32_BINARY_OPS = %w[f32_add f32_sub f32_mul f32_div].freeze
-    F32_UNARY_OPS = %w[f32_sqrt f32_to_i32 f32_to_ui32 f32_to_i64 f32_to_ui64].freeze
+    F32_UNARY_OPS = %w[f32_sqrt f32_roundToInt f32_to_i32 f32_to_ui32 f32_to_i64 f32_to_ui64].freeze
     F32_FROM_INT_OPS = %w[i32_to_f32 ui32_to_f32 i64_to_f32 ui64_to_f32].freeze
     F32_TERNARY_OPS = %w[f32_muladd].freeze
     F32_MULADD_OPS = %w[
@@ -102,8 +102,26 @@ module Udb
       quarter: 0x3e80_0000,
       neg_half: 0xbf00_0000,
       neg_two: 0xc000_0000,
-      neg_three: 0xc040_0000
+      neg_three: 0xc040_0000,
+      one_and_half: 0x3fc0_0000,
+      neg_one_and_half: 0xbfc0_0000,
+      two_and_half: 0x4020_0000,
+      neg_two_and_half: 0xc020_0000,
+      ten: 0x4120_0000,
+      largest_with_fraction: 0x4aff_ffff,
+      neg_largest_with_fraction: 0xcaff_ffff,
+      odd_above_two_pow_24: 0x4b80_0001
     }.freeze
+
+    # FROUND.S inputs: each is rounded in every rounding mode
+    DIRECTED_F32_ROUND_TO_INT = %i[
+      pos_zero neg_zero min_subnormal neg_min_subnormal
+      just_below_half half just_above_half neg_half just_below_one
+      neg_one one_and_half neg_one_and_half two neg_two two_and_half neg_two_and_half ten
+      largest_with_fraction neg_largest_with_fraction odd_above_two_pow_24
+      i32_overflow_edge i32_min_exact largest_finite neg_largest_finite
+      pos_inf neg_inf canonical_qnan neg_qnan snan neg_snan
+    ].freeze
 
     class << self
       def directed_vectors
@@ -218,7 +236,12 @@ module Udb
           {"source"=>"fpgen_directed","kind"=>"invalid","op"=>"f32_div","rm"=>"RNE","a"=>hex32(s[:pos_inf]),"b"=>hex32(s[:pos_inf])},
           {"source"=>"fpgen_directed","kind"=>"signed_zero","op"=>"f32_sqrt","rm"=>"RNE","a"=>hex32(s[:neg_zero])},
           {"source"=>"fpgen_directed","kind"=>"invalid","op"=>"f32_sqrt","rm"=>"RNE","a"=>hex32(s[:neg_one])},
-          {"source"=>"fpgen_directed","kind"=>"nan","op"=>"f32_sqrt","rm"=>"RNE","a"=>hex32(s[:canonical_qnan])}
+          {"source"=>"fpgen_directed","kind"=>"nan","op"=>"f32_sqrt","rm"=>"RNE","a"=>hex32(s[:canonical_qnan])},
+
+          # Round to integral (FROUND.S)
+          *DIRECTED_F32_ROUND_TO_INT.product(ROUNDING_MODES).map do |name, rm|
+            {"source"=>"fpgen_directed","kind"=>"round_to_int","op"=>"f32_roundToInt","rm"=>rm,"a"=>hex32(s[name])}
+          end
         ]
       end
 
