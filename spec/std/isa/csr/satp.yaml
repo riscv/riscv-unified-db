@@ -47,6 +47,10 @@ fields:
     reset_value(): |
       return 0;
     sw_write(csr_value): |
+      if (mode() == PrivilegeMode::S && CSR[mstatus].TVM == 1'b1) {
+        # S-mode access to satp is illegal when mstatus.TVM == 1
+        raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
+      }
       if (SATP_MODE_BARE && (csr_value.MODE == 0)) {
         # In Bare, ASID and PPN must be zero, else the entire write is ignored
         if (csr_value.ASID == 0 && csr_value.PPN == 0) {
@@ -133,6 +137,10 @@ fields:
       *Address Space ID*
     type: RW-R
     sw_write(csr_value): |
+      if (mode() == PrivilegeMode::S && CSR[mstatus].TVM == 1'b1) {
+        # S-mode access to satp is illegal when mstatus.TVM == 1
+        raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
+      }
       if (csr_value.MODE == 0) {
         # when MODE == Bare, PPN and ASID must be zero
         if (csr_value.ASID == 0 && csr_value.PPN == 0) {
@@ -171,6 +179,10 @@ fields:
     type: RW-R
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      if (mode() == PrivilegeMode::S && CSR[mstatus].TVM == 1'b1) {
+        # S-mode access to satp is illegal when mstatus.TVM == 1
+        raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
+      }
       if (csr_value.MODE == 0) {
         # when MODE == Bare, PPN and ASID must be zero
         if (csr_value.ASID == 0 && csr_value.PPN == 0) {
@@ -182,3 +194,10 @@ fields:
         # unrestricted
         return csr_value.PPN;
       }
+
+sw_read(): |
+  if (mode() == PrivilegeMode::S && CSR[mstatus].TVM == 1'b1) {
+    # S-mode access to satp is illegal when mstatus.TVM == 1
+    raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
+  }
+  return $bits(CSR[satp]);
