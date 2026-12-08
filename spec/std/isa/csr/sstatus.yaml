@@ -256,6 +256,12 @@ sw_read(): |
   # SDT (24), and UXL (33:32).
   Bits<64> value = mstatus_value & 64'h00000003018de762;
 
+  # sstatus.SDT is read-only zero when menvcfg.DTE is 0, even if mstatus.SDT
+  # was set while DTE was 1.
+  if (implemented?(ExtensionName::Ssdbltrp) && CSR[menvcfg].DTE == 0) {
+    value = value & ~(64'1 << 24);
+  }
+
   # SD is the most-significant bit: bit 31 or 63 of mstatus depending on MXLEN,
   # and bit 31 or 63 of sstatus depending on SXLEN.
   Bits<1> sd = (MXLEN == 32) ? mstatus_value[31] : mstatus_value[63];
