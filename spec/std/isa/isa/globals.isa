@@ -2296,25 +2296,28 @@ function stage1_page_walk {
         Bits<PA_SIZE> paddr_base = pte[PA_SIZE-3:I*VPN_SIZE + 10] `<< (I*VPN_SIZE + 12);
         Bits<PA_SIZE> offset = vaddr[I*VPN_SIZE + 11:0];
 
+        # see if the U bit allows the access (for every access type)
+        if (effective_mode == PrivilegeMode::U && pte_flags.U == 0) {
+          # U-mode can never access supervisor page
+          raise (page_fault_code, mode(), vaddr);
+        } else if (CSR[misa].H == 1 && effective_mode == PrivilegeMode::VU && pte_flags.U == 0) {
+          # VU-mode can never access supervisor page
+          raise (page_fault_code, mode(), vaddr);
+        } else if (effective_mode == PrivilegeMode::S && pte_flags.U == 1 && (op == MemoryOperation::Fetch || !sum)) {
+          # S-mode cannot load from or store to a User page unless mstatus.SUM == 1,
+          # and can never execute from one
+          raise (page_fault_code, mode(), vaddr);
+        } else if (effective_mode == PrivilegeMode::VS && pte_flags.U == 1 && (op == MemoryOperation::Fetch || !sum)) {
+          # VS-mode cannot load from or store to a User page unless vsstatus.SUM == 1,
+          # and can never execute from one
+          raise (page_fault_code, mode(), vaddr);
+        }
+
         # see if there is permission to perform the access
         if (op == MemoryOperation::Read || op == MemoryOperation::ReadModifyWrite) {
           if (((!mxr) && (pte_flags.R == 0))
               || ((mxr) && (pte_flags.X == 0 && pte_flags.R == 0))) {
             # no read permission
-            raise (page_fault_code, mode(), vaddr);
-          }
-
-          if (effective_mode == PrivilegeMode::U && pte_flags.U == 0) {
-            # U-mode can never access supervisor page
-            raise (page_fault_code, mode(), vaddr);
-          } else if (CSR[misa].H == 1 && effective_mode == PrivilegeMode::VU && pte_flags.U == 0) {
-            # VU-mode can never access supervisor page
-            raise (page_fault_code, mode(), vaddr);
-          } else if (effective_mode == PrivilegeMode::S && pte_flags.U == 1 && !sum) {
-            # S-mode cannot access User page unless mstatus.SUM == 1
-            raise (page_fault_code, mode(), vaddr);
-          } else if (effective_mode == PrivilegeMode::VS && pte_flags.U == 1 && !sum) {
-            # VS-mode cannot access User page unless vsstatus.SUM == 1
             raise (page_fault_code, mode(), vaddr);
           }
         }
