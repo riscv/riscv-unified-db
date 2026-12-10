@@ -255,7 +255,7 @@ c.ldsp common,64 011<13|10<0 imm<3=4-2|12|6-5 xd=11-7
 c.lh common 100001<10|1<6|00<0 imm<1=5 xd=4-2 xs1=9-7
 c.lhu common 100001<10|0<6|00<0 imm<1=5 xd=4-2 xs1=9-7
 c.li common 010<13|01<0 imm~=12|6-2 xd!0=11-7
-c.lui common 011<13|01<0 imm~<12=12|6-2 xd!0!2=11-7
+c.lui common 011<13|01<0 imm~!0<12=12|6-2 xd!0!2=11-7
 c.lw common 010<13|00<0 imm<2=5|12-10|6 xd=4-2 xs1=9-7
 c.lwsp common 010<13|10<0 imm<2=3-2|12|6-4 xd!0=11-7
 c.mop.1 common 0110000010000001<0
