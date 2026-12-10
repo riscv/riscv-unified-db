@@ -10743,10 +10743,10 @@ Encoding::
 
 Description::
 Branch to PC + offset if the value in register xs1 is equal to the XLEN-bit
-comparison constant decoded from cimm.
+comparand encoded by cimm.
 
-The cimm field is not sign-extended: cimm == 0 encodes the value -1, and
-cimm values 1 through 31 encode the corresponding positive integer values.
+cimm == 0 encodes the value -1, and cimm values 1 through 31 encode the
+values 1 through 31.
 
 Raise a `MisalignedAddress` exception if the branch is taken and PC + offset is
 misaligned.
@@ -11335,10 +11335,10 @@ Encoding::
 
 Description::
 Branch to PC + offset if the value in register xs1 is not equal to the XLEN-bit
-comparison constant decoded from cimm.
+comparand encoded by cimm.
 
-The cimm field is not sign-extended: cimm == 0 encodes the value -1, and
-cimm values 1 through 31 encode the corresponding positive integer values.
+cimm == 0 encodes the value -1, and cimm values 1 through 31 encode the
+values 1 through 31.
 
 Raise a `MisalignedAddress` exception if the branch is taken and PC + offset is
 misaligned.
@@ -13183,7 +13183,7 @@ c.lui xd, imm
 Encoding::
 [wavedrom, ,svg,subs='attributes',width="100%"]
 ....
-{"reg":[{"bits":2,"name": 0x1,"type":2},{"bits":5,"name": "imm[16:12]","type":4},{"bits":5,"name": "xd != {0,2}","type":4},{"bits":1,"name": "imm[17]","type":4},{"bits":3,"name": 0x3,"type":2}]}
+{"reg":[{"bits":2,"name": 0x1,"type":2},{"bits":5,"name": "imm != 0[16:12]","type":4},{"bits":5,"name": "xd != {0,2}","type":4},{"bits":1,"name": "imm != 0[17]","type":4},{"bits":3,"name": 0x3,"type":2}]}
 ....
 
 Description::
