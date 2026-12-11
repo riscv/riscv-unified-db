@@ -15,20 +15,20 @@ else
 include $(src_dir)/rv32uv/Makefrag
 endif
 
+# The riscv-tests suites that the ISS runs
+iss_suites := $(addprefix rv$(XLEN),ui um uc si uf)
+include $(foreach suite,$(iss_suites),$(riscv_tests_dir)/isa/$(suite)/Makefrag)
+
 default: all
 
 #--------------------------------------------------------------------
 # Build rules
 #--------------------------------------------------------------------
 
-RISCV_PREFIX ?= riscv$(XLEN)-unknown-elf-
+RISCV_PREFIX ?= riscv64-unknown-elf-
 RISCV_GCC ?= $(RISCV_PREFIX)gcc
-RISCV_GCC_OPTS ?= -static -mcmodel=medany -fvisibility=hidden -nostdlib -nostartfiles -I/usr/include/newlib
+RISCV_GCC_OPTS ?= -g -static -mcmodel=medany -fvisibility=hidden -nostdlib -nostartfiles -I/usr/include/newlib
 RISCV_OBJDUMP ?= $(RISCV_PREFIX)objdump --disassemble-all --disassemble-zeroes --section=.text --section=.text.startup --section=.text.init --section=.data
-
-ifeq ($(BUILD_TYPE),Debug)
-	RISCV_GCC_OPTS += -g
-endif
 
 vpath %.S $(src_dir)
 
@@ -79,7 +79,18 @@ all: $(tests_dump) riscv_tests
 #------------------------------------------------------------
 # riscv-tests targets
 riscv_tests:
-	$(MAKE) -C $(riscv_tests_dir)/isa XLEN=$(XLEN) RISCV_PREFIX=$(RISCV_PREFIX) RISCV_GCC=$(RISCV_GCC) RISCV_GCC_OPTS='$(RISCV_GCC_OPTS)'
+	$(MAKE) -f $(riscv_tests_dir)/isa/Makefile src_dir=$(riscv_tests_dir)/isa XLEN=$(XLEN) RISCV_PREFIX=$(RISCV_PREFIX) RISCV_GCC=$(RISCV_GCC) RISCV_GCC_OPTS='$(RISCV_GCC_OPTS)'
+
+#------------------------------------------------------------
+# The -p tests that the ISS runs
+
+list-scalar:
+	@printf '%s\n' $(foreach suite,$(iss_suites),$($(suite)_p_tests))
+
+list-vector:
+	@printf '%s\n' $(rv$(XLEN)uv_p_tests)
+
+.PHONY: list-scalar list-vector
 
 #------------------------------------------------------------
 # Clean up

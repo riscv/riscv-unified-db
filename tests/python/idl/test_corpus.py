@@ -1,0 +1,81 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+"""Checked-in corpus tests for :mod:`riscv_udb.idl`.
+
+Two independent corpora are exercised here without an external implementation:
+
+* ``tests/python/idl/data/syntax/*.yaml`` -- a small, representative corpus
+  (~50 cases spanning almost every AST node kind) whose expected ``to_h()``
+  output is stored with the case.
+* ``tests/python/idl/data/constraints.yaml`` -- constraint inputs.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from ruamel.yaml import YAML
+
+from riscv_udb import idl
+from riscv_udb.idl import IdlSyntaxError, ast, parse
+
+SYNTAX_CORPUS_DIR = Path(__file__).with_name("data") / "syntax"
+IDL_DATA_DIR = Path(__file__).with_name("data")
+
+_yaml = YAML(typ="safe")
+
+
+def _dump(node: idl.Node) -> dict[str, Any]:
+    """Serialize ``node`` in the corpus format.
+
+    An include is ``{"kind": "include", "filename": ...}``. An ``Isa`` node uses its own
+    source location, not the ``to_h()`` default."""
+    if isinstance(node, ast.IncludeStatement):
+        return {"kind": "include", "filename": node.filename}
+    if isinstance(node, ast.Isa):
+        return {
+            "kind": "isa",
+            "children": [_dump(child) for child in node.children],
+            "source": node.source.source_dict(node.start, node.end),
+        }
+    return node.to_h()
+
+
+def _load_syntax_corpus_cases() -> list[tuple[str, dict[str, Any]]]:
+    paths = sorted(SYNTAX_CORPUS_DIR.glob("*.yaml"))
+    assert paths, f"no corpus files found under {SYNTAX_CORPUS_DIR}"
+    return [(path.stem, _yaml.load(path.read_text(encoding="utf-8"))) for path in paths]
+
+
+@pytest.mark.parametrize(
+    "case_id,doc", _load_syntax_corpus_cases(), ids=lambda v: v if isinstance(v, str) else ""
+)
+def test_checked_in_syntax_corpus(case_id: str, doc: dict[str, Any]) -> None:
+    text = doc["input"]
+    root = doc["root"]
+    label = doc.get("label", case_id)
+    if doc.get("rejected"):
+        with pytest.raises(IdlSyntaxError):
+            parse(text, root, label=label)
+        return
+    node = parse(text, root, label=label)
+    assert _dump(node) == doc["expected"]
+
+
+def _constraint_inputs(key: str) -> list[str]:
+    data = _yaml.load((IDL_DATA_DIR / "constraints.yaml").read_text(encoding="utf-8"))
+    return [test["c"] for test in data[key]]
+
+
+@pytest.mark.parametrize("constraint", _constraint_inputs("tests"))
+def test_frozen_constraints_parse(constraint: str) -> None:
+    parse(constraint, "constraint_body")
+
+
+@pytest.mark.parametrize("constraint", _constraint_inputs("error_tests"))
+def test_frozen_constraint_errors_parse(constraint: str) -> None:
+    # These implication statements fail type checking, but they must parse.
+    parse(constraint, "constraint_body")

@@ -5,133 +5,97 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
 
 # AGENTS.md
 
-This file provides guidance to Gen AI agents when working with code in this repository.
+Guidance for AI agents that work in this repository.
 
 ## Overview
 
-The RISC-V Unified Database (UnifiedDB/UDB) is a repository that holds all information needed to describe RISC-V: extensions, instructions, CSRs, profiles, and documentation prose. Tools generate artifacts (spec documents, simulators, toolchain inputs) from this data.
+The RISC-V Unified Database (UnifiedDB/UDB) holds the data that describes RISC-V: extensions,
+instructions, CSRs, parameters, profiles, and documentation prose. The `riscv_udb` Python package
+queries and validates the data and generates artifacts (documentation, headers, encodings, a C++
+ISS).
 
-**Important:** This project is under rapid development. Schemas and APIs change frequently. Data in `spec/` is a work in progress.
+The project is under rapid development. Schemas and APIs change frequently. Data in `spec/` is a
+work in progress.
 
-## Setup
-
-```bash
-bin/setup    # one-command setup: installs mise, all tool versions, all dependencies,
-             # git hooks, and walks through C++ toolchain configuration
-bin/doctor   # verify the environment is correctly set up (run after bin/setup)
-```
-
-## Common Commands
+## Setup and commands
 
 ```bash
-./bin/regress -h              # help on running regression tests
-./bin/generate -h             # help on generating content
-./bin/chore -h                # help on repository development chores
-
-./bin/regress --list          # list all regression tests
-./bin/regress --tag smoke     # run smoke tests (fast subset)
-./bin/regress --tag unit      # run unit tests
-./bin/regress --all           # run full regression suite
-./bin/regress -n <test-name>  # run a single named test
-./bin/regress -n regress-udb-unit-test --matrix=test=conditions  # run a single matrix variant
-
-./do test:idlc:unit           # run IDL compiler unit tests
-./do test:udb:unit            # run UDB library unit tests
-./do test:sorbet              # run Sorbet type checks
-./do test:idl CFG=_           # type-check IDL for a config (also: rv32, rv64, qc_iu)
-./do test:inst_encodings      # check instruction encoding conflicts
-./do test:schema              # validate all arch files against schemas
-
-./do gen:arch                 # generate arch files from layout templates
-./do gen:resolved_arch CFG=_  # resolve a configuration (default: "_" = unconfigured)
-./do gen:schemas              # resolve schema files to gen/schemas/
-
-./bin/generate manual -v all -f html          # generate HTML ISA manual
-./bin/generate ext-doc -h                     # generate extension documentation
-./bin/udb-gen isa-explorer -t ext-browser -o gen/isa_explorer  # ISA explorer
-
-./bin/pre-commit              # run pre-commit checks manually
+mise run setup                # install the tools, Python dependencies, and pre-commit hooks
+mise tasks                    # list all tasks
+mise run test                 # default Python tests
+mise run test:slow -- <paths> # slow Python tests
+mise run lint                 # all pre-commit hooks on all files
+mise run check                # lint, data/encoding/CSR/IDL checks, generated-file drift
+mise run check:idl -c rv64    # type-check IDL for one configuration
+mise run gen                  # regenerate committed generated files and goldens
+uv run riscv-udb --help       # the riscv-udb command
 ```
 
-## Architecture
+Run the command in a checkout as `uv run riscv-udb ...`. Do not set `PYTHONPATH` or call a `.venv`
+interpreter directly.
 
-### Repository Structure
+## Layout
 
-- `spec/std/isa/` — RISC-V standard data (extensions, instructions, CSRs, profiles, etc.)
-- `spec/custom/isa/` — Non-standard/custom extensions
-- `spec/schemas/` — JSON schemas for all data types
-- `cfgs/` — Architecture configurations used by backends
-- `backends/` — Artifact generators (documents, simulators, etc.)
-- `tools/ruby-gems/` — Ruby gem libraries
-- `tools/test/` — Test infrastructure
-- `bin/` — Wrapper scripts; run natively with mise-managed tools (container is only used for the RISC-V cross-toolchain via `bin/chore container`)
-- `gen/` — Generated output (gitignored)
-- `ext/` — Git submodules (riscv-isa-manual, riscv-opcodes, riscv-tests, etc.)
+- `spec/std/isa/` — RISC-V standard data. `spec/custom/isa/` — custom extensions.
+- `spec/schemas/` — JSON schemas for all data.
+- `cfgs/` — architecture configurations. `_` is the unconfigured architecture.
+- `src/riscv_udb/` — the Python package:
+  - `database/` — the resolved database, typed records, YAML resolution, schemas, serialization.
+  - `conditions/` — condition expressions, parameter domains, the Z3 solver.
+  - `architecture/` — configurations and configured architectures. `architecture/compiler/` compiles
+    the architecture's IDL.
+  - `idl/` — the IDL language: parser, syntax tree, types, passes.
+  - `generators/` — everything that writes files: the C++ hart, extension documents, schema
+    docs, headers, encodings, and the layout templates in `spec/`.
+  - `cli/` — the `riscv-udb` command and its text reports.
+- The public Python API is `riscv_udb.__all__`, `riscv_udb.idl.__all__`, and `riscv_udb.generators.__all__` (see
+  `tests/python/test_public_api.py`). All other modules are internal.
+- Keep `__init__.py` files to imports and `__all__`. Put code in regular modules.
+- `website/docs/develop/package-layout.md` explains each package and the import rules. Use
+  absolute imports in `src/riscv_udb`.
+- `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
+  sources (`tests/isa/`). `tests/python/` has one directory for each package area. Each area
+  keeps its test data and goldens in its own `data/` directory.
+- `mise-tasks/` — mise file tasks (native builds and tests). `editors/eclipse/` and
+  `editors/vscode/` — IDL editor support. `.github/scripts/` — CI scripts (Pages, schema publishing).
+- `website/` — Docusaurus documentation site. `website/docs/use/python-api.md` — Python API guide.
+- `gen/` — generated output (not committed). `ext/` — git submodules.
 
-### Data Model
+## Data model
 
-All spec data is YAML with JSON schema validation. Every file starts with:
+All data is YAML with JSON schema validation. Every file starts with:
+
 ```yaml
 $schema: "<schema-name>.json#"
 kind: <object-type>
 name: <unique-name>
 ```
 
-Key data types and their locations:
-- **Extensions**: `spec/std/isa/ext/<Name>.yaml`
-- **Instructions**: `spec/std/isa/inst/<Extension>/<name>.yaml`
-- **CSRs**: `spec/std/isa/csr/<Extension>/<name>.yaml`
-- **Profiles**: `spec/std/isa/profile/`, `spec/std/isa/profile_release/`, `spec/std/isa/profile_family/`
+- Extensions: `spec/std/isa/ext/<Name>.yaml`
+- Instructions: `spec/std/isa/inst/<Extension>/<name>.yaml`
+- CSRs: `spec/std/isa/csr/<Extension>/<name>.yaml`
+- Profiles: `spec/std/isa/profile/`, `profile_release/`, `profile_family/`
 
-Some files are auto-generated from `.layout` ERB templates (e.g., AMO variants, HPM counters, PMP registers). Run `./do gen:arch` to regenerate them. Auto-generated files are read-only (chmod 0444).
+Some files are generated from `.layout` templates (AMO variants, HPM counters, PMP registers).
+Edit the template and run `mise run gen`. Generated files have a header that names the template.
 
-### Configurations (`cfgs/`)
+## IDL
 
-A configuration YAML specifies which extensions are mandatory/optional and sets parameter values. The special `_` config is the fully unconfigured architecture. Backends use configs to customize output.
+IDL is a C/Verilog-like language that describes instruction and CSR behavior. It appears in YAML
+fields whose names end in `()`, mainly `operation()`. The compiler is in `src/riscv_udb/idl/`. The
+language documentation is in `website/docs/idl/`.
 
-### Ruby Library (`tools/ruby-gems/`)
+## Tests
 
-Four gems:
-- **`udb`** — Core database API (`Udb::Architecture`, `Udb::Resolver`, and all object types in `lib/udb/obj/`)
-- **`idlc`** — IDL compiler (parser, type checker, AST, passes)
-- **`udb-gen`** — Generator backends
-- **`udb_helpers`** — Shared utilities
+- Mark slow tests with `@pytest.mark.slow`. Mark tests that need an external program with
+  `@pytest.mark.needs_tool("<program>")`.
+- Golden files: run `mise run gen:goldens` to rewrite them, then review the diff. Tests that use
+  the `golden` fixture get the `golden` marker automatically.
 
-The `Udb::Resolver` class is the entry point: `resolver.cfg_arch_for("rv64")` returns an `Architecture` object. The `Architecture` class provides methods like `extensions()`, `instructions()`, `csrs()`, `profiles()`, etc.
+## Contributions
 
-### ISA Description Language (IDL)
-
-IDL is a domain-specific language with a C/Verilog-like syntax used to formally describe instruction behavior, CSR semantics, and other semantics difficult to express solely in YAML. The IDL language documentation is in `doc/docs/idl`. IDL code appears primarily in `operation():` fields of instruction YAML files and other fields with tags that end in "()".
-
-IDL is compiled by the `idlc` gem. The compiler performs type checking and can generate AsciiDoc documentation, option analysis, and other passes. Key types: `Bits<N>`, `XReg` (alias for `Bits<MXLEN>`), `Boolean`, enums, bitfields, structs.
-
-### Backends (`backends/`)
-
-Each backend has a `tasks.rake` file that registers Rake tasks. Key backends:
-- `cfg_html_doc` — HTML documentation for a specific config
-- `cpp_hart_gen` — C++ ISS (Instruction Set Simulator) hart model
-- `prm_pdf` — Processor Requirements Manual PDF
-- `instructions_appendix` — Instruction appendix AsciiDoc/PDF
-
-### CI / Pre-commit
-
-Pre-commit hooks run automatically on `git commit`. They include YAML/JSON linting, schema validation, and prettier formatting. If a hook auto-fixes files, `git add` the changes and recommit.
-
-CI is split into PR tests (`ci_stage: pr`) and merge-queue deployment tests (`ci_stage: merge_queue`). Test definitions are in `tools/test/regress-tests.yaml`.
-
-## Contribution Notes
-
-- Squash merge policy: PR title/description becomes the commit message
-- Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0) style (not enforced)
-- PRs require approval from a maintainer
-- Link PRs to issues with `Fixes #<number>` or `Closes #<number>` in the PR description
-- All PRs must pass `./bin/regress --all`
-
-### Pull Request Message Style
-
-Because PRs are squash-merged, write the PR title and description as the final commit message.
-
-- Keep the title short and specific; use a conventional prefix when it helps.
-- Keep the body to one to three concise paragraphs explaining what changed and why.
-- Avoid AI-generated boilerplate: long summaries, exhaustive change lists, validation logs, large tables, and copied diffs.
-- Mention validation only when it is non-obvious, special, or cannot be inferred from CI.
+- PRs are squash-merged. The PR title and description become the commit message. Keep them
+  short. Conventional Commits style is preferred.
+- Link issues with `Fixes #<number>` or `Closes #<number>`.
+- All commits need a DCO sign-off (`git commit -s`).
+- CI (`.github/workflows/regress.yml`) must pass.

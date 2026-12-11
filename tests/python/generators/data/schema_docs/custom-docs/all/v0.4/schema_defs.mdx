@@ -1,0 +1,42 @@
+---
+title: Schema Definitions (v0.4)
+sidebar_label: Schema Definitions
+custom_edit_url: null
+# This file is auto-generated from schema_defs.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+# Schema Definitions
+
+<p className="schema-meta">Version `v0.4` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/schema_defs.json/v0.4/schema_defs.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+Other schemas refer to these definitions with `schema_defs.json#/$defs/<name>`.
+
+
+## Definitions
+
+### `version`
+
+**Type:** `string`, pattern `^[0-9]+\.[0-9]+$`, minimum length `3`
+
+### `name`
+
+Item name
+
+**Type:** `string`
+
+### `alias`
+
+Same as [`name`](#name).
+
+### `item`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`alias`](#alias) | ✓ | Item name |
+| `version` | [`version`](#version) |  |  |
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/schema_defs.json</code> by <code>riscv-udb dev schema-docs</code>.</p>
