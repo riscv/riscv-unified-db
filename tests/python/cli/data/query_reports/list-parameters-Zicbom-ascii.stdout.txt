@@ -1,0 +1,11 @@
++----------------------------------+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| Name                             | Defined By                            | description                                                                                                                |
++----------------------------------+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| CACHE_BLOCK_SIZE                 | (Zicbom>=0 || Zicbop>=0 || Zicboz>=0) | The observable size of a cache block, in bytes. A cache block is a naturally aligned power-of-two (NAPOT) range of memory. |
++----------------------------------+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
+| FORCE_UPGRADE_CBO_INVAL_TO_FLUSH | Zicbom>=0                             | When true, an implementation prohibits setting `menvcfg.CBIE` == `11` such that all `cbo.inval`                            |
+|                                  |                                       | instructions either trap (when `menvcfg.CBIE` == '00') or flush (when `menvcfg.CBIE` == '01').                             |
+|                                  |                                       |                                                                                                                            |
+|                                  |                                       | When false, an implementation allows a true INVAL operation for `cbo.inval`, and thus supports                             |
+|                                  |                                       | the setting `menvcfg.CBIE` == `11`.                                                                                        |
++----------------------------------+---------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
