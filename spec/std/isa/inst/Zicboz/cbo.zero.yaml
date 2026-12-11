@@ -97,11 +97,14 @@ operation(): |
     }
   }
 
-  XReg mask = CACHE_BLOCK_SIZE - 1;
-  XReg cache_block_vaddr = X[xs1] & ~mask;
+  # On faults, the faulting virtual address is the value in rs1,
+  # not the base address of the cache block.
+  XReg vaddr = X[xs1];
+  Bits<PHYS_ADDR_WIDTH> mask = CACHE_BLOCK_SIZE - 1;
 
   TranslationResult result;
-  result = translate(cache_block_vaddr, MemoryOperation::Write, effective_ldst_mode(), $encoding);
-  access_check(result.paddr, CACHE_BLOCK_SIZE*8, cache_block_vaddr, MemoryOperation::Write, ExceptionCode::StoreAmoAccessFault, effective_ldst_mode());
+  result = translate(vaddr, MemoryOperation::Write, effective_ldst_mode(), $encoding);
+  Bits<PHYS_ADDR_WIDTH> cache_block_paddr = result.paddr & ~mask;
+  access_check(cache_block_paddr, CACHE_BLOCK_SIZE*8, vaddr, MemoryOperation::Write, ExceptionCode::StoreAmoAccessFault, effective_ldst_mode());
 
-  cache_block_zero(result.paddr);
+  cache_block_zero(cache_block_paddr);
