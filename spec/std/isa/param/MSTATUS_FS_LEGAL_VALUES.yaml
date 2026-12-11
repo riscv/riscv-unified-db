@@ -24,7 +24,12 @@ requirements:
   idl(): |
     implemented?(ExtensionName::F) ->
       $array_includes?(MSTATUS_FS_LEGAL_VALUES, 3);
-  reason: If F extension is implemented, then the Dirty state must be supported
+    implemented?(ExtensionName::Zfinx) ->
+      ($array_size(MSTATUS_FS_LEGAL_VALUES) == 1) && (MSTATUS_FS_LEGAL_VALUES[0] == 0);
+  reason: |
+    If F extension is implemented, then the Dirty state must be supported.
+
+    If Zfinx is implemented, mstatus.FS is hardwired to 0 (Off).
 definedBy:
   extension:
     allOf:
