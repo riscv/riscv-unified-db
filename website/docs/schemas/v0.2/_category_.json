@@ -1,0 +1,15 @@
+{
+  "label": "v0.2",
+  "position": 3,
+  "collapsible": true,
+  "collapsed": true,
+  "customProps": {
+    "current": [
+      "config_schema",
+      "ext_schema",
+      "inst_opcode_schema",
+      "inst_var_type_schema",
+      "param_schema"
+    ]
+  }
+}

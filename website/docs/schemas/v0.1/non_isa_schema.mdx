@@ -1,0 +1,66 @@
+---
+title: Non ISA Schema (v0.1)
+sidebar_label: Non ISA Schema
+custom_edit_url: null
+# This file is auto-generated from non_isa_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
+# Non ISA Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/non_isa_schema.json/v0.1/non_isa_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A YAML file that starts with `$schema: "non_isa_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `non_isa_schema.json#` (constant) | ✓ |  |
+| `kind` | `non-isa specification` (constant) | ✓ |  |
+| `name` | `string` | ✓ | Name of the non-ISA specification |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | AsciiDoc description of the specification |
+| `sections` | Array&lt;`object`&gt; [↓&nbsp;details](#sections-schema) | ✓ | Organized sections of the specification |
+| `long_name` | `string` |  | Human-readable name for the specification |
+| `version` | [`semantic_version`](../v0.4/schema_defs.mdx#semantic_version) |  | Version of this non-ISA specification |
+| `ratification_date` | [`date`](../v0.4/schema_defs.mdx#date) |  | Date this specification was ratified or released |
+| `references` | Array&lt;`object`&gt; [↓&nbsp;details](#references-schema) |  | External references and links |
+| `authors` | Array&lt;[`author`](../v0.4/schema_defs.mdx#author)&gt; |  | Authors of this specification |
+| `license` | [`license`](../v0.4/schema_defs.mdx#license) |  | License under which this specification is released |
+
+<details id="sections-schema" className="schema-details">
+<summary>Fields of each item of <code>sections</code></summary>
+
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `title` | `string` | ✓ | Section title |
+| `content` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | AsciiDoc content for this section |
+| `level` | `integer` |  | AsciiDoc heading level (1-6) |
+| `when()` | `string` |  | IDL boolean expression. When true, this section applies |
+
+</details>
+
+<details id="references-schema" className="schema-details">
+<summary>Fields of each item of <code>references</code></summary>
+
+Each item:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `title` | `string` | ✓ |  |
+| `url` | `string` | ✓ |  |
+| `description` | `string` |  |  |
+
+</details>
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/non_isa_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

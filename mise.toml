@@ -1,0 +1,129 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# Developer tools and tasks. Run `mise tasks` to list the tasks.
+
+[tools]
+uv = "0.13.4"
+prek = "0.5.7"
+node = "24.18.0"
+cmake = "4.4.3"
+shellcheck = "0.11.0"
+shfmt = "3.14.1"
+
+[tasks.setup]
+description = "Install the tools, Python dependencies, and pre-commit hooks"
+run = ["uv sync", "prek install"]
+
+[tasks.clean]
+description = "Remove generated output"
+run = "rm -rf gen"
+
+# Tests
+
+[tasks.test]
+description = "Run the default Python tests"
+run = "uv run pytest"
+
+[tasks."test:slow"]
+description = "Run the slow Python tests (pass pytest paths or options after --)"
+run = "uv run pytest -m slow"
+
+[tasks."test:java"]
+description = "Build and test the Xtext IDL language server"
+dir = "{{config_root}}/editors/eclipse/dev/org.xtext.udb.parent"
+env = { MAVEN_OPTS = "-Dmaven.resolver.validation=MILD -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityExpansionLimit=0" }
+run = "mvn -B -Dheadless=true verify"
+
+[tasks."test:vscode"]
+description = "Compile and test the IDL VS Code extension"
+dir = "{{config_root}}/editors/eclipse/udb-vscode"
+run = ["npm ci", "npm run compile", "xvfb-run -a npm test"]
+
+# Checks
+
+[tasks.lint]
+description = "Run every pre-commit hook on all files"
+run = "prek run --all-files"
+
+[tasks."check:data"]
+description = "Validate all database documents against their schemas"
+run = "uv run riscv-udb validate data"
+
+[tasks."check:encodings"]
+description = "Check instruction encoding conflicts"
+run = "uv run riscv-udb validate encodings"
+
+[tasks."check:csrs"]
+description = "Check CSR address and indirect-key conflicts"
+run = "uv run riscv-udb validate csrs"
+
+[tasks."check:idl"]
+description = "Type-check IDL for one configuration"
+usage = """
+flag "-c --config <config>" help="Configuration name or path" default="_"
+flag "--overlay <dir>" help="Overlay directory, for a configuration with arch_overlay"
+"""
+run = 'uv run riscv-udb ${usage_overlay:+--overlay "$usage_overlay"} validate idl -c "${usage_config}"'
+
+[tasks."check:generated"]
+description = "Check committed generated files for drift"
+run = "mise run gen --check"
+
+[tasks.check]
+description = "Run lint and all database checks"
+depends = [
+  "lint",
+  "check:data",
+  "check:encodings",
+  "check:csrs",
+  "check:idl",
+  "check:generated",
+]
+
+[tasks."check:schema-versions"]
+description = "Compare generated schemas with their published versions (needs network)"
+run = [
+  "uv run riscv-udb dev schema-bundle -o gen/schemas",
+  "uv run .github/scripts/check_schema_versions.py",
+]
+
+# Generated files
+
+[tasks.gen]
+description = "Regenerate committed generated files and goldens (use --check to report drift)"
+usage = 'flag "--check" help="Report drift without writing"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${usage_check:-false}" = true ]; then
+  check=--check
+  schema_docs=--check
+else
+  check=
+  schema_docs=--replace-current
+fi
+uv run riscv-udb dev layouts $check
+uv run riscv-udb dev profile-configs -o cfgs/profile $check
+uv run riscv-udb dev schema-docs -o website/docs/schemas $schema_docs
+node editors/vscode/generate-idl-grammar.js $check
+if [ -z "$check" ]; then
+  mise run gen:goldens
+fi
+'''
+
+[tasks."gen:goldens"]
+description = "Rewrite the golden test files, including slow ones (pass pytest paths after --)"
+run = "uv run pytest -m golden --update-goldens"
+
+# Documentation
+
+[tasks."docs:build"]
+description = "Build the documentation site into website/build"
+dir = "{{config_root}}/website"
+run = ["npm ci", "npm run build"]
+
+[tasks."docs:serve"]
+description = "Serve the documentation site with live reload"
+dir = "{{config_root}}/website"
+run = ["npm ci", "npm start"]

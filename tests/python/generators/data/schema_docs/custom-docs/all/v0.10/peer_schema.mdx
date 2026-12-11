@@ -1,0 +1,51 @@
+---
+title: Peer Schema (v0.10)
+sidebar_label: Peer Schema
+custom_edit_url: null
+# This file is auto-generated from peer_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+# Peer Schema
+
+<p className="schema-meta">Version `v0.10` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/peer_schema.json/v0.10/peer_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Variants
+
+This schema accepts **one of** the following variants, distinguished by the `type` field:
+
+- [Full Variant!](#full-variant)
+- [Other Variant](#other-variant)
+
+### `Full Variant!`
+
+First &lt;object&gt;
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `type` | `Full Variant!` (constant) |  |  |
+| `value` | `alpha` \| `beta` |  |  |
+
+### `Other Variant`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `type` | `Other Variant` (constant) |  |  |
+
+
+
+## Definitions
+
+Named types that the fields on this page refer to.
+
+### `remote`
+
+**Type:** `integer`, minimum `0`, maximum `15`
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/peer_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

@@ -1,0 +1,22 @@
+{
+  "label": "v0.1",
+  "position": 4,
+  "collapsible": true,
+  "collapsed": true,
+  "customProps": {
+    "current": [
+      "exception_code_schema",
+      "inst_subtype_schema",
+      "inst_type_schema",
+      "inst_var_schema",
+      "inst_variable_metadatas",
+      "interrupt_code_schema",
+      "mmr_schema",
+      "non_isa_schema",
+      "profile_family_schema",
+      "profile_release_schema",
+      "profile_schema",
+      "register_file_schema"
+    ]
+  }
+}
