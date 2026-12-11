@@ -1,0 +1,32 @@
+---
+title: Param Schema (v0.2)
+sidebar_label: Param Schema
+custom_edit_url: null
+# This file is auto-generated from param_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+# Param Schema
+
+<p className="schema-meta">Version `v0.2` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/param_schema.json/v0.2/param_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A YAML file that starts with `$schema: "param_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `param_schema.json#` (constant) | ✓ |  |
+| `kind` | `parameter` (constant) | ✓ |  |
+| `name` | [`param_name`](../v0.4/schema_defs.mdx#param_name) | ✓ |  |
+| `long_name` | `string` | ✓ | Short description of the parameter |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Parameter description, including list of valid values |
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension requirement condition that must be met for parameter to exist. The condition that the defining extension is implemented is implicit, and does not need to be explicitly listed |
+| `schema` | [`JSON Schema`](http://json-schema.org/draft-07/schema#) | ✓ |  |
+| `requirements` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | A condition (YAML structure or IDL function). See the conditions reference for details. |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/param_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

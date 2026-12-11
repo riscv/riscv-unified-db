@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+#MISE description="Generate and build the C++ hart model for one configuration"
+#USAGE flag "-c --config <config>" help="Configuration name" default="rv64"
+#USAGE flag "--build-type <type>" help="CMake build type" default="RelWithDebInfo" {
+#USAGE   choices "Debug" "RelWithDebInfo" "Release" "Asan"
+#USAGE }
+#USAGE flag "--ignore-undefined" help="Allow undefined generated operations"
+#USAGE arg "[targets]" help="CMake targets" var=#true default="iss"
+set -euo pipefail
+
+out="gen/cpp-hart/${usage_config}-${usage_build_type}"
+uv run riscv-udb generate cpp-hart -c "$usage_config" -o "$out" --build-type "$usage_build_type"
+ignore=NO
+[ "${usage_ignore_undefined:-false}" = true ] && ignore=YES
+cmake -S "$out" -B "$out/build" -DIGNOREUNDEFINED="$ignore"
+# shellcheck disable=SC2086
+cmake --build "$out/build" --parallel --target $usage_targets

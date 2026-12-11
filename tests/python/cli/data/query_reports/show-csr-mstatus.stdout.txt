@@ -1,0 +1,41 @@
+mstatus CSR
+  Machine Status
+
+  Address: 0x300
+  Privilege mode: M
+  Length: MXLEN
+  Presence: mandatory
+
+  Defined by:
+  Extension Sm, version 0
+
+  Description:
+    The mstatus register tracks and controls the hart's current operating state.
+
+Fields:
+  SD     RV32: 31, RV64: 63  possible   State Dirty
+  MDT    42                  possible   Machine Disable Trap
+  MPELP  41                  possible   M-mode Previous Expected Landing Pad state
+  MPV    39                  possible   Machine Previous Virtualization mode
+  GVA    38                  possible   Guest Virtual Address
+  MBE    37                  possible   M-mode Big Endian
+  SBE    36                  possible   S-mode Big Endian
+  SXL    35-34               possible   S-mode XLEN
+  UXL    33-32               possible   U-mode XLEN
+  SPELP  23                  possible   S-mode Previous Expected Landing Pad state
+  TSR    22                  possible   Trap SRET
+  TW     21                  possible   Timeout Wait
+  TVM    20                  possible   Trap Virtual Memory
+  MXR    19                  possible   Make eXecutable Readable
+  SUM    18                  possible   permit Supervisor Memory Access
+  MPRV   17                  possible   Modify PRiVilege
+  XS     16-15               mandatory  custom (X) extension context Status
+  FS     14-13               possible   Floating point context Status
+  MPP    12-11               mandatory  M-mode Previous Privilege
+  VS     10-9                possible   Vector context Status
+  SPP    8                   possible   S-mode Previous Privilege
+  MPIE   7                   mandatory  M-mode Previous Interrupt Enable
+  UBE    6                   possible   U-mode Big Endian
+  SPIE   5                   possible   S-mode Previous Interrupt Enable
+  MIE    3                   mandatory  M-mode Interrupt Enable
+  SIE    1                   possible   S-mode Interrupt Enable
