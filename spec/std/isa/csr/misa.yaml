@@ -105,6 +105,13 @@ fields:
     definedBy:
       extension:
         name: F
+    sw_write(csr_value): |
+      # A read-only F always reads 1, so a write cannot clear it
+      if (!MUTABLE_MISA_F) {
+        return 1;
+      }
+
+      return csr_value.F;
   H:
     location: 7
     description: |

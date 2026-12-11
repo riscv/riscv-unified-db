@@ -1,0 +1,31 @@
+---
+title: Instruction Variable Type Schema (v0.2)
+sidebar_label: Instruction Variable Type Schema
+custom_edit_url: null
+# This file is auto-generated from inst_var_type_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+# Instruction Variable Type Schema
+
+<p className="schema-meta">Version `v0.2` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/inst_var_type_schema.json/v0.2/inst_var_type_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+Schema for instruction variable type definitions
+
+A YAML file that starts with `$schema: "inst_var_type_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `inst_var_type_schema.json#` (constant) | ✓ |  |
+| `kind` | `instruction_variable_type` (constant) | ✓ |  |
+| `name` | `string` | ✓ |  |
+| `type` | `register_reference` \| `immediate` | ✓ |  |
+| `register_file` | `X` \| `F` \| `V` |  |  |
+| `access` | `R` \| `W` \| `RW` |  | Register access type: R - Read only (src) , W - Write only (dst), RW - Read/write (srcdst) |
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/inst_var_type_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>
