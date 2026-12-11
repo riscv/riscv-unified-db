@@ -98,6 +98,11 @@ def test_formats_golden(database, golden):
     golden(FIXTURES / "slice.go", format_go(content))
 
 
+def test_full_c_header_golden(database, golden):
+    """The whole C header for the bundled database, so a dropped instruction shows in review."""
+    golden(FIXTURES / "encoding.h", generate_encoding(database, "c"))
+
+
 def _bits(match: str) -> tuple[int, int]:
     value = int(match.replace("-", "0"), 2)
     mask = int("".join("0" if bit == "-" else "1" for bit in match), 2)
