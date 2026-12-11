@@ -1,0 +1,30 @@
+---
+title: Interrupt Code Schema (v0.1)
+sidebar_label: Interrupt Code Schema
+custom_edit_url: null
+# This file is auto-generated from interrupt_code_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+# Interrupt Code Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/interrupt_code_schema.json/v0.1/interrupt_code_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A YAML file that starts with `$schema: "interrupt_code_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `interrupt_code_schema.json#` (constant) | ✓ |  |
+| `kind` | `interrupt_code` (constant) | ✓ |  |
+| `name` | `string` | ✓ | Name of the interrupt, as a legal IDL variable name |
+| `display_name` | `string` | ✓ | Pretty display version of the name |
+| `num` | `integer` | ✓ | Interrupt number, as reported in the `*cause` CSRs (not including the leading INT bit) |
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | A condition (YAML structure or IDL function). See the conditions reference for details. |
+| `$source` | [`$source`](../v0.4/schema_defs.mdx#source) |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/interrupt_code_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>
