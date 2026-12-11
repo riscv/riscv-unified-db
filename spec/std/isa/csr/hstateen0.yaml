@@ -87,10 +87,11 @@ fields:
           - anyOf:
               - name: Smcsrind
               - name: Sscsrind
+              - name: Ssaia
     description: |
       The CSRIND bit in `hstateen0` controls access to the `siselect` and the
       `sireg*`, (really `vsiselect` and `vsireg*`) CSRs provided by the Sscsrind
-      extensions.
+      and Ssaia extensions.
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
