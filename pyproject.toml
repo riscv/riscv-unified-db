@@ -69,7 +69,7 @@ dev = [
   "pillow>=12.3",
   "pypdf>=6.19",
   "pypdfium2>=5.13",
-  "pytest==9.1.1",
+  "pytest==9.2.0",
   "pytest-cov>=7.1",
   "pytest-xdist>=3.8",
   "reuse==6.2",
