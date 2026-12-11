@@ -4,7 +4,7 @@
 # Developer tools and tasks. Run `mise tasks` to list the tasks.
 
 [tools]
-uv = "0.13.4"
+uv = "0.13.13"
 prek = "0.5.7"
 node = "24.18.0"
 cmake = "4.4.3"
