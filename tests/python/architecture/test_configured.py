@@ -139,6 +139,88 @@ def test_generic_repository_configurations(database):
         assert architecture.object_presence(real.instruction("add")) is add_presence
 
 
+@pytest.fixture(scope="module")
+def stateen_database():
+    return Database.from_path(ROOT / "spec/std/isa", schemas_path=ROOT / "spec/schemas")
+
+
+@pytest.mark.parametrize("xlen", [32, 64])
+def test_ssaia_defines_stateen_csrind(stateen_database, xlen):
+    real = stateen_database
+    aia = real.configure(
+        config(
+            mandatory_extensions=[
+                {"name": name, "version": ">= 0"}
+                for name in ("Sm", "S", "H", "Smstateen", "Ssstateen", "Ssaia")
+            ],
+            prohibited_extensions=[
+                {"name": name, "version": ">= 0"} for name in ("Smcsrind", "Sscsrind")
+            ],
+            params={"MXLEN": xlen},
+        )
+    )
+    assert aia.check().status is ArchitectureCheckStatus.VALID
+    for csr_name in ("mstateen0", "hstateen0"):
+        names = (csr_name, f"{csr_name}h") if xlen == 32 else (csr_name,)
+        for name in names:
+            fields = {field.name: aia.object_presence(field) for field in aia.csr_fields(name)}
+            assert fields["CSRIND"] is QueryPresence.MANDATORY, name
+        parameter = real.parameter(f"{csr_name[0].upper()}STATEEN_CSRIND_TYPE")
+        assert aia.object_presence(parameter) is QueryPresence.MANDATORY, parameter.name
+
+
+@pytest.mark.parametrize("xlen", [32, 64])
+def test_smcsrind_without_s_has_no_stateen_csrind(stateen_database, xlen):
+    real = stateen_database
+    machine = real.configure(
+        config(
+            mandatory_extensions=[
+                {"name": name, "version": ">= 0"} for name in ("Sm", "Smstateen", "Smcsrind")
+            ],
+            prohibited_extensions=[{"name": "S", "version": ">= 0"}],
+            params={"MXLEN": xlen},
+        )
+    )
+    assert machine.check().status is ArchitectureCheckStatus.VALID
+    names = ("mstateen0", "mstateen0h") if xlen == 32 else ("mstateen0",)
+    for name in names:
+        fields = {field.name: machine.object_presence(field) for field in machine.csr_fields(name)}
+        assert fields["CSRIND"] is QueryPresence.ABSENT, name
+    assert machine.object_presence(real.parameter("MSTATEEN_CSRIND_TYPE")) is QueryPresence.ABSENT
+
+
+@pytest.mark.parametrize("xlen", [32, 64])
+@pytest.mark.parametrize(
+    "mandatory,prohibited,status,presence",
+    [
+        pytest.param(
+            ("S",), (), ArchitectureCheckStatus.VALID, QueryPresence.MANDATORY, id="with-s"
+        ),
+        pytest.param(
+            (), ("S",), ArchitectureCheckStatus.VALID, QueryPresence.ABSENT, id="without-s"
+        ),
+        pytest.param(
+            ("S",), ("Ssaia",), ArchitectureCheckStatus.UNSAT, None, id="ssaia-prohibited"
+        ),
+    ],
+)
+def test_smaia_requires_ssaia_only_with_s(
+    stateen_database, xlen, mandatory, prohibited, status, presence
+):
+    architecture = stateen_database.configure(
+        config(
+            mandatory_extensions=[
+                {"name": name, "version": ">= 0"} for name in ("Sm", "Smaia", *mandatory)
+            ],
+            prohibited_extensions=[{"name": name, "version": ">= 0"} for name in prohibited],
+            params={"MXLEN": xlen},
+        )
+    )
+    assert architecture.check().status is status
+    if status is ArchitectureCheckStatus.VALID:
+        assert architecture.extension_presence("Ssaia") is presence
+
+
 def test_full_config_checks_exact_set_domains_and_defined_parameters(database):
     valid = database.configure(
         config(
