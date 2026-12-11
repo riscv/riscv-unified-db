@@ -55,7 +55,5 @@ requirements:
             equal: true
           - name: REPORT_VA_IN_VSTVAL_ON_INSTRUCTION_PAGE_FAULT
             equal: true
-          - name: REPORT_ENCODING_IN_VSTVAL_ON_VIRTUAL_INSTRUCTION
-            equal: true
           - name: REPORT_ENCODING_IN_VSTVAL_ON_ILLEGAL_INSTRUCTION
             equal: true
