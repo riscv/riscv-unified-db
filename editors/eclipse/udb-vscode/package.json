@@ -62,6 +62,6 @@
     "typescript": "7.0.2"
   },
   "dependencies": {
-    "vscode-languageclient": "^10.0.0"
+    "vscode-languageclient": "^12.0.0"
   }
 }
