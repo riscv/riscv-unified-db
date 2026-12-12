@@ -1,10 +1,10 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "v0.1",
+  "$id": "v0.2",
   "title": "Instruction Variable Type Schema",
   "description": "Schema for instruction variable type definitions",
   "type": "object",
-  "unevaluatedProperties": false,
+  "additionalProperties": false,
   "required": ["$schema", "kind", "name", "type"],
   "properties": {
     "$schema": {
@@ -18,6 +18,13 @@
     },
     "type": {
       "enum": ["register_reference", "immediate"]
+    },
+    "register_file": {
+      "enum": ["X", "F", "V"]
+    },
+    "access": {
+      "enum": ["R", "W", "RW"],
+      "description": "Register access type: R - Read only (src) , W - Write only (dst), RW - Read/write (srcdst)"
     }
   },
   "allOf": [
@@ -25,19 +32,20 @@
       "if": {
         "properties": {
           "type": {
-            "const": "register_reference"
+            "const": "immediate"
           }
         }
       },
       "then": {
-        "properties": {
-          "register_file": {
-            "enum": ["X", "F", "V"]
-          },
-          "access": {
-            "enum": ["R", "W", "RW"],
-            "description": "Register access type: R - Read only (src) , W - Write only (dst), RW - Read/write (srcdst)"
-          }
+        "not": {
+          "anyOf": [
+            {
+              "required": ["register_file"]
+            },
+            {
+              "required": ["access"]
+            }
+          ]
         }
       }
     }

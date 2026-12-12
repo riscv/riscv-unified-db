@@ -1,0 +1,17 @@
+$schema: config_schema.json#
+kind: architecture configuration
+type: fully configured
+description: Configured-prose test variant
+implemented_extensions:
+  - name: Sm
+    version: = 1.13
+  - name: I
+    version: = 2.1
+  - name: Zicbom
+    version: = 1.0.0
+params:
+  MXLEN: 64
+  CACHE_BLOCK_SIZE: 64
+  PMP_GRANULARITY: 5
+  PMA_GRANULARITY: 8
+name: cache-below

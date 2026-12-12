@@ -236,6 +236,14 @@ fields:
             if ($array_size(VUXLEN) > 1) {
               CSR[vsstatus].UXL = $bits(XRegWidth::XLEN64);
             }
+          } else if (($array_size(SXLEN) > 1) && ($array_size(VSXLEN) > 1) &&
+                     (csr_value.SXL == $bits(XRegWidth::XLEN32))) {
+            # VSXLEN cannot be wider than HSXLEN, so narrowing HSXLEN to 32
+            # narrows a mutable VSXL to 32, and VUXLEN with it.
+            CSR[hstatus].VSXL = $bits(XRegWidth::XLEN32);
+            if ($array_size(VUXLEN) > 1) {
+              CSR[vsstatus].UXL = $bits(XRegWidth::XLEN32);
+            }
           }
         }
         return csr_value.SXL;
