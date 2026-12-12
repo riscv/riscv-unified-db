@@ -21,7 +21,7 @@ dependencies {
   implementation "org.eclipse.xtext:org.eclipse.xtext.xbase.ide:${xtextVersion}"
 
 
-  implementation "io.github.classgraph:classgraph:4.8.201"
+  implementation "io.github.classgraph:classgraph:6.0.3"
   implementation "aopalliance:aopalliance:1.0"
 }
 
