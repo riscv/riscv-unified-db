@@ -54,16 +54,19 @@ fields:
     location: 28
     definedBy:
       extension:
-        anyOf:
-          - name: Smcsrind
-          - name: Sscsrind
+        allOf:
+          - name: S
+          - anyOf:
+              - name: Smcsrind
+              - name: Sscsrind
+              - name: Ssaia
     alias: mstateen0.CSRIND
     sw_write(csr_value): |
       CSR[mstateen0].CSRIND = csr_value.CSRIND;
       return csr_value.CSRIND;
     description: |
       The CSRIND bit in `mstateen0h` controls access to the `siselect`, `sireg*`, `vsiselect`, and the `vsireg*`
-      CSRs provided by the Sscsrind extensions.
+      CSRs provided by the Sscsrind and Ssaia extensions.
     type: RW
     reset_value: 0
   AIA:

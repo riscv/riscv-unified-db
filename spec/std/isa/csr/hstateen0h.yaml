@@ -72,6 +72,7 @@ fields:
           - anyOf:
               - name: Smcsrind
               - name: Sscsrind
+              - name: Ssaia
     alias: hstateen0.CSRIND
     sw_write(csr_value): |
       if (CSR[mstateen0].CSRIND == 1'b0){
@@ -82,7 +83,7 @@ fields:
     description: |
       The CSRIND bit in `hstateen0h` controls access to the `siselect` and the
       `sireg*`, (really `vsiselect` and `vsireg*`) CSRs provided by the Sscsrind
-      extensions.
+      and Ssaia extensions.
     type: RW
     reset_value: UNDEFINED_LEGAL
   AIA:

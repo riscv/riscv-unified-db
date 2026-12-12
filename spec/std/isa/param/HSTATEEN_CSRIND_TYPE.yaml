@@ -32,5 +32,6 @@ definedBy:
       - anyOf:
           - name: Smcsrind
           - name: Sscsrind
+          - name: Ssaia
       - name: H
       - name: Ssstateen
