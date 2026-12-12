@@ -93,7 +93,7 @@ def run_validation(
     **options: object,
 ) -> int:
     from riscv_udb.architecture.configuration import ConfigurationKind
-    from riscv_udb.architecture.configured import ArchitectureCheckStatus
+    from riscv_udb.architecture.configured import ArchitectureCheck, ArchitectureCheckStatus
     from riscv_udb.architecture.diagnostics import format_check_diagnostics
     from riscv_udb.architecture.encoding import OverlapKind
 
@@ -114,6 +114,22 @@ def run_validation(
     architecture = load_architecture(state, config, progress=progress)
     if validation == "cfg":
         result = architecture.check()
+        if (
+            result.status is not ArchitectureCheckStatus.UNSAT
+            and architecture.configuration.compatible
+        ):
+            compatible = architecture.check_compatible()
+            if compatible.status is not ArchitectureCheckStatus.VALID:
+                status = (
+                    ArchitectureCheckStatus.UNSAT
+                    if compatible.status is ArchitectureCheckStatus.UNSAT
+                    else ArchitectureCheckStatus.DEFERRED
+                )
+                result = ArchitectureCheck(
+                    status,
+                    (*result.diagnostics, *compatible.diagnostics),
+                    conflict=compatible.conflict,
+                )
         incomplete = False
         if result.status is ArchitectureCheckStatus.VALID and options.get("strict_partial"):
             incomplete = architecture.kind is not ConfigurationKind.FULL and (

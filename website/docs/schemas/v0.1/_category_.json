@@ -5,7 +5,6 @@
   "collapsed": true,
   "customProps": {
     "current": [
-      "config_schema",
       "exception_code_schema",
       "inst_subtype_schema",
       "inst_type_schema",
