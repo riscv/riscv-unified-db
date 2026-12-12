@@ -1,0 +1,54 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: stopei
+long_name: Supervisor Top External Interrupt
+address: 0x15C
+writable: true
+priv_mode: S
+length: SXLEN
+description: |
+  The `stopei` CSR reports the highest-priority external interrupt in the
+  supervisor-level IMSIC interrupt file of the hart that is both pending (in
+  the `eip` array) and enabled (in the `eie` array) and, if `eithreshold` is
+  nonzero, has an identity number below `eithreshold`. Lower identity numbers
+  have higher priority. When no interrupt qualifies, `stopei` is zero. The
+  value is not affected by `eidelivery` or by `sie` or `hie`.
+
+  A write to `stopei` ignores the value written. Instead, it claims the
+  interrupt currently reported: the pending bit for the identity in `IID` is
+  cleared. If `IID` is zero, the write has no effect. A combined read and
+  write (`csrrw`, `csrrs`, or `csrrc`) returns the value from before the
+  write, identifying the pending bit that was cleared.
+
+  `stopei` exists only when the hart has an IMSIC and S-mode. When bit 9 of
+  `mvien` is 1, attempts from S-mode to access `stopei` raise an
+  illegal-instruction exception.
+definedBy:
+  extension:
+    anyOf:
+      - name: Smaia
+      - name: Ssaia
+fields:
+  IID:
+    location: 26-16
+    description: |
+      Identity number of the reported external interrupt. Writes ignore
+      this value; see the CSR description.
+    type: RW-H
+    reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      return CSR[stopei].IID;
+  IPRIO:
+    location: 10-0
+    description: |
+      Priority of the reported external interrupt, which is always equal
+      to `IID`. Writes ignore this value; see the CSR description.
+    type: RW-H
+    reset_value: UNDEFINED_LEGAL
+    sw_write(csr_value): |
+      return CSR[stopei].IPRIO;

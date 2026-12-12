@@ -1,0 +1,48 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: vstopi
+long_name: Virtual Supervisor Top Interrupt
+address: 0xEB0
+virtual_address: 0xDB0
+writable: false
+priv_mode: VS
+length: VSXLEN
+description: |
+  The `vstopi` CSR reports the highest-priority interrupt for VS level. The
+  candidates are the major interrupts other than code 9 that are pending in
+  `vsip` and enabled in `vsie` (with priorities from `hviprio1` and
+  `hviprio2`); a supervisor external interrupt (code 9) when bit 9 is set in
+  both `vsip` and `vsie`, with its priority taken from `vstopei` or `hvictl`;
+  and, when `hvictl.VTI` is 1, the interrupt specified by the `IID`, `DPR`,
+  and `IPRIO` fields of `hvictl`. When no candidate qualifies, `vstopi` is
+  zero.
+
+  `vstopi` has the same format as `stopi`.
+definedBy:
+  extension:
+    allOf:
+      - name: H
+      - anyOf:
+          - name: Smaia
+          - name: Ssaia
+fields:
+  IID:
+    location: 27-16
+    description: |
+      Major interrupt number of the interrupt reported by `vstopi`.
+    type: RO-H
+    reset_value: UNDEFINED_LEGAL
+  IPRIO:
+    location: 7-0
+    description: |
+      Priority of the interrupt reported in `IID`. When `hvictl.IPRIOM` is
+      0, `IPRIO` reads as 1. When `hvictl.IPRIOM` is 1, `IPRIO` holds the
+      priority number of the reported interrupt if it is 1 to 255, and
+      otherwise is 0 or 255 following the same rules as `stopi`.
+    type: RO-H
+    reset_value: UNDEFINED_LEGAL
