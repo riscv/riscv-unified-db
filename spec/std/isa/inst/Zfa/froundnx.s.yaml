@@ -8,7 +8,10 @@ kind: instruction
 name: froundnx.s
 long_name: Floating-point Round Single-precision to Integer with Inexact
 description: |
-  No description available.
+  The `froundnx.s` instruction is defined like `fround.s`: it rounds the single-precision value in _fs1_ to an
+  integer using the rounding mode in the `rm` field and writes the result, as a single-precision value, to _fd_.
+  In addition, it sets the inexact exception flag if the rounded result differs from the input and the input is
+  not a NaN.
 definedBy:
   extension:
     name: Zfa
