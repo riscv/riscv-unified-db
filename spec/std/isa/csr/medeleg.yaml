@@ -588,6 +588,92 @@ fields:
       return MEDELEG_DELEGATABLE[15] ? CsrFieldType::RW : CsrFieldType::RO;
     reset_value(): |
       return MEDELEG_DELEGATABLE[15] ? UNDEFINED_LEGAL : 0;
+  SWC:
+    location: 18
+    description: |
+      *Software Check*
+
+      Delegates Software Check exceptions to (H)S-mode.
+      {%- if extensions.H -%}
+      Software Check exceptions may be further delegated to VS-mode if `hedeleg.SWC` is also set.
+      {%- endif -%}
+
+      Exceptions are never taken into a less-privileged mode, regardless of `medeleg`.
+
+      The handling mode is determined as follows:
+
+      {%- if extensions.H -%}
+      [separator="!",%autowidth, %footer]
+      !===
+      .2+! [.rotate]#`medeleg.SWC`# .2+! [.rotate]#`hedeleg.SWC`# 4+^.>! Current Mode
+      .>h! `M-mode` .>h! `HS-mode` .>h! `VS-mode` .>h! `VU-mode`
+
+      ! 0 ! 0 ! M ! M  ! M  ! M
+      ! 0 ! 1 ! M ! M  ! M  ! M
+      ! 1 ! 0 ! M ! HS ! HS ! HS
+      ! 1 ! 1 ! M ! HS ! VS ! VS
+      !===
+      {%- else -%}
+      [separator="!",%autowidth, %footer]
+      !===
+      .2+! [.rotate]#`medeleg.SWC`# 2+^.>! Current Mode
+      .>h! `M-mode` .>h! `S-mode`
+
+      ! 0 ! M ! M
+      ! 1 ! M ! S
+      !===
+      {%- endif -%}
+    type(): |
+      return MEDELEG_DELEGATABLE[18] ? CsrFieldType::RW : CsrFieldType::RO;
+    reset_value(): |
+      return MEDELEG_DELEGATABLE[18] ? UNDEFINED_LEGAL : 0;
+    definedBy:
+      extension:
+        name: Sm
+        version: ">= 1.13"
+  HWE:
+    location: 19
+    description: |
+      *Hardware Error*
+
+      Delegates Hardware Error exceptions to (H)S-mode.
+      {%- if extensions.H -%}
+      Hardware Error exceptions may be further delegated to VS-mode if `hedeleg.HWE` is also set.
+      {%- endif -%}
+
+      Exceptions are never taken into a less-privileged mode, regardless of `medeleg`.
+
+      The handling mode is determined as follows:
+
+      {%- if extensions.H -%}
+      [separator="!",%autowidth, %footer]
+      !===
+      .2+! [.rotate]#`medeleg.HWE`# .2+! [.rotate]#`hedeleg.HWE`# 4+^.>! Current Mode
+      .>h! `M-mode` .>h! `HS-mode` .>h! `VS-mode` .>h! `VU-mode`
+
+      ! 0 ! 0 ! M ! M  ! M  ! M
+      ! 0 ! 1 ! M ! M  ! M  ! M
+      ! 1 ! 0 ! M ! HS ! HS ! HS
+      ! 1 ! 1 ! M ! HS ! VS ! VS
+      !===
+      {%- else -%}
+      [separator="!",%autowidth, %footer]
+      !===
+      .2+! [.rotate]#`medeleg.HWE`# 2+^.>! Current Mode
+      .>h! `M-mode` .>h! `S-mode`
+
+      ! 0 ! M ! M
+      ! 1 ! M ! S
+      !===
+      {%- endif -%}
+    type(): |
+      return MEDELEG_DELEGATABLE[19] ? CsrFieldType::RW : CsrFieldType::RO;
+    reset_value(): |
+      return MEDELEG_DELEGATABLE[19] ? UNDEFINED_LEGAL : 0;
+    definedBy:
+      extension:
+        name: Sm
+        version: ">= 1.13"
   IGPF:
     location: 20
     description: |
