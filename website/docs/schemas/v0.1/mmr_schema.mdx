@@ -1,0 +1,50 @@
+---
+title: MMR Schema (v0.1)
+sidebar_label: MMR Schema
+custom_edit_url: null
+# This file is auto-generated from mmr_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
+# MMR Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/mmr_schema.json/v0.1/mmr_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A memory-mapped register specification
+
+A YAML file that starts with `$schema: "mmr_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `mmr_schema.json#` (constant) | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
+| `kind` | `mmr` (constant) | ✓ | Object type |
+| `name` | `string` | ✓ | MMR name |
+| `long_name` | `string` | ✓ | One line description for the MMR |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Function of the register |
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension(s) that define the MMR |
+| `physical_address` | `integer` | ✓ | Physical memory address of the register |
+| `writable` | `boolean` | ✓ | Whether or not the register can be written by software |
+| `length` | `8` \| `16` \| `32` \| `64` \| `128` | ✓ | Length, in bits, of the register. Must be a fixed integer (no XLEN-dependent lengths for MMIO). |
+| `fields` | `object` [↓&nbsp;details](#fields-schema) |  | fields of this MMR |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+<details id="fields-schema" className="schema-details">
+<summary>Fields of <code>fields</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `^[a-zA-Z].*$` | [`csr_field`](../v0.3/csr_schema.mdx#csr_field) |  | Field in a CSR register |
+
+</details>
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/mmr_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

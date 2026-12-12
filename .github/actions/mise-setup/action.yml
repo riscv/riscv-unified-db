@@ -2,57 +2,27 @@
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
 name: mise setup
-description: Set up mise environment and install project dependencies
+description: Install the mise tools and cache uv and npm downloads
 inputs:
-  toolchain:
-    description: Whether to pull/build the RISC-V toolchain container (for C++ jobs)
-    default: 'false'
+  python-version:
+    description: Python version that uv uses for the project environment
+    default: '3.14'
 runs:
   using: composite
   steps:
     - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
       with:
         version: 2026.10.17
-    # Write the toolchain preference before bin/setup runs.
-    - name: Configure toolchain
+    - name: Select the Python version
       shell: bash
-      run: |
-        if [[ "${{ inputs.toolchain }}" == "true" ]]; then
-          echo "UDB_TOOLCHAIN_CONTAINER=1" > .toolchain-local
-          echo "UDB_TOOLCHAIN_CONTAINER=1" >> "$GITHUB_ENV"
-        else
-          echo "UDB_TOOLCHAIN_NONE=1" > .toolchain-local
-          echo "UDB_TOOLCHAIN_NONE=1" >> "$GITHUB_ENV"
-        fi
-    # Docker Buildx must be available before bin/setup runs. The setup script
-    # can call _pull_or_build_toolchain_image, which uses buildx in CI.
-    - name: Set up Docker Buildx
-      if: inputs.toolchain == 'true'
-      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-    - name: Login to GHCR
-      if: inputs.toolchain == 'true'
-      uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-      with:
-        registry: ghcr.io
-        username: ${{ github.actor }}
-        password: ${{ github.token }}
-    # Cache downloaded artifacts only; let bundler, uv, and aube use their default
-    # install locations in the workspace/environment.
-    - name: Cache udb native deps (z3, espresso, eqntott, must)
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: ~/.cache/udb
-        key: udb-deps-${{ runner.os }}-${{ hashFiles('tools/ruby-gems/udb/lib/udb/Z3_VERSION', 'tools/ruby-gems/udb/lib/udb/ESPRESSO_VERSION', 'tools/ruby-gems/udb/lib/udb/EQNTOTT_VERSION', 'tools/ruby-gems/udb/lib/udb/MUST_VERSION') }}
+      run: echo "UV_PYTHON=${{ inputs.python-version }}" >> "$GITHUB_ENV"
     - name: Cache uv packages
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.cache/uv
-        key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
-    - name: Cache aube packages
+        key: uv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('uv.lock') }}
+    - name: Cache npm packages
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
-        path: ~/.local/share/aube/store
-        key: aube-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json', 'tools/eclipse/udb-vscode/package-lock.json', 'tools/eclipse/udb-vscode/package.json') }}
-    - name: Set up environment and install dependencies
-      shell: bash
-      run: ./bin/setup
+        path: ~/.npm
+        key: npm-${{ runner.os }}-${{ hashFiles('website/package-lock.json', 'editors/eclipse/udb-vscode/package-lock.json') }}

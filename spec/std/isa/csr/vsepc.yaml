@@ -32,15 +32,10 @@ fields:
       On an exception return from VS-mode (from the SRET instruction),
       control transfers to the virtual address read out of `vsepc.PC`.
 
-      <%- if ext?(:Zca) && !(ext?(:C) && MUTABLE_MISA_C == true) -%>
-      Because PCs are always halfword-aligned, bit 0 of `vsepc.PC` is always
-      read-only 0.
+      {% if not (extensions.C or extensions.Zca) %}Because PCs are always word-aligned, bits 1:0 of `vsepc.PC` are always
+      read-only 0.{% elif not (extensions.C and params.MUTABLE_MISA_C == True) %}Because PCs are always halfword-aligned,
+      bit 0 of `vsepc.PC` is always read-only 0.{% endif %}
 
-      <%- elsif !ext?(:Zca) -%>
-      Because PCs are always word-aligned, bits 1:0 of `vsepc.PC` are always
-      read-only 0.
-
-      <%- end -%>
       [when,"ext?(:C) && MUTABLE_MISA_C == true"]
       Bit 0 of `vsepc.PC` is always read-only 0.
       When `misa.C` is clear, bit 1 is masked to zero. Writes to bit 1 are still captured, and

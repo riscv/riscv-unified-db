@@ -1,0 +1,125 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+"""Shared fixtures and execution-layer policy for the Python test suite."""
+
+from __future__ import annotations
+
+import os
+import shutil
+from collections.abc import Callable
+from functools import cache
+from pathlib import Path
+
+import pytest
+
+from riscv_udb import Configuration, Database
+from riscv_udb.database.schema import SchemaStore
+
+ROOT = Path(__file__).parents[1]
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--update-goldens",
+        action="store_true",
+        help="replace reviewed golden files with current Python output",
+    )
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        if "golden" in getattr(item, "fixturenames", ()):
+            item.add_marker(pytest.mark.golden)
+
+
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    for marker in item.iter_markers("needs_tool"):
+        tool = str(marker.args[0])
+        if shutil.which(tool) is not None:
+            continue
+        message = f"required external tool is unavailable: {tool}"
+        if os.environ.get("UDB_REQUIRE_TOOLS") == "1":
+            pytest.fail(message, pytrace=False)
+        pytest.skip(message)
+
+
+@pytest.fixture(scope="session")
+def database() -> Database:
+    return Database.bundled()
+
+
+@pytest.fixture(scope="session")
+def resolved(database: Database):
+    return database
+
+
+@pytest.fixture(scope="session")
+def configured(resolved) -> Callable[[str], object]:
+    @cache
+    def load(name: str):
+        configuration = (
+            Configuration.load(ROOT / "cfgs/mc100-32-full-example.yaml")
+            if name == "full"
+            else Configuration.load(name)
+        )
+        return resolved.configure(configuration)
+
+    return load
+
+
+@pytest.fixture(scope="session")
+def configured_custom() -> Callable[[str], object]:
+    @cache
+    def load(name: str):
+        configuration = Configuration.load(ROOT / "cfgs" / f"{name}.yaml")
+        if configuration.overlay is None:
+            database = Database.bundled()
+        else:
+            database = Database.bundled(
+                overlays=(ROOT / "spec/custom/isa" / configuration.overlay,)
+            )
+        return database.configure(configuration)
+
+    return load
+
+
+@pytest.fixture(scope="session")
+def schema_store() -> SchemaStore:
+    root = Database.bundled().schemas_root
+    assert root is not None
+    return SchemaStore(root)
+
+
+class Golden:
+    """Compare output with reviewed files; rewrite them with ``--update-goldens``."""
+
+    def __init__(self, update: bool) -> None:
+        self.update = update
+
+    def __call__(self, path: Path, content: bytes | str) -> None:
+        payload = content.encode() if isinstance(content, str) else content
+        if self.update:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(payload)
+        assert path.exists(), f"{path} is missing; run pytest --update-goldens"
+        assert path.read_bytes() == payload, f"{path} differs; run pytest --update-goldens"
+
+    def tree(self, root: Path, files: dict[str, bytes | str]) -> None:
+        """Compare a complete directory. Update also removes files that are not in ``files``."""
+        if self.update and root.exists():
+            for path in sorted(root.rglob("*"), reverse=True):
+                relative = path.relative_to(root).as_posix()
+                if path.is_file() and relative not in files:
+                    path.unlink()
+                elif path.is_dir() and not any(path.iterdir()):
+                    path.rmdir()
+        for relative, content in files.items():
+            self(root / relative, content)
+        actual = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+        assert actual == set(files), f"{root} differs; run pytest --update-goldens"
+
+
+@pytest.fixture(scope="session")
+def golden(request: pytest.FixtureRequest) -> Golden:
+    return Golden(request.config.getoption("--update-goldens"))
