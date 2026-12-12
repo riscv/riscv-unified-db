@@ -248,17 +248,18 @@ class Configuration:
         root = package_data_root()
         path = Path(pointer)
         parts = pointer.split("/")
-        if not path.is_absolute() and all(part not in ("", ".", "..") for part in parts):
+        is_file_name = pointer.endswith((".yaml", ".yml"))
+        if (
+            not is_file_name
+            and not path.is_absolute()
+            and all(part not in ("", ".", "..") for part in parts)
+        ):
             named = root.joinpath("cfgs", *parts[:-1], f"{parts[-1]}.yaml")
             if named.is_file():
                 return Configuration._from_package(
                     f"cfgs/{pointer}.yaml", schema_store=schema_store
                 )
-        if not (
-            pointer.endswith((".yaml", ".yml"))
-            or path.is_absolute()
-            or pointer.startswith(("./", "../"))
-        ):
+        if not (is_file_name or path.is_absolute() or pointer.startswith(("./", "../"))):
             raise ConfigurationError(
                 f"cannot resolve compatible pointer {pointer!r}: it is not a configuration under"
                 " cfgs/ and not a file path (a .yaml or .yml name, an absolute path, or a path"
