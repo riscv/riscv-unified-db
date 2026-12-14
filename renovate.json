@@ -161,7 +161,8 @@
     {
       "description": "Update the LLVM commit weekly",
       "matchDepNames": ["llvm-project"],
-      "schedule": ["before 6am on monday"]
+      "schedule": ["before 6am on monday"],
+      "minimumReleaseAge": null
     },
     {
       "description": "The Eclipse Maven projects use the Xtext and Tycho custom managers",
