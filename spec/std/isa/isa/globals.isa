@@ -1934,10 +1934,10 @@ function gstage_page_walk {
 
     ppn = CSR[hgatp].PPN;
 
-    for (U32 i = (LEVELS - 1); i >= 0; i--) {
+    for (U32 I = (LEVELS - 1); I >= 0; I--) {
       # first level is x4 for G-stage, so add two bits to the vpn size
-      U32 this_vpn_size = (i == (LEVELS - 1)) ? VPN_SIZE + 2 : VPN_SIZE;
-      U32 vpn = (gpaddr >> (12 + VPN_SIZE*i)) & ((1 << this_vpn_size) - 1);
+      U32 this_vpn_size = (I == (LEVELS - 1)) ? VPN_SIZE + 2 : VPN_SIZE;
+      U32 vpn = (gpaddr >> (12 + VPN_SIZE*I)) & ((1 `<< this_vpn_size) - 1);
 
       Bits<PA_SIZE> pte_paddr = (ppn << 12) + (vpn * (PTESIZE/8));
 
@@ -1990,6 +1990,9 @@ function gstage_page_walk {
 
       if (pte_flags.R == 1 || pte_flags.X == 1) {
         # leaf page table
+        Bits<PA_SIZE> paddr_base = pte[PA_SIZE-3:I*VPN_SIZE + 10] `<< (I*VPN_SIZE + 12);
+        Bits<PA_SIZE> offset = gpaddr[I*VPN_SIZE + 11:0];
+
         if (pte_flags.U == 0) {
           # all g-stage tables *must* be user mode accessible
           # since all g-stage accesses appear like U-mode accesses
@@ -2013,7 +2016,7 @@ function gstage_page_walk {
         }
 
         # ensure remaining PPN bits are zero, otherwise there is a misaligned super page
-        if ((i > 0) && (pte[(i-1)*VPN_SIZE:0] != 0)) {
+        if ((I > 0) && (pte[I*VPN_SIZE + 9:10] != 0)) {
           raise_guest_page_fault(op, gpaddr, vaddr, tinst, effective_mode);
         }
 
@@ -2059,10 +2062,10 @@ function gstage_page_walk {
             if (!success) {
               # the PTE changed between the read during the walk and the attempted atomic update
               # roll back, and try this level again
-              i = i + 1;
+              I = I + 1;
             } else {
               # successful translation and update
-              result.paddr = pte_paddr;
+              result.paddr = paddr_base + offset;
               if ((xlen() == 64) && (PTESIZE >= 64)) {
                 result.pbmt = $enum(Pbmt, pte[62:61]);
               }
@@ -2075,9 +2078,16 @@ function gstage_page_walk {
           }
         }
 
+        # successful translation
+        result.paddr = paddr_base + offset;
+        if ((xlen() == 64) && (PTESIZE >= 64)) {
+          result.pbmt = $enum(Pbmt, pte[62:61]);
+        }
+        result.pte_flags = pte_flags;
+        return result;
       } else {
         # pointer to next level
-        if (i == 0) {
+        if (I == 0) {
           # a pointer can't exist on the last level
           raise_guest_page_fault(op, gpaddr, vaddr, tinst, effective_mode);
         }
@@ -2100,7 +2110,7 @@ function gstage_page_walk {
         }
 
         # fall through to next level
-        ppn = pte[PA_SIZE-3:10] << 12;
+        ppn = pte[PA_SIZE-3:10];
       }
     }
     unreachable();
@@ -2331,7 +2341,7 @@ function stage1_page_walk {
         }
 
         # ensure remaining PPN bits are zero, otherwise there is a misaligned super page
-        raise (page_fault_code, mode(), vaddr) if ((I > 0) && (pte[I*VPN_SIZE + 10:10] != 0));
+        raise (page_fault_code, mode(), vaddr) if ((I > 0) && (pte[I*VPN_SIZE + 9:10] != 0));
 
         # check access and dirty bits
         if ((pte_flags.A == 0)         # access is clear
