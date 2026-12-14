@@ -6,7 +6,7 @@
       "type": "cppdbg",
       "request": "launch",
       "program": "${workspaceFolder}/gen/cpp-hart/rv64_debug/build/iss",
-      "args": ["-m", "rv64", "-c", "${workspaceFolder}/cfgs/rv64-riscv-tests.yaml", "--mm", "${workspaceFolder}/cfgs/memmap.json", "-g", "${workspaceFolder}/ext/riscv-tests/isa/rv64ui-p-add"],
+      "args": ["-m", "rv64", "-c", "${workspaceFolder}/cfgs/rv64-riscv-tests.yaml", "--mm", "${workspaceFolder}/cfgs/memmap.json", "-g", "${workspaceFolder}/gen/sail-riscv-tests/riscv-tests/rv64ui-p-add"],
       "stopAtEntry": true,
       "cwd": "${workspaceFolder}",
       "environment": [],
@@ -31,7 +31,7 @@
       "name": "RISC-V Application debug Launch",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/gen/riscv-tests/rv64/rv64ui-p-add",
+      "program": "${workspaceFolder}/gen/sail-riscv-tests/riscv-tests/rv64ui-p-add",
       "miDebuggerServerAddress": "localhost:2159",
       "stopAtEntry": true,
       "cwd": "${workspaceFolder}",
@@ -54,34 +54,6 @@
       ]
     },
     {
-      "name": "Vector rv32 Debug Launch",
-      "type": "cppdbg",
-      "request": "launch",
-      "program": "${workspaceFolder}/gen/cpp-hart/rv32-RelWithDebInfo/build/iss",
-      "args": [
-        "-m", "rv32",
-        "-c", "${workspaceFolder}/cfgs/rv32-vector.yaml",
-        "${workspaceFolder}/gen/riscv-vector-tests/rv32/rv32uv-p-vsetvli"],
-      "stopAtEntry": true,
-      "cwd": "${workspaceFolder}",
-      "environment": [],
-      "externalConsole": false,
-      "MIMode": "gdb",
-      "miDebuggerPath": "gdb",
-      "setupCommands": [
-          {
-              "description": "Enable pretty-printing for gdb",
-              "text": "-enable-pretty-printing",
-              "ignoreFailures": true
-          },
-          {
-              "description": "Set default value display to hex",
-              "text": "-gdb-set output-radix 16",
-              "ignoreFailures": true
-          }
-      ]
-    },
-    {
       "type": "cppdbg",
       "name": "Run MC100-32 iss",
       "request": "launch",
@@ -96,7 +68,7 @@
       "args": [
         "-m", "MC100-32", "-c",
         "${workspaceFolder}/cfgs/mc100-32-full-example.yaml",
-        "gen/riscv-tests/rv32/rv32mi-p-mcsr"
+        "gen/sail-riscv-tests/riscv-tests/rv32mi-p-mcsr"
       ],
       "linux": {
         "MIMode": "gdb",

@@ -139,6 +139,15 @@
       "depNameTemplate": "llvm-project",
       "packageNameTemplate": "https://github.com/llvm/llvm-project.git",
       "datasourceTemplate": "git-refs"
+    },
+    {
+      "description": "sail-riscv-tests release downloaded by fetch:riscv-tests",
+      "customType": "regex",
+      "managerFilePatterns": ["/^mise-tasks/fetch/riscv-tests$/"],
+      "matchStrings": ["version=(?<currentValue>\\d{4}-\\d{2}-\\d{2})"],
+      "depNameTemplate": "riscv-software-src/sail-riscv-tests",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
     }
   ],
   "packageRules": [
