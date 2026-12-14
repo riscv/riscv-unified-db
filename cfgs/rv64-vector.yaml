@@ -1,6 +1,6 @@
-# yaml-language-server: $schema=../schemas/config_schema.json
+# yaml-language-server: $schema=../spec/schemas/config_schema.json
 ---
-$schema: https://riscv.org/udb/schemas/config_schema-0.1.0.json
+$schema: config_schema.json#
 kind: architecture configuration
 type: fully configured
 name: rv64-vector
@@ -219,9 +219,9 @@ params:
   MSTATEEN0_SE0_TYPE: rw
   MSTATEEN0_C_TYPE: rw
   SSTATEEN0_C_TYPE: rw
-  MSTATEEN1_SE0_TYPE: rw
-  MSTATEEN2_SE0_TYPE: rw
-  MSTATEEN3_SE0_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
   # Zvl32b parameters
   MUTABLE_MISA_V: false
   HW_MSTATUS_VS_DIRTY_UPDATE: imprecise

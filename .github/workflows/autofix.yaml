@@ -8,13 +8,11 @@ permissions:
 jobs:
   autofix:
     runs-on: ubuntu-latest
-    env:
-      UDB_TOOLCHAIN_NONE: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Set up mise environment
         uses: "./.github/actions/mise-setup"
-      - run: ./bin/chore gen all
+      - run: mise run gen
       - uses: autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a # v1.3.4

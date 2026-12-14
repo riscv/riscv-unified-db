@@ -1,0 +1,109 @@
+---
+title: CSR Schema (v0.3)
+sidebar_label: CSR Schema
+custom_edit_url: null
+# This file is auto-generated from csr_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
+# CSR Schema
+
+<p className="schema-meta">Version `v0.3` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/csr_schema.json/v0.3/csr_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A CSR register specification
+
+A YAML file that starts with `$schema: "csr_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `csr_schema.json#` (constant) | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
+| `kind` | `csr` (constant) | ✓ | Object type |
+| `name` | [`csr_name`](../v0.4/schema_defs.mdx#csr_name) | ✓ | CSR name |
+| `long_name` | `string` | ✓ | One line description for the CSR |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Function of the field |
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension(s) that define the CSR |
+| `writable` | `boolean` | ✓ | Whether or not the CSR can be written by software (i.e., is read-write) |
+| `priv_mode` | `M` \| `S` \| `U` \| `VS` \| `D` | ✓ |  |
+| `length` | `32` \| `64` \| `MXLEN` \| `SXLEN` \| `VSXLEN` \| `XLEN` | ✓ | Length, in bits, of the CSR. Can either be a 32, 64 or MXLEN, SXLEN, VSXLEN to indicate that it is dependent on the effective XLEN for a given mode. XLEN here refers to the effective XLEN in the current execution mode. |
+| `address` | `integer` |  | Address of the CSR, as given to the CSR access instructions of the `Zicsr` extension |
+| `indirect_address` | `integer` |  | Indirect address of the CSR, as given to the indirect CSRs of the `Smcsrind`/`Sscsrind` extensions |
+| `indirect_slot` | `integer` |  | Indirect window slot of the CSR, corresponding to its appearance in *ireg&lt;slot&gt; |
+| `virtual_address` | `any` |  |  |
+| `requires` | `string` |  | Extension that must be implemented for this CSR to exist |
+| `fields` | `object` [↓&nbsp;details](#fields-schema) |  | fields of this CSR |
+| `sw_read()` | `string` |  | Function that returns the value of the CSR when read by software (i.e., a Zicsr instruction). If not specified, the value last written (through hw_write) is returned. |
+| `sw_read_ast` | `object` |  |  |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+<details id="fields-schema" className="schema-details">
+<summary>Fields of <code>fields</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `^[a-zA-Z].*$` | [`csr_field`](#csr_field) |  | Field in a CSR register |
+
+</details>
+
+
+
+## Definitions
+
+Named types that the fields on this page refer to.
+
+### `csr_field`
+
+Field in a CSR register
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Function of the field |
+| `name` | `string` |  | Name of the field. Optional because it is implied by the object key of the CSR object holding the field |
+| `long_name` | `string` |  | One line description of the CSR field |
+| `location` | [`field_location`](../v0.4/schema_defs.mdx#field_location) |  | Location of the field within the CSR register |
+| `location_rv32` | [`field_location`](../v0.4/schema_defs.mdx#field_location) |  | Location of the field within the CSR register when the effective XLEN of the current mode is 32 |
+| `location_rv64` | [`field_location`](../v0.4/schema_defs.mdx#field_location) |  | Location of the field within the CSR register when the effective XLEN of the current mode is 64 |
+| `reset_value` | One of: `integer` \| `UNDEFINED_LEGAL` (constant) [↓&nbsp;details](#csr-field-reset-value-schema) |  | Value of the state after reset. Can be UNDEFINED_LEGAL for the generic architecture spec, but must have an integer value for the implementation spec |
+| `reset_value()` | `string` |  | Configuration-dependent value of the state after reset. Can be UNDEFINED_LEGAL for the generic architecture spec, but must have an integer value for the implementation spec. |
+| `reset_value_ast` | `object` |  |  |
+| `sw_write(csr_value)` | `string` |  | Function implementing custom write behavior for the CSR. Given a 'value', return either the value to be written in the field or false if the write would be illegal. 'value' is the value of the entire CSR, which is sometimes needed to detect illegal writes |
+| `sw_write_ast` | `object` |  |  |
+| `type` | `RO` \| `RO-H` \| `RW` \| `RW-R` \| `RW-H` \| `RW-RH` |  | Type of the field. One of:  * RO: Read-only immutable  * RO-H: Read-only, updated by hardware  * RW: Read-write, not updated by hardware  * RW-R: Read-write, but values are restricted. sw_write(value) must be provided  * RW-H: Read-write, with hardware updates  * RW-RH: Read-write, with hardware updates, but values are restricted. sw_write(value) must be provided |
+| `type()` | `string` |  | Function that returns a configuration-dependent type. The return value should be a CsrFieldType enum, and must be compile-time-known. |
+| `type_ast` | `object` |  |  |
+| `alias` | One of: [`csr_field`](../v0.4/schema_defs.mdx#csr_field) \| [`csr_field_bits`](../v0.4/schema_defs.mdx#csr_field_bits) \| Array&lt;One of: [`csr_field`](../v0.4/schema_defs.mdx#csr_field) \| [`csr_field_bits`](../v0.4/schema_defs.mdx#csr_field_bits)&gt; |  | When specified, indicates that this field aliases (a portion of) another CSR field |
+| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | Where this field is defined: indicates that the field is only present if the extension(s) are implemented. If definedBy is not given, defaults to the definedBy field of the parent CSR |
+| `affectedBy` | One of: `string` \| Array&lt;`string`&gt; [↓&nbsp;details](#csr-field-affectedby-schema) |  | Extension(s) that affect the definition of the field beyond the extension (or base) the field is originally defined in |
+
+<details id="csr-field-reset-value-schema" className="schema-details">
+<summary>Options of <code>reset_value</code></summary>
+
+Exactly one of:
+
+**Option 1:** `integer` — A precise reset value
+
+**Option 2:** `UNDEFINED_LEGAL` (constant) — State is undefined, though it must be a legal value for the state.
+
+</details>
+
+<details id="csr-field-affectedby-schema" className="schema-details">
+<summary>Options of <code>affectedBy</code></summary>
+
+Exactly one of:
+
+**Option 1:** `string` (pattern `^(RV64)|([A-WY]|(Z[a-z]+)|(S[a-z]+))$`)
+
+**Option 2:** Array&lt;`string`&gt;
+
+</details>
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/csr_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>
