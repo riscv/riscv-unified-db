@@ -289,7 +289,7 @@ target_compile_definitions(test_regfile PRIVATE
 
 include(CTest)
 include(Catch)
-catch_discover_tests(test_bits_directed EXTRA_ARGS --rng-seed 1234)
+catch_discover_tests(test_bits_directed EXTRA_ARGS --rng-seed=1234)
 catch_discover_tests(test_regfile)
 catch_discover_tests(test_util)
 
