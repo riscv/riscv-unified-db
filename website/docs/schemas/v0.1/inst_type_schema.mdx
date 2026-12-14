@@ -1,0 +1,76 @@
+---
+title: Instruction Type Schema (v0.1)
+sidebar_label: Instruction Type Schema
+custom_edit_url: null
+# This file is auto-generated from inst_type_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
+# Instruction Type Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/inst_type_schema.json/v0.1/inst_type_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+Schema for instruction type definitions
+
+A YAML file that starts with `$schema: "inst_type_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `inst_type_schema.json#` (constant) | ✓ |  |
+| `kind` | `instruction_type` (constant) | ✓ |  |
+| `name` | [`inst_type_name`](../v0.4/schema_defs.mdx#inst_type_name) | ✓ |  |
+| `description` | `string` | ✓ |  |
+| `length` | `16` \| `32` | ✓ | Length, in bits, of the encoding |
+| `opcodes` | `object` [↓&nbsp;details](#opcodes-schema) | ✓ |  |
+| `variables` | `object` [↓&nbsp;details](#variables-schema) |  |  |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+<details id="opcodes-schema" className="schema-details">
+<summary>Fields of <code>opcodes</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `^\$parent_of$` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+| Key matching `^[a-z][a-zA-Z0-9]*$` | `object` [↓&nbsp;details](#opcodes-key-2-schema) |  |  |
+
+<details id="opcodes-key-2-schema" className="schema-details">
+<summary>Fields of each matching value</summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `location` | [`field_location`](../v0.4/schema_defs.mdx#field_location) | ✓ | Location of a field in a register |
+
+</details>
+
+</details>
+
+<details id="variables-schema" className="schema-details">
+<summary>Fields of <code>variables</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Key matching `^[a-z][a-zA-Z0-9]*$` | `object` [↓&nbsp;details](#variables-key-schema) |  |  |
+
+<details id="variables-key-schema" className="schema-details">
+<summary>Fields of each matching value</summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `$parent_of` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+
+</details>
+
+</details>
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/inst_type_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

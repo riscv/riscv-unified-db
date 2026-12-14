@@ -1,0 +1,592 @@
+---
+title: Common patterns used by all schemas (v0.1)
+sidebar_label: Common patterns used by all schemas
+custom_edit_url: null
+# This file is auto-generated from schema_defs.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
+# Common patterns used by all schemas
+
+<span class="badge badge--secondary">v0.1</span>
+
+<br />
+
+:::note[Auto-generated]
+This page is generated from [`schema_defs.json`](https://github.com/riscv/riscv-unified-db/blob/main/spec/schemas/schema_defs.json) by the [schema doc generator](https://github.com/riscv/riscv-unified-db/blob/main/src/udb/generators/schemas/_render.py). To update this page, edit the schema file and run `mise run gen`.
+:::
+
+
+## Definitions
+
+<details id="$source">
+<summary><strong><code>$source</code></strong> — Path to the source file containing this object</summary>
+
+Path to the source file containing this object
+
+**Type:** `string`
+
+</details>
+
+<details id="semantic-version">
+<summary><strong><code>semantic_version</code></strong></summary>
+
+**Type:** `string`
+
+</details>
+
+<details id="rvi-version">
+<summary><strong><code>rvi_version</code></strong></summary>
+
+**Type:** `string`
+
+</details>
+
+<details id="csr-name">
+<summary><strong><code>csr_name</code></strong> — CSR name</summary>
+
+CSR name
+
+**Type:** `string`
+
+</details>
+
+<details id="csr-field">
+<summary><strong><code>csr_field</code></strong> — CSR field</summary>
+
+CSR field
+
+**Type:** `string`
+
+</details>
+
+<details id="csr-field-bits">
+<summary><strong><code>csr_field_bits</code></strong> — CSR field</summary>
+
+CSR field
+
+**Type:** `string`
+
+</details>
+
+<details id="field-location">
+<summary><strong><code>field_location</code></strong> — Location of a field in a register</summary>
+
+Location of a field in a register
+
+</details>
+
+<details id="bit-length-value">
+<summary><strong><code>bit_length_value</code></strong> — Bit width value for a register or field</summary>
+
+Bit width value for a register or field
+
+</details>
+
+<details id="register-name">
+<summary><strong><code>register_name</code></strong> — Register name</summary>
+
+Register name
+
+**Type:** `string`
+
+</details>
+
+<details id="register-file-name">
+<summary><strong><code>register_file_name</code></strong> — Register file name</summary>
+
+Register file name
+
+**Type:** `string`
+
+</details>
+
+<details id="register-alias">
+<summary><strong><code>register_alias</code></strong> — Register alias or ABI mnemonic</summary>
+
+Register alias or ABI mnemonic
+
+**Type:** `string`
+
+</details>
+
+<details id="possibly-split-field-location">
+<summary><strong><code>possibly_split_field_location</code></strong> — Location specifier for a field</summary>
+
+Location specifier for a field
+
+</details>
+
+<details id="revision-history-entry">
+<summary><strong><code>revision_history_entry</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `revision` | [`semantic_version`](#semantic-version) | ✓ | Revision number |
+| `date` | `string` | ✓ | The date of the change |
+| `changes` | Array&lt;`string`&gt; | ✓ | List of changes |
+
+</details>
+
+<details id="spec-state">
+<summary><strong><code>spec_state</code></strong> — Ratification state of a specification or extension version: `development` (actively being worked on), `frozen` (feature-complete, under review), `public-review` (open for public comment), `ratification-ready` (approved by the task group, awaiting board vote), `ratified` (officially approved by RISC-V International), or `nonstandard-released` (released but not part of the RISC-V standard).</summary>
+
+Ratification state of a specification or extension version: `development` (actively being worked on), `frozen` (feature-complete, under review), `public-review` (open for public comment), `ratification-ready` (approved by the task group, awaiting board vote), `ratified` (officially approved by RISC-V International), or `nonstandard-released` (released but not part of the RISC-V standard).
+
+**Allowed values:**
+
+- `development`
+- `frozen`
+- `public-review`
+- `ratification-ready`
+- `ratified`
+- `nonstandard-released`
+
+</details>
+
+<details id="spec-text">
+<summary><strong><code>spec_text</code></strong></summary>
+
+</details>
+
+<details id="conditional-text">
+<summary><strong><code>conditional_text</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `text` | `string` | ✓ | Asciidoctor source |
+| `when()` | `string` |  | IDL boolean expression. When true, the text applies |
+| `when_ast` | `object` |  |  |
+
+</details>
+
+<details id="license">
+<summary><strong><code>license</code></strong> — License that applies to the textual documentation for this extension</summary>
+
+License that applies to the textual documentation for this extension
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `name` | `string` |  | License name |
+| `id` | `string` |  | License identifier |
+| `url` | `string` |  | Link to license text |
+| `text_url` | `string` |  | Link to license text |
+
+</details>
+
+<details id="company">
+<summary><strong><code>company</code></strong> — A company</summary>
+
+A company
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `name` | `string` |  | Name of the company. Should be "RISC-V International" for standard extensions |
+| `url` | `string` |  | Website of the company. Should be "https://riscv.org" for standard extensions |
+
+</details>
+
+<details id="extension-presence">
+<summary><strong><code>extension_presence</code></strong></summary>
+
+</details>
+
+<details id="date">
+<summary><strong><code>date</code></strong> — A specific day in YYYY-MM-DD format</summary>
+
+A specific day in YYYY-MM-DD format
+
+**Type:** `string`
+
+</details>
+
+<details id="extension-name">
+<summary><strong><code>extension_name</code></strong> — Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`)</summary>
+
+Extension name (e.g., `I`, `M`, `Zicsr`, `Smstateen`)
+
+**Type:** `string`
+
+</details>
+
+<details id="extension-version">
+<summary><strong><code>extension_version</code></strong> — Exact version in `MAJOR[.MINOR[.PATCH]]` format (e.g., `2.1.0`, `2.1`, `2`)</summary>
+
+Exact version in `MAJOR[.MINOR[.PATCH]]` format (e.g., `2.1.0`, `2.1`, `2`)
+
+</details>
+
+<details id="implemented-extension-version">
+<summary><strong><code>implemented_extension_version</code></strong> — Exact implemented extension version, either bare or prefixed with `=` (e.g., `2.1.0`, `2.1`, `= 2.1`)</summary>
+
+Exact implemented extension version, either bare or prefixed with `=` (e.g., `2.1.0`, `2.1`, `= 2.1`)
+
+**Type:** `string`
+
+</details>
+
+<details id="requirement-string">
+<summary><strong><code>requirement_string</code></strong> — Version requirement string (e.g., `&gt;= 2.0`, `~&gt; 1.5`, `= 2.1`). The `~&gt;` operator is a pessimistic version constraint: `~&gt; X.Y` means `&gt;= X.Y` and `&lt; (X+1).0`; `~&gt; X.Y.Z` means `&gt;= X.Y.Z` and `&lt; X.(Y+1).0`.</summary>
+
+Version requirement string (e.g., `&gt;= 2.0`, `~&gt; 1.5`, `= 2.1`). The `~&gt;` operator is a pessimistic version constraint: `~&gt; X.Y` means `&gt;= X.Y` and `&lt; (X+1).0`; `~&gt; X.Y.Z` means `&gt;= X.Y.Z` and `&lt; X.(Y+1).0`.
+
+**Type:** `string`
+
+</details>
+
+<details id="version-requirements">
+<summary><strong><code>version_requirements</code></strong> — Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`)</summary>
+
+Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`)
+
+</details>
+
+<details id="extension-requirement">
+<summary><strong><code>extension_requirement</code></strong> — A requirement on an extension. Can either specify just an extension name, in which case version '&gt;= 0' is implied, or both a name and a requirement</summary>
+
+A requirement on an extension. Can either specify just an extension name, in which case version '&gt;= 0' is implied, or both a name and a requirement
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `name` | [`extension_name`](#extension-name) | ✓ |  |
+| `version` | [`version_requirements`](#version-requirements) |  |  |
+
+</details>
+
+<details id="param-name">
+<summary><strong><code>param_name</code></strong></summary>
+
+**Type:** `string`
+
+</details>
+
+<details id="param-requirement">
+<summary><strong><code>param_requirement</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `name` | [`param_name`](#param-name) | ✓ |  |
+| `schema` | [`json-schema-draft-07`](http://json-schema.org/draft-07/schema#) | ✓ |  |
+
+</details>
+
+<details id="requires-entry">
+<summary><strong><code>requires_entry</code></strong></summary>
+
+</details>
+
+<details id="extension-with-version">
+<summary><strong><code>extension_with_version</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `name` | [`extension_name`](#extension-name) | ✓ |  |
+| `version` | [`extension_version`](#extension-version) | ✓ |  |
+
+</details>
+
+<details id="author">
+<summary><strong><code>author</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `name` | `string` | ✓ | Author's full name |
+| `email` | `string` |  | Author's email address |
+| `organization` | [`organization`](#organization) |  | Author's organization, which should be an RVI member (or individual) |
+
+</details>
+
+<details id="organization">
+<summary><strong><code>organization</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `name` | `string` | ✓ | Organization name |
+| `url` | `string` |  | Organization URL |
+
+</details>
+
+<details id="when-condition">
+<summary><strong><code>when_condition</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `version` | [`version_requirements`](#version-requirements) |  |  |
+
+</details>
+
+<details id="parameter-constraint">
+<summary><strong><code>parameter_constraint</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `schema` | [`json-schema-draft-07`](http://json-schema.org/draft-07/schema#) |  |  |
+| `when` | [`when_condition`](#when-condition) |  |  |
+
+</details>
+
+<details id="encoding-match">
+<summary><strong><code>encoding_match</code></strong></summary>
+
+</details>
+
+<details id="inst-type-name">
+<summary><strong><code>inst_type_name</code></strong></summary>
+
+**Type:** `string`
+
+</details>
+
+<details id="inst-subtype-name">
+<summary><strong><code>inst_subtype_name</code></strong></summary>
+
+**Type:** `string`
+
+</details>
+
+<details id="reference">
+<summary><strong><code>reference</code></strong> — reference to another database object, as a JSON Reference</summary>
+
+reference to another database object, as a JSON Reference
+
+**Type:** `string`
+
+</details>
+
+<details id="integer">
+<summary><strong><code>integer</code></strong> — An integer, either native to JSON or a number-like string</summary>
+
+An integer, either native to JSON or a number-like string
+
+</details>
+
+<details id="ref-url">
+<summary><strong><code>ref_url</code></strong></summary>
+
+**Type:** `string`
+
+</details>
+
+<details id="ref-url-list">
+<summary><strong><code>ref_url_list</code></strong></summary>
+
+</details>
+
+<details id="extension-condition">
+<summary><strong><code>extension_condition</code></strong> — A logic condition specifying certain extension version requirements</summary>
+
+A logic condition specifying certain extension version requirements
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `extension` | One of: [`extension_requirement`](#extension-requirement) \| `object` \| `object` | ✓ |  |
+
+</details>
+
+<details id="param-condition">
+<summary><strong><code>param_condition</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `param` | One of: `object` \| `object` | ✓ |  |
+
+</details>
+
+<details id="idl">
+<summary><strong><code>idl</code></strong> — IDL code</summary>
+
+IDL code
+
+**Type:** `string`
+
+</details>
+
+<details id="idl-condition">
+<summary><strong><code>idl_condition</code></strong> — A condition expressed with IDL</summary>
+
+A condition expressed with IDL
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `idl()` | [`idl`](#idl) | ✓ | IDL function containing one or more implications (e.g., A -&gt; B). |
+| `idl_ast` | `object` |  |  |
+| `reason` | `string` |  | Why the constraint exists |
+
+</details>
+
+<details id="yaml-condition">
+<summary><strong><code>yaml_condition</code></strong></summary>
+
+</details>
+
+<details id="xlen-condition">
+<summary><strong><code>xlen_condition</code></strong></summary>
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `xlen` | `32` \| `64` | ✓ |  |
+
+</details>
+
+<details id="condition">
+<summary><strong><code>condition</code></strong> — A condition (YAML structure or IDL function). See the conditions reference for details.</summary>
+
+A condition (YAML structure or IDL function). See the conditions reference for details.
+
+</details>
+
+<details id="extension-requirement-list-item">
+<summary><strong><code>extension_requirement_list_item</code></strong> — A list of extension requirements, possibly with a condition</summary>
+
+A list of extension requirements, possibly with a condition
+
+</details>
+
+<details id="extension-requirement-list">
+<summary><strong><code>extension_requirement_list</code></strong></summary>
+
+</details>
+
+<details id="uint32">
+<summary><strong><code>uint32</code></strong></summary>
+
+**Type:** `integer`
+
+</details>
+
+<details id="uint64">
+<summary><strong><code>uint64</code></strong></summary>
+
+**Type:** `integer`
+
+</details>
+
+<details id="32bit-unsigned-pow2">
+<summary><strong><code>32bit_unsigned_pow2</code></strong> — An unsigned power of 2 that fits in 32 bits</summary>
+
+An unsigned power of 2 that fits in 32 bits
+
+**Allowed values:**
+
+- `1`
+- `2`
+- `4`
+- `8`
+- `16`
+- `32`
+- `64`
+- `128`
+- `256`
+- `512`
+- `1024`
+- `2048`
+- `4095`
+- `8192`
+- `16384`
+- `32768`
+- `65536`
+- `131072`
+- `262144`
+- `524288`
+- `1048576`
+- `2097152`
+- `4194304`
+- `8388608`
+- `16777216`
+- `33554432`
+- `67108864`
+- `134217728`
+- `268435456`
+- `536870912`
+- `1073741824`
+- `2147483648`
+
+</details>
+
+<details id="64bit-unsigned-pow2">
+<summary><strong><code>64bit_unsigned_pow2</code></strong> — An unsigned power of 2 that fits in 64 bits</summary>
+
+An unsigned power of 2 that fits in 64 bits
+
+**Allowed values:**
+
+- `1`
+- `2`
+- `4`
+- `8`
+- `16`
+- `32`
+- `64`
+- `128`
+- `256`
+- `512`
+- `1024`
+- `2048`
+- `4095`
+- `8192`
+- `16384`
+- `32768`
+- `65536`
+- `131072`
+- `262144`
+- `524288`
+- `1048576`
+- `2097152`
+- `4194304`
+- `8388608`
+- `16777216`
+- `33554432`
+- `67108864`
+- `134217728`
+- `268435456`
+- `536870912`
+- `1073741824`
+- `2147483648`
+- `4294967296`
+- `8589934592`
+- `17179869184`
+- `34359738368`
+- `68719476736`
+- `137438953472`
+- `274877906944`
+- `549755813888`
+- `1099511627776`
+- `2199023255552`
+- `4398046511104`
+- `8796093022208`
+- `17592186044416`
+- `35184372088832`
+- `70368744177664`
+- `140737488355328`
+- `281474976710656`
+- `562949953421312`
+- `1125899906842624`
+- `2251799813685248`
+- `4503599627370496`
+- `9007199254740992`
+- `18014398509481984`
+- `36028797018963968`
+- `72057594037927936`
+- `144115188075855872`
+- `288230376151711744`
+- `576460752303423488`
+- `1152921504606846976`
+- `2305843009213693952`
+- `4611686018427387904`
+- `9223372036854775808`
+
+</details>
+
+
+
+## Schema Information
+
+| Property | Value |
+|----------|-------|
+| Version | `v0.1` |
+| JSON Schema Version | [Draft 07](https://json-schema.org/draft-07) |

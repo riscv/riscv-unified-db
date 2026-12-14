@@ -24,6 +24,11 @@ fields:
   STCE:
     location: 31
     alias: menvcfg.STCE
+    sw_write(csr_value): |
+      CSR[menvcfg].STCE = csr_value.STCE;
+      # There is no actual `menvcfgh.STCE`, since it is just an alias.
+      # Return 0 to avoid a compiler warning; the value is unused.
+      return 0;
     description: |
       *STimecmp Enable*
 
@@ -36,6 +41,11 @@ fields:
   PBMTE:
     location: 30
     alias: menvcfg.PBMTE
+    sw_write(csr_value): |
+      CSR[menvcfg].PBMTE = csr_value.PBMTE;
+      # There is no actual `menvcfgh.PBMTE`, since it is just an alias.
+      # Return 0 to avoid a compiler warning; the value is unused.
+      return 0;
     description: |
       *Page Based Memory Type Enable*
 
@@ -48,6 +58,11 @@ fields:
   ADUE:
     location: 29
     alias: menvcfg.ADUE
+    sw_write(csr_value): |
+      CSR[menvcfg].ADUE = csr_value.ADUE;
+      # There is no actual `menvcfgh.ADUE`, since it is just an alias.
+      # Return 0 to avoid a compiler warning; the value is unused.
+      return 0;
     description: |
       Alias of `menvcfg.ADUE`
     definedBy:
@@ -60,6 +75,11 @@ fields:
   CDE:
     location: 28
     alias: menvcfg.CDE
+    sw_write(csr_value): |
+      CSR[menvcfg].CDE = csr_value.CDE;
+      # There is no actual `menvcfgh.CDE`, since it is just an alias.
+      # Return 0 to avoid a compiler warning; the value is unused.
+      return 0;
     description: |
       *Counter Delegation Enable*
 
@@ -69,3 +89,4 @@ fields:
         name: Smcdeleg
     type: RW
     reset_value: UNDEFINED_LEGAL
+sw_read(): return $bits(CSR[menvcfg])[63:32];

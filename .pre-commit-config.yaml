@@ -1,7 +1,6 @@
 ---
 # Priority groups (lower runs earlier; equal priority runs in parallel):
 minimum_prek_version: "0.3.4"
-exclude: ^docs/ruby/ # All generated code
 default_language_version:
   python: python3.12
 default_stages: [pre-commit]
@@ -14,15 +13,15 @@ repos:
       - id: end-of-file-fixer
         priority: 10
         # Exclude reference and generated files
-        exclude: (cfgs/profile.*|.*\.golden\.adoc$|.*\.svg|amo.*\.yaml|hpmcounter.*\.yaml|mhpmevent.*\.yaml|pmp.*\.yaml|mop.*\.yaml|mcountinhibit\.yaml|[smh]counteren\.yaml|scountovf\.yaml|spec/std/isa/inst/Zalrsc/.*\.yaml|spec/std/isa/inst/Zalasr/.*\.yaml|\.github/workflows/regress\.yml|tests/data/golden/.*)
+        exclude: (cfgs/profile.*|.*\.golden\.adoc$|.*\.svg|^tests/python/[a-z_]+/data/|^src/riscv_udb/generators/extension_docs/(assets|templates)/)
       - id: trailing-whitespace
         priority: 11
         args: [--markdown-linebreak-ext=md]
-        exclude: \.svg$|cfgs/profile/.*\.yaml$|tests/data/golden/.*
+        exclude: \.svg$|cfgs/profile/.*\.yaml$|^tests/python/[a-z_]+/data/|^src/riscv_udb/generators/extension_docs/(assets|templates)/
       - id: mixed-line-ending
         priority: 12
         args: ["--fix=lf"]
-        exclude: ^.*\.bat$
+        exclude: ^.*\.bat$|^tests/python/[a-z_]+/data/|^src/riscv_udb/generators/extension_docs/(assets|templates)/
       # Validators (parallel).
       - id: check-case-conflict
         priority: 30
@@ -34,7 +33,7 @@ repos:
         exclude: \.adoc$ # sections titles Level 6 "=======" get flagged otherwise
       - id: check-json
         priority: 30
-        exclude: tools/vscode/\.vscode/launch\.json|doc/tsconfig\.json # Uses JSONC (comments)
+        exclude: editors/vscode/\.vscode/launch\.json|website/tsconfig\.json # Uses JSONC (comments)
       - id: check-yaml
         priority: 30
 
@@ -45,7 +44,14 @@ repos:
       - id: prettier
         priority: 20
         files: \.(json|toml|yml|yaml)$
-        exclude: schemas/json-schema-draft-07.json|cfgs/profile/.*
+        exclude: schemas/json-schema-draft-07.json|cfgs/profile/.*|^src/riscv_udb/generators/extension_docs/assets/|^website/docs/schemas/
+
+  # Format pyproject.toml files
+  - repo: https://github.com/tox-dev/pyproject-fmt
+    rev: a72ae8edd6eeddb9d942168912362945651212f8 # frozen: v2.30.1
+    hooks:
+      - id: pyproject-fmt
+        priority: 20
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: "v22.1.8"
@@ -56,7 +62,7 @@ repos:
         files: \.(hpp|cpp)$
         # TEMPORARILY DISABLE CLANG-FORMAT IN LIBHART
         # WIll RE-ENABLE WHEN NEXT PATCH COMES THROUGH
-        exclude: backends/cpp_hart_gen
+        exclude: ^src/riscv_udb/generators/cpp_hart/runtime/|^tests/python/generators/data/cpp_hart/
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.16.9
@@ -66,16 +72,6 @@ repos:
       - id: ruff-check
         priority: 30
         args: ["--fix"]
-
-  - repo: https://github.com/scop/pre-commit-shfmt
-    rev: v3.11.0-1
-    hooks:
-      - id: shfmt
-        priority: 20
-        args:
-          - --indent
-          - "2"
-          - --case-indent
 
   # JSON-schema validation: each variant filters a different subtree, so they
   # are independent and benefit greatly from running in parallel.
@@ -164,16 +160,6 @@ repos:
       #       "file://spec/schemas/",
       #     ]
 
-  - repo: local
-    hooks:
-      - id: shellcheck
-        name: shellcheck
-        priority: 30
-        types: [shell]
-        language: system
-        entry: ./bin/mise exec -- shellcheck
-        args: ["--severity=error"]
-
   - repo: https://github.com/fsfe/reuse-tool
     rev: v6.2.0
     hooks:
@@ -187,32 +173,26 @@ repos:
       - id: renovate-config-validator
         priority: 30
 
+  # Shell tools come from mise (see mise.toml).
   - repo: local
     hooks:
+      - id: shfmt
+        name: shfmt
+        priority: 20
+        language: system
+        types: [shell]
+        entry: mise exec -- shfmt --write --indent 2 --case-indent
+        exclude: (^|/)gradlew$
+      - id: shellcheck
+        name: shellcheck
+        priority: 30
+        language: system
+        types: [shell]
+        entry: mise exec -- shellcheck --severity=error
       - id: check-csr-conflicts
         name: Check CSR address conflicts
         priority: 40
-        files: ^(Rakefile|\.pre-commit-config\.yaml|spec/std/isa/csr/.*\.ya?ml)$
+        files: ^(\.pre-commit-config\.yaml|spec/std/isa/csr/.*\.ya?ml)$
         pass_filenames: false
         language: system
-        entry: ./do test:csrs
-      - id: regress
-        name: generate regress.yml
-        priority: 90
-        files: (tools/test/gen_regress\.py|tools/test/regress-tests.yaml|tools/test/regress-gh-template.yaml)
-        pass_filenames: false
-        language: system
-        entry: >-
-          /usr/bin/env bash -c '
-          ./bin/chore gen -f regress
-          ||
-          (
-          echo "Generated file .github/workflows/regress.yml changed." 1>&2;
-          echo "Run" 1>&2;
-          echo "" 1>&2;
-          echo "  git add .github/workflows/regress.yml" 1>&2;
-          echo "" 1>&2;
-          echo "and commit again." 1>&2;
-          false
-          )
-          '
+        entry: uv run riscv-udb validate csrs
