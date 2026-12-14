@@ -46,7 +46,7 @@ endif()
 add_custom_target(test_bits_random DEPENDS test_bits_properties)
 list(APPEND CMAKE_MODULE_PATH "${Catch2_SOURCE_DIR}/extras")
 include(Catch)
-catch_discover_tests(test_bits_properties TEST_PREFIX "native_bits::" EXTRA_ARGS --rng-seed 1234)
+catch_discover_tests(test_bits_properties TEST_PREFIX "native_bits::" EXTRA_ARGS --rng-seed=1234)
 
 add_executable(test_bits_runtime_defects
   "${CMAKE_CURRENT_LIST_DIR}/test_bits_compile_defects.cpp"
@@ -59,7 +59,7 @@ target_link_libraries(test_bits_runtime_defects PRIVATE
   fmt::fmt Catch2::Catch2WithMain gmpxx gmp
 )
 target_compile_features(test_bits_runtime_defects PRIVATE cxx_std_23)
-catch_discover_tests(test_bits_runtime_defects TEST_PREFIX "defect_bits::" EXTRA_ARGS --rng-seed 1234)
+catch_discover_tests(test_bits_runtime_defects TEST_PREFIX "defect_bits::" EXTRA_ARGS --rng-seed=1234)
 add_dependencies(test_bits_random test_bits_runtime_defects)
 if(UDB_BITS_UBSAN)
   target_compile_options(test_bits_runtime_defects PRIVATE -fsanitize=undefined -fno-sanitize-recover=undefined)
@@ -75,5 +75,5 @@ if(PROJECT_NAME STREQUAL "udb_native_bits_tests")
     fmt::fmt Catch2::Catch2WithMain gmpxx gmp
   )
   target_compile_features(test_bits_directed PRIVATE cxx_std_23)
-  catch_discover_tests(test_bits_directed TEST_PREFIX "directed_bits::" EXTRA_ARGS --rng-seed 1234)
+  catch_discover_tests(test_bits_directed TEST_PREFIX "directed_bits::" EXTRA_ARGS --rng-seed=1234)
 endif()
