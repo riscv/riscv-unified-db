@@ -127,6 +127,17 @@
       ],
       "depNameTemplate": "hanickadot/compile-time-regular-expressions",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "LLVM commit fetched by the LLVM encoding test",
+      "customType": "regex",
+      "managerFilePatterns": ["/^mise-tasks/test/llvm$/"],
+      "matchStrings": [
+        "llvm_commit=(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "llvm-project",
+      "packageNameTemplate": "https://github.com/llvm/llvm-project.git",
+      "datasourceTemplate": "git-refs"
     }
   ],
   "packageRules": [
@@ -148,9 +159,8 @@
       "schedule": ["before 6am on monday"]
     },
     {
-      "description": "Update LLVM submodule weekly",
-      "matchManagers": ["git-submodules"],
-      "matchDepNames": ["ext/llvm-project"],
+      "description": "Update the LLVM commit weekly",
+      "matchDepNames": ["llvm-project"],
       "schedule": ["before 6am on monday"]
     },
     {

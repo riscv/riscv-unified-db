@@ -4,8 +4,16 @@
 #MISE description="Compare instruction encodings with LLVM (builds llvm-tblgen)"
 set -euo pipefail
 
-llvm=ext/llvm-project
-[ -e "$llvm/llvm/CMakeLists.txt" ] || git submodule update --init --depth=1 "$llvm"
+llvm=gen/llvm-project
+llvm_commit=6086e0a4254d7624726f9c16a39889cee14a8dfe # main
+
+# Shallow fetch of one commit; a full LLVM clone is very large.
+if [ "$(git -C "$llvm" rev-parse -q --verify HEAD 2>/dev/null)" != "$llvm_commit" ]; then
+  git init -q "$llvm"
+  git -C "$llvm" fetch --depth=1 https://github.com/llvm/llvm-project.git "$llvm_commit"
+  git -C "$llvm" checkout -q --detach FETCH_HEAD
+fi
+
 cmake -S "$llvm/llvm" -B gen/llvm -DCMAKE_BUILD_TYPE=Release
 cmake --build gen/llvm --parallel --target llvm-tblgen
 gen/llvm/bin/llvm-tblgen -I "$llvm/llvm/include" -I "$llvm/llvm/lib/Target/RISCV" \
