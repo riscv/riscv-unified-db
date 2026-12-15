@@ -1,0 +1,53 @@
+---
+title: Register File Schema (v0.1)
+sidebar_label: Register File Schema
+custom_edit_url: null
+# This file is auto-generated from register_file_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+# Register File Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/register_file_schema.json/v0.1/register_file_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+Schema for describing a register file
+
+Other schemas refer to these definitions with `register_file_schema.json#/$defs/<name>`.
+
+
+## Definitions
+
+### `register_entry`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | [`register_name`](../v0.4/schema_defs.mdx#register_name) | ✓ | Register name |
+| `abi_mnemonics` | Array&lt;[`register_alias`](../v0.4/schema_defs.mdx#register_alias)&gt; |  | ABI mnemonic names for the register |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) |  |  |
+| `when` | [`requires_entry`](../v0.4/schema_defs.mdx#requires_entry) |  |  |
+| `reset_value` | `string` |  | IDL literal expression for the reset value (e.g., '0'). Omit if reset state is unknown. |
+| `arch_read()` | `string` |  | Function describing the architecturally defined read behavior. Use this for architecturally mandated effects (e.g., x0 always reads as zero). |
+| `arch_write(value)` | `string` |  | Function describing the architecturally defined write behavior. Given a 'value', return the architecturally required result (e.g., x0 ignores writes and always yields zero). |
+| `caller_saved` | `boolean` |  | Whether the register is caller-saved |
+| `callee_saved` | `boolean` |  | Whether the register is callee-saved |
+| `roles` | Array&lt;`zero` \| `return_address` \| `alternate_link_register` \| `stack_pointer` \| `global_pointer` \| `thread_pointer` \| `frame_pointer` \| `return_value` \| `argument` \| `temporary`&gt; |  |  |
+
+### `register_file`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `register_file_schema.json#` (constant) | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
+| `kind` | `register_file` (constant) | ✓ |  |
+| `name` | [`register_file_name`](../v0.4/schema_defs.mdx#register_file_name) | ✓ | Register file name |
+| `long_name` | `string` | ✓ |  |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ |  |
+| `register_length()` | `string` | ✓ | IDL function body returning the register width in bits. May reference params (MXLEN, VLEN) or implemented?(). Example: 'return MXLEN;' |
+| `registers` | Array&lt;[`register_entry`](#register_entry)&gt; | ✓ |  |
+| `definedBy` | [`requires_entry`](../v0.4/schema_defs.mdx#requires_entry) |  |  |
+| `register_class` | `general_purpose` \| `floating_point` \| `vector` |  |  |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/register_file_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

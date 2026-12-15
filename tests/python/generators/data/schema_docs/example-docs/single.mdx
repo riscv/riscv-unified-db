@@ -1,0 +1,136 @@
+---
+title: Config Schema (v0.1)
+sidebar_label: Config Schema
+custom_edit_url: null
+# This file is auto-generated from config_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
+# Config Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/config_schema.json/v0.1/config_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Quick Start
+
+**Example:**
+```yaml
+number: 1e+20
+body: "line1\n"
+empty: {}
+nil: null
+
+```
+
+**Example:**
+```yaml
+number: 1e-07
+sequence:
+- null
+- {}
+- []
+- true
+- false
+
+```
+
+**0:**
+```yaml
+date: 2024-1-1
+quantity: 1,000
+exponent: '1e3'
+
+```
+
+**1e+20:**
+```yaml
+symbol: :sym
+body: 😀
+Y: y
+merge: '<<'
+
+```
+
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `bound` | [`bound`](../v0.2/schema_defs.mdx#bound) |  |  |
+| `constant` | `1e+20` (constant) |  |  |
+| `choices` | `1e+20` \| `1e-07` \| `-3832926594478627.5` |  |  |
+| `text` | `string` |  | [↓&nbsp;example](#text-example) |
+
+<details id="text-example" className="schema-details">
+<summary><code>text</code> example</summary>
+
+```yaml
+body: "line1\n\n"
+astral: 😀
+merge: '<<'
+
+```
+
+</details>
+
+
+
+## Examples
+
+<details className="schema-details">
+<summary>Example 1</summary>
+
+```yaml
+long: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+
+```
+
+</details>
+
+<details className="schema-details">
+<summary>Example 2</summary>
+
+```yaml
+body: "first \nsecond"
+numbers:
+- 1e+20
+- 1e-07
+
+```
+
+</details>
+
+<details className="schema-details">
+<summary>Example 3</summary>
+
+```yaml
+- null
+- - "line1\n\n"
+  - '1_'
+  - '-1'
+  - "line1\nline2"
+
+```
+
+</details>
+
+<details className="schema-details">
+<summary>Example 4</summary>
+
+```yaml
+1e+20
+```
+
+</details>
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/config_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

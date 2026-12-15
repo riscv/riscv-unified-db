@@ -1,0 +1,27 @@
+---
+title: Profile Release Schema (v0.1)
+sidebar_label: Profile Release Schema
+custom_edit_url: null
+# This file is auto-generated from profile_release_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+# Profile Release Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/profile_release_schema.json/v0.1/profile_release_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A YAML file that starts with `$schema: "profile_release_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `profile_release_schema.json#` (constant) | ✓ |  |
+| `kind` | `profile release` (constant) | ✓ |  |
+| `name` | `string` | ✓ | Name (database key) of this Profile Release |
+| `long_name` | `string` | ✓ | One line description of this Profile Release |
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/profile_release_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>
