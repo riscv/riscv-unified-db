@@ -2076,15 +2076,15 @@ function gstage_page_walk {
             # A or D bit needs updated
             raise_guest_page_fault(op, gpaddr, vaddr, tinst, effective_mode);
           }
+        } else {
+          # A and D already set: successful translation
+          result.paddr = paddr_base + offset;
+          if ((xlen() == 64) && (PTESIZE >= 64)) {
+            result.pbmt = $enum(Pbmt, pte[62:61]);
+          }
+          result.pte_flags = pte_flags;
+          return result;
         }
-
-        # successful translation
-        result.paddr = paddr_base + offset;
-        if ((xlen() == 64) && (PTESIZE >= 64)) {
-          result.pbmt = $enum(Pbmt, pte[62:61]);
-        }
-        result.pte_flags = pte_flags;
-        return result;
       } else {
         # pointer to next level
         if (I == 0) {
