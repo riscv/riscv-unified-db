@@ -1,0 +1,430 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+"""Whole-artifact goldens and bounded standalone schema documentation behavior.
+
+Run ``pytest --update-goldens`` to rewrite the goldens in ``data/schema_docs`` after
+a schema or generator change.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+from pathlib import Path, PurePosixPath
+
+import pytest
+
+from riscv_udb.database.schema import (
+    SchemaError,
+    SchemaStore,
+)
+from riscv_udb.errors import AuthoringError
+from riscv_udb.generators.schemas.docs import (
+    SchemaDocsError,
+    SchemaDocumentation,
+    generate_schema_docs,
+)
+
+ROOT = Path(__file__).resolve().parents[3]
+FIXTURES = Path(__file__).parent / "data/schema_docs"
+DIALECT = "http://json-schema.org/draft-07/schema#"
+
+
+def sha(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
+
+
+def load_docs(root: Path) -> SchemaDocumentation:
+    return SchemaDocumentation(SchemaStore(root))
+
+
+def write_schema(root: Path, name: str = "sample.json", **fields) -> SchemaStore:
+    root.mkdir(exist_ok=True, parents=True)
+    (root / name).write_text(
+        json.dumps(
+            {
+                "$schema": DIALECT,
+                "$id": "v0.1",
+                "type": "object",
+                "properties": {},
+                **fields,
+            }
+        ),
+        encoding="utf-8",
+    )
+    return SchemaStore(root)
+
+
+def test_real_schema_artifacts_apply_and_check(tmp_path):
+    plan = load_docs(ROOT / "spec/schemas").plan(tmp_path)
+    assert plan.outputs
+    assert len(plan.apply(tmp_path)) == len(plan.outputs)
+    assert plan.apply(tmp_path, check=True) == ()
+
+
+@pytest.mark.parametrize(
+    ("schema_root", "docs_root"),
+    [
+        (FIXTURES / "custom-schemas", FIXTURES / "custom-docs"),
+        (FIXTURES / "example-schemas", FIXTURES / "example-docs"),
+    ],
+)
+def test_synthetic_schema_artifacts_match_golden(schema_root, docs_root, golden, tmp_path):
+    docs = load_docs(schema_root)
+    plan = docs.plan(tmp_path)
+    golden.tree(docs_root / "all", {str(output.path): output.content for output in plan.outputs})
+    golden(docs_root / "single.mdx", docs.render("config_schema.json"))
+    assert len(plan.apply(tmp_path)) == len(plan.outputs)
+    assert plan.apply(tmp_path, check=True) == ()
+    assert docs.plan(tmp_path).apply(tmp_path) == ()
+
+
+def test_default_bundled_generation_is_offline_and_repository_independent(tmp_path, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("runtime tried network, subprocess or checkout cwd")
+
+    monkeypatch.setattr(socket, "socket", forbidden)
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PATH", "")
+    docs = SchemaDocumentation()
+    plan = docs.plan(tmp_path)
+    expected = {
+        str(item.path): item.content
+        for item in load_docs(ROOT / "spec/schemas").plan(tmp_path).outputs
+    }
+    assert {str(item.path): item.content for item in plan.outputs} == expected
+    plan.apply(tmp_path)
+    assert plan.apply(tmp_path, check=True) == ()
+
+
+def test_api_uses_instance_snapshot_without_mutating_store(tmp_path):
+    root = tmp_path / "schemas"
+    store = write_schema(root, description="One")
+    first = SchemaDocumentation(store)
+    second = SchemaDocumentation(write_schema(root, description="Two"))
+    assert "\nOne\n" in first.render("sample.json")
+    assert "\nTwo\n" in second.render("sample.json")
+    assert store.versioned_uri("sample.json#") == "v0.1/sample.json#"
+    assert (
+        store.resolved_schemas(base_url="https://example.org")[
+            PurePosixPath("sample.json/v0.1/sample.json")
+        ]["description"]
+        == "One"
+    )
+
+
+def test_history_index_category_and_old_pages_are_preserved(tmp_path):
+    docs = load_docs(ROOT / "spec/schemas")
+    output = tmp_path / "history"
+    shutil.copytree(ROOT / "website/docs/schemas", output)
+    current_pages = set(docs.plan(output).current_pages)
+    old_bytes = {
+        path.relative_to(output): path.read_bytes()
+        for path in output.glob("*/*.mdx")
+        if PurePosixPath(path.relative_to(output)) not in current_pages
+    }
+    plan = docs.plan(output)
+    drift = plan.apply(output, check=True)
+    assert drift == ()
+    plan.apply(output)
+    assert (output / "index.mdx").read_bytes() == (
+        ROOT / "website/docs/schemas/index.mdx"
+    ).read_bytes()
+    for relative, expected in old_bytes.items():
+        assert (output / relative).read_bytes() == expected
+    assert json.loads((output / "v0.4/_category_.json").read_text())["position"] == 1
+    assert docs.plan(output).apply(output, check=True) == ()
+
+
+def test_missing_and_different_checks_and_immutable_preflight(tmp_path):
+    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
+    output = tmp_path / "out"
+    plan = docs.plan(output)
+    assert len(plan.apply(output, check=True)) == 3
+    assert not output.exists()
+    plan.apply(output)
+    page = output / "v0.1/sample.mdx"
+    page.write_text("released bytes", encoding="utf-8")
+    index = output / "index.mdx"
+    index.write_text("previous index", encoding="utf-8")
+    assert plan.apply(output, check=True) == (
+        PurePosixPath("v0.1/sample.mdx"),
+        PurePosixPath("index.mdx"),
+    )
+    with pytest.raises(SchemaDocsError, match="immutable"):
+        plan.apply(output)
+    assert page.read_text() == "released bytes"
+    assert index.read_text() == "previous index"
+    plan.apply(output, replace_current=True)
+    assert plan.apply(output, check=True) == ()
+
+
+def test_stale_history_snapshot_is_rejected_before_writes(tmp_path):
+    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
+    output = tmp_path / "out"
+    plan = docs.plan(output)
+    older = output / "v0.0"
+    older.mkdir(parents=True)
+    (older / "sample.mdx").write_text("immutable old page")
+    with pytest.raises(SchemaDocsError, match="history changed"):
+        plan.apply(output)
+    assert not (output / "v0.1/sample.mdx").exists()
+    docs.plan(output).apply(output)
+    assert "(./v0.0/sample)" in (output / "index.mdx").read_text()
+    assert (older / "sample.mdx").read_text() == "immutable old page"
+
+
+def test_index_lists_history_and_ignores_hidden_pages(tmp_path):
+    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
+    output = tmp_path / "out"
+    (output / "v0.0").mkdir(parents=True)
+    (output / "v0.0/older.mdx").write_text("old")
+    (output / "v0.0/.bak.mdx").write_text("ignored dotfile")
+    assert docs.plan(output).apply(output)
+    assert "older" in (output / "index.mdx").read_text()
+    assert ".bak" not in (output / "index.mdx").read_text()
+
+
+def test_unrelated_outputs_are_not_deleted(tmp_path):
+    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
+    output = tmp_path / "out"
+    output.mkdir()
+    (output / "unrelated.txt").write_text("keep")
+    docs.plan(output).apply(output)
+    assert (output / "unrelated.txt").read_text() == "keep"
+
+
+def test_meta_schema_only_store_has_no_pages_and_an_empty_index(tmp_path):
+    root = tmp_path / "schemas"
+    root.mkdir()
+    shutil.copyfile(
+        ROOT / "spec/schemas/json-schema-draft-07.json",
+        root / "json-schema-draft-07.json",
+    )
+    docs = SchemaDocumentation(SchemaStore(root))
+    assert docs.schema_names == ()
+    plan = docs.plan(tmp_path / "out")
+    assert [str(output.path) for output in plan.outputs] == ["index.mdx"]
+    assert "No schema documentation found." in plan.outputs[0].content.decode()
+    plan.apply(tmp_path / "out")
+
+
+@pytest.mark.parametrize("kind", ["version", "page", "root", "dangling_root"])
+def test_symlinks_are_rejected_before_writing(tmp_path, kind):
+    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
+    output = tmp_path / "out"
+    other = tmp_path / "other"
+    other.mkdir()
+    output.mkdir()
+    if kind == "version":
+        (output / "v0.1").symlink_to(other, target_is_directory=True)
+    elif kind == "page":
+        (output / "v0.1").mkdir()
+        (other / "page.mdx").write_text("keep")
+        (output / "v0.1/sample.mdx").symlink_to(other / "page.mdx")
+    elif kind == "root":
+        output.rmdir()
+        output.symlink_to(other, target_is_directory=True)
+    else:
+        output.rmdir()
+        output.symlink_to(other / "missing", target_is_directory=True)
+    with pytest.raises((SchemaDocsError, AuthoringError), match=r"symlink|unsafe"):
+        docs.plan(output).apply(output)
+    assert not (other / "index.mdx").exists()
+
+
+def test_output_directory_collision_is_rejected_before_any_writes(tmp_path):
+    docs = SchemaDocumentation(write_schema(tmp_path / "schemas"))
+    output = tmp_path / "out"
+    (output / "v0.1/_category_.json").mkdir(parents=True)
+    with pytest.raises(AuthoringError, match="not a regular file"):
+        docs.plan(output).apply(output, replace_current=True)
+    assert not (output / "v0.1/sample.mdx").exists()
+
+
+@pytest.mark.parametrize(
+    ("fields", "match"),
+    [
+        ({"dependentSchemas": {}}, "unsupported keyword"),
+        ({"definitions": {"old": {"type": "string"}}}, "unsupported keyword"),
+        ({"properties": {"tuple": {"type": "array", "items": [{"type": "string"}]}}}, "tuple"),
+        ({"properties": {"union": {"type": ["string", "null"]}}}, "type unions"),
+        ({"properties": {"ref": {"$ref": "missing.json#"}}}, "unknown local"),
+        ({"properties": {"ref": {"$ref": "#/$defs/missing"}}}, "unresolved JSON pointer"),
+        ({"properties": {"ref": {"$ref": "file:///etc/passwd"}}}, "unsupported reference"),
+        ({"properties": {"ref": {"$ref": "//example.org/x.json"}}}, "unsupported reference"),
+        ({"properties": {"ref": {"$ref": "#named-anchor"}}}, "named reference"),
+        ({"$defs": {"bad": {"type": "imaginary"}}}, "invalid definition"),
+        ({"$defs": {"bad": False}}, "boolean definitions"),
+        ({"$defs": {"bad": {"$id": "v1.0"}}}, "nested schema"),
+        ({"$defs": {"bad": {"$defs": {}}}}, "nested definitions"),
+        ({"properties": {"constant": {"const": {"value": 1}}}}, "structured constants"),
+        ({"properties": {"enum": {"enum": [[1, 2]]}}}, "structured enum"),
+        ({"oneOf": [True]}, "boolean composition"),
+        ({"type": "string"}, "non-object root"),
+        ({"$ref": "#"}, "root references"),
+        ({"enum": ["value"]}, "root literals"),
+        (
+            {"oneOf": [{"type": "string"}], "properties": {"ref": {"$ref": "#/oneOf/-1"}}},
+            "unresolved JSON pointer",
+        ),
+        (
+            {"oneOf": [{"type": "string"}], "properties": {"ref": {"$ref": "#/oneOf/00"}}},
+            "unresolved JSON pointer",
+        ),
+        ({"unevaluatedProperties": False}, "unsupported keyword"),
+        ({"$refs": "#/$defs/x"}, "unsupported keyword"),
+    ],
+)
+def test_unsupported_features_fail_explicitly_without_output(tmp_path, fields, match):
+    write_schema(tmp_path / "schemas", **fields)
+    output = tmp_path / "out"
+    with pytest.raises(SchemaDocsError, match=match):
+        generate_schema_docs(output, schemas=tmp_path / "schemas")
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"$id": "https://example.org/schema"},
+        {"$schema": "https://json-schema.org/draft/2020-12/schema"},
+    ],
+)
+def test_schema_store_dialect_and_version_errors_are_preserved(tmp_path, fields):
+    with pytest.raises(SchemaError):
+        SchemaDocumentation(write_schema(tmp_path / "schemas", **fields))
+
+
+def test_cyclic_expandable_refs_fail_before_any_writes(tmp_path):
+    root = tmp_path / "schemas"
+    write_schema(root, properties={"item": {"$ref": "schema_defs.json#/$defs/a"}})
+    write_schema(
+        root,
+        "schema_defs.json",
+        **{
+            "$defs": {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/a"}},
+        },
+    )
+    output = tmp_path / "out"
+    with pytest.raises(SchemaDocsError, match="cyclic"):
+        generate_schema_docs(output, schemas=tmp_path / "schemas")
+    assert not output.exists()
+
+
+def _schema_docs(*arguments: str) -> int:
+    from riscv_udb.cli import main
+
+    return main(["dev", "schema-docs", *arguments])
+
+
+def test_cli_writes_checks_and_reports_io_errors(tmp_path, monkeypatch, capsys):
+    output = tmp_path / "out"
+    assert _schema_docs("-o", str(output)) == 0
+    pages = {path.name for path in output.rglob("*.mdx") if path.name != "index.mdx"}
+    schemas = SchemaDocumentation().schema_names
+    assert pages == {name.removesuffix(".json") + ".mdx" for name in schemas}
+    capsys.readouterr()
+    assert _schema_docs("-o", str(output), "--check") == 0
+    (output / "v0.1/config_schema.mdx").write_text("drift")
+    assert _schema_docs("-o", str(output), "--check") == 1
+    assert capsys.readouterr().out == "v0.1/config_schema.mdx\n"
+    monkeypatch.setattr(
+        "riscv_udb.generators.schemas.docs.SchemaDocumentationPlan.apply",
+        lambda *args, **kwargs: (_ for _ in ()).throw(OSError("located test I/O error")),
+    )
+    assert _schema_docs("-o", str(output)) == 2
+    assert "located test I/O error" in capsys.readouterr().err
+
+
+def test_cli_outside_checkout_with_empty_path(tmp_path):
+    output = tmp_path / "out"
+    command = [sys.executable, "-m", "riscv_udb", "dev", "schema-docs", "-o", str(output)]
+    environment = {**os.environ, "PATH": "", "PYTHONPATH": str(ROOT / "src")}
+    generated = subprocess.run(
+        command, cwd=tmp_path, env=environment, capture_output=True, text=True, check=False
+    )
+    assert generated.returncode == 0, generated.stderr
+    checked = subprocess.run(
+        [*command, "--check"],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert checked.returncode == 0, checked.stderr
+    page = output / "v0.1/config_schema.mdx"
+    page.write_text("deliberate drift", encoding="utf-8")
+    drift = subprocess.run(
+        [*command, "--check"],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert drift.returncode == 1
+    assert "v0.1/config_schema.mdx" in drift.stdout
+    immutable = subprocess.run(
+        command, cwd=tmp_path, env=environment, capture_output=True, text=True, check=False
+    )
+    assert immutable.returncode == 2
+    assert "immutable" in immutable.stderr
+    assert page.read_text() == "deliberate drift"
+
+
+def test_typeless_root_renders_its_properties(tmp_path):
+    write_schema(tmp_path / "schemas", properties={"shown": {"type": "string"}})
+    schema = tmp_path / "schemas/sample.json"
+    value = json.loads(schema.read_text())
+    del value["type"]
+    schema.write_text(json.dumps(value))
+    assert "| `shown` | `string` |" in load_docs(tmp_path / "schemas").render("sample.json")
+
+
+def test_nested_objects_maps_and_options_are_rendered(tmp_path):
+    write_schema(
+        tmp_path / "schemas",
+        properties={
+            "map": {
+                "patternProperties": {
+                    "^[a-z]+$": {"properties": {"inner": {"type": "string"}}, "required": ["inner"]}
+                }
+            },
+            "match": {
+                "oneOf": [
+                    {"type": "string", "pattern": "^1+$", "description": "Ones"},
+                    {"type": "string", "pattern": "^0+$", "description": "Zeros"},
+                ]
+            },
+        },
+    )
+    page = load_docs(tmp_path / "schemas").render("sample.json")
+    assert "| `map` | `object` [↓&nbsp;details](#map-schema) |" in page
+    assert 'id="map-key-schema"' in page
+    assert "| `inner` | `string` | ✓ |" in page
+    assert "| `match` | `string` [↓&nbsp;details](#match-schema) |" in page
+    assert "**Option 1:** `string` — Ones (pattern `^1+$`)" in page
+    assert "**Option 2:** `string` — Zeros (pattern `^0+$`)" in page
+
+
+def test_required_properties_come_first_in_schema_order(tmp_path):
+    names = [f"p{index}" for index in range(20)]
+    required = names[1::3]
+    write_schema(
+        tmp_path,
+        properties={name: {"type": "string"} for name in names},
+        required=required,
+    )
+    page = load_docs(tmp_path).render("sample.json")
+    positions = {name: page.index(f"`{name}`") for name in names}
+    rendered = sorted(names, key=positions.__getitem__)
+    assert rendered == required + [name for name in names if name not in required]
