@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include <ranges>
 #include <type_traits>
 #include <vector>
 
@@ -3473,10 +3474,11 @@ namespace udb {
     return result;
   }
 
-  template <typename T, std::size_t N>
-  bool udb_param_val_eq(const std::vector<T>& runtime_val, const std::array<T, N>& compile_val) {
-    return runtime_val.size() == N &&
-           std::equal(runtime_val.begin(), runtime_val.end(), compile_val.begin());
+  template <std::ranges::input_range R1, std::ranges::input_range R2>
+    requires std::equality_comparable_with<std::ranges::range_reference_t<const R1>,
+                                           std::ranges::range_reference_t<const R2>>
+  bool udb_param_val_eq(const R1& runtime_val, const R2& compile_val) {
+    return std::ranges::equal(runtime_val, compile_val);
   }
 
   template <typename A, typename B>

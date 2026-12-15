@@ -45,6 +45,14 @@ from riscv_udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, EnumerationType, Quali
             "8'hf >> 8'h2",
             "(_Bits<8, false>{15_b} >> _Bits<8, false>{2_b})",
         ),
+        ('["a", "b"]', 'std::array<std::string_view, 2>{"a"sv, "b"sv}'),
+        (
+            '[["a"], ["b"]]',
+            (
+                "std::array<std::array<std::string_view, 1>, 2>"
+                '{std::array<std::string_view, 1>{"a"sv}, std::array<std::string_view, 1>{"b"sv}}'
+            ),
+        ),
     ],
 )
 def test_expression_lowering(text, expected):

@@ -190,7 +190,7 @@ class Emitter:
                 + "}"
             )
         if isinstance(node, ast.ArrayLiteral):
-            subtype = cpp_type(node.children[0].type(self.symtab))
+            subtype = cpp_type(node.children[0].type(self.symtab), string_view=True)
             return (
                 f"std::array<{subtype}, {len(node.children)}>{{"
                 + ", ".join(map(emit, node.children))
