@@ -17,16 +17,12 @@
   },
   "ignorePaths": [
     "website/node_modules/**",
-    "ext/**",
     "gen/**",
     "editors/eclipse/udb-vscode/node_modules/**"
   ],
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 6am on monday"]
-  },
-  "git-submodules": {
-    "enabled": true
   },
   "pre-commit": {
     "enabled": true
