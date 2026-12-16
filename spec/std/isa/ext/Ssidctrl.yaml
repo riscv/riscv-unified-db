@@ -1,0 +1,29 @@
+# Copyright (c) Tuhin Mondal
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Ssidctrl
+type: privileged
+long_name: Interrupt domain control interface at Supervisor level
+rvi_jira_issue: RVS-1017
+description: |
+  The `Ssidctrl` extension provides the Supervisor-level interface for
+  configuring and operating a hart-local Advanced Platform-Level Interrupt
+  Controller (APLIC) child domain in Advanced Core-Local Interrupt Controller
+  (ACLIC) systems, building on `Sscsrind` and `Ssaia`.
+versions:
+  - version: "0.8.0"
+    state: development
+    release_date: "2026-11"
+    url: "https://github.com/riscv/riscv-fast-interrupt/releases/download/v0.21/aclic-v0.21.pdf"
+    repositories:
+      - url: https://github.com/riscv/riscv-fast-interrupt
+        branch: master
+requirements:
+  extension:
+    allOf:
+      - name: Sscsrind
+      - name: Ssaia
