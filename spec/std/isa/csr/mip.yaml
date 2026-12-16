@@ -266,8 +266,17 @@ fields:
       {%- endif -%}
 
     type(): |
-      return STI_INTR_IMPL ? CsrFieldType::RW : CsrFieldType::RO;
+      if (!STI_INTR_IMPL) {
+        return CsrFieldType::RO;
+      }
+      return implemented?(ExtensionName::Sstc) ? CsrFieldType::RWH : CsrFieldType::RW;
     reset_value: 0
+    sw_write(csr_value): |
+      # STIP is read-only, driven by stimecmp, while menvcfg.STCE is set
+      if (implemented?(ExtensionName::Sstc) && (CSR[menvcfg].STCE == 1'b1)) {
+        return CSR[mip].STIP;
+      }
+      return csr_value.STIP;
     definedBy:
       extension:
         name: S
