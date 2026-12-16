@@ -768,7 +768,7 @@ The values are:
   The guest physical address is reported in `mtval2`.
 !===
 >>> csr/sepc.yaml#/fields/PC/description
---- _, rv32, rv64, qc_iu, cache-above, cache-below, cache-equal, cache-large, cache-malformed, cache-min-malformed, cache-min-unavailable, cache-min-unknown, cache-second-below, cache-second-equal, cache-small, cache-unknown, full64
+--- _, rv32, rv64, cache-above, cache-below, cache-equal, cache-large, cache-malformed, cache-min-malformed, cache-min-unavailable, cache-min-unknown, cache-second-below, cache-second-equal, cache-small, cache-unknown, full64
 When a trap is taken into S-mode, `sepc.PC` is written with the virtual address of the
 instruction that was interrupted or that encountered the exception.
 Otherwise, `sepc.PC` is never written by the implementation, though it may be explicitly written
@@ -777,16 +777,14 @@ by software.
 On an exception return from S-mode (from the SRET instruction),
 control transfers to the virtual address read out of `sepc.PC`.
 
-Because PCs are always word-aligned,
-bits 1:0 of `sepc.PC` are always
+Because PCs are always word-aligned, bits 1:0 of `sepc.PC` are always
 read-only 0.
 
 [when,"ext?(:C) && MUTABLE_MISA_C == true"]
+Bit 0 of `sepc.PC` is always read-only 0.
 When `misa.C` is clear, bit 1 is masked to zero. Writes to bit 1 are still captured, and
-may be visible on the next read with `misa.C` is set.
-
-Holds bits [SXLEN-1:1] of the virtual address associated with an exception.
---- mc100-32-full-example, h64, h64-mixed-sv57
+may be visible on the next read when `misa.C` is set.
+--- qc_iu, mc100-32-full-example, h64, h64-mixed-sv57
 When a trap is taken into S-mode, `sepc.PC` is written with the virtual address of the
 instruction that was interrupted or that encountered the exception.
 Otherwise, `sepc.PC` is never written by the implementation, though it may be explicitly written
@@ -796,14 +794,12 @@ On an exception return from S-mode (from the SRET instruction),
 control transfers to the virtual address read out of `sepc.PC`.
 
 Because PCs are always halfword-aligned,
-bit 0 of `sepc.PC` are always
-read-only 0.
+bit 0 of `sepc.PC` is always read-only 0.
 
 [when,"ext?(:C) && MUTABLE_MISA_C == true"]
+Bit 0 of `sepc.PC` is always read-only 0.
 When `misa.C` is clear, bit 1 is masked to zero. Writes to bit 1 are still captured, and
-may be visible on the next read with `misa.C` is set.
-
-Holds bits [SXLEN-1:2] of the virtual address associated with an exception.
+may be visible on the next read when `misa.C` is set.
 >>> inst/Zalrsc/lr.w.aq.yaml#/description
 --- _, rv32, qc_iu, mc100-32-full-example
 Loads a word from the address in xs1, places the value in xd,
