@@ -46,7 +46,7 @@ fields:
     type: RW-RH
     sw_write(csr_value): |
       return csr_value.PC & (implemented?(ExtensionName::Zca) ? ~64'b1 : ~64'b11);
-    reset_value: 0
+    reset_value: UNDEFINED_LEGAL
 sw_read(): |
   if (!implemented?(ExtensionName::Zca) || (implemented?(ExtensionName::C) && MUTABLE_MISA_C && (CSR[misa].C == 1'b0))) {
     # IALIGN is 32, so bit 1 reads as zero
