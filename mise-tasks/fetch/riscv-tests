@@ -5,7 +5,7 @@
 set -euo pipefail
 
 # Release of https://github.com/riscv-software-src/sail-riscv-tests
-version=2026-12-09
+version=2026-12-16
 dest=gen/sail-riscv-tests/riscv-tests
 
 [ "$(cat "$dest/.version" 2>/dev/null)" = "$version" ] && exit 0

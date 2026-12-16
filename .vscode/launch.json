@@ -50,6 +50,11 @@
               "description": "Set debug remote logging",
               "text": "-gdb-set debug remote 0",
               "ignoreFailures": false
+          },
+          {
+              "description": "Find the riscv-tests sources",
+              "text": "-environment-directory ${workspaceFolder}/gen/sail-riscv-tests/riscv-tests/src/isa",
+              "ignoreFailures": false
           }
       ]
     },
