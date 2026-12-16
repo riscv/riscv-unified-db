@@ -15,7 +15,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,7 +36,7 @@ def fetch(url: str) -> tuple[int, bytes | None]:
             if error.code != 429 and error.code < 500:
                 return error.code, None
             failure: Exception = error
-        except (TimeoutError, URLError) as error:
+        except OSError as error:
             failure = error
         if attempt == MAX_ATTEMPTS:
             raise failure
@@ -57,7 +57,7 @@ def schema_check_failed(schema_file: Path) -> bool:
         status, remote_content = fetch(published_id)
     except HTTPError as error:
         status, remote_content = error.code, None
-    except (TimeoutError, URLError) as error:
+    except OSError as error:
         print(f"ERROR: Could not reach {published_id}: {error}", file=sys.stderr)
         return True
 
