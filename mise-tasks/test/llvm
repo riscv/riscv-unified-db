@@ -14,6 +14,11 @@ if [ "$(git -C "$llvm" rev-parse -q --verify HEAD 2>/dev/null)" != "$llvm_commit
   git -C "$llvm" checkout -q --detach FETCH_HEAD
 fi
 
+# Remove a build tree configured from the old ext/llvm-project submodule.
+if grep -qs "ext/llvm-project" gen/llvm/CMakeCache.txt; then
+  rm -rf gen/llvm
+fi
+
 cmake -S "$llvm/llvm" -B gen/llvm -DCMAKE_BUILD_TYPE=Release
 cmake --build gen/llvm --parallel --target llvm-tblgen
 gen/llvm/bin/llvm-tblgen -I "$llvm/llvm/include" -I "$llvm/llvm/lib/Target/RISCV" \
