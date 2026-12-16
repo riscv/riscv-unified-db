@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -20,6 +21,29 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 GEN_SCHEMAS_DIR = ROOT / "gen" / "schemas"
 TIMEOUT_SECONDS = 30
+MAX_ATTEMPTS = 4
+RETRY_DELAY_SECONDS = 2
+
+
+def fetch(url: str) -> tuple[int, bytes | None]:
+    """Return the HTTP status and body for ``url``, with retries on transient errors."""
+    request = Request(url, headers={"User-Agent": "riscv-unified-db-schema-check"})
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                return response.status, response.read()
+        except HTTPError as error:
+            if error.code != 429 and error.code < 500:
+                return error.code, None
+            failure: Exception = error
+        except (TimeoutError, URLError) as error:
+            failure = error
+        if attempt == MAX_ATTEMPTS:
+            raise failure
+        delay = RETRY_DELAY_SECONDS * 2 ** (attempt - 1)
+        print(f"Retrying {url} in {delay}s after: {failure}", file=sys.stderr)
+        time.sleep(delay)
+    raise AssertionError("unreachable")
 
 
 def schema_check_failed(schema_file: Path) -> bool:
@@ -29,14 +53,10 @@ def schema_check_failed(schema_file: Path) -> bool:
         print(f"ERROR: {schema_file} has no '$id' field", file=sys.stderr)
         return True
 
-    request = Request(published_id, headers={"User-Agent": "riscv-unified-db-schema-check"})
     try:
-        with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            status = response.status
-            remote_content = response.read()
+        status, remote_content = fetch(published_id)
     except HTTPError as error:
-        status = error.code
-        remote_content = None
+        status, remote_content = error.code, None
     except (TimeoutError, URLError) as error:
         print(f"ERROR: Could not reach {published_id}: {error}", file=sys.stderr)
         return True
