@@ -17,4 +17,6 @@ jobs:
       - run: mise run gen
       # Lint reports hook failures. Here we only want the hook fixes.
       - run: mise run lint || true
+      # autofix.ci cannot change .github. Lint reports those files.
+      - run: git checkout -- .github && git clean -fdq .github
       - uses: autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a # v1.3.4
