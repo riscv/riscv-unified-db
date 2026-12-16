@@ -52,7 +52,10 @@ def literal(value: object) -> str:
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=True) + "sv"
     if isinstance(value, Sequence):
-        return "{" + ", ".join(literal(item) for item in value) + "}"
+        items = ", ".join(literal(item) for item in value)
+        if any(isinstance(item, Sequence) and not isinstance(item, str) for item in value):
+            return "{{" + items + "}}"
+        return "{" + items + "}"
     raise CppGenerationError(f"Unsupported C++ constant: {value!r}")
 
 
@@ -90,7 +93,8 @@ def cpp_type(
     elif kind is TypeKind.STRING:
         result = "std::string_view" if string_view else "std::string"
     elif kind is TypeKind.ARRAY:
-        subtype = cpp_type(dtype.sub_type, constexpr_value=constexpr_value, string_view=string_view)
+        sub_value = constexpr_value[0] if constexpr_value else constexpr_value
+        subtype = cpp_type(dtype.sub_type, constexpr_value=sub_value, string_view=string_view)
         size = dtype.width
         if constexpr_value is not None:
             size = len(constexpr_value)
