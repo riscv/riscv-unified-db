@@ -55,7 +55,7 @@ fields:
         return UNDEFINED_LEGAL_DETERMINISTIC;
       }
       unreachable();
-    reset_value: 0
+    reset_value: UNDEFINED_LEGAL
   MODE:
     location: 1-0
     description: |
