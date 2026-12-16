@@ -1,13 +1,13 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "v0.2",
+  "$id": "v0.3",
   "$defs": {
     "fully_resolved_opcodes": {
       "type": "object",
       "required": ["location", "display_name", "value"],
       "properties": {
         "location": {
-          "type": "schema_defs.json#/$defs/field_location"
+          "$ref": "schema_defs.json#/$defs/field_location"
         },
         "display_name": {
           "type": "string",
@@ -122,7 +122,7 @@
           "type": "object",
           "patternProperties": {
             "^[a-z][a-z0-9]*$": {
-              "$refs": "#/$defs/fully_resolved_opcodes"
+              "$ref": "#/$defs/fully_resolved_opcodes"
             }
           }
         },

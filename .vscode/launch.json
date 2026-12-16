@@ -5,14 +5,14 @@
       "name": "ISS debug Launch",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/gen/cpp_hart_gen/rv64_Debug/build/iss",
+      "program": "${workspaceFolder}/gen/cpp-hart/rv64_debug/build/iss",
       "args": ["-m", "rv64", "-c", "${workspaceFolder}/cfgs/rv64-riscv-tests.yaml", "--mm", "${workspaceFolder}/cfgs/memmap.json", "-g", "${workspaceFolder}/ext/riscv-tests/isa/rv64ui-p-add"],
       "stopAtEntry": true,
       "cwd": "${workspaceFolder}",
       "environment": [],
       "externalConsole": false,
       "MIMode": "gdb",
-      "miDebuggerPath": "/usr/bin/gdb",
+      "miDebuggerPath": "gdb",
       "logging": { "engineLogging": true },
       "setupCommands": [
           {
@@ -31,7 +31,7 @@
       "name": "RISC-V Application debug Launch",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/ext/riscv-tests/isa/rv64ui-p-add",
+      "program": "${workspaceFolder}/gen/riscv-tests/rv64/rv64ui-p-add",
       "miDebuggerServerAddress": "localhost:2159",
       "stopAtEntry": true,
       "cwd": "${workspaceFolder}",
@@ -57,17 +57,17 @@
       "name": "Vector rv32 Debug Launch",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/gen/cpp_hart_gen/rv32_Debug/build/iss",
+      "program": "${workspaceFolder}/gen/cpp-hart/rv32-RelWithDebInfo/build/iss",
       "args": [
         "-m", "rv32",
         "-c", "${workspaceFolder}/cfgs/rv32-vector.yaml",
-        "${workspaceFolder}/ext/riscv-tests/isa/rv32uv-p-vsetvli"],
+        "${workspaceFolder}/gen/riscv-vector-tests/rv32/rv32uv-p-vsetvli"],
       "stopAtEntry": true,
       "cwd": "${workspaceFolder}",
       "environment": [],
       "externalConsole": false,
       "MIMode": "gdb",
-      "miDebuggerPath": "${workspaceFolder}/bin/gdb",
+      "miDebuggerPath": "gdb",
       "setupCommands": [
           {
               "description": "Enable pretty-printing for gdb",
@@ -82,91 +82,10 @@
       ]
     },
     {
-      "type": "rdbg",
-      "name": "Smoke test",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "test:smoke",
-      "args": [],
-      "askParameters": false
-    },
-    {
-      "type": "rdbg",
-      "name": "Regression test",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "test:regress",
-      "args": [],
-      "askParameters": false
-    },
-    {
-      "type": "rdbg",
-      "name": "portfolios",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "portfolios",
-      "args": [],
-      "askParameters": false
-    },
-    {
-      "type": "rdbg",
-      "name": "MockProfile",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "gen:profile_release_pdf[Mock]",
-      "args": [],
-      "askParameters": false
-    },
-    {
-      "type": "rdbg",
-      "name": "RVI20",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "gen:profile_release_pdf[RVI20]",
-      "args": [],
-      "askParameters": false
-    },
-    {
-      "type": "rdbg",
-      "name": "ISA Explorer Browser Extension Generator",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "gen:isa_explorer_browser_ext",
-      "args": [],
-      "askParameters": false
-    },
-    {
-      "type": "rdbg",
-      "name": "ISA Explorer Browser Instruction Generator",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "gen:isa_explorer_browser_inst",
-      "args": [],
-      "askParameters": false
-    },
-    {
-      "type": "rdbg",
-      "name": "ISA Explorer Browser CSR Generator",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "gen:isa_explorer_browser_csr",
-      "args": [],
-      "askParameters": false
-    },
-    {
-      "type": "rdbg",
-      "name": "ISA Explorer Spreadsheet Generator",
-      "request": "launch",
-      "command": "bundle exec rake",
-      "script": "gen:isa_explorer_spreadsheet",
-      "args": [],
-      "askParameters": false
-    },
-    {
       "type": "cppdbg",
       "name": "Run MC100-32 iss",
       "request": "launch",
-      "program": "${workspaceFolder}/gen/cpp_hart_gen/MC100-32_Debug/build/iss",
+      "program": "${workspaceFolder}/gen/cpp-hart/mc100-32-full-example-RelWithDebInfo/build/iss",
       "setupCommands": [
         {
           "text": "set output-radix 16",
@@ -177,18 +96,18 @@
       "args": [
         "-m", "MC100-32", "-c",
         "${workspaceFolder}/cfgs/mc100-32-full-example.yaml",
-        "ext/riscv-tests/isa/rv32mi-p-mcsr"
+        "gen/riscv-tests/rv32/rv32mi-p-mcsr"
       ],
       "linux": {
         "MIMode": "gdb",
-        "miDebuggerPath": "${workspaceFolder}/bin/gdb"
+        "miDebuggerPath": "gdb"
       }
     },
     {
       "type": "cppdbg",
       "name": "Run MC100-32 coremark",
       "request": "launch",
-      "program": "${workspaceFolder}/gen/cpp_hart_gen/MC100-32_Debug/build/iss",
+      "program": "${workspaceFolder}/gen/cpp-hart/mc100-32-full-example-RelWithDebInfo/build/iss",
       "setupCommands": [
         {
           "text": "set output-radix 16",
@@ -199,7 +118,7 @@
       "args": ["-m", "MC100-32", "-c", "${workspaceFolder}/cfgs/mc100-32-full-example.yaml", "ext/riscv-coremark/coremark/coremark.bare.riscv"],
       "linux": {
         "MIMode": "gdb",
-        "miDebuggerPath": "${workspaceFolder}/bin/gdb"
+        "miDebuggerPath": "gdb"
       }
     }
   ]

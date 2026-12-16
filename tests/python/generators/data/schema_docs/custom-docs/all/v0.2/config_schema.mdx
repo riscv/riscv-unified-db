@@ -1,0 +1,125 @@
+---
+title: Config Schema (v0.2)
+sidebar_label: Config Schema
+custom_edit_url: null
+# This file is auto-generated from config_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
+# Config Schema
+
+<p className="schema-meta">Version `v0.2` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/config_schema.json/v0.2/config_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+Compare &lt;bound&gt; and `Bits<32>`.
+
+> Keep this blockquote.
+
+Use &gt;= 0 and &lt;= 10.
+
+A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Quick Start
+
+**Unicode and scalars:**
+```yaml
+$schema: config_schema.json#
+kind: sample
+items:
+- name: é
+  version: '2.1'
+values:
+- yes
+- no
+- 'true'
+- 'null'
+- '0123'
+- '1.0'
+- '>= 1.0'
+- = 2.1
+- 2019-04
+- '2025-01-01'
+number: 1.5
+boolean: false
+nil: null
+
+```
+
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `kind` | `sample` (constant) | ✓ |  |
+| `items` | Array&lt;[`item`](../v0.4/schema_defs.mdx#item)&gt; | ✓ | Item &lt;details&gt; Second line [↓&nbsp;example](#items-example) |
+| `anything` | `any` |  |  |
+| `nothing` | `never` |  |  |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+| `local` | [`local_type`](#local_type) |  | Local &lt;value&gt; More detail |
+| `peer` | [`remote`](../v0.10/peer_schema.mdx#remote) |  |  |
+| `meta` | [`JSON Schema`](http://json-schema.org/draft-07/schema#) |  |  |
+| `web` | [`https://example.org/schema.json#/$defs/x`](https://example.org/schema.json#/$defs/x) |  |  |
+| `boolean_const` | `false` (constant) |  |  |
+| `choices` | One of: `string` \| `integer` \| `never` |  |  |
+
+<details id="items-example" className="schema-details">
+<summary><code>items</code> example</summary>
+
+```yaml
+- name: é
+  version: '2.1'
+
+```
+
+</details>
+
+
+
+## Definitions
+
+Named types that the fields on this page refer to.
+
+### `local_type`
+
+Local &lt;value&gt;
+More detail
+
+**Allowed values:**
+
+- `yes`
+- `no`
+
+### `inner_object`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `allowed` | `any` |  |  |
+| `forbidden` | `never` |  |  |
+
+
+
+## Examples
+
+<details className="schema-details">
+<summary>Multiline</summary>
+
+```yaml
+description: "First line\nSecond line\n"
+empty: ''
+nested:
+  _keep: metadata is stripped only at root
+string: The B standard extension comprises instructions provided by the Zba, Zbb, and Zbs extensions.
+
+```
+
+</details>
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/config_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

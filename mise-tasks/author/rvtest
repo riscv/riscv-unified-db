@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+#MISE description="Create RV32 and RV64 vector test sources in tests/isa from the templates"
+#USAGE arg "<name>" help="Instruction test name"
+set -euo pipefail
+
+name=$usage_name
+if [[ ! $name =~ ^[A-Za-z0-9._-]+$ ]]; then
+  echo "test name may contain only letters, numbers, '.', '-', and '_'" >&2
+  exit 2
+fi
+for xlen in 32 64; do
+  if [ -e "tests/isa/rv${xlen}uv/$name.S" ]; then
+    echo "refusing to overwrite tests/isa/rv${xlen}uv/$name.S" >&2
+    exit 1
+  fi
+done
+for xlen in 32 64; do
+  sed "s/__INSTR__/$name/g" "tests/isa/template-rv${xlen}.S" >"tests/isa/rv${xlen}uv/$name.S"
+  sed -i "s/rv${xlen}uv_sc_tests =/rv${xlen}uv_sc_tests = $name/" "tests/isa/rv${xlen}uv/Makefrag"
+done

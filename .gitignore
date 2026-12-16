@@ -1,53 +1,33 @@
-.bundle
-!.bundle/config
-vendor/bundle
-.python
-.antora
-.home
-.yardoc
-.stamps
-.venv
-.asciidoctor
-.cache
-.vscode/*
-!.vscode/launch.json
-!.vscode/extensions.json
-.container-type
-.toolchain-local
-diag-ditaa-*
-arch/manual/isa/**/riscv-isa-manual
+# Generated output
 gen
-node_modules
-doc/.docusaurus
-doc/build
-# doc/package-lock.json is intentionally absent — the root package-lock.json is the lockfile
 _site
-images
+website/build
+website/.docusaurus
+reuse_bom.txt
+dist
+
+# Dependencies and caches
+.venv
+node_modules
 __pycache__/
 *.pyc
 .pytest_cache/
-*.bak
-*.log
-sorbet
-!/sorbet
-!tools/ruby-gems/idlc/sorbet
-!tools/ruby-gems/udb/sorbet
-!tools/ruby-gems/udb/lib/sorbet
-!tools/ruby-gems/udb-gen/sorbet
-!tools/ruby-gems/udb-gen/lib/sorbet
-coverage
-.sorbet-cache
+.ruff_cache/
+
+# Editors
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
 .project
-.docker-home
-
-# Z3 binaries — downloaded at gem install time, not stored in git
-tools/ruby-gems/udb/ext/z3/**/*.so
-tools/ruby-gems/udb/ext/z3/VERSION
-tools/ruby-gems/udb/ext/udb_download/Makefile
-
-# emacs backup files
 *~
 
+# Local files
+*.bak
+*.log
+.tmp
 .wip
 
-.tmp
+# Coverage
+.coverage
+.coverage.*
+coverage.xml

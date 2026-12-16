@@ -15,7 +15,7 @@ Extract all RISC-V instruction names mentioned in the specified subsection of th
 $ARGUMENTS
 
 - **Argument 1**: The subsection title to search for (e.g., `"Multiplication Operations"` or `"Integer Register-Immediate Instructions"`).
-- **Argument 2**: Path to the AsciiDoc file (e.g., `ext/riscv-isa-manual/src/m-st-ext.adoc`).
+- **Argument 2**: Path to the AsciiDoc file (e.g., `riscv-isa-manual/src/m-st-ext.adoc` in a clone of the ISA manual).
 
 If either argument is missing, ask the user to provide it.
 
@@ -101,7 +101,7 @@ Print a summary:
 
 ## Example
 
-For subsection `"Multiplication Operations"` in `ext/riscv-isa-manual/src/m-st-ext.adoc`, the output file is `/tmp/multiplication-operations.yaml`:
+For subsection `"Multiplication Operations"` in `riscv-isa-manual/src/m-st-ext.adoc`, the output file is `/tmp/multiplication-operations.yaml`:
 
 ```yaml
 instructions:
