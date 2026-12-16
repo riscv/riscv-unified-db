@@ -246,7 +246,9 @@ public:
 private:
   {hart}<SocType>* m_hart;
   {storage}
-  ValueType m_value;
+  // Fields of a CSR that the configuration does not define are never reset,
+  // but IDL may still read them: they start at zero.
+  ValueType m_value{{0_b}};
 }};
 """
 
@@ -278,20 +280,22 @@ def _field_impl(context, record, field):
     extra = ", m_hart->xlen().to_defined()" if _field_dynamic(context, field) else ""
     try:
         reset = field.reset_value
-        reset_cpp = (
-            "m_value = ValueType{};"
-            if reset in ("UNDEFINED_LEGAL", "UNDEFINED_LEGAL_DETERMINISTIC")
-            else f"_hw_write({literal(reset)}{extra});"
-        )
+        # An undefined reset value is any legal value. Pick zero, so that
+        # programs can read the field before they write it.
+        if reset in ("UNDEFINED_LEGAL", "UNDEFINED_LEGAL_DETERMINISTIC"):
+            reset = 0
+        reset_cpp = f"_hw_write({literal(reset)}{extra});"
     except IdlValueUnknown:
         body = context.field_body(record.name, field.name, "reset_value()", bases[0])
         width = max(field.width(base) for base in bases)
         reset_body_cpp = _with_tail_return(
             body.cpp(), body.ast, f"PossiblyUnknownBits<{width + 1}>{{}}"
         )
+        # Unknown bits of the reset value become zero.
         reset_cpp = (
             f"auto value = [this]() -> PossiblyUnknownBits<{width + 1}> {{\n"
-            f"{reset_body_cpp}\n}}();\n_hw_write(value{extra});"
+            f"{reset_body_cpp}\n}}();\n"
+            f"_hw_write(PossiblyUnknownBits<{width + 1}>{{Bits<{width + 1}>{{value.get_ignore_unknown()}}}}{extra});"
         )
     return f"""
 template <SocModel SocType>
@@ -457,14 +461,16 @@ def _csr_impl(context, record, csr, fields):
                 # The lambda has a non-void return type (``PossiblyUnknownBits<N>``);
                 # pruning can leave branches that the C++ compiler cannot
                 # prove exhaustive, so fall back to the current field value
-                # (an "unchanged" write) when control reaches the end.
+                # (an "unchanged" write) when control reaches the end. A write
+                # that legalizes to a value with unknown bits also keeps the
+                # current value.
                 lambda_body = _with_tail_return(
                     body.cpp(),
                     body.ast,
                     f"PossiblyUnknownBits<{field.width(base)}>(csr_value.{field.name})",
                 )
                 out.append(
-                    f"{{ auto wr_val = [this, &csr_value = std::as_const(csr_value)]() -> PossiblyUnknownBits<{field.width(base)}> {{\n{lambda_body}\n}}(); m_{field.name}._hw_write(wr_val{extra}); }}"
+                    f"{{ auto wr_val = [this, &csr_value = std::as_const(csr_value)]() -> PossiblyUnknownBits<{field.width(base)}> {{\n{lambda_body}\n}}(); if (wr_val.unknown_mask() == 0_b) m_{field.name}._hw_write(wr_val{extra}); }}"
                 )
             else:
                 out.append(f"m_{field.name}._hw_write(csr_value.{field.name}{extra});")
