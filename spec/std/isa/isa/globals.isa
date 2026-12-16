@@ -800,10 +800,10 @@ function ialign {
     Returns IALIGN, the smallest instruction encoding size, in bits.
   }
   body {
-    if (implemented?(ExtensionName::C) && (CSR[misa].C == 0x1)) {
-      return 16;
-    } else {
+    if (!implemented?(ExtensionName::Zca) || (implemented?(ExtensionName::C) && MUTABLE_MISA_C && (CSR[misa].C == 1'b0))) {
       return 32;
+    } else {
+      return 16;
     }
   }
 }
