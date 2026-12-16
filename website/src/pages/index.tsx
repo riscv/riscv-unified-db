@@ -54,7 +54,7 @@ function QuickStart(): ReactNode {
               Install
             </Heading>
             <p>
-              You need only <a href="https://docs.astral.sh/uv/">uv</a>. The package includes the
+              You need only <a href="https://docs.astral.sh/uv/">uv</a>. The "riscv-udb" package includes the
               database.
             </p>
             <CodeBlock language="bash">{install}</CodeBlock>
