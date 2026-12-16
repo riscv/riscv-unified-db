@@ -9,10 +9,11 @@ name: RCID_WIDTH
 description: |
   Number of bits used for the Resource Control ID field (RCID).
   Default is 12.
+  A value of 0 means the RCID field is read-only zero.
 long_name: TODO
 schema:
   type: integer
-  minimum: 1
+  minimum: 0
   maximum: 12
 definedBy:
   extension:
