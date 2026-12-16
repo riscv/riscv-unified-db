@@ -152,6 +152,19 @@
       "matchManagers": ["git-submodules"],
       "matchDepNames": ["ext/llvm-project"],
       "schedule": ["before 6am on monday"]
+    },
+    {
+      "description": "The Eclipse Maven projects use the Xtext and Tycho custom managers",
+      "matchManagers": ["maven"],
+      "enabled": false
+    }
+  ],
+  "hostRules": [
+    {
+      "description": "Avoid Maven Central rate limits, which block group branch updates",
+      "matchHost": "repo.maven.apache.org",
+      "concurrentRequestLimit": 1,
+      "maxRequestsPerSecond": 2
     }
   ]
 }
