@@ -664,6 +664,13 @@ function raise_guest_page_fault {
       assert(handling_mode == PrivilegeMode::M, "unexpected privilege mode");
       CSR[mtval2].VALUE = write_gpa_in_tval ? (gpa >> 2) : 0;
       CSR[mtinst].VALUE = tinst_value;
+      CSR[mepc].PC = $pc;
+      if (!mtval_readonly?()) {
+        CSR[mtval].VALUE = mtval_for(code, gva);
+      }
+      $pc = {CSR[mtvec].BASE, 2'b00};
+      CSR[mcause].INT = 1'b0;
+      CSR[mcause].CODE = $bits(code);
       CSR[mstatus].MPP = $bits(from_mode)[1:0];
       if (MXLEN == 64) {
         CSR[mstatus].MPV = 1;
