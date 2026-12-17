@@ -1,0 +1,32 @@
+$schema: config_schema.json#
+kind: architecture configuration
+type: fully configured
+description: Configured-prose test variant
+implemented_extensions:
+  - name: Sm
+    version: = 1.13
+  - name: I
+    version: = 2.1
+  - name: S
+    version: = 1.13.0
+  - name: U
+    version: = 1.0.0
+  - name: H
+    version: = 1.0.0
+  - name: Sv48
+    version: = 1.0
+  - name: Smaia
+    version: = 1.0.0
+  - name: C
+    version: = 2.0.0
+params:
+  MXLEN: 64
+  SXLEN:
+    - 64
+  UXLEN:
+    - 64
+  VSXLEN:
+    - 64
+  VUXLEN:
+    - 64
+name: h64

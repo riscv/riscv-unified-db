@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+#MISE description="Build and run the C++ Bits tests without generating a hart"
+set -euo pipefail
+
+build=gen/native-bits
+cmake -S src/riscv_udb/generators/cpp_hart/runtime/cpp/test -B "$build" -DCMAKE_BUILD_TYPE=Debug
+cmake --build "$build" --parallel --target test_bits_random test_bits_directed
+ctest --test-dir "$build" --parallel "$(nproc)" --output-on-failure

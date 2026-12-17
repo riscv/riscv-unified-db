@@ -57,12 +57,14 @@ description: |
 fields:
   RCID:
     location: 11-0
-    type: RW
+    type(): |
+      return (RCID_WIDTH == 0) ? CsrFieldType::RO : CsrFieldType::RW;
     long_name: Resource Control ID
     description: |
       The `RCID` is used to determine the resource allocations (e.g., cache occupancy limits,
       memory bandwidth limits, etc.) to enforce.
-    reset_value: UNDEFINED_LEGAL
+    reset_value(): |
+      return (RCID_WIDTH == 0) ? 0 : UNDEFINED_LEGAL;
     sw_write(csr_value): |
       if (implemented?(ExtensionName::Smstateen)) {
         if (mode() != PrivilegeMode::M && CSR[mstateen0].SRMCFG == 0) {
@@ -80,11 +82,13 @@ fields:
 
   MCID:
     location: 27-16
-    type: RW
+    type(): |
+      return (MCID_WIDTH == 0) ? CsrFieldType::RO : CsrFieldType::RW;
     long_name: Monitoring Counter ID
     description: |
       The `MCID` is used to identify a counter to monitor resource usage.
-    reset_value: UNDEFINED_LEGAL
+    reset_value(): |
+      return (MCID_WIDTH == 0) ? 0 : UNDEFINED_LEGAL;
     sw_write(csr_value): |
       if (implemented?(ExtensionName::Smstateen)) {
         if (mode() != PrivilegeMode::M && CSR[mstateen0].SRMCFG == 0) {

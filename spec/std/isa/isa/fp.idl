@@ -909,7 +909,9 @@ function f32_to_i64 {
     sig64 = sig `<< 40;
     extra = 0;
     if (shiftDist != 0) {
-      TwoU64s sig64Extra = softfloat_shiftRightJam64Extra( sig64, 0, $signed(shiftDist) );
+      # shiftDist is guaranteed non-negative above, so pass it as-is
+      # (unsigned Bits<16>). Widening to Bits<32> for the callee is implicit.
+      TwoU64s sig64Extra = softfloat_shiftRightJam64Extra( sig64, 0, shiftDist );
       sig64 = sig64Extra.u1;
       extra = sig64Extra.u2;
     }
@@ -997,7 +999,9 @@ function f32_to_ui64 {
     sig64 = sig `<< 40;
     extra = 0;
     if (shiftDist != 0) {
-      TwoU64s sig64Extra = softfloat_shiftRightJam64Extra(sig64, 0, $signed(shiftDist));
+      # shiftDist is guaranteed non-negative above, so pass it as-is
+      # (unsigned Bits<16>). Widening to Bits<32> for the callee is implicit.
+      TwoU64s sig64Extra = softfloat_shiftRightJam64Extra(sig64, 0, shiftDist);
       sig64 = sig64Extra.u1;
       extra = sig64Extra.u2;
     }

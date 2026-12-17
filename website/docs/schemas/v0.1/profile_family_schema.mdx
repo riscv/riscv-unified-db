@@ -1,0 +1,35 @@
+---
+title: Profile Family Schema (v0.1)
+sidebar_label: Profile Family Schema
+custom_edit_url: null
+# This file is auto-generated from profile_family_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+# Profile Family Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/profile_family_schema.json/v0.1/profile_family_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+A YAML file that starts with `$schema: "profile_family_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `profile_family_schema.json#` (constant) | ✓ |  |
+| `kind` | `profile family` (constant) | ✓ |  |
+| `name` | `string` | ✓ | Name (database key) of this Profile Family |
+| `long_name` | `string` | ✓ | One line description of family |
+| `processor_kind` | `Generic Unprivileged` \| `Microcontroller` \| `Apps Processor` |  | What kind of processor is this? |
+| `marketing_name` | `string` |  | The publicly displayed profile family name |
+| `introduction` | `string` |  | Asciidoc text containing the introduction prose for the family |
+| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) |  | Asciidoc text containing longer description prose for the family |
+| `naming_scheme` | `string` |  | Commentary on how profile releases in the family are named |
+| `company` | [`company`](../v0.4/schema_defs.mdx#company) |  | A company |
+| `doc_license` | [`license`](../v0.4/schema_defs.mdx#license) |  | License that applies to the textual documentation for this extension |
+| `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/profile_family_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>

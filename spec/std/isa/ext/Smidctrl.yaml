@@ -1,0 +1,49 @@
+# Copyright (c) Tuhin Mondal
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Smidctrl
+type: privileged
+long_name: Interrupt domain control interface at Machine level
+rvi_jira_issue: RVS-1017
+description: |
+  The `Smidctrl` extension defines the Machine-level hart interface for configuring
+  and operating a hart-local Advanced Platform-Level Interrupt Controller (APLIC)
+  domain in Advanced Core-Local Interrupt Controller (ACLIC) systems, building on
+  `Smcsrind` and `Smaia`.
+
+  It reuses the AIA IMSIC indirect CSR space (`eip0` through `eip63` and `eie0`
+  through `eie63`) as aliases to the pending and enable bits of the connected
+  APLIC domain, and implements `mtopei` to report the highest-priority
+  pending-and-enabled minor interrupt. Unlike a full AIA IMSIC, `eidelivery` and
+  `eithreshold` are omitted.
+
+  `Smidctrl` also adds indirect CSR access via `miselect` in the range
+  `0x1000`–`0x10FF` to hart-local APLIC domain configuration registers:
+
+  * `acliciprio[k]` (via `mireg`): mirrors `target[...].iprio` (four 8-bit priorities
+    per 32-bit register for XLEN = 32; even-numbered `miselect` only with eight
+    8-bit priorities per 64-bit register for XLEN = 64, where odd `miselect`
+    accesses raise an illegal instruction exception).
+  * `aclicsourcecfg[k]` (via `mireg2` and `mireg3`): mirrors the lower 16 bits
+    of `sourcecfg[...]` (two 16-bit source configurations per 32-bit slot for
+    XLEN = 32; even-numbered `miselect` only with four per 64-bit slot for
+    XLEN = 64).
+  * `mireg4` through `mireg6` raise an illegal instruction exception when `miselect`
+    is in `0x1000`–`0x10FF`.
+versions:
+  - version: "0.8.0"
+    state: development
+    release_date: "2026-11"
+    url: "https://github.com/riscv/riscv-fast-interrupt/releases/download/v0.21/aclic-v0.21.pdf"
+    repositories:
+      - url: https://github.com/riscv/riscv-fast-interrupt
+        branch: master
+requirements:
+  extension:
+    allOf:
+      - name: Smcsrind
+      - name: Smaia
