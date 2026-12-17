@@ -21,8 +21,10 @@ description: |
   The address must be naturally aligned (8-byte aligned); if not, an
   address-misaligned or access-fault exception will be raised.
 definedBy:
-  extension:
-    name: Zalasr
+  allOf:
+    - extension:
+        name: Zalasr
+    - xlen: 64
 assembly: xs2, (xs1)
 encoding:
   match: 0011101----------011000000101111
