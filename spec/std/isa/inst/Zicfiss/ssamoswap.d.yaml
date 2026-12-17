@@ -10,8 +10,10 @@ long_name: No synopsis available
 description: |
   No description available.
 definedBy:
-  extension:
-    name: Zicfiss
+  allOf:
+    - extension:
+        name: Zicfiss
+    - xlen: 64
 assembly: xd, xs2, (xs1)
 encoding:
   match: 01001------------011-----0101111
