@@ -1,0 +1,27 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: sieh
+long_name: Supervisor Interrupt Enable High
+address: 0x114
+writable: true
+priv_mode: S
+length: 32
+description: |
+  Alias of the upper 32 bits (63:32) of `sie`, for RV32.
+
+  The Advanced Interrupt Architecture widens `sie` to 64 bits, one bit for
+  each major interrupt 0-63, and requires this CSR to exist for RV32. The bits
+  it accesses may all be read-only zeros.
+definedBy:
+  allOf:
+    - xlen: 32
+    - extension:
+        anyOf:
+          - name: Smaia
+          - name: Ssaia
+fields: {}
