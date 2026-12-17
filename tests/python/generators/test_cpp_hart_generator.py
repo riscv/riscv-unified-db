@@ -491,7 +491,7 @@ def test_real_configuration_namespace_collisions_are_rejected(database, architec
         generator.plan()
 
 
-@pytest.mark.parametrize(("selector", "count"), [("_", 22), ("rv32", 11), ("rv64", 22)])
+@pytest.mark.parametrize(("selector", "count"), [("_", 16), ("rv32", 8), ("rv64", 16)])
 def test_genuine_unavailable_operations_retain_configuration_attribution(database, selector, count):
     context = Context(database.configure(Configuration.load(selector)))
     for instruction in context.instructions:

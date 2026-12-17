@@ -152,6 +152,9 @@ namespace udb {
       return Bits<64>(m_soc.sw_write_mcycle(value.get()));
     }
     void cache_block_zero(const PossiblyUnknownBits<64>& paddr) { m_soc.cache_block_zero(paddr.get()); }
+    void cache_block_clean(const PossiblyUnknownBits<64>& paddr) { m_soc.cache_block_clean(paddr.get()); }
+    void cache_block_flush(const PossiblyUnknownBits<64>& paddr) { m_soc.cache_block_flush(paddr.get()); }
+    void cache_block_inval(const PossiblyUnknownBits<64>& paddr) { m_soc.cache_block_inval(paddr.get()); }
     void eei_ecall_from_m() { m_soc.eei_ecall_from_m(); }
     void eei_ecall_from_s() { m_soc.eei_ecall_from_s(); }
     void eei_ecall_from_u() { m_soc.eei_ecall_from_u(); }
