@@ -301,7 +301,8 @@
     "description",
     "definedBy",
     "access",
-    "assembly"
+    "assembly",
+    "encoding"
   ],
   "additionalProperties": false,
   "properties": {
