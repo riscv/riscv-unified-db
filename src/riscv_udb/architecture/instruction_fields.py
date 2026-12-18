@@ -15,7 +15,7 @@ from riscv_udb.architecture.configuration import Configuration
 from riscv_udb.architecture.configured import ConfiguredArchitecture, QueryPresence
 from riscv_udb.conditions.expressions import XlenTerm, all_of
 from riscv_udb.database.database import Database, Instruction
-from riscv_udb.database.references import DataReference, ResolvedNode
+from riscv_udb.database.references import ResolvedNode
 from riscv_udb.errors import DataError, ObjectNotFoundError
 from riscv_udb.source import SourceSpan, json_pointer
 
@@ -289,9 +289,7 @@ def _variable(
     owner: ResolvedNode, path: FieldPath, value: Any, length: int, *, name: str | None = None
 ) -> DecodeField:
     raw = _mapping(owner, path, value)
-    _keys(
-        owner, path, raw, {"name", "location", "sign_extend", "left_shift", "not", "alias", "type"}
-    )
+    _keys(owner, path, raw, {"name", "location", "sign_extend", "left_shift", "not", "alias"})
     if name is not None and "name" in raw and raw["name"] != name:
         _fail(owner, (*path, "name"), "variable name disagrees with its mapping key")
     name = _name(owner, (*path, "name"), raw.get("name") if name is None else name)
@@ -317,9 +315,6 @@ def _variable(
     alias = raw.get("alias")
     if alias is not None:
         _name(owner, (*path, "alias"), alias)
-    if "type" in raw:
-        target = _target(owner, (*path, "type"))
-        _mapping(target, (), target.value)
     return DecodeField(
         name,
         location,
@@ -330,18 +325,6 @@ def _variable(
         alias,
         _source(owner, path),
     )
-
-
-def _target(owner: ResolvedNode, path: FieldPath) -> ResolvedNode:
-    node = owner
-    for key in path:
-        node = node.child(key)
-    raw = _mapping(node, (), node.value)
-    _keys(node, (), raw, {"$ref"})
-    reference = node.reference()
-    if not isinstance(reference, DataReference):
-        _fail(node, (), "expected a data reference")
-    return reference.target
 
 
 def _finish(

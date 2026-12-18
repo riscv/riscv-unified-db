@@ -139,7 +139,11 @@ def test_history_index_category_and_old_pages_are_preserved(tmp_path):
     ).read_bytes()
     for relative, expected in old_bytes.items():
         assert (output / relative).read_bytes() == expected
-    versions = sorted({page.parts[0] for page in current_pages}, reverse=True)
+    versions = sorted(
+        {page.parts[0] for page in current_pages},
+        key=lambda version: tuple(int(part) for part in version[1:].split(".")),
+        reverse=True,
+    )
     for position, version in enumerate(versions, 1):
         category = json.loads((output / version / "_category_.json").read_text())
         assert category["position"] == position

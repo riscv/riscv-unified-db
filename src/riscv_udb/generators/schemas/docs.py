@@ -13,7 +13,7 @@ from riscv_udb.database.schema import SchemaStore
 from riscv_udb.database.serialization import dumps_json
 from riscv_udb.generators.files import AuthoringPlan, GeneratedFile
 from riscv_udb.generators.schemas._input import snapshot, validate_projection
-from riscv_udb.generators.schemas._render import PageRenderer, render_index
+from riscv_udb.generators.schemas._render import PageRenderer, _version_key, render_index
 from riscv_udb.generators.schemas._types import SchemaDocsError
 
 __all__ = [
@@ -120,7 +120,7 @@ class SchemaDocumentation:
             outputs.append(generated(path, self.render(name)))
             pages.setdefault(version, set()).add(name.removesuffix(".json"))
         current = {path.stem: path.parts[0] for path in current_pages}
-        versions = sorted({path.parts[0] for path in current_pages}, reverse=True)
+        versions = sorted({path.parts[0] for path in current_pages}, key=_version_key, reverse=True)
         for position, version in enumerate(versions, 1):
             # The site sidebar shows the pages named in "current" first, and the others as
             # older versions (schemaSidebar in website/docusaurus.config.ts).
