@@ -224,6 +224,12 @@ def test_schema_store_dialect_errors_are_preserved(tmp_path, fields):
         SchemaDocumentation(write_schema(tmp_path / "schemas", **fields))
 
 
+def test_schema_named_index_is_rejected(tmp_path):
+    write_schema(tmp_path / "schemas", "index.json")
+    with pytest.raises(SchemaDocsError, match="conflicts with the schema index page"):
+        SchemaDocumentation(SchemaStore(tmp_path / "schemas"))
+
+
 def test_cyclic_expandable_refs_fail_before_any_writes(tmp_path):
     root = tmp_path / "schemas"
     write_schema(root, properties={"item": {"$ref": "schema_defs.json#/$defs/a"}})

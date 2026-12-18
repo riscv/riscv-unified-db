@@ -83,6 +83,8 @@ def snapshot(store: SchemaStore | None) -> dict[str, dict[str, Any]]:
     for name, schema in sorted(store.schemas().items()):
         if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.json", name) is None:
             raise SchemaDocsError(f"unsupported documentation schema filename {name!r}")
+        if name == "index.json":
+            raise SchemaDocsError("schema 'index.json' conflicts with the schema index page")
         schemas[name] = dict(schema)
     return schemas
 
