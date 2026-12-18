@@ -10,19 +10,19 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
+    - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       with:
         version: 2026.12.6
     - name: Select the Python version
       shell: bash
       run: echo "UV_PYTHON=${{ inputs.python-version }}" >> "$GITHUB_ENV"
     - name: Cache uv packages
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/uv
         key: uv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('uv.lock') }}
     - name: Cache npm packages
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.npm
         key: npm-${{ runner.os }}-${{ hashFiles('website/package-lock.json', 'editors/eclipse/udb-vscode/package-lock.json') }}
