@@ -9,6 +9,7 @@ from riscv_udb.generators.cpp_hart.emitter import Emitter
 from riscv_udb.generators.cpp_hart.shared import structs
 from riscv_udb.generators.cpp_hart.types import (
     cpp_type,
+    literal,
     names,
 )
 from riscv_udb.idl.parser import parse_expression, parse_function_body, parse_isa
@@ -45,6 +46,14 @@ from riscv_udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, EnumerationType, Quali
             "8'hf >> 8'h2",
             "(_Bits<8, false>{15_b} >> _Bits<8, false>{2_b})",
         ),
+        ('["a", "b"]', 'std::array<std::string_view, 2>{"a"sv, "b"sv}'),
+        (
+            '[["a"], ["b"]]',
+            (
+                "std::array<std::array<std::string_view, 1>, 2>"
+                '{std::array<std::string_view, 1>{"a"sv}, std::array<std::string_view, 1>{"b"sv}}'
+            ),
+        ),
     ],
 )
 def test_expression_lowering(text, expected):
@@ -80,6 +89,20 @@ def test_native_type_families():
     )
     assert names("rv32-test", "hart") == "Rv32Test_Hart"
     assert names("rv32", "csr_field", "mstatus", "MIE") == "Rv32_Mstatus_Mie_Field"
+
+
+def test_nested_constexpr_array_sizes_come_from_each_level_of_the_value():
+    inner = Type(TypeKind.ARRAY, width=WIDTH_UNKNOWN, sub_type=Type(TypeKind.STRING))
+    outer = Type(TypeKind.ARRAY, width=WIDTH_UNKNOWN, sub_type=inner)
+    value = [["a", "b", "c"], ["d", "e", "f"]]
+    assert (
+        cpp_type(outer, constexpr_value=value) == "std::array<std::array<std::string_view, 3>, 2>"
+    )
+    assert cpp_type(outer, constexpr_value=[]) == "std::array<std::array<std::string_view, 0>, 0>"
+    assert literal(value) == '{{{"a"sv, "b"sv, "c"sv}, {"d"sv, "e"sv, "f"sv}}}'
+    assert literal([[[True, False]], [[False, True]]]) == "{{{{{true, false}}}, {{{false, true}}}}}"
+    assert literal([True, False]) == "{true, false}"
+    assert literal([]) == "{}"
 
 
 def test_unbounded_runtime_width_uses_native_infinite_precision_constant():
