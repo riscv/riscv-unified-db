@@ -65,7 +65,7 @@ repos:
         exclude: ^src/riscv_udb/generators/cpp_hart/runtime/|^tests/python/generators/data/cpp_hart/
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.9
+    rev: v0.17.7
     hooks:
       - id: ruff-format
         priority: 20
