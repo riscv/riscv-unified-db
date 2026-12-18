@@ -6,8 +6,6 @@
   "customProps": {
     "current": [
       "ext_schema",
-      "inst_opcode_schema",
-      "inst_var_type_schema",
       "param_schema"
     ]
   }
