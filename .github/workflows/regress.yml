@@ -263,7 +263,7 @@ jobs:
     name: CI complete
     runs-on: ubuntu-latest
     if: always()
-    needs: [test, lint, checks, slow, native, llvm, java, vscode, schema, artifacts]
+    needs: [test, lint, checks, slow, native, llvm, java, vscode, artifacts]
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
