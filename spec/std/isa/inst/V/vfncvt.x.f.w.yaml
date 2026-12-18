@@ -12,7 +12,7 @@ description: |
 definedBy:
   extension:
     anyOf:
-      - name: Zvl32b
+      - name: Zve32f
       - name: Zvfbfa
 assembly: vd, vs2, vm
 encoding:
