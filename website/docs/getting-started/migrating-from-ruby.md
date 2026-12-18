@@ -63,8 +63,8 @@ See [Getting Started for Developers](../develop/setup.md) and
 - Each release is also a [GitHub release](https://github.com/riscv/riscv-unified-db/releases).
   It has the wheel, the sdist, and the resolved database as a `.tar.gz` archive.
 - The Ruby gems and the toolchain container get no more releases.
-- Schema releases do not change.
-- This site publishes the resolved database and the JSON schemas. See
+- Schemas have no separate versions or releases. Each UDB release includes its schemas.
+- This site publishes the resolved database. See
   [Get the Data](./data.md).
 
 ### Command line
@@ -171,7 +171,6 @@ configuration.
 | Ruby                           | Python                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
 | `./do gen:resolved_arch CFG=_` | `riscv-udb generate resolved-database -o DIR`                                 |
-| `./do gen:schemas`             | `riscv-udb dev schema-bundle -o DIR`                                          |
 | `./do gen:arch`                | `riscv-udb dev layouts` (also in `mise run gen`)                              |
 | `./do gen:cfg`                 | `riscv-udb dev profile-configs -o cfgs/profile` (also in `mise run gen`)      |
 | `./do gen:c_header`            | `riscv-udb generate encoding --format c`                                      |

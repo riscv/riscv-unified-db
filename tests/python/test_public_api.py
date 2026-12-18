@@ -83,7 +83,6 @@ GENERATORS_API = {
     "generate_extension_document",
     "generate_instruction_table",
     "generate_profile_configs",
-    "generate_schema_bundle",
     "generate_schema_docs",
 }
 

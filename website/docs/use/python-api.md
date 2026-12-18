@@ -270,8 +270,8 @@ decode = generate_encoding(db, "sv", xlen=64, extensions=["I", "M"])
 ```
 
 The functions are `generate_config_header`, `generate_encoding`, `generate_instruction_table`,
-`generate_extension_document`, `generate_cpp_hart`, `generate_profile_configs`,
-`generate_schema_docs`, and `generate_schema_bundle`. See [Generators](./generators.md).
+`generate_extension_document`, `generate_cpp_hart`, `generate_profile_configs`, and
+`generate_schema_docs`. See [Generators](./generators.md).
 
 ## Command line
 

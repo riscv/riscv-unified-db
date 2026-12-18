@@ -4,41 +4,6 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import type {SidebarItemsGeneratorOption} from '@docusaurus/plugin-content-docs';
-
-type SidebarItem = Awaited<ReturnType<SidebarItemsGeneratorOption>>[number];
-
-// Show the current version of each schema first, and put older versions in one collapsed
-// category. Each version's _category_.json names its current pages in customProps.current.
-function schemaSidebar(items: SidebarItem[]): SidebarItem[] {
-  return items.map((item) => {
-    if (item.type !== 'category' || item.link?.type !== 'doc' || item.link.id !== 'schemas/index') {
-      return item;
-    }
-    const current: SidebarItem[] = [];
-    const older: SidebarItem[] = [];
-    for (const version of item.items) {
-      if (version.type !== 'category') continue;
-      const names = (version.customProps?.current as string[] | undefined) ?? [];
-      const isCurrent = (doc: SidebarItem) =>
-        doc.type === 'doc' && names.includes(doc.id.split('/').pop() ?? '');
-      current.push(...version.items.filter(isCurrent));
-      const rest = version.items.filter((doc) => !isCurrent(doc));
-      if (rest.length > 0) older.push({...version, items: rest, collapsed: true});
-    }
-    const name = (doc: SidebarItem) => (doc.type === 'doc' ? (doc.id.split('/').pop() ?? '') : '');
-    current.sort((a, b) => name(a).localeCompare(name(b)));
-    older.reverse();
-    return {
-      ...item,
-      items: [
-        ...current,
-        {type: 'category', label: 'Older versions', collapsible: true, collapsed: true, items: older},
-      ],
-    };
-  });
-}
-
 
 const config: Config = {
   title: 'UDB — RISC-V Unified Database',
@@ -78,8 +43,6 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          sidebarItemsGenerator: async ({defaultSidebarItemsGenerator, ...args}) =>
-            schemaSidebar(await defaultSidebarItemsGenerator(args)),
           editUrl: 'https://github.com/riscv/riscv-unified-db/edit/main/website/',
           showLastUpdateTime: true,
         },

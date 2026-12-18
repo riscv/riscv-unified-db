@@ -79,17 +79,11 @@ _VOCABULARY = (
 def snapshot(store: SchemaStore | None) -> dict[str, dict[str, Any]]:
     if store is None:
         store = SchemaStore(package_data_root().joinpath("spec", "schemas"))
-    published = store.resolved_schemas(base_url="https://schemas.udb.invalid")
     schemas = {}
-    for path, schema in published.items():
-        _, version, name = path.parts
-        if name.startswith("json-schema-draft"):
-            continue
+    for name, schema in sorted(store.schemas().items()):
         if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.json", name) is None:
             raise SchemaDocsError(f"unsupported documentation schema filename {name!r}")
-        schema = dict(schema)
-        schema["$id"] = version
-        schemas[name] = schema
+        schemas[name] = dict(schema)
     return schemas
 
 

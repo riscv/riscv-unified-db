@@ -156,7 +156,6 @@ def test_local_and_nested_external_references_preserve_resolution_context(
         json.dumps(
             {
                 "$schema": "http://json-schema.org/draft-07/schema#",
-                "$id": "v0.1",
                 "$defs": {
                     "n": {"type": "integer", "enum": [3, 4]},
                     "array": {
@@ -195,7 +194,6 @@ def test_cyclic_external_schema_reference_has_a_domain_error(tmp_path: Path) -> 
         json.dumps(
             {
                 "$schema": "http://json-schema.org/draft-07/schema#",
-                "$id": "v0.1",
                 "$defs": {
                     "a": {"$ref": "#/$defs/b"},
                     "b": {"$ref": "#/$defs/a"},

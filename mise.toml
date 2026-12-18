@@ -81,13 +81,6 @@ depends = [
   "check:generated",
 ]
 
-[tasks."check:schema-versions"]
-description = "Compare generated schemas with their published versions (needs network)"
-run = [
-  "uv run riscv-udb dev schema-bundle -o gen/schemas",
-  "uv run .github/scripts/check_schema_versions.py",
-]
-
 # Generated files
 
 [tasks.gen]
@@ -98,14 +91,12 @@ run = '''
 set -euo pipefail
 if [ "${usage_check:-false}" = true ]; then
   check=--check
-  schema_docs=--check
 else
   check=
-  schema_docs=--replace-current
 fi
 uv run riscv-udb dev layouts $check
 uv run riscv-udb dev profile-configs -o cfgs/profile $check
-uv run riscv-udb dev schema-docs -o website/docs/schemas $schema_docs
+uv run riscv-udb dev schema-docs -o website/docs/schemas $check
 node editors/vscode/generate-idl-grammar.js $check
 if [ -z "$check" ]; then
   mise run gen:goldens

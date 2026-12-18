@@ -11,7 +11,6 @@ import pytest
 from riscv_udb import Database, SchemaError
 from riscv_udb.cli import main
 from riscv_udb.database.database import SourceDatabase
-from riscv_udb.database.schema import SchemaStore
 
 
 def write_extension(root: Path, body: str) -> None:
@@ -24,7 +23,6 @@ def write_extension_schema(root: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
     schema = {
         "$schema": "http://json-schema.org/draft-07/schema#",
-        "$id": "v0.1",
         "type": "object",
         "required": ["$schema", "kind", "name", "count"],
         "properties": {
@@ -88,7 +86,6 @@ def test_validation_preserves_documents_and_does_not_apply_defaults(tmp_path: Pa
     assert document == original
     assert document["$schema"] == "demo_schema.json#"
     assert "enabled" not in document
-    assert SchemaStore(schemas).versioned_uri(document["$schema"]) == "v0.1/demo_schema.json#"
 
 
 def test_invalid_overlay_reports_the_resolved_source_path(tmp_path: Path) -> None:

@@ -120,32 +120,13 @@ def profile_configs(
 def schema_docs(
     context: typer.Context,
     output: OutputDir,
-    replace_current: Annotated[
-        bool,
-        typer.Option(
-            "--replace-current", help="Write the pages of the current schema versions again."
-        ),
-    ] = False,
     check: Check = False,
 ) -> None:
     def action(progress):
         state = context.ensure_object(CliState)
         if state.database is not None or state.overlays:
             raise CliError("dev schema-docs does not accept ISA database options")
-        paths = generators.generate_schema_docs(
-            output, schemas=state.schema_dir, replace_current=replace_current, check=check
-        )
-        return report_paths(paths, check)
-
-    run_action(context, action)
-
-
-@dev_app.command("schema-bundle", help="Generate the JSON Schemas with all references resolved.")
-def schema_bundle(context: typer.Context, output: OutputDir, check: Check = False) -> None:
-    def action(progress):
-        paths = generators.generate_schema_bundle(
-            output, schemas=context.ensure_object(CliState).schema_dir, check=check
-        )
+        paths = generators.generate_schema_docs(output, schemas=state.schema_dir, check=check)
         return report_paths(paths, check)
 
     run_action(context, action)

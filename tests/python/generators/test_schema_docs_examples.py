@@ -31,11 +31,11 @@ SITE_DOCS = ROOT / "website/docs/schemas"
 
 
 def test_top_level_examples_appear_in_site_docs():
-    for name, version in (("config_schema", "v0.1"), ("ext_schema", "v0.2")):
+    for name in ("config_schema", "ext_schema"):
         schema = json.loads((ROOT / f"spec/schemas/{name}.json").read_text())
         expected = re.findall(
             r"```yaml\n(.*?)\n```",
-            (SITE_DOCS / version / f"{name}.mdx").read_text(),
+            (SITE_DOCS / f"{name}.mdx").read_text(),
             re.DOTALL,
         )
         rendered = [example_text(example) for example in schema["examples"]]
