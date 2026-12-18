@@ -196,7 +196,7 @@ def _instructions(database, xlens: tuple[int, ...], enabled) -> tuple[Encoding, 
         if not _selected(record, xlens, enabled):
             continue
         descriptor = builder.describe(record)
-        raw = record.get("encoding", record.get("format", {}))
+        raw = record.get("encoding", {})
         if "RV32" not in raw and "RV64" not in raw:
             found[record.name] = Encoding(record.name, descriptor.encodings[0].match)
             continue

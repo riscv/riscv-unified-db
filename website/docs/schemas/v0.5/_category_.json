@@ -1,0 +1,11 @@
+{
+  "label": "v0.5",
+  "position": 1,
+  "collapsible": true,
+  "collapsed": true,
+  "customProps": {
+    "current": [
+      "schema_defs"
+    ]
+  }
+}

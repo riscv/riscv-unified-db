@@ -263,7 +263,7 @@ class InstructionSections:
 
     def render(self, inst: Instruction) -> str:
         fields = self.fields.describe(inst)
-        raw = inst.data.get("encoding", inst.data.get("format", {}))
+        raw = inst.data.get("encoding", {})
         multi = "RV32" in raw
         bases = (32, 64) if multi else (64 if fields.encoding(64) is not None else 32,)
         lines = [
