@@ -103,7 +103,7 @@ class PageRenderer(TypeFormatter):
             f"sidebar_label: {title}\n"
             "custom_edit_url: null\n"
             f"# This file is auto-generated from {self.name}\n"
-            "# Do not edit manually - run `mise run gen` to regenerate\n"
+            "# Do not edit manually - the documentation build generates this file\n"
             "---\n"
         )
         body = [self.header(title)]

@@ -31,7 +31,7 @@ class LayoutCollection(str, Enum):
 
 dev_app = typer.Typer(
     help="Update generated files in a repository checkout (for maintainers).",
-    epilog="[bold]mise run gen[/bold] runs layouts, profile-configs, and schema-docs.",
+    epilog="[bold]mise run gen[/bold] runs layouts and profile-configs.",
     no_args_is_help=True,
 )
 

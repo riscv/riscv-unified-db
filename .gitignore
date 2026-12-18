@@ -3,6 +3,8 @@ gen
 _site
 website/build
 website/.docusaurus
+website/docs/schemas/*
+!website/docs/schemas/_category_.json
 reuse_bom.txt
 dist
 

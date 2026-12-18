@@ -51,7 +51,7 @@ in `mise-tasks/`. These are the most common:
 ## Committed generated files
 
 Some generated files are in the repository: the files made from layout templates, the profile
-configurations, the schema reference pages, and some test golden files. Run `mise run gen` to
+configurations, and some test golden files. Run `mise run gen` to
 regenerate them. Run `mise run check:generated` to check that they are current.
 
 `mise run gen` uses the `riscv-udb dev` commands:
@@ -60,7 +60,9 @@ regenerate them. Run `mise run check:generated` to check that they are current.
 | --- | --- |
 | `riscv-udb dev layouts` | The architecture files made from `.layout` templates |
 | `riscv-udb dev profile-configs` | The profile configurations in `cfgs/profile/` |
-| `riscv-udb dev schema-docs` | The [Schema Reference](/docs/schemas) pages |
+
+The [Schema Reference](/docs/schemas) pages are not committed. `mise run docs:build` and
+`mise run docs:serve` generate them with `riscv-udb dev schema-docs`.
 
 ## More information
 
