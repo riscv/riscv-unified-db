@@ -155,7 +155,7 @@ jobs:
   native:
     name: Native (${{ matrix.task }})
     # Pin the image so the C++23 compiler below exists.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     env:
       CC: gcc-14
