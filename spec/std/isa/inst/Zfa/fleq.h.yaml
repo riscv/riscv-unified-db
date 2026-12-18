@@ -6,9 +6,12 @@
 $schema: inst_schema.json#
 kind: instruction
 name: fleq.h
-long_name: No synopsis available
+long_name: Floating-Point Less Than or Equal Quiet Half-Precision
 description: |
-  No description available.
+  The `fleq.h` instruction writes 1 to _xd_ if the half-precision value in _fs1_ is less than or equal to the
+  half-precision value in _fs2_, and 0 otherwise. It is the quiet counterpart of `fle.h`: a quiet NaN input gives
+  a result of 0 without setting the invalid operation exception flag, and only a signaling NaN input sets it.
+  Positive zero and negative zero compare as equal.
 definedBy:
   extension:
     allOf:
