@@ -339,15 +339,18 @@ namespace udb {
     // xlen of M-mode, i.e., MXLEN
     virtual unsigned mxlen() = 0;
 
+    virtual unsigned xreg_count() const = 0;
     virtual uint64_t xreg(unsigned num) const = 0;
     virtual void set_xreg(unsigned num, uint64_t value) = 0;
 
+    virtual unsigned freg_count() const = 0;
     virtual uint64_t freg(unsigned num) const {
       throw std::runtime_error("No F register file in this configuration");
     }
     virtual void set_freg(unsigned num, uint64_t value) {
       throw std::runtime_error("No F register file in this configuration");
     }
+    virtual unsigned vreg_count() const = 0;
     virtual uint64_t vreg(unsigned num) const {
       throw std::runtime_error("No V register file in this configuration");
     }

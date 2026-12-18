@@ -30,7 +30,7 @@ A YAML file that starts with `$schema: "profile_schema.json#"` must match this s
 | `$inherits` | `string` |  |  |
 | `$parent_of` | `string` |  |  |
 | `$child_of` | `string` |  |  |
-| `requirements` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | A condition (YAML structure or IDL function). See the conditions reference for details. |
+| `requirements` | [`condition`](../v0.5/schema_defs.mdx#condition) |  | A condition (YAML structure or IDL function). See the conditions reference for details. |
 | `marketing_name` | `string` |  |  |
 | `mode` | `M` \| `S` \| `U` \| `Unpriv` |  |  |
 | `release` | `object` [↓&nbsp;details](#release-schema) |  |  |
@@ -97,7 +97,7 @@ Exactly one of:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `presence` | One of: `mandatory` \| `optional` \| `object` [↓&nbsp;details](#extensions-key-2-presence-schema) | ✓ |  |
-| `version` | [`version_requirements`](../v0.4/schema_defs.mdx#version_requirements) | ✓ | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
+| `version` | [`version_requirements`](../v0.5/schema_defs.mdx#version_requirements) | ✓ | Version requirement or list of requirements (e.g., `&gt;= 2.0` or `['&gt;= 2.0', '&lt; 3.0']`) |
 | `note` | `string` |  |  |
 
 <details id="extensions-key-2-presence-schema" className="schema-details">

@@ -11,7 +11,9 @@ description: |
   The 'F' register file contains the 32 floating-point registers used by
   RISC-V floating-point extensions. Each register stores FLEN bits of state and
   participates in the standard calling convention defined by the RISC-V ABI spec.
-definedBy: F
+definedBy:
+  extension:
+    name: F
 register_class: floating_point
 register_length(): |
   return implemented?(ExtensionName::Q) ? 128 : (implemented?(ExtensionName::D) ? 64 : 32);
