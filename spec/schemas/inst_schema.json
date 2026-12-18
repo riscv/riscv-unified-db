@@ -109,6 +109,7 @@
         },
         "additionalProperties": false
       },
+      "required": ["match"],
       "additionalProperties": false
     },
     "type": {
