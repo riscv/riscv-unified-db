@@ -16,7 +16,7 @@ include $(src_dir)/rv32uv/Makefrag
 endif
 
 # The riscv-tests suites that the ISS runs
-iss_suites := $(addprefix rv$(XLEN),ui um uc si uf)
+iss_suites := $(addprefix rv$(XLEN),ui um uc si uf ua uzbc uzbkx uzicond)
 include $(foreach suite,$(iss_suites),$(riscv_tests_dir)/isa/$(suite)/Makefrag)
 
 default: all
