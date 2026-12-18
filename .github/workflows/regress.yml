@@ -56,7 +56,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: mise run test ${{ matrix.coverage && '-- --cov --cov-report=xml' || '' }}
       - if: matrix.coverage
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-test
           path: coverage.xml
@@ -144,7 +144,7 @@ jobs:
           echo "$(gem env user_gemhome)/bin" >> "$GITHUB_PATH"
       - uses: ./.github/actions/mise-setup
       - run: mise run test:slow -- --cov --cov-report=xml ${{ matrix.args }}
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-slow-${{ strategy.job-index }}
           path: coverage.xml
@@ -157,7 +157,7 @@ jobs:
     needs: [test, slow]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: coverage-*
           path: coverage-reports
@@ -214,7 +214,7 @@ jobs:
       - uses: ./.github/actions/mise-setup
       - run: mise run test:java
       - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: surefire-reports
           path: |
@@ -239,7 +239,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-vscode-${{ hashFiles('editors/eclipse/udb-vscode/src/test/runTests.ts') }}
       - run: mise run test:vscode
       - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vscode-test-logs
           path: |
@@ -266,18 +266,18 @@ jobs:
       - run: uv run riscv-udb generate resolved-database -o gen/resolved_spec/_
       - run: mise run docs:build
       - if: github.event_name == 'push'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reuse-manifest
           path: reuse_bom.txt
       - if: github.event_name == 'push'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: resolved-spec
           path: gen/resolved_spec/_
           include-hidden-files: true
       - if: github.event_name == 'push'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-site
           path: website/build
