@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-# Codecov merges the uploads from the test and slow test jobs into one report.
+# The Coverage job in regress.yml uploads the reports of all test jobs at one time.
 coverage:
   status:
     project:
