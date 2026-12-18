@@ -166,6 +166,11 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "Review Python minor bumps by hand: uv must support the new version, and the CI test matrix needs it",
+      "matchManagers": ["pyenv"],
+      "automerge": false
+    },
+    {
       "description": "The Eclipse Maven projects use the Xtext and Tycho custom managers",
       "matchManagers": ["maven"],
       "enabled": false
