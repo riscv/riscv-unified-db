@@ -12,15 +12,13 @@ description: |
   The Smpmpdeleg extension provides the mpmpdeleg CSR, which controls how many
   PMP entries are delegated to SPMP.
 
-  The mpmpdeleg CSR contains a pmpnum field in bits [6:0]. Let max_pmp be the
-  implementation's total number of PMP entries. Entries 0 through pmpnum-1
-  remain as PMP entries, while entries pmpnum through max_pmp-1 are delegated
-  to SPMP.
+  The pmpnum field in bits [6:0] gives the index of the first writable PMP
+  entry delegated to SPMP. Writable entries below pmpnum remain PMP entries.
+  Setting pmpnum to zero delegates all writable PMP entries.
 
-  When pmpnum = 0, all entries are delegated to SPMP.
-  When pmpnum = max_pmp, no entries are delegated to SPMP.
-
-  Writes to SPMP CSRs are ignored when no entries are delegated to SPMP.
+  If a write to pmpnum exceeds the number of writable PMP entries, the field
+  reads back as that count. When pmpnum equals the count, no entries are
+  delegated. Reads of SPMP registers then return zero and writes are ignored.
 versions:
   - version: "1.0.0"
     state: ratified
