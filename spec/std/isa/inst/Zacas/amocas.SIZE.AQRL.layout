@@ -21,6 +21,11 @@ definedBy:
     - extension:
         name: {{ current_size.extension }}
     - xlen: 64
+{%- elif current_size.extension == "Zabha" -%}
+  extension:
+    allOf:
+      - name: Zabha
+      - name: Zacas
 {%- else -%}
   extension:
     name: {{ current_size.extension }}
