@@ -9,10 +9,11 @@ name: MCID_WIDTH
 description: |
   Number of bits used for the Monitoring Counter ID field (MCID).
   Default is 12.
+  A value of 0 means the MCID field is read-only zero.
 long_name: TODO
 schema:
   type: integer
-  minimum: 1
+  minimum: 0
   maximum: 12
 definedBy:
   extension:

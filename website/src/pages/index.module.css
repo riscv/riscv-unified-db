@@ -1,0 +1,166 @@
+/*
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ */
+/**
+ * CSS files with the .module.css suffix will be treated as CSS modules
+ * and scoped locally.
+ */
+
+/* Hero */
+.hero {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ifm-color-primary-lighter) 65%, #ffffff) 0%,
+    #ffffff 100%
+  );
+  padding: 2.5rem 0 2rem;
+  text-align: center;
+}
+
+[data-theme='dark'] .hero {
+  background: linear-gradient(135deg, var(--ifm-color-primary-darkest) 0%, var(--ifm-background-color) 100%);
+}
+
+.heroLogo {
+  height: 56px;
+  width: auto;
+  margin-bottom: 0.75rem;
+}
+
+.heroTitle {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--ifm-color-primary-darkest);
+}
+
+[data-theme='dark'] .heroTitle {
+  color: var(--ifm-color-primary-lightest);
+}
+
+.heroTagline {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: var(--ifm-color-emphasis-900);
+}
+
+.heroTagline,
+.heroSummary {
+  text-wrap: balance;
+}
+
+.heroSummary {
+  max-width: 720px;
+  margin: 0 auto 1rem;
+  color: var(--ifm-color-emphasis-900);
+}
+
+.notice {
+  display: inline-block;
+  margin: 0.25rem 0 0;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--ifm-color-primary-light);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
+  color: var(--ifm-color-emphasis-900);
+}
+
+.notice a {
+  font-weight: 600;
+}
+
+[data-theme='dark'] .notice {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* Sections */
+.section {
+  padding: 2rem 0;
+}
+
+.shaded {
+  background-color: var(--ifm-color-emphasis-100);
+}
+
+[data-theme='dark'] .shaded {
+  background-color: var(--ifm-background-surface-color);
+}
+
+.sectionTitle {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Install and try it */
+.quickStart {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Cards */
+.audienceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.group {
+  margin-top: 1.25rem;
+}
+
+.groupTitle {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.capabilityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  background: var(--ifm-background-color);
+  color: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+  color: inherit;
+  text-decoration: none;
+}
+
+.card strong {
+  color: var(--ifm-color-primary-dark);
+  font-size: 1rem;
+}
+
+[data-theme='dark'] .card strong {
+  color: var(--ifm-color-primary-lighter);
+}
+
+.card span {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.command {
+  align-self: flex-start;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+  .heroTitle {
+    font-size: 2rem;
+  }
+}

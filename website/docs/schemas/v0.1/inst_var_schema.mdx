@@ -1,0 +1,85 @@
+---
+title: Instruction Variable Schema (v0.1)
+sidebar_label: Instruction Variable Schema
+custom_edit_url: null
+# This file is auto-generated from inst_var_schema.json
+# Do not edit manually - run `mise run gen` to regenerate
+---
+
+
+import AnchorOpenDetails from '@site/src/components/AnchorOpenDetails';
+
+<AnchorOpenDetails />
+
+# Instruction Variable Schema
+
+<p className="schema-meta">Version `v0.1` · [JSON file](https://riscv.github.io/riscv-unified-db/schemas/inst_var_schema.json/v0.1/inst_var_schema.json) · [JSON Schema draft 07](https://json-schema.org/draft-07)</p>
+
+Schema for instruction decode variable definitions
+
+A YAML file that starts with `$schema: "inst_var_schema.json#"` must match this schema. The fields table lists the keys of the file. A ✓ marks a required field. Select a linked type to see its definition.
+
+
+## Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$schema` | `inst_var_schema.json#` (constant) | ✓ |  |
+| `kind` | `instruction_variable` (constant) | ✓ |  |
+| `name` | `string` | ✓ |  |
+| `data` | One of: [`fully_resolved_data`](#fully_resolved_data) \| [`polymorphic_data`](#polymorphic_data) | ✓ |  |
+
+
+## Definitions
+
+Named types that the fields on this page refer to.
+
+### `fully_resolved_data`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `type` | `object` [↓&nbsp;details](#fully-resolved-data-type-schema) | ✓ |  |
+| `$parent_of` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+| `$child_of` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+
+<details id="fully-resolved-data-type-schema" className="schema-details">
+<summary>Fields of <code>type</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ |  |
+
+</details>
+
+### `polymorphic_data`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) |  | Location specifier for a field |
+| `$inherits` | One of: `string` \| Array&lt;`string`&gt; [↓&nbsp;details](#polymorphic-data-inherits-schema) |  |  |
+| `type` | `object` [↓&nbsp;details](#polymorphic-data-type-schema) |  |  |
+
+<details id="polymorphic-data-inherits-schema" className="schema-details">
+<summary>Options of <code>$inherits</code></summary>
+
+Exactly one of:
+
+**Option 1:** `string` (pattern `^inst_.*/.*\.yaml#/.*$`)
+
+**Option 2:** Array&lt;`string`&gt;
+
+</details>
+
+<details id="polymorphic-data-type-schema" className="schema-details">
+<summary>Fields of <code>type</code></summary>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `$ref` | `string` | ✓ |  |
+
+</details>
+
+
+
+<p className="schema-footer">Generated from <code>spec/schemas/inst_var_schema.json</code> by <code>riscv-udb dev schema-docs</code>.</p>
