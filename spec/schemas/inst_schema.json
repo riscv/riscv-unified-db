@@ -29,8 +29,7 @@
           "items": {
             "$ref": "#/$defs/field"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "required": ["match"],
       "additionalProperties": false
