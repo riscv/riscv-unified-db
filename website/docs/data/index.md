@@ -89,6 +89,8 @@ The pre-commit hooks also check changed files against their schemas.
 
 ## More information
 
+- [Representing a new extension](./adding-extension.md): the records, behavior, and verification
+  needed for a complete extension contribution
 - [Data file templates](./templates.md): templates for extensions, instructions, CSRs, and
   parameters
 - [Conditions](./conditions.md): how to write conditions such as `definedBy` and `requirements`
