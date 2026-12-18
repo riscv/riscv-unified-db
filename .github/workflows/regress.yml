@@ -61,7 +61,6 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           disable_search: true
           files: coverage.xml
-          flags: python
 
   lint:
     name: Lint
@@ -150,7 +149,6 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           disable_search: true
           files: coverage.xml
-          flags: slow
 
   native:
     name: Native (${{ matrix.task }})

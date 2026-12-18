@@ -1,6 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
+# Codecov merges the uploads from the test and slow test jobs into one report.
 coverage:
   status:
     project:
@@ -11,12 +12,6 @@ coverage:
       default:
         target: 50%
 
-flag_management:
-  default_rules: # the rules that will be followed for any flag added, generally
-    carryforward: true
-    statuses:
-      - type: project
-        target: auto
-        threshold: 1%
-      - type: patch
-        target: 50%
+comment:
+  layout: "condensed_header, condensed_files, condensed_footer"
+  require_changes: true
