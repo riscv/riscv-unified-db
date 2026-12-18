@@ -1,12 +1,11 @@
 {
   "label": "v0.4",
-  "position": 1,
+  "position": 2,
   "collapsible": true,
   "collapsed": true,
   "customProps": {
     "current": [
-      "inst_schema",
-      "schema_defs"
+      "inst_schema"
     ]
   }
 }

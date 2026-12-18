@@ -146,8 +146,7 @@ class InstructionFieldBuilder:
         for xlen in self._supported_bases(record):
             encoding = declared[xlen]
             if encoding is None:
-                key = "format" if "format" in record else "encoding"
-                _fail(owner, (key, f"RV{xlen}"), "must be a mapping")
+                _fail(owner, ("encoding", f"RV{xlen}"), "must be a mapping")
             encodings.append(encoding)
         return InstructionFields(record, assembly, tuple(encodings))
 
@@ -186,25 +185,18 @@ def encoding_fields(
     This reads only the encoding data. It does not check that *instruction* exists for *xlen*.
     """
     owner = ResolvedNode(str(instruction.path), (), database)
-    if "encoding" in instruction and "format" in instruction:
-        _fail(owner, (), "encoding and format cannot both be present")
-    key = "format" if "format" in instruction else "encoding"
-    raw = _mapping(owner, (key,), instruction.get(key))
+    raw = _mapping(owner, ("encoding",), instruction.get("encoding"))
     if "RV32" not in raw and "RV64" not in raw:
-        return _encoding(owner, (key,), raw, xlen, key)
-    _keys(owner, (key,), raw, {"RV32", "RV64"})
+        return _encoding(owner, ("encoding",), raw, xlen)
+    _keys(owner, ("encoding",), raw, {"RV32", "RV64"})
     branch = raw.get(f"RV{xlen}")
     if branch is None:
         return None
-    return _encoding(owner, (key, f"RV{xlen}"), branch, xlen, key)
+    return _encoding(owner, ("encoding", f"RV{xlen}"), branch, xlen)
 
 
-def _encoding(
-    owner: ResolvedNode, path: FieldPath, value: Any, xlen: int, kind: str
-) -> EncodingFields:
+def _encoding(owner: ResolvedNode, path: FieldPath, value: Any, xlen: int) -> EncodingFields:
     raw = _mapping(owner, path, value)
-    if kind == "format":
-        return _format(owner, path, raw, xlen)
     _keys(owner, path, raw, {"match", "variables"})
     match = raw.get("match")
     if not isinstance(match, str) or not re.fullmatch(r"[01-]+", match):
@@ -217,68 +209,6 @@ def _encoding(
         for index, value in enumerate(variables)
     )
     return _finish(owner, path, match, fields, xlen)
-
-
-def _format(owner: ResolvedNode, path: FieldPath, raw: Mapping, xlen: int) -> EncodingFields:
-    _keys(owner, path, raw, {"type", "subtype", "opcodes", "variables"})
-    type_node = _target(owner, (*path, "type"))
-    length = _mapping(type_node, (), type_node.value).get("length")
-    if type(length) is not int or length <= 0:
-        _fail(type_node, ("length",), "instruction type length must be a positive integer")
-    match = ["-"] * length
-    opcodes = _mapping(owner, (*path, "opcodes"), raw.get("opcodes"))
-    for name, opcode in opcodes.items():
-        if name in _METADATA:
-            continue
-        opcode_path = (*path, "opcodes", name)
-        _name(owner, opcode_path, name)
-        opcode = _mapping(owner, opcode_path, opcode)
-        _keys(owner, opcode_path, opcode, {"location", "display_name", "value"})
-        if "display_name" in opcode and not isinstance(opcode["display_name"], str):
-            _fail(owner, (*opcode_path, "display_name"), "display_name must be a string")
-        _, ranges = _location(owner, (*opcode_path, "location"), opcode.get("location"), length)
-        if len(ranges) != 1:
-            _fail(owner, (*opcode_path, "location"), "opcode fields must be contiguous")
-        part = ranges[0]
-        value = opcode.get("value")
-        if isinstance(value, Mapping):
-            target = _target(owner, (*opcode_path, "value"))
-            target_value = _mapping(target, (), target.value)
-            if "data" in target_value:
-                target_value = _mapping(target, ("data",), target_value["data"])
-            value = target_value.get("value")
-        if type(value) is not int or value < 0 or value >= 1 << part.width:
-            _fail(owner, (*opcode_path, "value"), "opcode value does not fit its field")
-        for bit, text in zip(
-            range(part.high, part.low - 1, -1), f"{value:0{part.width}b}", strict=True
-        ):
-            if match[length - bit - 1] != "-":
-                _fail(owner, opcode_path, "opcode fields overlap")
-            match[length - bit - 1] = text
-    # Format encodings obtain ordered variables from the subtype.
-    subtype = _target(owner, (*path, "subtype"))
-    subtype_data = _mapping(subtype, (), subtype.value)
-    variables_owner = subtype.child("data") if "data" in subtype_data else subtype
-    variables = _mapping(
-        variables_owner, ("variables",), variables_owner.value.get("variables", {})
-    )
-    fields = tuple(
-        _variable(variables_owner, ("variables", name), variable, length, name=name)
-        for name, variable in variables.items()
-        if name not in _METADATA
-    )
-    # Format-local variables are annotations only. Verify them rather than
-    # silently discard conflicting extraction semantics.
-    if "variables" in raw:
-        local = _mapping(owner, (*path, "variables"), raw["variables"])
-        for name, variable in local.items():
-            if name in _METADATA:
-                continue
-            candidate = _variable(owner, (*path, "variables", name), variable, length, name=name)
-            expected = next((field for field in fields if field.name == name), None)
-            if expected is None or _semantics(candidate) != _semantics(expected):
-                _fail(owner, (*path, "variables", name), "variable disagrees with its subtype")
-    return _finish(owner, path, "".join(match), fields, xlen)
 
 
 def instruction_fields(
@@ -412,10 +342,6 @@ def _target(owner: ResolvedNode, path: FieldPath) -> ResolvedNode:
     if not isinstance(reference, DataReference):
         _fail(node, (), "expected a data reference")
     return reference.target
-
-
-def _semantics(field: DecodeField) -> tuple:
-    return (field.location, field.sign_extend, field.left_shift, field.exclusions, field.alias)
 
 
 def _finish(
