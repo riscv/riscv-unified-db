@@ -54,7 +54,7 @@ repos:
         priority: 20
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
-    rev: "v22.1.8"
+    rev: "v23.1.5"
     hooks:
       - id: clang-format
         priority: 20
@@ -168,7 +168,7 @@ repos:
         exclude: COMMIT_EDITMSG|MERGE_MSG
 
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 44.40.0
+    rev: 45.30.2
     hooks:
       - id: renovate-config-validator
         priority: 30
