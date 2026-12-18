@@ -6,9 +6,9 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: vredmaxu.vs
-long_name: No synopsis available
+long_name: Vector single-width unsigned integer maximum reduction
 description: |
-  No description available.
+  Computes the unsigned maximum of element 0 of vs1 and all active elements of vs2 (according to mask vm), and writes the scalar result to element 0 of vd. All operands and the result have the same SEW width.
 definedBy:
   extension:
     name: Zvl32b
