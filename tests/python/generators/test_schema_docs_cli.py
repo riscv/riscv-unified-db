@@ -32,23 +32,6 @@ def test_schema_cli_uses_custom_schemas_without_loading_isa(
     assert cli.main([*args, "--check"]) == 0
 
 
-def test_schema_cli_replaces_current_pages_only_when_asked(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    args = ["dev", "schema-docs", "--output", str(tmp_path)]
-    assert cli.main(args) == 0
-    page = next(tmp_path.glob("v*/config_schema.mdx"))
-    generated = page.read_bytes()
-    page.write_bytes(b"drift\n")
-    capsys.readouterr()
-    assert cli.main([*args, "--check"]) == 1
-    assert capsys.readouterr().out == f"{page.relative_to(tmp_path).as_posix()}\n"
-    assert cli.main(args) == 2
-    assert page.read_bytes() == b"drift\n"
-    assert cli.main([*args, "--replace-current"]) == 0
-    assert page.read_bytes() == generated
-
-
 @pytest.mark.parametrize(
     "global_args",
     [["--database", "missing"], ["--overlay", "missing"]],

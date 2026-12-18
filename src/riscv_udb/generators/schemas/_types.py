@@ -57,7 +57,6 @@ class TypeFormatter:
         self.name = name
         self.schemas = schemas
         self.schema = schemas[name]
-        self.version = self.schema["$id"]
 
     def type_text(self, schema: Any) -> str:
         """Return a one-line type, without the details of nested objects."""
@@ -104,9 +103,7 @@ class TypeFormatter:
         if filename == self.name:
             target = f"#{anchor}" if anchor else "#"
         else:
-            version = self.schemas[filename]["$id"]
-            prefix = "./" if version == self.version else f"../{version}/"
-            target = f"{prefix}{page}.mdx" + (f"#{anchor}" if anchor else "")
+            target = f"./{page}.mdx" + (f"#{anchor}" if anchor else "")
         return f"[`{label}`]({target})"
 
     def resolve(self, ref: str) -> Any:

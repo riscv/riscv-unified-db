@@ -10,7 +10,7 @@ A **configuration** is a YAML file that describes a RISC-V system or family of s
 A configuration can also declare the [overlay](./overlays.md) that it needs, with `arch_overlay`. You must still give the overlay directory with `--overlay`.
 
 :::tip[Schema Reference]
-For the complete technical schema definition including all fields and validation rules, see the [Configuration Schema Reference](/docs/schemas/v0.1/config_schema).
+For the complete technical schema definition including all fields and validation rules, see the [Configuration Schema Reference](/docs/schemas/config_schema).
 :::
 
 ## Why Configurations Exist
@@ -107,7 +107,7 @@ arch_overlay: my_overlay
 `--overlay`, and the directory name must be the same as `arch_overlay`. See
 [Overlays](./overlays.md).
 
-See the [Configuration Schema Reference](/docs/schemas/v0.1/config_schema) for the complete reference.
+See the [Configuration Schema Reference](/docs/schemas/config_schema) for the complete reference.
 
 ## Bundled configurations
 

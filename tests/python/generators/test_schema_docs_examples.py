@@ -16,6 +16,7 @@ from riscv_udb.generators.schemas._examples import (
     quick_start,
     value_text,
 )
+from riscv_udb.generators.schemas.docs import generate_schema_docs
 
 from .schema_docs_yaml_cases import (
     block_scalar_cases,
@@ -27,15 +28,15 @@ from .schema_docs_yaml_cases import (
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = Path(__file__).parent / "data/schema_docs"
-SITE_DOCS = ROOT / "website/docs/schemas"
 
 
-def test_top_level_examples_appear_in_site_docs():
-    for name, version in (("config_schema", "v0.1"), ("ext_schema", "v0.2")):
+def test_top_level_examples_appear_in_site_docs(tmp_path):
+    generate_schema_docs(tmp_path)
+    for name in ("config_schema", "ext_schema"):
         schema = json.loads((ROOT / f"spec/schemas/{name}.json").read_text())
         expected = re.findall(
             r"```yaml\n(.*?)\n```",
-            (SITE_DOCS / version / f"{name}.mdx").read_text(),
+            (tmp_path / f"{name}.mdx").read_text(),
             re.DOTALL,
         )
         rendered = [example_text(example) for example in schema["examples"]]

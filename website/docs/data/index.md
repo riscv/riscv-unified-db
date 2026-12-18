@@ -95,4 +95,3 @@ The pre-commit hooks also check changed files against their schemas.
 - [Versions](./versioning.md): version strings and compatibility
 - [Descriptions](./prose.md): how to write description text
 - [IDL in YAML](./idl-in-yaml.md): YAML styles for IDL fields
-- [Schema versions](./schema-versions.md): how schemas are versioned and published

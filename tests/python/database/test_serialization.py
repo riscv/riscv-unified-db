@@ -12,10 +12,8 @@ from ruamel.yaml import YAML
 from riscv_udb import Database
 from riscv_udb.cli import main
 from riscv_udb.database.database import SourceDatabase
-from riscv_udb.database.schema import SchemaStore
 from riscv_udb.database.serialization import dumps_json, dumps_yaml
 from riscv_udb.errors import SerializationError
-from riscv_udb.generators import generate_schema_bundle
 
 REPOSITORY_ROOT = Path(__file__).parents[3]
 
@@ -26,7 +24,6 @@ def _write_schema(root: Path) -> None:
         json.dumps(
             {
                 "$schema": "http://json-schema.org/draft-07/schema#",
-                "$id": "v1.2",
                 "type": "object",
                 "properties": {"name": {"type": "string"}},
             }
@@ -98,7 +95,7 @@ def test_serialization_errors_include_document_and_pointer() -> None:
         dumps_yaml({"tool_path": Path("/checkout/tool")}, source="cfg.yaml")
 
 
-def test_resolved_database_writes_versioned_portable_stable_tree(tmp_path: Path) -> None:
+def test_resolved_database_writes_portable_stable_tree(tmp_path: Path) -> None:
     source = tmp_path / "source"
     schemas = tmp_path / "schemas"
     output = tmp_path / "out"
@@ -114,8 +111,7 @@ def test_resolved_database_writes_versioned_portable_stable_tree(tmp_path: Path)
 
     document = YAML(typ="safe").load(output / "ext" / "Demo.yaml")
     assert first == second
-    assert document["$schema"] == "v1.2/demo_schema.json#"
-    assert resolved.extension("Demo")["$schema"] == "demo_schema.json#"
+    assert document["$schema"] == "demo_schema.json#"
     assert "$source" not in document
     assert json.loads((output / "index.json").read_text(encoding="utf-8")) == ["ext/Demo.yaml"]
 
@@ -180,18 +176,6 @@ def test_resolved_database_preflights_every_document_before_writing(tmp_path: Pa
     assert (output / "index.json").read_bytes() == old_index
 
 
-def test_schema_stamping_requires_a_store_and_reports_logical_source(tmp_path: Path) -> None:
-    without_store = Database({"ext/Demo.yaml": {"$schema": "demo_schema.json#"}})
-    with pytest.raises(SerializationError, match=r"ext/Demo.yaml#/\$schema.*schema directory"):
-        without_store.write(tmp_path / "missing-store")
-
-    schemas = tmp_path / "schemas"
-    _write_schema(schemas)
-    missing_schema = Database({"ext/Demo.yaml": {"$schema": "missing.json#"}}, schemas_root=schemas)
-    with pytest.raises(SerializationError, match=r"ext/Demo.yaml#/\$schema.*Unknown schema"):
-        missing_schema.write(tmp_path / "missing-schema")
-
-
 @pytest.mark.parametrize("path", [r"..\escape.yaml", "C:/escape.yaml", "dir/name:alt.yaml"])
 def test_resolved_document_paths_are_canonical_posix_paths(tmp_path: Path, path: str) -> None:
     database = Database({path: {"value": 1}})
@@ -236,27 +220,11 @@ def test_resolved_database_preflights_file_directory_transitions(tmp_path: Path)
     assert (nested_output / "a.yaml" / "child.yaml").read_bytes() == nested_original
 
 
-def test_schema_bundle_matches_versioned_contract(tmp_path: Path) -> None:
-    schemas = tmp_path / "schemas"
-    output = tmp_path / "published"
-    _write_schema(schemas)
-
-    written = generate_schema_bundle(output, schemas=schemas)
-
-    assert written == (PurePosixPath("demo_schema.json/v1.2/demo_schema.json"),)
-    published = json.loads((output / written[0]).read_text(encoding="utf-8"))
-    assert published["$id"] == (
-        "https://riscv.github.io/riscv-unified-db/schemas/demo_schema.json/v1.2/demo_schema.json"
-    )
-    assert not (output / "json-schema-draft-07.json").exists()
-
-
 def test_bundled_database_serializes_every_document(tmp_path: Path) -> None:
     resolved = Database.bundled()
 
     written = resolved.write(tmp_path)
     yaml = YAML(typ="safe")
-    schemas = SchemaStore(resolved.schemas_root)
 
     assert {path.as_posix() for path in written} == {
         *resolved.documents,
@@ -266,8 +234,6 @@ def test_bundled_database_serializes_every_document(tmp_path: Path) -> None:
     }
     for relative_path, document in resolved.documents.items():
         expected = json.loads(dumps_json(document))
-        if "$schema" in expected:
-            expected["$schema"] = schemas.versioned_uri(expected["$schema"])
         assert yaml.load(tmp_path / relative_path) == expected
 
 
@@ -293,37 +259,6 @@ def test_serialization_cli_commands(tmp_path: Path) -> None:
         == 0
     )
     assert (tmp_path / "db" / "ext" / "Demo.yaml").is_file()
-    assert (
-        main(
-            [
-                "--schema-dir",
-                str(schemas),
-                "dev",
-                "schema-bundle",
-                "-o",
-                str(tmp_path / "published"),
-            ]
-        )
-        == 0
-    )
-    assert (tmp_path / "published" / "demo_schema.json" / "v1.2" / "demo_schema.json").is_file()
-
-
-def test_schema_cli_reads_the_explicit_live_schema_root(tmp_path: Path) -> None:
-    schemas = tmp_path / "schemas"
-    _write_schema(schemas)
-    first = tmp_path / "first"
-    second = tmp_path / "second"
-    assert main(["--schema-dir", str(schemas), "dev", "schema-bundle", "-o", str(first)]) == 0
-
-    schema_path = schemas / "demo_schema.json"
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    schema["$id"] = "v1.3"
-    schema_path.write_text(json.dumps(schema), encoding="utf-8")
-    assert main(["--schema-dir", str(schemas), "dev", "schema-bundle", "-o", str(second)]) == 0
-
-    assert (first / "demo_schema.json" / "v1.2" / "demo_schema.json").is_file()
-    assert (second / "demo_schema.json" / "v1.3" / "demo_schema.json").is_file()
 
 
 def test_only_resolved_databases_can_write_resolved_trees(tmp_path: Path) -> None:

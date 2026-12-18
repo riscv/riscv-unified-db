@@ -10,7 +10,7 @@ import re
 from collections.abc import Mapping
 from copy import deepcopy
 from os import PathLike
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -26,7 +26,6 @@ from riscv_udb.source import SourceMap
 BASE_URI = "https://schemas.udb.invalid/"
 _DRAFT7_URI = "http://json-schema.org/draft-07/schema#"
 _SCHEMA_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.json")
-_VERSION = re.compile(r"v[0-9]+\.[0-9]+")
 
 
 class SchemaError(DataError):
@@ -42,26 +41,9 @@ class SchemaStore:
         if not schema_root.is_dir():
             raise SchemaError(f"Schema directory does not exist: {schema_root}")
         self._root = schema_root
-        self._versions: dict[str, str] | None = None
         self._schemas: dict[str, dict[str, Any]] | None = None
         self._registry: Registry[Any] | None = None
         self._validators: dict[str, Draft7Validator] = {}
-
-    def versioned_uri(self, uri: str) -> str:
-        """Return *uri* stamped with the selected schema's declared version."""
-        supplied_version, filename, fragment = self._parse_uri(uri)
-        self._load()
-        assert self._versions is not None
-        try:
-            actual_version = self._versions[filename]
-        except KeyError as error:
-            raise SchemaError(f"Unknown schema {filename!r} in {self._root}") from error
-        if supplied_version is not None and supplied_version != actual_version:
-            raise SchemaError(
-                f"Schema version mismatch for {filename!r}: requested {supplied_version}, "
-                f"available {actual_version}"
-            )
-        return f"{actual_version}/{filename}{fragment}"
 
     def validate(
         self,
@@ -85,13 +67,10 @@ class SchemaStore:
             raise SchemaError(f"{source_name}: missing non-empty string '$schema'")
 
         try:
-            versioned_uri = self.versioned_uri(schema_uri)
-            _, filename, fragment = self._parse_uri(versioned_uri)
-            validator = self._validator(versioned_uri)
+            validator = self._validator(schema_uri)
         except SchemaError as error:
             raise SchemaError(f"{source_name}: {error}") from error
         normalized = self._json_normalize(document, source_name)
-        normalized["$schema"] = f"{filename}{fragment}"
 
         try:
             errors = sorted(
@@ -101,7 +80,7 @@ class SchemaStore:
         except Unresolvable as error:
             raise SchemaError(
                 f"{source_name}: cannot resolve schema reference while validating "
-                f"against {versioned_uri!r}: {error}"
+                f"against {schema_uri!r}: {error}"
             ) from error
         if errors:
             formatted: list[str] = []
@@ -113,30 +92,19 @@ class SchemaStore:
             if len(errors) > 8:
                 details += f"; and {len(errors) - 8} more errors"
             raise SchemaError(
-                f"{source_name}: schema validation failed against {versioned_uri!r}: {details}"
+                f"{source_name}: schema validation failed against {schema_uri!r}: {details}"
             )
 
-    def resolved_schemas(self, *, base_url: str) -> Mapping[PurePosixPath, Mapping[str, Any]]:
-        """Return publishable schemas keyed by their versioned relative paths."""
-        if not isinstance(base_url, str) or not base_url.strip():
-            raise SchemaError("Schema publication base URL must be a non-empty string")
+    def schemas(self) -> Mapping[str, Mapping[str, Any]]:
+        """Return a copy of each UDB schema, keyed by file name."""
         self._load()
-        assert self._versions is not None
         assert self._schemas is not None
-        prefix = base_url.rstrip("/")
-        result: dict[PurePosixPath, Mapping[str, Any]] = {}
-        for filename in sorted(self._versions):
-            version = self._versions[filename]
-            schema = deepcopy(self._schemas[filename])
-            schema["$id"] = f"{prefix}/{filename}/{version}/{filename}"
-            result[PurePosixPath(filename, version, filename)] = schema
-        return result
+        return deepcopy(self._schemas)
 
     def _load(self) -> None:
         if self._registry is not None:
             return
 
-        versions: dict[str, str] = {}
         schemas: dict[str, dict[str, Any]] = {}
         resources: list[tuple[str, Resource[Any]]] = []
         schema_files = sorted(
@@ -164,13 +132,7 @@ class SchemaStore:
                     f"expected {_DRAFT7_URI!r}"
                 )
 
-            identifier = schema.get("$id")
             if schema_file.name != "json-schema-draft-07.json":
-                if not isinstance(identifier, str) or _VERSION.fullmatch(identifier) is None:
-                    raise SchemaError(
-                        f"{schema_file}: '$id' must be a version such as 'v0.1', not {identifier!r}"
-                    )
-                versions[schema_file.name] = identifier
                 schemas[schema_file.name] = deepcopy(schema)
 
             normalized_schema = deepcopy(schema)
@@ -187,15 +149,7 @@ class SchemaStore:
                     Resource.from_contents(normalized_schema, default_specification=DRAFT7),
                 )
             )
-            if schema_file.name != "json-schema-draft-07.json":
-                resources.append(
-                    (
-                        f"{BASE_URI}{identifier}/{schema_file.name}",
-                        Resource.from_contents(normalized_schema, default_specification=DRAFT7),
-                    )
-                )
 
-        self._versions = versions
         self._schemas = schemas
         self._registry = Registry().with_resources(resources)
 
@@ -206,32 +160,28 @@ class SchemaStore:
             pass
         self._load()
         assert self._registry is not None
-        _, filename, fragment = self._parse_uri(uri)
+        assert self._schemas is not None
+        filename, fragment = self._parse_uri(uri)
+        if filename not in self._schemas:
+            raise SchemaError(f"Unknown schema {filename!r} in {self._root}")
         reference = f"{BASE_URI}{filename}{fragment}"
         validator = Draft7Validator({"$ref": reference}, registry=self._registry)
         self._validators[uri] = validator
         return validator
 
     @staticmethod
-    def _parse_uri(uri: str) -> tuple[str | None, str, str]:
+    def _parse_uri(uri: str) -> tuple[str, str]:
         if not isinstance(uri, str) or not uri:
             raise SchemaError("Schema URI must be a non-empty string")
         base, separator, fragment_value = uri.partition("#")
         parsed = urlsplit(base)
         if parsed.scheme or parsed.netloc or parsed.query or parsed.path.startswith("/"):
             raise SchemaError(f"Schema URI must be local to the schema directory: {uri!r}")
-        parts = parsed.path.split("/")
-        if len(parts) == 1:
-            version = None
-            filename = parts[0]
-        elif len(parts) == 2 and _VERSION.fullmatch(parts[0]):
-            version, filename = parts
-        else:
-            raise SchemaError(f"Invalid schema URI {uri!r}")
+        filename = parsed.path
         if _SCHEMA_NAME.fullmatch(filename) is None:
             raise SchemaError(f"Invalid schema filename in URI {uri!r}")
         fragment = f"#{fragment_value}" if separator else ""
-        return version, filename, fragment
+        return filename, fragment
 
     @staticmethod
     def _json_normalize(document: Mapping[Any, Any], source: str) -> dict[str, Any]:

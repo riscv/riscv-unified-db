@@ -1,6 +1,5 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "v0.2",
   "title": "Custom Schema",
   "description": "Compare <bound> and `Bits<32>`.\n\n> Keep this blockquote.\n\nUse >= 0 and <= 10.",
   "$defs": {

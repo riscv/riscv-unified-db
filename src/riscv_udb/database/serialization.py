@@ -20,14 +20,12 @@ from ruamel.yaml.nodes import ScalarNode
 from ruamel.yaml.resolver import VersionedResolver
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString, LiteralScalarString
 
-from riscv_udb.database.schema import SchemaError, SchemaStore
 from riscv_udb.errors import SerializationError
 from riscv_udb.source import json_pointer
 
 if TYPE_CHECKING:
     from riscv_udb.database.database import Database
 
-SCHEMAS_BASE_URL = "https://riscv.github.io/riscv-unified-db/schemas"
 _OWNERSHIP_MANIFEST = ".udb-serialization.json"
 
 
@@ -308,24 +306,6 @@ def _preflight_output_targets(
             parent = parent.parent
 
 
-def _version_document_schema(
-    document: Mapping[str, Any], store: SchemaStore | None, *, source: str
-) -> dict[str, Any]:
-    copied = _canonicalize(document, source=source)
-    schema_uri = copied.get("$schema")
-    if isinstance(schema_uri, str):
-        if store is None:
-            raise SerializationError(
-                f"{source}#/$schema: cannot version schema URI without a schema directory"
-            )
-        try:
-            copied["$schema"] = store.versioned_uri(schema_uri)
-        except SchemaError as error:
-            raise SerializationError(f"{source}#/$schema: {error}") from error
-        copied = _canonicalize(copied, source=source)
-    return copied
-
-
 def write_resolved_database(
     database: Database, output_dir: str | Path, *, check: bool = False
 ) -> tuple[PurePosixPath, ...]:
@@ -339,7 +319,6 @@ def write_resolved_database(
         raise SerializationError("Only a resolved database can be serialized as resolved data")
 
     root = Path(output_dir)
-    store = SchemaStore(database.schemas_root) if database.schemas_root is not None else None
     relative_paths = tuple(sorted(database.documents))
     previous_paths = _previous_documents(root)
     previous_ownership = _previous_ownership(root)
@@ -352,9 +331,7 @@ def write_resolved_database(
     rendered: list[tuple[PurePosixPath, Path, str]] = []
     for relative_name in relative_paths:
         relative_path = _resolved_document_path(relative_name)
-        document = _version_document_schema(
-            database.documents[relative_name], store, source=relative_name
-        )
+        document = database.documents[relative_name]
         rendered.append(
             (
                 relative_path,

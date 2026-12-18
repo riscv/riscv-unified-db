@@ -248,7 +248,6 @@ def test_schema_error_uses_the_overlay_field_span(tmp_path: Path) -> None:
         json.dumps(
             {
                 "$schema": "http://json-schema.org/draft-07/schema#",
-                "$id": "v0.1",
                 "type": "object",
                 "properties": {"count": {"type": "integer"}},
             }

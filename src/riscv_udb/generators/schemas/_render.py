@@ -8,7 +8,6 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from riscv_udb.database.serialization import SCHEMAS_BASE_URL
 from riscv_udb.generators.schemas._examples import (
     full_examples,
     property_example,
@@ -100,11 +99,11 @@ class PageRenderer(TypeFormatter):
         title = title_for(self.name)
         frontmatter = (
             "---\n"
-            f"title: {title} ({self.version})\n"
+            f"title: {title}\n"
             f"sidebar_label: {title}\n"
             "custom_edit_url: null\n"
             f"# This file is auto-generated from {self.name}\n"
-            "# Do not edit manually - run `mise run gen` to regenerate\n"
+            "# Do not edit manually - the documentation build generates this file\n"
             "---\n"
         )
         body = [self.header(title)]
@@ -142,8 +141,8 @@ class PageRenderer(TypeFormatter):
         return frontmatter + "\n\n" + content
 
     def header(self, title: str) -> str:
-        url = f"{SCHEMAS_BASE_URL}/{self.name}/{self.version}/{self.name}"
-        meta = f"Version `{self.version}` · [JSON file]({url})"
+        url = f"https://github.com/riscv/riscv-unified-db/blob/main/spec/schemas/{self.name}"
+        meta = f"[JSON file]({url})"
         draft = re.search(r"draft-(\d+)", self.schema.get("$schema", ""))
         if draft:
             meta += f" · [JSON Schema draft {draft[1]}](https://json-schema.org/draft-{draft[1]})"
@@ -329,29 +328,14 @@ class PageRenderer(TypeFormatter):
         )
 
 
-def _version_key(version: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in version[1:].split("."))
-
-
-def render_index(pages: dict[str, set[str]], current: dict[str, str]) -> str:
-    """Render the index: one card per current schema, then the older versions.
-
-    *pages* maps each version to its page names. *current* maps each current schema page name
-    to its version.
-    """
+def render_index(pages: list[str]) -> str:
+    """Render the index: one card per schema page."""
     content = [
         "---\ntitle: Schema Reference\nsidebar_position: 1\n---\n",
         (
             "# Schema Reference\n\n"
             "UDB uses JSON Schema to define and validate the structure of YAML files in `spec/`. "
-            "Each card shows the current version of one schema.\n"
-        ),
-        (
-            "## About Schema Versions\n\n"
-            "Schemas are versioned independently of the UDB repository. Each schema file declares "
-            "its version in the `$id` field. When a schema format changes, a new version is created "
-            "to maintain backward compatibility with existing data files. See "
-            "[Schema Versions](/docs/data/schema-versions).\n"
+            "Each card shows one schema.\n"
         ),
     ]
     if not pages:
@@ -362,28 +346,11 @@ def render_index(pages: dict[str, set[str]], current: dict[str, str]) -> str:
         "<div style={{display: 'grid', gridTemplateColumns: "
         "'repeat(auto-fill, minmax(220px, 1fr))', gap: '1rem', marginBottom: '2rem'}}>\n\n"
     )
-    for name, version in sorted(current.items()):
+    for name in sorted(pages):
         cards += (
             "<div style={{padding: '1rem', border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}>\n"
-            f'  <strong><a href="./{version}/{name}">{title_for(name)}</a></strong><br />\n'
-            '  <span className="badge badge--secondary" style={{marginTop: '
-            f"'0.4rem', display: 'inline-block'}}}}>{version}</span>\n"
+            f'  <strong><a href="./{name}">{title_for(name)}</a></strong>\n'
             "</div>\n\n"
         )
-    content.append(cards + "</div>\n\n")
-    older: dict[str, list[str]] = {}
-    for version, names in pages.items():
-        for name in names:
-            if current.get(name) != version:
-                older.setdefault(name, []).append(version)
-    if older:
-        rows = ["## Older versions\n"]
-        for name in sorted(older):
-            links = ", ".join(
-                f"[{version}](./{version}/{name})"
-                for version in sorted(older[name], key=_version_key, reverse=True)
-            )
-            note = "" if name in current else " (no longer used)"
-            rows.append(f"- {title_for(name)}{note}: {links}")
-        content.append("\n".join(rows) + "\n")
+    content.append(cards + "</div>\n")
     return "\n\n".join(content).rstrip() + "\n"

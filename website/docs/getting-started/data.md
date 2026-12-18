@@ -26,12 +26,8 @@ riscv-udb --overlay my-overlay generate resolved-database -o resolved
 
 ## JSON schemas
 
-Each published schema version has a permanent URL:
-`https://riscv.github.io/riscv-unified-db/schemas/<schema_name>/<version>/<schema_name>`.
-
-- [List of published versions](https://riscv.github.io/riscv-unified-db/schemas/index.json)
-- [Schema Reference](/docs/schemas): the current version of each schema
-- [Schema Versions](/docs/data/schema-versions): how schemas get versions and releases
+The schemas are in `spec/schemas/` and in the `riscv-udb` package. Each UDB release includes
+the schemas that match its data. The [Schema Reference](/docs/schemas) shows each schema.
 
 ## License information
 

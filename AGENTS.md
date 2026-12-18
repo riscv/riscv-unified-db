@@ -57,7 +57,7 @@ interpreter directly.
   sources (`tests/isa/`). `tests/python/` has one directory for each package area. Each area
   keeps its test data and goldens in its own `data/` directory.
 - `mise-tasks/` — mise file tasks (native builds and tests). `editors/eclipse/` and
-  `editors/vscode/` — IDL editor support. `.github/scripts/` — CI scripts (Pages, schema publishing).
+  `editors/vscode/` — IDL editor support.
 - `website/` — Docusaurus documentation site. `website/docs/use/python-api.md` — Python API guide.
 - `gen/` — generated output (not committed). `ext/` — git submodules.
 
