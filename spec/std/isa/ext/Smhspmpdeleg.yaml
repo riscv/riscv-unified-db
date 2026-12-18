@@ -1,0 +1,31 @@
+# Copyright (c) Harsh Saini
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Smhspmpdeleg
+type: privileged
+long_name: M-mode Support for vSPMP Resource Sharing
+description: |
+  Smhspmpdeleg extends the machine-mode PMP delegation register, `mpmpdeleg`,
+  so that M-mode can partition a pool of up to 192 entries. At reset, M-mode
+  can delegate entries from the first 64. Setting `mpmpdeleg.ext` makes all
+  implemented entries eligible for delegation and enables the eighth bit of
+  `mpmpdeleg.pmpnum`. Once set, `ext` stays set until reset.
+
+  When combined with Sshspmpdeleg, `mpmpdeleg.pmpnum` reserves entries for
+  M-mode and `hspmpdeleg.pmpnum` reserves entries for the hypervisor from the
+  remaining pool. The guest receives the remaining entries. Each privilege
+  level can address up to 64 entries. Implementations with Sshspmpdeleg and
+  machine ISA version 1.13 must implement Smhspmpdeleg.
+versions:
+  - version: "0.6.0"
+    state: development
+    url: "https://github.com/riscv/riscv-spmp/blob/c9b28f4bf2ded708d48b43b6dbcbb0e3754e7b13/spmp-for-hyp/spmp_hyp_spec.adoc#L160-L224"
+requirements:
+  extension:
+    allOf:
+      - name: Sm
+      - name: Smpmpdeleg
