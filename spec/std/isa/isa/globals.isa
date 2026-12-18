@@ -3306,3 +3306,45 @@ function check_zcmt_enabled {
       }
   }
 }
+
+function check_stateen0_se0_access {
+  arguments
+    Bits<INSTR_ENC_SIZE> encoding
+  description {
+    If the Smstateen extension is implemented, the SE0 bit in `mstateen0` controls access to the
+    `hstateen0`, `hstateen0h`, and `sstateen0` CSRs, and the SE0 bit in `hstateen0` controls
+    access to the `sstateen0` CSR from VS-mode. A blocked access raises an illegal-instruction
+    trap, or a virtual-instruction trap when only `hstateen0` blocks it.
+  }
+  body {
+    if (implemented?(ExtensionName::Smstateen)) {
+      if (mode() != PrivilegeMode::M && CSR[mstateen0].SE0 == 1'b0) {
+        raise(ExceptionCode::IllegalInstruction, mode(), encoding);
+      }
+      if (implemented?(ExtensionName::H) && mode() == PrivilegeMode::VS && CSR[hstateen0].SE0 == 1'b0) {
+        raise(ExceptionCode::VirtualInstruction, mode(), encoding);
+      }
+    }
+  }
+}
+
+function check_stateen0_envcfg_access {
+  arguments
+    Bits<INSTR_ENC_SIZE> encoding
+  description {
+    If the Smstateen extension is implemented, the ENVCFG bit in `mstateen0` controls access to the
+    `henvcfg`, `henvcfgh`, and `senvcfg` CSRs, and the ENVCFG bit in `hstateen0` controls access to
+    the `senvcfg` CSR from VS-mode. A blocked access raises an illegal-instruction trap, or a
+    virtual-instruction trap when only `hstateen0` blocks it.
+  }
+  body {
+    if (implemented?(ExtensionName::Smstateen)) {
+      if (mode() != PrivilegeMode::M && CSR[mstateen0].ENVCFG == 1'b0) {
+        raise(ExceptionCode::IllegalInstruction, mode(), encoding);
+      }
+      if (implemented?(ExtensionName::H) && mode() == PrivilegeMode::VS && CSR[hstateen0].ENVCFG == 1'b0) {
+        raise(ExceptionCode::VirtualInstruction, mode(), encoding);
+      }
+    }
+  }
+}

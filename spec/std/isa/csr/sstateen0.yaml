@@ -70,6 +70,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].JVT == 1'b0){
         return 0;
       }
@@ -94,6 +95,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].FCSR == 1'b0){
         return 0;
       }
@@ -111,6 +113,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].C == 1'b0){
         return 0;
       }
@@ -119,6 +122,7 @@ fields:
       }
       return csr_value.C;
 sw_read(): |
+  check_stateen0_se0_access($encoding);
   # For every bit in an mstateen CSR that is zero, the same bit
   # appears as read-only zero in the matching sstateen CSR.
   Bits<64> mstateen0_mask = $bits(CSR[mstateen0]);
