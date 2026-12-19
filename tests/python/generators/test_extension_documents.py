@@ -124,6 +124,40 @@ def test_native_csr_content(database):
     assert "[wavedrom," in text and "=== mtval_for" in text
 
 
+def _csr_sections(architecture):
+    from riscv_udb.generators.extension_docs.compiler import DocumentCompiler
+    from riscv_udb.generators.extension_docs.csrs import CsrSections
+    from riscv_udb.generators.extension_docs.model import SelectionQueries
+
+    return CsrSections(
+        architecture,
+        DocumentCompiler(architecture),
+        SelectionQueries(architecture),
+        DocumentOptions(),
+    )
+
+
+def test_length_condition_for_integer_length(architecture):
+    # mstatus has a fixed length of 64, but SD moves between bit 31 and bit 63.
+    sections = _csr_sections(architecture)
+    mstatus = architecture.database.csr("mstatus")
+    assert isinstance(mstatus.data["length"], int)
+    assert sections.length_condition(mstatus, 32) == (
+        "(priv_mode() == PrivilegeMode::M && CSR[misa].MXL == 0)"
+    )
+    assert sections.length_condition(mstatus, 64) == (
+        "(priv_mode() == PrivilegeMode::M && CSR[misa].MXL == 1)"
+    )
+    text = sections.render(mstatus)
+    assert ".mstatus Format when (priv_mode() == PrivilegeMode::M && CSR[misa].MXL == 0)" in text
+
+
+def test_length_condition_for_integer_length_when_no_mode_varies(database):
+    sections = _csr_sections(database.configure(Configuration.load("rv64")))
+    with pytest.raises(ExtensionDocumentError, match="have a fixed XLEN"):
+        sections.length_condition(database.csr("mstatus"), 64)
+
+
 def test_field_summary_flag_never_evaluates_excluded_descriptions(architecture):
     from riscv_udb.generators.extension_docs.compiler import DocumentCompiler
     from riscv_udb.generators.extension_docs.csrs import CsrSections
