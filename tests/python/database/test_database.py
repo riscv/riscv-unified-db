@@ -47,6 +47,27 @@ def test_real_database_loads_generated_records(real_database: SourceDatabase) ->
     assert generated["name"] == "mhpmcounter3"
 
 
+def test_generic_csr_fields_with_unspecified_reset_state_are_undefined_legal(
+    real_database: SourceDatabase,
+) -> None:
+    # The privileged spec leaves this state unspecified at reset (norm:rst_other_state_unspec),
+    # so the generic architecture spec must not hardcode a concrete reset value.
+    expected = [
+        ("mepc", "PC"),
+        ("mtvec", "BASE"),
+        ("mtval", "VALUE"),
+        ("mscratch", "SCRATCH"),
+        ("mstatus", "GVA"),
+        ("mstatush", "GVA"),
+        ("instret", "COUNT"),
+    ]
+    for csr_name, field_name in expected:
+        reset_value = real_database.csr(csr_name)["fields"][field_name]["reset_value"]
+        assert reset_value == "UNDEFINED_LEGAL", (
+            f"{csr_name}.{field_name}: expected reset_value UNDEFINED_LEGAL, got reset_value={reset_value!r}"
+        )
+
+
 def test_all_standard_yaml_records_are_accessible(real_database: SourceDatabase) -> None:
     isa_root = REPO_ROOT / "spec" / "std" / "isa"
     expected_paths = {path.relative_to(isa_root).as_posix() for path in isa_root.rglob("*.yaml")}
