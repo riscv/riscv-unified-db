@@ -47,7 +47,11 @@ fields:
     reset_value(): |
       return 0;
     sw_write(csr_value): |
-      if (SATP_MODE_BARE && (csr_value.MODE == 0)) {
+      if (!satp_mode_supported?(csr_value.MODE)) {
+        # unsupported MODE: the entire write has no effect
+        return CSR[satp].MODE;
+      }
+      if (csr_value.MODE == 0) {
         # In Bare, ASID and PPN must be zero, else the entire write is ignored
         if (csr_value.ASID == 0 && csr_value.PPN == 0) {
           if (CSR[satp].MODE != 0) {
@@ -65,8 +69,7 @@ fields:
         } else {
           return UNDEFINED_LEGAL_DETERMINISTIC;
         }
-      }
-      else if (implemented?(ExtensionName::Sv32) && csr_value.MODE == 1) {
+      } else {
         if (CSR[satp].MODE == 0) {
           # changes *from* Bare mode take effect immediately without needing sfence.vma
           # thus, an implicit sfence.vma occurs now
@@ -79,53 +82,6 @@ fields:
           order_pgtbl_reads_after_vmafence(order_type);
         }
         return csr_value.MODE;
-      }else if (implemented?(ExtensionName::Sv39) && csr_value.MODE == 8) {
-        if (CSR[satp].MODE == 0) {
-          # changes *from* Bare mode take effect immediately without needing sfence.vma
-          # thus, an implicit sfence.vma occurs now
-          VmaOrderType order_type;
-          order_type.global = true;
-          order_pgtbl_writes_before_vmafence(order_type);
-
-          invalidate_translations(order_type);
-
-          order_pgtbl_reads_after_vmafence(order_type);
-        }
-        return csr_value.MODE;
-      }
-      else if (implemented?(ExtensionName::Sv48) && csr_value.MODE == 9) {
-        if (CSR[satp].MODE == 0) {
-          # changes *from* Bare mode take effect immediately without needing sfence.vma
-          # thus, an implicit sfence.vma occurs now
-          VmaOrderType order_type;
-          order_type.global = true;
-          order_pgtbl_writes_before_vmafence(order_type);
-
-          invalidate_translations(order_type);
-
-          order_pgtbl_reads_after_vmafence(order_type);
-        }
-
-        return csr_value.MODE;
-      }
-      else if (implemented?(ExtensionName::Sv57) && csr_value.MODE == 10) {
-        if (CSR[satp].MODE == 0) {
-          # changes *from* Bare mode take effect immediately without needing sfence.vma
-          # thus, an implicit sfence.vma occurs now
-          VmaOrderType order_type;
-          order_type.global = true;
-          order_pgtbl_writes_before_vmafence(order_type);
-
-          invalidate_translations(order_type);
-
-          order_pgtbl_reads_after_vmafence(order_type);
-        }
-
-        return csr_value.MODE;
-      }
-      else {
-        # unsupported MODE: the entire write has no effect
-        return CSR[satp].MODE;
       }
   ASID:
     location_rv32: 30-22
@@ -134,13 +90,7 @@ fields:
       *Address Space ID*
     type: RW-R
     sw_write(csr_value): |
-      if (!(
-        (SATP_MODE_BARE && (csr_value.MODE == 0)) ||
-        (implemented?(ExtensionName::Sv32) && (csr_value.MODE == 1)) ||
-        (implemented?(ExtensionName::Sv39) && (csr_value.MODE == 8)) ||
-        (implemented?(ExtensionName::Sv48) && (csr_value.MODE == 9)) ||
-        (implemented?(ExtensionName::Sv57) && (csr_value.MODE == 10))
-      )) {
+      if (!satp_mode_supported?(csr_value.MODE)) {
         return CSR[satp].ASID;
       }
       if (csr_value.MODE == 0) {
@@ -181,13 +131,7 @@ fields:
     type: RW-R
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
-      if (!(
-        (SATP_MODE_BARE && (csr_value.MODE == 0)) ||
-        (implemented?(ExtensionName::Sv32) && (csr_value.MODE == 1)) ||
-        (implemented?(ExtensionName::Sv39) && (csr_value.MODE == 8)) ||
-        (implemented?(ExtensionName::Sv48) && (csr_value.MODE == 9)) ||
-        (implemented?(ExtensionName::Sv57) && (csr_value.MODE == 10))
-      )) {
+      if (!satp_mode_supported?(csr_value.MODE)) {
         return CSR[satp].PPN;
       }
       if (csr_value.MODE == 0) {
