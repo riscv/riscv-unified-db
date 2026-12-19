@@ -130,7 +130,7 @@ fields:
       A write to hgatp with an unsupported MODE value is not ignored as it is for `satp`.
       Instead, the fields of hgatp are WARL in the normal way, when so indicated.
     type: RW
-    reset_value: UNDEFINED_LEGAL
+    reset_value: 0
     sw_write(csr_value): |
       if (csr_value.MODE == $bits(HgatpMode::Bare)) {
         if (!GSTAGE_MODE_BARE) {
