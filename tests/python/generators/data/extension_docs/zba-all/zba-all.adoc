@@ -468,7 +468,8 @@ Bits<5> xd = $encoding[11:7];
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
-X[xd] = X[xs2] pass:[+] (X[xs1][31:0] << 1);
+XReg index = X[xs1][31:0];
+X[xd] = X[xs2] pass:[+] (index << 1);
 ----
 
 Included in::
@@ -582,7 +583,8 @@ Bits<5> xd = $encoding[11:7];
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
-X[xd] = X[xs2] pass:[+] (X[xs1][31:0] << 2);
+XReg index = X[xs1][31:0];
+X[xd] = X[xs2] pass:[+] (index << 2);
 ----
 
 Included in::
@@ -696,7 +698,8 @@ Bits<5> xd = $encoding[11:7];
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
-X[xd] = X[xs2] pass:[+] (X[xs1][31:0] << 3);
+XReg index = X[xs1][31:0];
+X[xd] = X[xs2] pass:[+] (index << 3);
 ----
 
 Included in::
@@ -755,7 +758,8 @@ Bits<5> xd = $encoding[11:7];
 Operation::
 [source,idl,subs="specialchars,macros"]
 ----
-X[xd] = X[xs1][31:0] << shamt;
+XReg xs1_word = X[xs1][31:0];
+X[xd] = xs1_word << shamt;
 ----
 
 Included in::
