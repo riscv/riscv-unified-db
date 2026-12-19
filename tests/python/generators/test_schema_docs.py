@@ -333,9 +333,9 @@ def test_cli_writes_checks_and_reports_io_errors(tmp_path, monkeypatch, capsys):
     assert pages == {name.removesuffix(".json") + ".mdx" for name in schemas}
     capsys.readouterr()
     assert _schema_docs("-o", str(output), "--check") == 0
-    (output / "v0.1/config_schema.mdx").write_text("drift")
+    (output / "v0.2/config_schema.mdx").write_text("drift")
     assert _schema_docs("-o", str(output), "--check") == 1
-    assert capsys.readouterr().out == "v0.1/config_schema.mdx\n"
+    assert capsys.readouterr().out == "v0.2/config_schema.mdx\n"
     monkeypatch.setattr(
         "riscv_udb.generators.schemas.docs.SchemaDocumentationPlan.apply",
         lambda *args, **kwargs: (_ for _ in ()).throw(OSError("located test I/O error")),
@@ -361,7 +361,7 @@ def test_cli_outside_checkout_with_empty_path(tmp_path):
         check=False,
     )
     assert checked.returncode == 0, checked.stderr
-    page = output / "v0.1/config_schema.mdx"
+    page = output / "v0.2/config_schema.mdx"
     page.write_text("deliberate drift", encoding="utf-8")
     drift = subprocess.run(
         [*command, "--check"],
@@ -372,7 +372,7 @@ def test_cli_outside_checkout_with_empty_path(tmp_path):
         check=False,
     )
     assert drift.returncode == 1
-    assert "v0.1/config_schema.mdx" in drift.stdout
+    assert "v0.2/config_schema.mdx" in drift.stdout
     immutable = subprocess.run(
         command, cwd=tmp_path, env=environment, capture_output=True, text=True, check=False
     )
