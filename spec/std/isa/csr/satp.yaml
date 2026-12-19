@@ -124,7 +124,8 @@ fields:
         return csr_value.MODE;
       }
       else {
-        return UNDEFINED_LEGAL_DETERMINISTIC;
+        # unsupported MODE: the entire write has no effect
+        return CSR[satp].MODE;
       }
   ASID:
     location_rv32: 30-22
@@ -133,6 +134,15 @@ fields:
       *Address Space ID*
     type: RW-R
     sw_write(csr_value): |
+      if (!(
+        (SATP_MODE_BARE && (csr_value.MODE == 0)) ||
+        (implemented?(ExtensionName::Sv32) && (csr_value.MODE == 1)) ||
+        (implemented?(ExtensionName::Sv39) && (csr_value.MODE == 8)) ||
+        (implemented?(ExtensionName::Sv48) && (csr_value.MODE == 9)) ||
+        (implemented?(ExtensionName::Sv57) && (csr_value.MODE == 10))
+      )) {
+        return CSR[satp].ASID;
+      }
       if (csr_value.MODE == 0) {
         # when MODE == Bare, PPN and ASID must be zero
         if (csr_value.ASID == 0 && csr_value.PPN == 0) {
@@ -171,6 +181,15 @@ fields:
     type: RW-R
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      if (!(
+        (SATP_MODE_BARE && (csr_value.MODE == 0)) ||
+        (implemented?(ExtensionName::Sv32) && (csr_value.MODE == 1)) ||
+        (implemented?(ExtensionName::Sv39) && (csr_value.MODE == 8)) ||
+        (implemented?(ExtensionName::Sv48) && (csr_value.MODE == 9)) ||
+        (implemented?(ExtensionName::Sv57) && (csr_value.MODE == 10))
+      )) {
+        return CSR[satp].PPN;
+      }
       if (csr_value.MODE == 0) {
         # when MODE == Bare, PPN and ASID must be zero
         if (csr_value.ASID == 0 && csr_value.PPN == 0) {
