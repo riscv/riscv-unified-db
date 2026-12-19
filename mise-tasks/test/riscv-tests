@@ -2,33 +2,28 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 #MISE description="Run the scalar riscv-tests suite on the generated ISS"
+#MISE depends=["fetch:riscv-tests"]
 #USAGE flag "--xlen <xlen>" help="Architecture width" default="64" {
 #USAGE   choices "32" "64"
 #USAGE }
 #USAGE flag "--timeout <seconds>" help="Timeout for each test" default="10"
 set -euo pipefail
 
-# A riscv64 bare-metal GCC also builds the RV32 tests. Set RISCV_PREFIX to use another one.
-prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
 config="rv${usage_xlen}"
 root=$PWD
-build="$root/gen/riscv-tests/$config"
+elfs="$root/gen/sail-riscv-tests/riscv-tests"
+logs="$root/gen/riscv-tests/$config"
 
 mise run build:hart -c "$config" iss --ignore-undefined
 iss="$root/gen/cpp-hart/${config}-RelWithDebInfo/build/iss"
-
-[ -e ext/riscv-tests/env/LICENSE ] || git submodule update --init --recursive ext/riscv-tests
-mkdir -p "$build"
-make=(make -C "$build" -f "$root/tests/isa/Makefile" src_dir="$root/tests/isa"
-  riscv_tests_dir="$root/ext/riscv-tests" XLEN="$usage_xlen" RISCV_PREFIX="$prefix")
-"${make[@]}" -j"$(nproc)"
-mapfile -t tests < <("${make[@]}" -s list-scalar)
+mkdir -p "$logs"
 
 failed=0
-for name in "${tests[@]}"; do
+for elf in "$elfs/$config"{ui,um,uc,si,uf}-p-*; do
+  name=$(basename "$elf")
   if ! timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" \
-    "$build/$name" >"$build/$name.log" 2>&1; then
-    echo "FAIL: $name (see $build/$name.log)"
+    "$elf" >"$logs/$name.log" 2>&1; then
+    echo "FAIL: $name (see $logs/$name.log)"
     failed=1
   fi
 done
