@@ -11,11 +11,13 @@ configuration construction, and YAML source mapping against ``spec/`` files.
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 
 import pytest
 
 from riscv_udb import Configuration, Database
+from riscv_udb.architecture.compiler.compile import ArchitectureCompiler
 from riscv_udb.architecture.compiler.condition_environment import add_predicate_signatures
 from riscv_udb.architecture.compiler.environment import (
     _CsrFieldAdapter,
@@ -520,6 +522,54 @@ def _build_cfg_arch(name: str):
         overlays=overlays,
     )
     return database.configure(cfg)
+
+
+@cache
+def _misa_compiler(mutable: tuple[str, ...]) -> ArchitectureCompiler:
+    """Compile rv64-vector plus Q, where only the extensions in ``mutable`` have writable misa
+    bits."""
+    data = Configuration.load(REPOSITORY_ROOT / "cfgs/rv64-vector.yaml").to_dict()
+    data["implemented_extensions"].append({"name": "Q", "version": "2.2.0"})
+    for name in ("F", "D", "Q", "V"):
+        data["params"][f"MUTABLE_MISA_{name}"] = name in mutable
+    database = Database.from_path(
+        REPOSITORY_ROOT / "spec/std/isa", schemas_path=REPOSITORY_ROOT / "spec/schemas"
+    )
+    cfg_arch = database.configure(Configuration(data))
+    assert cfg_arch.check().status.value == "valid"
+    return ArchitectureCompiler(cfg_arch)
+
+
+def _misa_sw_write_results(
+    mutable: tuple[str, ...], cleared: str | None, fields: tuple[str, ...]
+) -> list[int]:
+    """Write misa with D, F, Q, and V set, except ``cleared``, and return what each field in
+    ``fields`` stores."""
+    compiler = _misa_compiler(mutable)
+    bits = {"D": 3, "F": 5, "Q": 16, "V": 21}
+    written = sum(1 << bit for name, bit in bits.items() if name != cleared)
+    results = []
+    for name in fields:
+        result = compiler.compile_field("misa", name, "sw_write(csr_value)", effective_xlen=64)
+        result.symtab.get("csr_value").value = written
+        results.append(result.return_value())
+    return results
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    "mutable,cleared,expected",
+    [
+        (("F", "D", "Q", "V"), None, [1, 1, 1, 1]),
+        (("F", "D", "Q", "V"), "F", [0, 0, 0, 0]),
+        (("F", "D", "Q", "V"), "D", [1, 0, 0, 0]),
+        # misa.F is read-only, so writing 0 to it keeps F set and must not clear D, Q, or V.
+        (("D", "Q", "V"), "F", [1, 1, 1, 1]),
+        (("D", "Q", "V"), "D", [1, 0, 0, 0]),
+    ],
+)
+def test_misa_write_clears_extensions_that_depend_on_f_and_d(mutable, cleared, expected) -> None:
+    assert _misa_sw_write_results(mutable, cleared, ("F", "D", "Q", "V")) == expected
 
 
 @pytest.mark.slow
