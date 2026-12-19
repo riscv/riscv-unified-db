@@ -24,7 +24,7 @@ from enum import Enum
 from pathlib import Path
 
 from riscv_udb.architecture.configuration import ConfigurationKind, Presence
-from riscv_udb.architecture.configured import ConfiguredArchitecture
+from riscv_udb.architecture.configured import ConfiguredArchitecture, QueryPresence
 from riscv_udb.conditions.expressions import EvaluationContext, TruthValue
 from riscv_udb.database.database import Record
 from riscv_udb.errors import DataError, LayoutError, ObjectNotFoundError
@@ -135,13 +135,12 @@ class ProseRenderer:
     def __init__(self, architecture: ConfiguredArchitecture) -> None:
         configuration = architecture.configuration
         if configuration.kind is ConfigurationKind.PARTIAL and (
-            configuration.requirements is not True
-            or not configuration.additional_extensions
+            not configuration.additional_extensions
             or any(item.presence is Presence.PROHIBITED for item in configuration.extensions)
         ):
             raise DataError(
-                f"{configuration.name}: prose needs a partial configuration without requirements"
-                " or prohibited extensions"
+                f"{configuration.name}: prose needs a partial configuration that allows additional"
+                " extensions and prohibits none"
             )
         self._architecture = architecture
         database = architecture.database
@@ -191,8 +190,10 @@ class ProseRenderer:
     def extension(self, name: str, requirement: str | None = None) -> bool:
         """Return True if the configuration implements *name*, with *requirement* if given."""
         versions = self._implemented.get(name, ())
-        if not versions or requirement is None:
-            return bool(versions)
+        if not versions:
+            return self._required(name, requirement)
+        if requirement is None:
+            return True
         requirements = parse_version_requirements(requirement)
         matches = [
             all(req.matches(item.version, versions=self._catalog.get(name)) for req in requirements)
@@ -200,6 +201,14 @@ class ProseRenderer:
         ]
         partial = self._architecture.configuration.kind is ConfigurationKind.PARTIAL
         return all(matches) if partial else any(matches)
+
+    def _required(self, name: str, requirement: str | None) -> bool:
+        """Return True if the configuration's requirements make *name* mandatory."""
+        configuration = self._architecture.configuration
+        if configuration.requirements is True or name not in self._catalog:
+            return False
+        presence = self._architecture.extension_presence(name, requirement)
+        return presence is QueryPresence.MANDATORY
 
     def parameter(self, name: str) -> object:
         params = self._architecture.configuration.params
@@ -228,6 +237,10 @@ class ProseRenderer:
         condition = record.defined_by
         if condition.has_unresolved:
             raise DataError(f"{record.path}: unresolved IDL in prose input condition")
+        if self._architecture.configuration.requirements is not True:
+            # Requirements can rule records out, so ask the solver.
+            presence = self._architecture.condition_presence(condition)
+            return presence is not QueryPresence.ABSENT
         return condition.evaluate(self._context) is not TruthValue.FALSE
 
     def _code_rows(self, codes) -> tuple[str, ...]:

@@ -83,6 +83,12 @@ def test_partial_rv64_latest_generates_complete_source_with_configured_idl(datab
     assert "<%=" not in text and "%%UDB_DOC_LINK%" not in text
 
 
+def test_profile_with_parameter_requirements_generates_a_document(database):
+    architecture = database.configure(Configuration.load("RVA23S64"))
+    text = render_extension_document(architecture, ["Sstc"])
+    assert "[#udb-extension-Sstc]" in text and "vstimecmp" in text
+
+
 def test_unknown_template_is_not_an_input_path():
     with pytest.raises(ExtensionDocumentError):
         template("../../anything")
