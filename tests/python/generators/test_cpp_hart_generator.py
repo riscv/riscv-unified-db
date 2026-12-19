@@ -307,6 +307,19 @@ def test_csr_reset_order_collapses_cycles_deterministically():
     ) == ("independent", "misa", "mstatus", "dependent")
 
 
+def test_undefined_reset_values_become_defined(plan):
+    """Programs can read registers and CSR fields that have no defined reset value."""
+    contents = _contents(plan)
+    hart = contents["include/udb/cfgs/cpp-smoke/hart.hxx"].decode()
+    csrs = contents["include/udb/cfgs/cpp-smoke/csrs_impl.hxx"].decode()
+    assert sorted(int(i) for i in re.findall(r"m_xregs\[(\d+)\] = ", hart)) == list(range(32))
+    assert "m_value = ValueType{}" not in csrs
+    # A write that legalizes to a value with unknown bits keeps the current value.
+    writes = csrs.count("._hw_write(wr_val")
+    assert writes > 0
+    assert csrs.count("if (wr_val.unknown_mask() == 0_b) m_") == writes
+
+
 def test_configuration_overlays_apply_only_to_declaring_configuration(tmp_path):
     overlay_data = Configuration.load("rv32").to_dict()
     overlay_data["name"] = "with-overlay"
