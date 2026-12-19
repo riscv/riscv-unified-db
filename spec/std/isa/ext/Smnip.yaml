@@ -1,0 +1,27 @@
+# Copyright (c) Tuhin Mondal
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Smnip
+type: privileged
+long_name: Nested Interrupt Preemption support at Machine level
+rvi_jira_issue: RVS-1017
+description: |
+  The `Smnip` extension provides Machine-level support for nested interrupt
+  preemption in Advanced Core-Local Interrupt Controller (ACLIC) systems,
+  enabling higher-priority interrupts to preempt lower-priority handlers and
+  resume prior execution cleanly, building on `Smidctrl`.
+versions:
+  - version: "0.8.0"
+    state: development
+    release_date: "2026-11"
+    url: "https://github.com/riscv/riscv-fast-interrupt/releases/download/v0.21/aclic-v0.21.pdf"
+    repositories:
+      - url: https://github.com/riscv/riscv-fast-interrupt
+        branch: master
+requirements:
+  extension:
+    name: Smidctrl
