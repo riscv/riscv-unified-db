@@ -16,7 +16,7 @@ description: |
   Both PMP and PMA access control must be the same for all bytes in the block; otherwise, `cbo.flush` has UNSPECIFIED behavior.
   {%- endif -%}
 
-  Flush operations are treated as stores for page and access permissions. If permission checks fail,
+  Flush operations are allowed when either a load or a store to the cache block would be allowed. If permission checks fail,
   one of the following exceptions will occur:
 
     {%- if extensions.H -%}
@@ -64,12 +64,47 @@ access_detail: |
   ! 1 ! 1 ! 1 ! executes ! executes ! executes ! executes
   !===
 
-# operation(): |
-#   XReg cache_block_address = X[xs1] & ~(CACHE_BLOCK_SIZE-1);
-#   Boolean has_fault?;
-#   ExceptionCode code;
+operation(): |
+  # Access checks for the CBCFE fields of menvcfg, senvcfg, and henvcfg.
+  # M-mode always has access.
+  if (mode() != PrivilegeMode::M) {
+    # menvcfg.CBCFE = 0: every mode below M raises Illegal Instruction, including VS and VU
+    if (CSR[menvcfg].CBCFE == 0) {
+      raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
+    }
+    # senvcfg.CBCFE = 0: U-mode raises Illegal Instruction
+    if (CSR[misa].S == 1) {
+      if ((mode() == PrivilegeMode::U) && (CSR[senvcfg].CBCFE == 0)) {
+        raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
+      }
+    }
+    # henvcfg.CBCFE = 0: VS-mode and VU-mode raise Virtual Instruction
+    # senvcfg.CBCFE = 0: VU-mode raises Virtual Instruction
+    if (CSR[misa].H == 1) {
+      if ((mode() == PrivilegeMode::VS) && (CSR[henvcfg].CBCFE == 0)) {
+        raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
+      }
+      if ((mode() == PrivilegeMode::VU) &&
+          ((CSR[henvcfg].CBCFE == 0) || (CSR[senvcfg].CBCFE == 0))) {
+        raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
+      }
+    }
+  }
 
-#   (has_fault?, code) = zero_cache_line(cache_block_address);
-#   if (has_fault?) {
-#     raise(code);
-#   }
+  # Translate the address in xs1 itself, so that a fault reports it as the trap value.
+  # Without S-mode there is no address translation.
+  XReg vaddr = X[xs1];
+  Bits<PHYS_ADDR_WIDTH> paddr;
+  if (CSR[misa].S == 1) {
+    TranslationResult result;
+    result = translate(vaddr, MemoryOperation::CacheBlockManagement, effective_ldst_mode(), $encoding);
+    paddr = result.paddr;
+  } else {
+    paddr = vaddr;
+  }
+
+  Bits<PHYS_ADDR_WIDTH> mask = CACHE_BLOCK_SIZE - 1;
+  Bits<PHYS_ADDR_WIDTH> cache_block_paddr = paddr & ~mask;
+  access_check(cache_block_paddr, CACHE_BLOCK_SIZE*8, vaddr, MemoryOperation::CacheBlockManagement, ExceptionCode::StoreAmoAccessFault, effective_ldst_mode());
+
+  cache_block_flush(cache_block_paddr);

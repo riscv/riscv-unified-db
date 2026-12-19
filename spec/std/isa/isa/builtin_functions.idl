@@ -188,6 +188,39 @@ builtin function cache_block_zero {
   }
 }
 
+builtin function cache_block_clean {
+  arguments
+    Bits<PHYS_ADDR_WIDTH> cache_block_physical_address
+  description {
+    Clean the cache block at the given physical address.
+
+    Any copy of the block that a store has modified is written to a point
+    common to all agents in the system. Copies of the block stay valid.
+  }
+}
+
+builtin function cache_block_flush {
+  arguments
+    Bits<PHYS_ADDR_WIDTH> cache_block_physical_address
+  description {
+    Flush the cache block at the given physical address.
+
+    The block is cleaned and then invalidated, as one atomic operation.
+  }
+}
+
+builtin function cache_block_inval {
+  arguments
+    Bits<PHYS_ADDR_WIDTH> cache_block_physical_address
+  description {
+    Invalidate the cache block at the given physical address.
+
+    Every copy of the block is deallocated without being written back,
+    so stores that have not reached memory may be lost.
+    An implementation may perform a flush instead.
+  }
+}
+
 builtin function eei_ecall_from_m {
   description {
     When TRAP_ON_ECALL_FROM_M is false, this function will be called to

@@ -31,6 +31,9 @@ struct NullSocModel {
   uint64_t read_mtime() { return 0; }
   uint64_t sw_write_mcycle(uint64_t value) { return value; }
   void cache_block_zero(uint64_t) {}
+  void cache_block_clean(uint64_t) {}
+  void cache_block_flush(uint64_t) {}
+  void cache_block_inval(uint64_t) {}
   void eei_ecall_from_m() {}
   void eei_ecall_from_s() {}
   void eei_ecall_from_u() {}
