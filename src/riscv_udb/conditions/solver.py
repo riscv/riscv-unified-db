@@ -86,7 +86,7 @@ class SolverContext:
             catalog = self.extension_versions.get(name)
             if catalog is None:
                 if fixed is not None and self.strict_extension_catalog:
-                    raise SolverError(f"fixed extension {name!r} has no version catalog")
+                    raise SolverError(f"Fixed extension `{name}` does not exist")
                 continue
             if fixed is not None:
                 known = {_version_text(candidate) for candidate in _catalog_versions(catalog)}
@@ -530,7 +530,7 @@ class ConditionSolver:
         catalog = self.context.extension_versions.get(term.name)
         if catalog is None:
             if self.context.strict_extension_catalog:
-                raise SolverError(f"no version catalog for extension {term.name!r}")
+                raise SolverError(f"Extension `{term.name}` does not exist")
             if len(term.requirements) != 1 or str(term.requirements[0]) != ">= 0.0.0":
                 raise SolverError(
                     f"uncataloged extension {term.name!r} cannot evaluate version requirements"

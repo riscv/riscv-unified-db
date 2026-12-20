@@ -7,8 +7,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from riscv_udb.architecture.compiler.globals import global_ast
-from riscv_udb.idl.ast import GlobalWithInitialization
+from riscv_udb.architecture.compiler.globals import global_definition
 from riscv_udb.idl.parser import parse_isa
 from riscv_udb.idl.source import IdlSource
 from riscv_udb.idl.symbols import SymbolTable
@@ -48,12 +47,6 @@ def add_predicate_signatures(symtab: SymbolTable) -> None:
 
 def add_encoding_size_constant(database: Database, symtab: SymbolTable) -> None:
     """Register only the translation constant from genuine captured globals."""
-    isa = global_ast(database)
-    if isa is None:
-        return
-    for definition in isa.definitions:
-        if (
-            isinstance(definition, GlobalWithInitialization)
-            and definition.var_decl_with_init.lhs.name == "INSTR_ENC_SIZE"
-        ):
-            definition.type_check(symtab)
+    definition = global_definition(database, "INSTR_ENC_SIZE")
+    if definition is not None:
+        definition.type_check(symtab)

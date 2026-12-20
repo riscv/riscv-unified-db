@@ -696,7 +696,7 @@ def test_unknown_fixed_extension_versions_are_rejected_before_solving() -> None:
 
     with pytest.raises(solver_api.SolverError, match="unknown version"):
         solver_api.SolverContext(extension_versions={"A": ("1.0",)}, fixed_extensions={"A": "2.0"})
-    with pytest.raises(solver_api.SolverError, match="no version catalog"):
+    with pytest.raises(solver_api.SolverError, match="does not exist"):
         solver_api.SolverContext(fixed_extensions={"Missing": "1.0"})
 
 

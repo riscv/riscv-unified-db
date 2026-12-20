@@ -11,11 +11,13 @@ from riscv_udb import (
     ArchitectureCheckStatus,
     ArchitectureError,
     Configuration,
+    ConfiguredArchitecture,
     Database,
     OverlapKind,
     QueryPresence,
 )
 from riscv_udb.architecture.encoding import instruction_encodings
+from riscv_udb.conditions.solver import SolverError
 
 ROOT = Path(__file__).parents[3]
 
@@ -165,6 +167,102 @@ def test_full_config_checks_exact_set_domains_and_defined_parameters(database):
     )
     assert bad_domain.check().status is ArchitectureCheckStatus.UNSAT
     assert any(item.code == "parameter-domain" for item in bad_domain.check().diagnostics)
+
+
+def _results(database, configuration):
+    architecture = database.configure(configuration)
+    check = architecture.check()
+    result = [check.status, [item.message for item in check.diagnostics]]
+    if check.valid:
+        result.append([architecture.extension_presence(item.name) for item in database.extensions])
+        result.append([architecture.object_presence(item) for item in database.parameters])
+    return result
+
+
+def _full(extensions, params):
+    return config(
+        "fully configured",
+        implemented_extensions=[{"name": name, "version": "1.0.0"} for name in extensions],
+        params=params,
+    )
+
+
+@pytest.mark.parametrize(
+    "configuration",
+    [
+        _full(["A", "B"], {"MXLEN": 32, "P": 2}),
+        _full(["A", "B", "C"], {"MXLEN": 64, "P": 4, "Q": True}),
+        _full(["A", "B", "D"], {"MXLEN": 64, "P": 1}),
+        _full(["B"], {"MXLEN": 32, "P": 2}),
+        _full(["A", "B"], {"MXLEN": 32}),
+        _full(["A"], {"MXLEN": 32, "P": 2}),
+    ],
+)
+def test_full_config_fast_path_matches_the_solver(database, configuration, monkeypatch):
+    fast = _results(database, configuration)
+    monkeypatch.setattr(ConfiguredArchitecture, "_fixed_value_context", lambda self: None)
+    assert fast == _results(database, configuration)
+
+
+def test_full_config_fast_path_keeps_encoding_errors(monkeypatch):
+    ext = lambda name: {"extension": {"name": name}}
+    broken = Database(
+        {
+            "ext/A.yaml": extension("A"),
+            "ext/B.yaml": extension("B", requirements=ext("Missing")),
+            "param/MXLEN.yaml": parameter("MXLEN", True, {"type": "integer", "enum": [32, 64]}),
+            "param/R.yaml": parameter(
+                "R",
+                ext("B"),
+                {"type": "integer", "minimum": 5, "maximum": 1},
+                requirements={"param": {"name": "R", "greaterThan": 0}},
+            ),
+        }
+    )
+    configuration = _full(["A"], {"MXLEN": 32})
+    fast = _results(broken, configuration)
+    assert fast == [
+        ArchitectureCheckStatus.UNSAT,
+        ["extension B requirements: Extension `Missing` does not exist"],
+    ]
+    monkeypatch.setattr(ConfiguredArchitecture, "_fixed_value_context", lambda self: None)
+    assert fast == _results(broken, configuration)
+
+
+def test_rules_with_unknown_names_or_wrong_selectors_are_reported():
+    broken = Database(
+        {
+            "ext/A.yaml": extension("A", requirements={"param": {"name": "Nope", "equal": 1}}),
+            "ext/B.yaml": extension(
+                "B", requirements={"param": {"name": "MXLEN", "index": 0, "equal": 1}}
+            ),
+            "param/MXLEN.yaml": parameter("MXLEN", True, {"type": "integer", "enum": [32, 64]}),
+        }
+    )
+    check = broken.configure(_full(["A", "B"], {"MXLEN": 32})).check()
+    assert check.status is ArchitectureCheckStatus.UNSAT
+    assert [(item.code, item.message) for item in check.diagnostics] == [
+        ("unknown-parameter", "extension A requirements: Parameter `Nope` does not exist"),
+        ("parameter-type", "extension B requirements: Parameter `MXLEN` is not an array"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("condition", "message"),
+    [
+        ({"extension": {"name": "Nope"}}, "Extension `Nope` does not exist"),
+        ({"param": {"name": "Nope", "equal": 1}}, "Parameter `Nope` does not exist"),
+    ],
+)
+def test_queries_with_unknown_names_fail_without_the_solver(
+    database, condition, message, monkeypatch
+):
+    architecture = database.configure(_full(["A", "B"], {"MXLEN": 32, "P": 2}))
+    monkeypatch.setattr(
+        ConfiguredArchitecture, "_require_solver", lambda self: pytest.fail("solver was used")
+    )
+    with pytest.raises(SolverError, match=message):
+        architecture.condition_presence(condition)
 
 
 def test_implication_closure_conditional_requirements_and_unsat(database):

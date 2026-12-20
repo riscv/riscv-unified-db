@@ -5,34 +5,36 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+import dataclasses
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Self
+from weakref import WeakKeyDictionary
 
 from riscv_udb.architecture.compiler.condition_binding import IdlConditionBinding
 from riscv_udb.architecture.configuration import Configuration, ConfigurationKind, Presence
-from riscv_udb.conditions.domains import DomainError, ParameterDomain
+from riscv_udb.conditions.domains import DomainError, DomainKind, ParameterDomain
 from riscv_udb.conditions.expressions import (
     Condition,
     EvaluationContext,
     ExtensionTerm,
     ParameterOperator,
     ParameterTerm,
+    TruthValue,
     XlenTerm,
+    _terms,
     all_of,
     implies,
     negate,
     parse_condition,
 )
 from riscv_udb.conditions.solver import (
-    ConditionModel,
     ConditionSolver,
     SolverContext,
     SolverError,
     SolverStatus,
-    SolverUnknownError,
 )
 from riscv_udb.copies import read_only_copy
 from riscv_udb.database.database import (
@@ -48,7 +50,12 @@ from riscv_udb.database.schema import SchemaStore
 from riscv_udb.errors import DataError, ObjectNotFoundError
 from riscv_udb.idl.errors import IdlError
 from riscv_udb.source import SourceMap
-from riscv_udb.versions import ExtensionVersion, VersionRequirement, parse_version_requirements
+from riscv_udb.versions import (
+    ExtensionVersion,
+    ExtensionVersionSet,
+    VersionRequirement,
+    parse_version_requirements,
+)
 
 if TYPE_CHECKING:
     from riscv_udb.architecture.compiler.compile import CompiledIdl
@@ -85,7 +92,6 @@ class ArchitectureDiagnostic:
 class ArchitectureCheck:
     status: ArchitectureCheckStatus
     diagnostics: tuple[ArchitectureDiagnostic, ...] = ()
-    model: ConditionModel | None = None
     conflict: tuple[str, ...] = ()
 
     @property
@@ -119,8 +125,8 @@ class CsrField:
 class ConfiguredArchitecture:
     """An immutable configured view of one resolved database.
 
-    Each instance owns one incremental solver.  No results or symbolic state
-    are shared between configured architectures.
+    Each instance owns one incremental solver, made when a query first needs it. The parts
+    that depend only on the database are shared between configured architectures.
     """
 
     database: Database
@@ -128,7 +134,12 @@ class ConfiguredArchitecture:
     parameter_domains: Mapping[str, ParameterDomain] = field(init=False, repr=False)
     _catalog: Mapping[str, Any] = field(init=False, repr=False, compare=False)
     _solver: ConditionSolver | None = field(init=False, repr=False, compare=False)
+    # Builds the solver when a query first needs it, if the configuration is known to be valid.
+    _solver_factory: Callable[[], ConditionSolver] | None = field(
+        init=False, repr=False, compare=False
+    )
     _base_status: SolverStatus | None = field(init=False, repr=False, compare=False)
+    _fixed_values: EvaluationContext | None = field(init=False, repr=False, compare=False)
     _constraints: tuple[tuple[Condition, str], ...] = field(init=False, repr=False, compare=False)
     _static_diagnostics: tuple[ArchitectureDiagnostic, ...] = field(
         init=False, repr=False, compare=False
@@ -148,32 +159,79 @@ class ConfiguredArchitecture:
         )
         object.__setattr__(self, "_condition_presence_cache", {})
 
-        diagnostics: list[ArchitectureDiagnostic] = []
-        catalog = {extension.name: extension.version_set for extension in self.database.extensions}
-        domains = self._load_parameter_domains(diagnostics)
-        object.__setattr__(self, "parameter_domains", MappingProxyType(domains))
-        object.__setattr__(self, "_catalog", MappingProxyType(catalog))
-        constraints: list[tuple[Condition, str]] = []
-        self._add_architecture_invariants(constraints, diagnostics)
+        shared = _DATABASE_PARTS.get(self.database)
+        if shared is None:
+            shared = _DATABASE_PARTS[self.database] = self._database_parts()
+        catalog = shared.catalog
+        domains = shared.domains
+        diagnostics = list(shared.diagnostics)
+        object.__setattr__(self, "parameter_domains", domains)
+        object.__setattr__(self, "_catalog", catalog)
+        constraints = list(shared.invariants)
         self._add_configuration_constraints(constraints, diagnostics, catalog, domains)
 
+        fixed_values = self._fixed_value_context() if shared.fixed_values_usable else None
         solver: ConditionSolver | None = None
+        factory: Callable[[], ConditionSolver] | None = None
         base_status: SolverStatus | None = None
         if not diagnostics:
             try:
-                solver = ConditionSolver(
-                    SolverContext(extension_versions=catalog, parameter_domains=domains)
-                )
-                for condition, label in constraints:
-                    solver.add(condition, label)
-                base_status = solver.check()
+                if fixed_values is not None:
+                    factory, known_valid = self._reduced_solver(constraints, fixed_values)
+                    if known_valid:
+                        base_status = SolverStatus.SAT
+                    else:
+                        solver, factory = factory(), None
+                        base_status = solver.check()
+                if base_status is not SolverStatus.SAT:
+                    # Use all constraints so that a conflict names the original constraints.
+                    solver, factory = _new_solver(catalog, domains, constraints), None
+                    base_status = solver.check()
             except SolverError as error:
                 diagnostics.append(ArchitectureDiagnostic("solver-error", str(error)))
+        sat = base_status is SolverStatus.SAT
+        object.__setattr__(self, "_fixed_values", fixed_values if sat else None)
+        object.__setattr__(self, "_solver", solver)
+        object.__setattr__(self, "_solver_factory", factory)
+        if sat:
+            try:
+                self._add_missing_parameter_diagnostics(diagnostics)
+            except SolverError as error:
+                diagnostics.append(ArchitectureDiagnostic("solver-error", str(error)))
+            if diagnostics:
+                object.__setattr__(self, "_solver", None)
+                object.__setattr__(self, "_solver_factory", None)
+                base_status = None
 
         object.__setattr__(self, "_constraints", tuple(constraints))
         object.__setattr__(self, "_static_diagnostics", tuple(diagnostics))
-        object.__setattr__(self, "_solver", solver)
         object.__setattr__(self, "_base_status", base_status)
+
+    def _reduced_solver(
+        self, constraints: Sequence[tuple[Condition, str]], fixed_values: EvaluationContext
+    ) -> tuple[Callable[[], ConditionSolver], bool]:
+        """Return a function that makes the base solver, and whether a solution is known.
+
+        A constraint that the fixed values make true follows from the configuration
+        constraints, so the solver does not need it. The solutions stay the same. The
+        configuration check found each listed parameter value in its domain, so those domains
+        are not needed either.
+        """
+        params = self.configuration.params
+        reduced = [
+            (condition, label)
+            for condition, label in constraints
+            if label.startswith("configuration ")
+            or condition.evaluate(fixed_values) is not TruthValue.TRUE
+        ]
+        domains = {
+            name: domain for name, domain in self.parameter_domains.items() if name not in params
+        }
+
+        def factory() -> ConditionSolver:
+            return _new_solver(self._catalog, domains, reduced, fixed_parameters=params)
+
+        return factory, _has_witness(reduced, fixed_values, self.parameter_domains)
 
     @classmethod
     def create(cls, database: Database, configuration: Configuration) -> Self:
@@ -209,6 +267,8 @@ class ConfiguredArchitecture:
 
         if self._static_diagnostics:
             return ArchitectureCheck(ArchitectureCheckStatus.UNSAT, self._static_diagnostics)
+        if self._base_status is SolverStatus.SAT:
+            return ArchitectureCheck(ArchitectureCheckStatus.VALID)
         solver = self._require_solver()
         status = self._base_status or solver.check()
         if status is SolverStatus.UNSAT:
@@ -231,7 +291,7 @@ class ConfiguredArchitecture:
                 ),
             )
 
-        return _checked_model(solver)
+        return ArchitectureCheck(ArchitectureCheckStatus.VALID)
 
     def condition_presence(self, condition: Condition | bool | Mapping[str, Any]) -> QueryPresence:
         """Classify whether *condition* is necessary, possible, or impossible."""
@@ -241,6 +301,13 @@ class ConfiguredArchitecture:
         cached = self._condition_presence_cache.get(parsed)
         if cached is not None:
             return cached
+        errors = _condition_errors(parsed, self._catalog, self.parameter_domains)
+        if errors:
+            raise SolverError("; ".join(message for _code, message in errors))
+        known = self._fixed_presence(parsed)
+        if known is not None:
+            self._condition_presence_cache[parsed] = known
+            return known
         solver = self._require_solver()
         possible = solver.check((parsed,))
         if possible is SolverStatus.UNSAT:
@@ -539,7 +606,7 @@ class ConfiguredArchitecture:
                     ),
                 ),
             )
-        return _checked_model(solver, compatibility=True)
+        return ArchitectureCheck(ArchitectureCheckStatus.VALID)
 
     def instruction_operation(
         self,
@@ -585,6 +652,24 @@ class ConfiguredArchitecture:
 
         records = tuple(csrs) if csrs is not None else self.possible_csrs
         return csr_address_overlaps(self, records)
+
+    def _database_parts(self) -> _DatabaseParts:
+        diagnostics: list[ArchitectureDiagnostic] = []
+        catalog = {extension.name: extension.version_set for extension in self.database.extensions}
+        domains = self._load_parameter_domains(diagnostics)
+        invariants: list[tuple[Condition, str]] = []
+        self._add_architecture_invariants(invariants, diagnostics)
+        parameters = {parameter.name: parameter for parameter in self.database.parameters}
+        for condition, label in invariants:
+            for code, message in _condition_errors(condition, catalog, parameters, domains):
+                diagnostics.append(ArchitectureDiagnostic(code, f"{label}: {message}"))
+        return _DatabaseParts(
+            MappingProxyType(catalog),
+            MappingProxyType(domains),
+            tuple(invariants),
+            tuple(diagnostics),
+            _domains_are_not_empty(invariants, domains),
+        )
 
     def _load_parameter_domains(
         self, diagnostics: list[ArchitectureDiagnostic]
@@ -769,26 +854,63 @@ class ConfiguredArchitecture:
                 )
             )
 
-        if self.kind is ConfigurationKind.FULL and not diagnostics:
-            # A full implementation supplies a value for every parameter that
-            # can exist for its exact extension set and supported XLENs.
-            temporary = ConditionSolver(
-                SolverContext(extension_versions=catalog, parameter_domains=domains)
-            )
-            for condition, label in constraints:
-                temporary.add(condition, label)
-            if temporary.check() is SolverStatus.SAT:
-                for parameter in self.database.objects("parameter"):
-                    if parameter.name in self.configuration.params:
-                        continue
-                    if temporary.check((self._defined_by(parameter),)) is not SolverStatus.UNSAT:
-                        diagnostics.append(
-                            ArchitectureDiagnostic(
-                                "missing-parameter",
-                                f"Parameter `{parameter.name}` must have a value in a full "
-                                "configuration",
-                            )
-                        )
+    def _add_missing_parameter_diagnostics(self, diagnostics: list[ArchitectureDiagnostic]) -> None:
+        # A full implementation supplies a value for every parameter that
+        # can exist for its exact extension set and supported XLENs.
+        if self.kind is not ConfigurationKind.FULL:
+            return
+        for parameter in self.database.objects("parameter"):
+            if parameter.name in self.configuration.params:
+                continue
+            defined = self._defined_by(parameter)
+            known = self._fixed_presence(defined)
+            if known is QueryPresence.ABSENT:
+                continue
+            if (
+                known is not None
+                or self._require_solver().check((defined,)) is not SolverStatus.UNSAT
+            ):
+                diagnostics.append(
+                    ArchitectureDiagnostic(
+                        "missing-parameter",
+                        f"Parameter `{parameter.name}` must have a value in a full configuration",
+                    )
+                )
+
+    def _fixed_value_context(self) -> EvaluationContext | None:
+        """Return the values that every solution must have, or None if they are not all fixed.
+
+        In a full configuration where every listed extension is mandatory with one matching
+        version, the configuration constraints fix every extension and every listed parameter.
+        """
+        if self.kind is not ConfigurationKind.FULL:
+            return None
+        extensions: dict[str, str] = {}
+        for selection in self.configuration.extensions:
+            if selection.presence is not Presence.MANDATORY:
+                return None
+            matching = self._matching_versions(selection.name, selection.requirements)
+            if len(matching) != 1:
+                return None
+            extensions[selection.name] = matching[0].canonical
+        # XLEN, free terms, and unlisted parameters stay unknown.
+        return EvaluationContext(
+            extensions=extensions,
+            parameters=self.configuration.params,
+            version_sets=self._catalog,
+            closed_world_extensions=True,
+        )
+
+    def _fixed_presence(self, condition: Condition) -> QueryPresence | None:
+        """Classify *condition* from the fixed values, or return None if the solver must decide."""
+        if self._fixed_values is None:
+            return None
+        value = condition.evaluate(self._fixed_values)
+        if value is TruthValue.TRUE:
+            return QueryPresence.MANDATORY
+        if value is TruthValue.FALSE:
+            return QueryPresence.ABSENT
+        return None
 
     def _config_location(self, *path: str | int) -> str | None:
         span = self.configuration.sources.nearest(*path)
@@ -916,6 +1038,9 @@ class ConfiguredArchitecture:
             raise ArchitectureError("the configuration constraints conflict")
 
     def _require_solver(self) -> ConditionSolver:
+        if self._solver is None and self._solver_factory is not None:
+            object.__setattr__(self, "_solver", self._solver_factory())
+            object.__setattr__(self, "_solver_factory", None)
         if self._solver is None:
             raise ArchitectureError("configured architecture has no usable solver")
         return self._solver
@@ -946,41 +1071,124 @@ class ConfiguredArchitecture:
         return tuple(item for item in self._constraints if item[1].startswith(prefixes))
 
 
+@dataclass(frozen=True, slots=True)
+class _DatabaseParts:
+    """The parts of a configured architecture that depend only on its database."""
+
+    catalog: Mapping[str, ExtensionVersionSet]
+    domains: Mapping[str, ParameterDomain]
+    invariants: tuple[tuple[Condition, str], ...]
+    diagnostics: tuple[ArchitectureDiagnostic, ...]
+    # The fixed values leave out invariants that they make true, so the domains that only those
+    # invariants read are not encoded. Use the fixed values only if no such domain is empty.
+    fixed_values_usable: bool
+
+
+_DATABASE_PARTS: WeakKeyDictionary[Database, _DatabaseParts] = WeakKeyDictionary()
+
+
+def _new_solver(
+    catalog: Mapping[str, Any],
+    domains: Mapping[str, ParameterDomain],
+    constraints: Iterable[tuple[Condition, str]],
+    *,
+    fixed_parameters: Mapping[str, Any] | None = None,
+) -> ConditionSolver:
+    solver = ConditionSolver(
+        SolverContext(
+            extension_versions=catalog,
+            parameter_domains=domains,
+            fixed_parameters=fixed_parameters or {},
+        )
+    )
+    for condition, label in constraints:
+        solver.add(condition, label)
+    return solver
+
+
+def _condition_errors(
+    condition: Condition,
+    catalog: Mapping[str, Any],
+    parameters: Mapping[str, Any],
+    domains: Mapping[str, ParameterDomain] | None = None,
+) -> list[tuple[str, str]]:
+    """Return (code, message) for each extension or parameter that *condition* cannot use.
+
+    *parameters* holds the parameter names. *domains* gives their types, and defaults to
+    *parameters*.
+    """
+    domains = parameters if domains is None else domains
+    errors: list[tuple[str, str]] = []
+    for term in _terms(condition):
+        if isinstance(term, ExtensionTerm) and term.name not in catalog:
+            errors.append(("unknown-extension", f"Extension `{term.name}` does not exist"))
+        elif isinstance(term, ParameterTerm):
+            if term.name not in parameters:
+                errors.append(("unknown-parameter", f"Parameter `{term.name}` does not exist"))
+                continue
+            domain = domains.get(term.name)
+            if domain is None:
+                continue
+            if domain.kind is DomainKind.ARRAY:
+                if term.bit_range is not None:
+                    errors.append(
+                        ("parameter-type", f"Parameter `{term.name}` is an array, not an integer")
+                    )
+            elif term.index is not None or term.size or term.operator is ParameterOperator.INCLUDES:
+                errors.append(("parameter-type", f"Parameter `{term.name}` is not an array"))
+    return list(dict.fromkeys(errors))
+
+
+def _domains_are_not_empty(
+    constraints: Iterable[tuple[Condition, str]], domains: Mapping[str, ParameterDomain]
+) -> bool:
+    """Return whether every parameter domain that *constraints* read has a value."""
+    for condition, _ in constraints:
+        for name in condition.parameter_names:
+            domain = domains.get(name)
+            try:
+                if domain is not None and domain.is_empty:
+                    return False
+            except DomainError:
+                return False
+    return True
+
+
+def _has_witness(
+    constraints: Sequence[tuple[Condition, str]],
+    fixed_values: EvaluationContext,
+    domains: Mapping[str, ParameterDomain],
+) -> bool:
+    """Return whether the fixed values and one XLEN make every constraint true.
+
+    Then the solver has a solution: the other parameters that the constraints read can take any
+    value in their domains, and those domains are not empty.
+    """
+    if any(condition.has_unresolved for condition, _ in constraints):
+        return False
+    names = frozenset().union(*(condition.parameter_names for condition, _ in constraints))
+    for name in names - fixed_values.parameters.keys():
+        domain = domains.get(name)
+        try:
+            if domain is not None and domain.is_empty:
+                return False
+        except DomainError:
+            return False
+    mxlen = fixed_values.parameters.get("MXLEN")
+    if not isinstance(mxlen, int):
+        return False
+    for xlen in (32, 64):
+        if xlen > mxlen:
+            continue
+        context = dataclasses.replace(fixed_values, xlen=xlen)
+        if all(condition.evaluate(context) is TruthValue.TRUE for condition, _ in constraints):
+            return True
+    return False
+
+
 def _is_extension_choice(label: str) -> bool:
     """Return whether *label* is an extension that the configuration lists or excludes."""
     return "configuration " in label and " extension " in label
-
-
-def _checked_model(solver: ConditionSolver, *, compatibility: bool = False) -> ArchitectureCheck:
-    """Recheck after temporary queries before requesting a concrete model."""
-    purpose = (
-        "whether the configurations are compatible"
-        if compatibility
-        else "whether the configuration is valid"
-    )
-    status = solver.check()
-    if status is SolverStatus.UNSAT:
-        return ArchitectureCheck(
-            ArchitectureCheckStatus.UNSAT,
-            (
-                ArchitectureDiagnostic(
-                    "incompatible" if compatibility else "unsatisfiable",
-                    "the configuration constraints conflict",
-                ),
-            ),
-            conflict=solver.minimal_conflict(_is_extension_choice),
-        )
-    if status is SolverStatus.SAT:
-        try:
-            return ArchitectureCheck(ArchitectureCheckStatus.VALID, model=solver.model())
-        except SolverUnknownError as error:
-            message = str(error)
-    else:
-        message = f"UDB could not decide {purpose}"
-    return ArchitectureCheck(
-        ArchitectureCheckStatus.DEFERRED,
-        (ArchitectureDiagnostic("solver-unknown", message),),
-    )
 
 
 def _exact(version: str) -> tuple[VersionRequirement, ...]:
