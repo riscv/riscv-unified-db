@@ -35,8 +35,6 @@ requirements:
         name: H
     - param:
         allOf:
-          - name: REPORT_VA_IN_VSTVAL_ON_BREAKPOINT
-            equal: true
           - name: REPORT_VA_IN_VSTVAL_ON_LOAD_MISALIGNED
             equal: true
           - name: REPORT_VA_IN_VSTVAL_ON_STORE_AMO_MISALIGNED
