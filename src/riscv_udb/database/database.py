@@ -470,6 +470,7 @@ class SourceDatabase(_Records):
         validate: bool = False,
         progress: ProgressCallback | None = None,
         workers: int = 1,
+        lazy: bool = False,
     ) -> Database:
         """Resolve inheritance after applying overlay trees in order.
 
@@ -481,6 +482,11 @@ class SourceDatabase(_Records):
         With *workers* above 1, the YAML files are parsed in that many processes.
         This is faster, but the caller's main module must have an
         ``if __name__ == "__main__":`` guard, because each worker process imports it.
+
+        With *lazy*, and without overlays or validation, each top-level directory is parsed and
+        resolved when one of its documents is first used. Errors in a directory appear only then.
+        `$inherits` must name a document in the same directory. A large directory is parsed in
+        *workers* processes.
         """
         from riscv_udb.progress import report_progress
 
@@ -493,10 +499,16 @@ class SourceDatabase(_Records):
             completed=completed,
             total=total,
         )
+        if lazy and (overlays or validate):
+            raise ValueError("lazy resolution does not support overlays or validation")
         source_texts: dict[tuple[str, str], str] = {}
-        documents, source_maps = self._load_documents(
-            self._isa_root, source_texts=source_texts, workers=workers
-        )
+        if lazy:
+            texts = self._read_documents(self._isa_root, layer="source", source_texts=source_texts)
+            lazy_documents = _LazyDocuments(dict(texts), workers=workers)
+        else:
+            documents, source_maps = self._load_documents(
+                self._isa_root, source_texts=source_texts, workers=workers
+            )
         idl_sources = self._load_idl_sources(self._isa_root, layer="source")
         idl_source_layers = {
             (source.layer, source.source): source for source in idl_sources.values()
@@ -552,17 +564,22 @@ class SourceDatabase(_Records):
             completed=completed,
             total=total,
         )
-        result = YamlResolver(documents, sources=source_maps).resolve_with_sources()
+        if lazy:
+            resolved_documents, resolved_sources = lazy_documents, None
+        else:
+            result = YamlResolver(documents, sources=source_maps).resolve_with_sources()
+            resolved_documents, resolved_sources = result.documents, result.sources
         resolved = Database(
-            result.documents,
+            resolved_documents,
             schemas_root=self._schemas_root,
-            sources=result.sources,
+            sources=resolved_sources,
             source_texts=source_texts,
             idl_sources=idl_sources,
             idl_source_layers=idl_source_layers,
             idl_source_roots=idl_source_roots,
         )
-        resolved._validate_duplicate_identities()
+        if not lazy:
+            resolved._validate_duplicate_identities()
         completed += 1
         if validate:
             resolved.validate(progress=progress)
@@ -609,6 +626,17 @@ class SourceDatabase(_Records):
         source_texts: dict[tuple[str, str], str] | None = None,
         workers: int = 1,
     ) -> tuple[dict[str, Any], dict[str, SourceMap]]:
+        texts = self._read_documents(root, layer=layer, source_texts=source_texts)
+        return _parse_documents(texts, layer, workers, allow_non_mapping=allow_non_mapping)
+
+    def _read_documents(
+        self,
+        root: Any,
+        *,
+        layer: str,
+        source_texts: dict[tuple[str, str], str] | None,
+    ) -> list[tuple[str, str]]:
+        """Return (path, text) for each YAML file under *root*, sorted by path."""
         texts: list[tuple[str, str]] = []
         for resource, relative_path in sorted(
             self._yaml_files(root, PurePosixPath()), key=lambda entry: entry[1].as_posix()
@@ -622,15 +650,7 @@ class SourceDatabase(_Records):
             if source_texts is not None:
                 source_texts[(layer, path)] = text
             texts.append((path, text))
-
-        documents: dict[str, Any] = {}
-        sources: dict[str, SourceMap] = {}
-        for path, parsed in zip((path for path, _text in texts), _parse_all(texts, layer, workers)):
-            if not allow_non_mapping and not isinstance(parsed.value, Mapping):
-                raise DataError(f"UDB document {path} must contain a mapping")
-            documents[path] = parsed.value
-            sources[path] = parsed.sources
-        return documents, sources
+        return texts
 
     def _yaml_files(self, directory: Any, relative_dir: PurePosixPath):
         yield from self._resource_files(directory, relative_dir, (".yaml", ".yml"))
@@ -716,6 +736,117 @@ def _parse_all(texts: list[tuple[str, str]], layer: str, workers: int) -> list[P
         return [parsed for batch in results for parsed in batch]
 
 
+def _parse_documents(
+    texts: list[tuple[str, str]], layer: str, workers: int, *, allow_non_mapping: bool = False
+) -> tuple[dict[str, Any], dict[str, SourceMap]]:
+    documents: dict[str, Any] = {}
+    sources: dict[str, SourceMap] = {}
+    for (path, _text), parsed in zip(texts, _parse_all(texts, layer, workers), strict=True):
+        if not allow_non_mapping and not isinstance(parsed.value, Mapping):
+            raise DataError(f"UDB document {path} must contain a mapping")
+        documents[path] = parsed.value
+        sources[path] = parsed.sources
+    return documents, sources
+
+
+def _group(path: str) -> str:
+    """Return the top-level directory of *path*. Each directory is parsed and resolved as one group."""
+    return path.split("/", 1)[0] if "/" in path else ""
+
+
+class _LazyDocuments(Mapping[str, Mapping[Any, Any]]):
+    """Resolved documents that are parsed and resolved one group at a time, when first used."""
+
+    def __init__(self, texts: dict[str, str], *, workers: int = 1) -> None:
+        self._texts = texts
+        self._workers = workers
+        self._members: dict[str, list[str]] = {}
+        for path in texts:
+            self._members.setdefault(_group(path), []).append(path)
+        self._documents: dict[str, Mapping[Any, Any]] = {}
+        self._sources: dict[str, SourceMap] = {}
+        self._identities: dict[tuple[str, str], str] = {}
+        self._lock = threading.Lock()
+        self.sources: Mapping[str, SourceMap] = _LazySources(self)
+
+    def __getitem__(self, path: str) -> Mapping[Any, Any]:
+        document = self._documents.get(path)
+        if document is None:
+            self._load_group(path)
+            document = self._documents[path]
+        return document
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._texts)
+
+    def __len__(self) -> int:
+        return len(self._texts)
+
+    def __contains__(self, path: object) -> bool:
+        return path in self._texts
+
+    def source_map(self, path: str) -> SourceMap:
+        sources = self._sources.get(path)
+        if sources is None:
+            self._load_group(path)
+            sources = self._sources[path]
+        return sources
+
+    def _load_group(self, path: str) -> None:
+        if path not in self._texts:
+            raise KeyError(path)
+        with self._lock:
+            if path in self._documents:
+                return
+            texts = [(item, self._texts[item]) for item in self._members[_group(path)]]
+            documents, sources = _parse_documents(texts, "source", self._workers)
+            result = YamlResolver(documents, sources=sources).resolve_with_sources()
+            copied = {item: read_only_copy(document) for item, document in result.documents.items()}
+            # Keep the identities only if the whole group is valid, so that a retry fails the same way.
+            identities = dict(self._identities)
+            for item in sorted(copied):
+                _check_identity(identities, item, copied[item], result.sources[item])
+            self._identities = identities
+            # Readers do not take the lock. They check _documents, so update it last.
+            self._sources.update(result.sources)
+            self._documents.update(copied)
+
+
+class _LazySources(Mapping[str, SourceMap]):
+    def __init__(self, documents: _LazyDocuments) -> None:
+        self._documents = documents
+
+    def __getitem__(self, path: str) -> SourceMap:
+        return self._documents.source_map(path)
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._documents)
+
+    def __len__(self) -> int:
+        return len(self._documents)
+
+
+def _check_identity(
+    identities: dict[tuple[str, str], str],
+    path: str,
+    document: Mapping[Any, Any],
+    sources: SourceMap,
+) -> None:
+    """Record the (kind, name) of *document*, and fail if an earlier document has it."""
+    kind = document.get("kind")
+    name = document.get("name")
+    if not isinstance(kind, str) or not isinstance(name, str):
+        return
+    span = sources.at("name")
+    previous = identities.get((kind, name))
+    if previous is not None:
+        location = span.label if span is not None else path
+        raise ResolutionError(
+            f"{location}: duplicate {kind!r} identity {name!r}; first defined in {previous}"
+        )
+    identities[(kind, name)] = span.label if span is not None else path
+
+
 class Database(_Records):
     """The RISC-V data after overlays and inheritance. Records are immutable."""
 
@@ -731,18 +862,26 @@ class Database(_Records):
         idl_source_roots: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__(schemas_root=schemas_root)
-        copied: dict[str, Mapping[Any, Any]] = {}
-        for path, document in documents.items():
-            if not isinstance(document, Mapping):
-                raise ResolutionError(f"Resolved YAML document {path} is not a mapping")
-            copied[path] = read_only_copy(document)
-        self._resolved_documents = MappingProxyType(copied)
-        self._resolved_sources = MappingProxyType(
-            {
-                path: sources[path] if sources is not None and path in sources else SourceMap(path)
-                for path in copied
-            }
-        )
+        self._resolved_documents: Mapping[str, Mapping[Any, Any]]
+        self._resolved_sources: Mapping[str, SourceMap]
+        if isinstance(documents, _LazyDocuments):
+            self._resolved_documents = documents
+            self._resolved_sources = documents.sources
+        else:
+            copied: dict[str, Mapping[Any, Any]] = {}
+            for path, document in documents.items():
+                if not isinstance(document, Mapping):
+                    raise ResolutionError(f"Resolved YAML document {path} is not a mapping")
+                copied[path] = read_only_copy(document)
+            self._resolved_documents = MappingProxyType(copied)
+            self._resolved_sources = MappingProxyType(
+                {
+                    path: sources[path]
+                    if sources is not None and path in sources
+                    else SourceMap(path)
+                    for path in copied
+                }
+            )
         captured_texts: dict[tuple[str, str], str] = {}
         for key, text in (source_texts or {}).items():
             if (
@@ -770,8 +909,9 @@ class Database(_Records):
     ) -> Database:
         """Return the standard ISA data from the checkout or the installed wheel.
 
-        Without overlays, all calls in a process share one database. See
-        `SourceDatabase.resolve` for *workers*.
+        Without overlays, all calls in a process share one database, and each top-level
+        directory is parsed when one of its documents is first used. The first call sets *workers*
+        for the shared database. See `SourceDatabase.resolve` for *workers*.
         """
         global _bundled
         source = SourceDatabase.bundled()
@@ -779,7 +919,7 @@ class Database(_Records):
             return source.resolve(overlays=overlays, progress=progress, workers=workers)
         with _bundled_lock:
             if _bundled is None:
-                _bundled = source.resolve(progress=progress, workers=workers)
+                _bundled = source.resolve(progress=progress, workers=workers, lazy=True)
             return _bundled
 
     @classmethod
@@ -934,20 +1074,7 @@ class Database(_Records):
     def _validate_duplicate_identities(self) -> None:
         identities: dict[tuple[str, str], str] = {}
         for path, document in self._resolved_documents.items():
-            kind = document.get("kind")
-            name = document.get("name")
-            if not isinstance(kind, str) or not isinstance(name, str):
-                continue
-            identity = kind, name
-            previous = identities.get(identity)
-            if previous is not None:
-                span = self.source_at(path, "name")
-                location = span.label if span is not None else path
-                raise ResolutionError(
-                    f"{location}: duplicate {kind!r} identity {name!r}; first defined in {previous}"
-                )
-            first = self.source_at(path, "name")
-            identities[identity] = first.label if first is not None else path
+            _check_identity(identities, path, document, self._resolved_sources[path])
 
     def write(self, output_dir: str | Path, *, check: bool = False) -> tuple[PurePosixPath, ...]:
         """Write this database as a deterministic, version-stamped YAML tree.
@@ -962,10 +1089,11 @@ class Database(_Records):
         directory = _KIND_DIRECTORIES[kind]
         records: list[Record] = []
         by_name: dict[str, Record] = {}
-        for path, document in self._resolved_documents.items():
+        for path in self._resolved_documents:
             relative_path = PurePosixPath(path)
             if not relative_path.parts or relative_path.parts[0] != directory:
                 continue
+            document = self._resolved_documents[path]
             record = self._record_from_data(
                 document,
                 relative_path,
