@@ -121,10 +121,14 @@ def make_array(owner: Any, name: str, domain: ArrayDomain | None, value_hint: An
             z3.ForAll(index, z3.Implies(active, owner._domain_expression(tail[index], tail_domain)))
         )
     if getattr(domain, "unique_items", False):
-        for left, item in enumerate(items):
-            for right in range(left + 1, len(items)):
-                if item.sort() == items[right].sort():
-                    owner._solver.add(z3.Implies(length > right, item != items[right]))
+        # One Distinct for each prefix of same-sort items. This is equal to one inequality
+        # for each pair, but it makes far fewer Z3 objects.
+        by_sort: dict[Any, list[Any]] = {}
+        for right, item in enumerate(items):
+            earlier = by_sort.setdefault(item.sort(), [])
+            earlier.append(item)
+            if len(earlier) > 1:
+                owner._solver.add(z3.Implies(length > right, z3.Distinct(*earlier)))
             if tail is not None and item.sort() == tail.range():
                 symbol.axioms.append(z3.ForAll(index, z3.Implies(active, item != tail[index])))
         if tail is not None:
