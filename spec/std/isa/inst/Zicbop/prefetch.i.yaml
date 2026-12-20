@@ -32,5 +32,5 @@ access:
   vu: always
 data_independent_timing: false
 operation(): |
-  XReg address = X[xs1] + $signed(imm << 5);
+  XReg address = X[xs1] + $signed(imm);
   prefetch_instruction(address);
