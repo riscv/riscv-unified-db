@@ -20,7 +20,9 @@ description: |
     * If equal, write the least-significant halfword of register _xs2+1_ to the address in _xs1_
 definedBy:
   extension:
-    name: Zabha
+    allOf:
+      - name: Zabha
+      - name: Zacas
 assembly: xd, xs2, (xs1)
 encoding:
   match: 0010101----------001-----0101111

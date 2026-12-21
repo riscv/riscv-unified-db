@@ -6,6 +6,7 @@
   "prHourlyLimit": 4,
   "prConcurrentLimit": 10,
   "rebaseWhen": "conflicted",
+  "gitIgnoredAuthors": ["114827586+autofix-ci[bot]@users.noreply.github.com"],
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "automerge": true,
@@ -127,6 +128,17 @@
       ],
       "depNameTemplate": "hanickadot/compile-time-regular-expressions",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "LLVM commit fetched by the LLVM encoding test",
+      "customType": "regex",
+      "managerFilePatterns": ["/^mise-tasks/test/llvm$/"],
+      "matchStrings": [
+        "llvm_commit=(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "llvm-project",
+      "packageNameTemplate": "https://github.com/llvm/llvm-project.git",
+      "datasourceTemplate": "git-refs"
     }
   ],
   "packageRules": [
@@ -148,10 +160,28 @@
       "schedule": ["before 6am on monday"]
     },
     {
-      "description": "Update LLVM submodule weekly",
-      "matchManagers": ["git-submodules"],
-      "matchDepNames": ["ext/llvm-project"],
-      "schedule": ["before 6am on monday"]
+      "description": "Update the LLVM commit weekly",
+      "matchDepNames": ["llvm-project"],
+      "schedule": ["before 6am on monday"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Review Python minor bumps by hand: uv must support the new version, and the CI test matrix needs it",
+      "matchManagers": ["pyenv"],
+      "automerge": false
+    },
+    {
+      "description": "The Eclipse Maven projects use the Xtext and Tycho custom managers",
+      "matchManagers": ["maven"],
+      "enabled": false
+    }
+  ],
+  "hostRules": [
+    {
+      "description": "Avoid Maven Central rate limits, which block group branch updates",
+      "matchHost": "repo.maven.apache.org",
+      "concurrentRequestLimit": 1,
+      "maxRequestsPerSecond": 2
     }
   ]
 }

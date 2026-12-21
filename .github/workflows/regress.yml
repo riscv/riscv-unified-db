@@ -56,12 +56,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: mise run test ${{ matrix.coverage && '-- --cov --cov-report=xml' || '' }}
       - if: matrix.coverage
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          disable_search: true
-          files: coverage.xml
-          flags: python
+          name: coverage-test
+          path: coverage.xml
+          retention-days: 1
 
   lint:
     name: Lint
@@ -145,17 +144,32 @@ jobs:
           echo "$(gem env user_gemhome)/bin" >> "$GITHUB_PATH"
       - uses: ./.github/actions/mise-setup
       - run: mise run test:slow -- --cov --cov-report=xml ${{ matrix.args }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-slow-${{ strategy.job-index }}
+          path: coverage.xml
+          retention-days: 1
+
+  # Upload all coverage reports together so that Codecov never reports partial coverage.
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    needs: [test, slow]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: coverage-*
+          path: coverage-reports
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          disable_search: true
-          files: coverage.xml
-          flags: slow
+          directory: coverage-reports
 
   native:
     name: Native (${{ matrix.task }})
     # Pin the image so the C++23 compiler below exists.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     env:
       CC: gcc-14
@@ -192,7 +206,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
@@ -200,7 +214,7 @@ jobs:
       - uses: ./.github/actions/mise-setup
       - run: mise run test:java
       - if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: surefire-reports
           path: |
@@ -213,7 +227,7 @@ jobs:
     needs: java
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
@@ -225,7 +239,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-vscode-${{ hashFiles('editors/eclipse/udb-vscode/src/test/runTests.ts') }}
       - run: mise run test:vscode
       - if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: vscode-test-logs
           path: |
@@ -252,18 +266,18 @@ jobs:
       - run: uv run riscv-udb generate resolved-database -o gen/resolved_spec/_
       - run: mise run docs:build
       - if: github.event_name == 'push'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: reuse-manifest
           path: reuse_bom.txt
       - if: github.event_name == 'push'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: resolved-spec
           path: gen/resolved_spec/_
           include-hidden-files: true
       - if: github.event_name == 'push'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: docs-site
           path: website/build
@@ -272,7 +286,7 @@ jobs:
     name: CI complete
     runs-on: ubuntu-latest
     if: always()
-    needs: [test, lint, checks, slow, native, llvm, java, vscode, schema, artifacts]
+    needs: [test, lint, checks, slow, coverage, native, llvm, java, vscode, schema, artifacts]
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1

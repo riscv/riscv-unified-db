@@ -33,8 +33,6 @@ versions:
 requirements:
   param:
     allOf:
-    - name: REPORT_VA_IN_STVAL_ON_BREAKPOINT
-      equal: true
     - name: REPORT_VA_IN_STVAL_ON_INSTRUCTION_ACCESS_FAULT
       equal: true
     - name: REPORT_VA_IN_STVAL_ON_LOAD_ACCESS_FAULT

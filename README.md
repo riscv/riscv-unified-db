@@ -99,7 +99,7 @@ Tests that need a missing tool are skipped.
 | `website/`             | Documentation site (Docusaurus)                                |
 | `editors/`         | IDL editor support (VS Code, Eclipse, language server)         |
 | `mise-tasks/`      | Longer mise tasks (native builds and tests)                    |
-| `ext/`             | Git submodules (riscv-tests, LLVM, and others)                 |
+| `ext/`             | Git submodules (riscv-tests)                                   |
 | `gen/`             | Generated output (not committed)                               |
 
 All data files are YAML. Each file has a `$schema`, a `kind`, and a `name`. Some data files are
