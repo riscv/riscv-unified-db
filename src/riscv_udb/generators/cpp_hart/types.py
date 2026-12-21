@@ -59,19 +59,7 @@ def literal(value: object) -> str:
     raise CppGenerationError(f"Unsupported C++ constant: {value!r}")
 
 
-def cpp_type(
-    dtype: Type,
-    *,
-    const: bool = False,
-    constexpr_value: object = None,
-    string_view: bool = False,
-) -> str:
-    """Return the C++ type for *dtype*.
-
-    Strings are std::string_view when *string_view* is set or when
-    *constexpr_value* is given, and std::string otherwise.
-    """
-    string_view = string_view or constexpr_value is not None
+def cpp_type(dtype: Type, *, const: bool = False, constexpr_value: object = None) -> str:
     kind = dtype.kind
     if kind in (TypeKind.ENUM, TypeKind.BITFIELD):
         result = dtype.name
@@ -91,10 +79,10 @@ def cpp_type(
     elif kind is TypeKind.BOOLEAN:
         result = "bool"
     elif kind is TypeKind.STRING:
-        result = "std::string_view" if string_view else "std::string"
+        result = "std::string_view" if constexpr_value is not None else "std::string"
     elif kind is TypeKind.ARRAY:
         sub_value = constexpr_value[0] if constexpr_value else constexpr_value
-        subtype = cpp_type(dtype.sub_type, constexpr_value=sub_value, string_view=string_view)
+        subtype = cpp_type(dtype.sub_type, constexpr_value=sub_value)
         size = dtype.width
         if constexpr_value is not None:
             size = len(constexpr_value)

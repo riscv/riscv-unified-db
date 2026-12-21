@@ -24,6 +24,14 @@ class Emitter:
     def known(self, node: ast.Node):
         return node.value(self.symtab)
 
+    def _known_element(self, node: ast.ArrayLiteral):
+        for child in node.children:
+            try:
+                return self.known(child)
+            except IdlValueUnknown:
+                continue
+        return None
+
     def runtime_width(self, dtype, *, raw=False):
         if dtype.width_ast is None:
             return "BitsInfinitePrecision"
@@ -190,7 +198,9 @@ class Emitter:
                 + "}"
             )
         if isinstance(node, ast.ArrayLiteral):
-            subtype = cpp_type(node.children[0].type(self.symtab), string_view=True)
+            subtype = cpp_type(
+                node.children[0].type(self.symtab), constexpr_value=self._known_element(node)
+            )
             return (
                 f"std::array<{subtype}, {len(node.children)}>{{"
                 + ", ".join(map(emit, node.children))

@@ -63,6 +63,14 @@ def test_expression_lowering(text, expected):
     assert Emitter(table).expression(node) == expected
 
 
+def test_string_array_literal_with_a_runtime_first_element():
+    table = SymbolTable()
+    table.add("s", Var("s", Type(TypeKind.STRING, width=1)))
+    node = parse_expression('[s, "b"]')
+    node.type_check(table)
+    assert Emitter(table).expression(node) == 'std::array<std::string_view, 2>{s, "b"sv}'
+
+
 def test_emission_owns_scopes_and_preserves_native_decode_access():
     table = SymbolTable()
     table.add(
