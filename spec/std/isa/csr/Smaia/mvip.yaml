@@ -56,7 +56,8 @@ fields:
       `mvien.SSI` is 1, it is a writable bit independent of `mip.SSIP`.
     type(): |
       return SSI_INTR_IMPL ? CsrFieldType::RWH : CsrFieldType::RO;
-    reset_value: 0
+    reset_value(): |
+      return SSI_INTR_IMPL ? UNDEFINED_LEGAL : 0;
     sw_write(csr_value): |
       if (CSR[mvien].SSI == 1'b0) {
         CSR[mip].SSIP = csr_value.SSIP;
@@ -72,7 +73,8 @@ fields:
       bit is read-only zero.
     type(): |
       return STI_INTR_IMPL ? CsrFieldType::RWH : CsrFieldType::RO;
-    reset_value: 0
+    reset_value(): |
+      return STI_INTR_IMPL ? UNDEFINED_LEGAL : 0;
     sw_write(csr_value): |
       if (implemented?(ExtensionName::Sstc) && CSR[menvcfg].STCE == 1'b1) {
         return 0;
@@ -89,7 +91,8 @@ fields:
       writable bit independent of `mip.SEIP`.
     type(): |
       return SEI_INTR_IMPL ? CsrFieldType::RW : CsrFieldType::RO;
-    reset_value: 0
+    reset_value(): |
+      return SEI_INTR_IMPL ? UNDEFINED_LEGAL : 0;
     sw_write(csr_value): |
       if (CSR[mvien].SEI == 1'b0) {
         CSR[mip].SEIP = csr_value.SEIP;
@@ -105,7 +108,8 @@ fields:
       read-only zero.
     type(): |
       return MVIEN_WRITABLE[13] ? CsrFieldType::RW : CsrFieldType::RO;
-    reset_value: 0
+    reset_value(): |
+      return MVIEN_WRITABLE[13] ? UNDEFINED_LEGAL : 0;
     definedBy:
       extension:
         name: Sscofpmf

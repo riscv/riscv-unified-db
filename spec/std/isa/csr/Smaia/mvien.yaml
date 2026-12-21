@@ -46,7 +46,8 @@ fields:
       becomes UNSPECIFIED.
     type(): |
       return MVIEN_WRITABLE[1] ? CsrFieldType::RW : CsrFieldType::RO;
-    reset_value: 0
+    reset_value(): |
+      return MVIEN_WRITABLE[1] ? UNDEFINED_LEGAL : 0;
   SEI:
     location: 9
     long_name: Supervisor External Interrupt Virtual Enable
@@ -66,7 +67,8 @@ fields:
       Changing this bit does not affect the value of bit 9 of `mvip`.
     type(): |
       return MVIEN_WRITABLE[9] ? CsrFieldType::RW : CsrFieldType::RO;
-    reset_value: 0
+    reset_value(): |
+      return MVIEN_WRITABLE[9] ? UNDEFINED_LEGAL : 0;
   LCOFI:
     location: 13
     long_name: Local Counter Overflow Interrupt Virtual Enable
@@ -78,7 +80,8 @@ fields:
       When Smcdeleg and Sscofpmf are implemented, this bit is writable.
     type(): |
       return MVIEN_WRITABLE[13] ? CsrFieldType::RW : CsrFieldType::RO;
-    reset_value: 0
+    reset_value(): |
+      return MVIEN_WRITABLE[13] ? UNDEFINED_LEGAL : 0;
     definedBy:
       extension:
         name: Sscofpmf
