@@ -1,0 +1,27 @@
+# Copyright (c) V Vishnu
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Smsdia
+type: privileged
+long_name: Supervisor Domain Interrupt Assignment
+rvi_jira_issue: RVS-1345
+description: |
+  `Smsdia` lets M-mode software select which _supervisor interrupt domain_ of an
+  interrupt controller supplies a hart's supervisor-level and guest external
+  interrupts. It also adds the MSDEI interrupt, which reports external interrupts
+  pending in the domains that software enables.
+versions:
+  - version: "0.9.0"
+    state: frozen
+    release_date: "2026-12"
+    url: "https://github.com/riscv/riscv-smmtt/releases/download/v0.9/supervisor-domains-v0.9-20261214.pdf"
+    repositories:
+      - url: https://github.com/riscv/riscv-smmtt
+        branch: main
+requirements:
+  extension:
+    name: Smsd
