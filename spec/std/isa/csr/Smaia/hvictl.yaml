@@ -1,0 +1,83 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: hvictl
+long_name: Hypervisor Virtual Interrupt Control
+address: 0x609
+writable: true
+priv_mode: S
+length: SXLEN
+description: |
+  The `hvictl` CSR gives a hypervisor further control over interrupts injected
+  into VS level, for cases not covered by `hvien`, `hvip`, `hviprio1`, and
+  `hviprio2`. Its fields affect the value of `vstopi`, and so the interrupt
+  identity reported in `vscause` when an interrupt traps to VS-mode, and the
+  trapping of some guest CSR accesses. It has no effect on `mip`, `sip`,
+  `hip`, or `vsip`.
+
+  All bits other than the fields below are reserved and read as zero.
+definedBy:
+  extension:
+    allOf:
+      - name: H
+      - anyOf:
+          - name: Smaia
+          - name: Ssaia
+fields:
+  VTI:
+    location: 30
+    long_name: Virtual Trap Interrupt Control
+    description: |
+      When 1, attempts from VS-mode to explicitly access `sip` or `sie`
+      (or, for RV32, `siph` or `sieh`) raise a virtual-instruction
+      exception. Attempts from VS-mode to write any CSR whose write could
+      change a bit of `vsip` from one to zero (other than bit 9, SEIP)
+      also raise a virtual-instruction exception; for example, writes to
+      `stimecmp` (or, for RV32, `stimecmph`) when `vstimecmp` is
+      implemented. When 1 and `IID` is not 9, `vstopi` reports the major
+      interrupt specified by `IID`, `DPR`, and `IPRIO`.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+  IID:
+    location: 27-16
+    long_name: Interrupt Identity
+    description: |
+      Major interrupt identity of the virtual interrupt specified by
+      `hvictl`. This is a WARL unsigned integer field with at least 6
+      implemented bits. If _k_ bits are implemented, all values 0 through
+      2^_k_^-1 are supported, and a write sets `IID` to bits (15+_k_):16
+      of the value written.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+  DPR:
+    location: 9
+    long_name: Default Priority Rank
+    description: |
+      When `VTI` is 1 and `IID` is not 9, gives the default priority order
+      of the specified interrupt relative to a supervisor external
+      interrupt (major identity 9): 0 means higher default priority than
+      an SEI, and 1 means lower. Ignored when `IID` is 9.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+  IPRIOM:
+    location: 8
+    long_name: Interrupt Priority Mode
+    description: |
+      When 0, the `IPRIO` field of `vstopi` reads as 1. When 1, `vstopi`
+      reports the priority number of the selected interrupt.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+  IPRIO:
+    location: 7-0
+    long_name: Interrupt Priority
+    description: |
+      Priority number of the virtual interrupt specified by `hvictl`. When
+      `VTI` is 0, `IID` is 9, `hstatus.VGEIN` is 0, and this field is
+      nonzero, it is also the priority number of a virtual supervisor
+      external interrupt. This field is always the full 8 bits.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
