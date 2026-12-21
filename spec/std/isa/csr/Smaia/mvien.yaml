@@ -1,0 +1,84 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: mvien
+long_name: Machine Virtual Interrupt Enables
+address: 0x308
+writable: true
+priv_mode: M
+length: 64
+description: |
+  The `mvien` CSR, together with `mvip`, supports interrupt filtering and
+  virtual interrupts for supervisor level. Each bit corresponds to a major
+  interrupt number in the range 0-63, as in `mip`, `mie`, and `mideleg`.
+
+  When a bit of `mideleg` is zero and the matching bit of `mvien` is one, the
+  same bit of `sip` is an alias of the matching bit of `mvip`, and the
+  matching bit of `sie` is writable. A bit of `sip` is read-only zero when the
+  matching bits of `mideleg` and `mvien` are both zero.
+
+  Bits 1 (supervisor software interrupt) and 9 (supervisor external interrupt)
+  are each either writable or read-only zero. The other bits for interrupts
+  0-12 are reserved and read-only zero. For interrupts 13-63, the
+  implementation chooses which bits are writable. Parameter `MVIEN_WRITABLE`
+  gives the writable bits.
+
+  For RV32, bits 63:32 are accessed through `mvienh`.
+definedBy:
+  extension:
+    allOf:
+      - name: Smaia
+      - name: S
+fields:
+  SSI:
+    location: 1
+    long_name: Supervisor Software Interrupt Virtual Enable
+    description: |
+      When 1, bit 1 of `mvip` is a writable bit independent of `mip.SSIP`,
+      and, while `mideleg.SSI` is 0, `sip.SSIP` is an alias of
+      `mvip.SSIP`. When 0, bit 1 of `mvip` is an alias of `mip.SSIP`.
+
+      When this bit changes from 0 to 1, the value of bit 1 of `mvip`
+      becomes UNSPECIFIED.
+    type(): |
+      return MVIEN_WRITABLE[1] ? CsrFieldType::RW : CsrFieldType::RO;
+    reset_value: 0
+  SEI:
+    location: 9
+    long_name: Supervisor External Interrupt Virtual Enable
+    description: |
+      When 1, bit 9 of `mvip` is a writable bit independent of `mip.SEIP`,
+      `mip.SEIP` is read-only and reports only the supervisor external
+      interrupt signal from the interrupt controller, and, while
+      `mideleg.SEI` is 0, `sip.SEIP` is an alias of `mvip.SEIP`. When 0,
+      bit 9 of `mvip` is an alias of the software-writable SEIP bit of
+      `mip`.
+
+      If the hart has an IMSIC, then when this bit is 1, attempts from
+      S-mode to access the supervisor-level interrupt file (CSR `stopei`,
+      or `sireg` when `siselect` is in the range 0x70-0xFF) raise an
+      illegal-instruction exception.
+
+      Changing this bit does not affect the value of bit 9 of `mvip`.
+    type(): |
+      return MVIEN_WRITABLE[9] ? CsrFieldType::RW : CsrFieldType::RO;
+    reset_value: 0
+  LCOFI:
+    location: 13
+    long_name: Local Counter Overflow Interrupt Virtual Enable
+    description: |
+      When 1 and `mideleg.LCOFI` is 0, `sip.LCOFIP` is an alias of
+      `mvip.LCOFIP`, so M-mode can assert a virtual local counter overflow
+      interrupt to S-mode.
+
+      When Smcdeleg and Sscofpmf are implemented, this bit is writable.
+    type(): |
+      return MVIEN_WRITABLE[13] ? CsrFieldType::RW : CsrFieldType::RO;
+    reset_value: 0
+    definedBy:
+      extension:
+        name: Sscofpmf
