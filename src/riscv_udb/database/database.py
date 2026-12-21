@@ -11,10 +11,8 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Iterator, Mapping, Sequence
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from functools import cached_property
-from importlib import metadata
 from os import PathLike
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
@@ -442,10 +440,7 @@ class SourceDatabase(_Records):
     @classmethod
     def bundled(cls) -> Self:
         """Open the standard ISA and schemas from the checkout or the installed wheel."""
-        try:
-            data_root = package_data_root()
-        except metadata.PackageNotFoundError as error:
-            raise DataError("The installed riscv-udb distribution could not be located") from error
+        data_root = package_data_root()
         isa_root = data_root.joinpath("spec", "std", "isa")
         if not isa_root.is_dir():
             raise DataError(f"Bundled ISA data directory is missing: {isa_root}")
@@ -716,6 +711,8 @@ def _parse_all(texts: list[tuple[str, str]], layer: str, workers: int) -> list[P
         return _parse_batch(texts, layer)
     size = -(-len(texts) // (workers * 4))
     batches = [texts[start : start + size] for start in range(0, len(texts), size)]
+    from concurrent.futures import ProcessPoolExecutor
+
     with ProcessPoolExecutor(workers) as pool:
         results = pool.map(_parse_batch, batches, [layer] * len(batches))
         return [parsed for batch in results for parsed in batch]

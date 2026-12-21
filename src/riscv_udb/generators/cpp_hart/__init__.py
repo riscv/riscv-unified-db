@@ -3,6 +3,12 @@
 
 """Offline C++ hart/ISS source generation; native builds remain a separate step."""
 
+__lazy_modules__ = [
+    "riscv_udb.generators.cpp_hart.generator",
+    "riscv_udb.generators.cpp_hart.resources",
+    "riscv_udb.generators.cpp_hart.types",
+]
+
 from riscv_udb.generators.cpp_hart.generator import (
     BUILD_TYPES,
     CONFIG_ARTIFACTS,

@@ -35,7 +35,11 @@ events), and `copies` (read-only and plain deep copies of YAML data).
 
 - Only the names in `riscv_udb.__all__`, `riscv_udb.idl.__all__`, and `riscv_udb.generators.__all__` are
   public. Everything else can change.
-- An `__init__.py` file has only imports and `__all__`. Put code in regular modules.
+- An `__init__.py` file has only imports, `__lazy_modules__`, and `__all__`. Put code in regular modules.
+- An `__init__.py` file lists the modules it imports in `__lazy_modules__`. Python 3.15 and
+  later import each module when a name from it is first used. Older versions ignore the list.
+  `tests/python/test_lazy_modules.py` checks the lists.
+- A regular module imports a large module that it seldom uses in the function that uses it.
 - Use absolute imports (`from riscv_udb.database import ...`). Ruff enforces this.
 - A package can import from the packages to its left in the diagram, not from the
   packages to its right. The one exception is `Database.configure()`, which makes a

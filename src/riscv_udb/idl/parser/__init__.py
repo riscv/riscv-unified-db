@@ -114,6 +114,10 @@ Entry points (``root=`` argument to :func:`parse`)
 
 from __future__ import annotations
 
+__lazy_modules__ = [
+    "riscv_udb.idl.parser._api",
+]
+
 from riscv_udb.idl.parser._api import (
     ROOTS,
     parse,

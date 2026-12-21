@@ -3,6 +3,12 @@
 
 """Human reports and structured fixed-bit instruction queries."""
 
+__lazy_modules__ = [
+    "riscv_udb.cli.reports.formatting",
+    "riscv_udb.cli.reports.matching",
+    "riscv_udb.cli.reports.reports",
+]
+
 from riscv_udb.cli.reports.formatting import ReportError
 from riscv_udb.cli.reports.matching import (
     DecodedVariable,

@@ -14,6 +14,16 @@ external consumer step using an already installed Asciidoctor/official PDF
 renderer; no renderer is bundled here.
 """
 
+__lazy_modules__ = [
+    "riscv_udb.idl.passes.adoc",
+    "riscv_udb.idl.passes.decode_tree",
+    "riscv_udb.idl.passes.discovery",
+    "riscv_udb.idl.passes.hart",
+    "riscv_udb.idl.passes.pruning",
+    "riscv_udb.idl.passes.reachability",
+    "riscv_udb.idl.passes.returns",
+]
+
 from riscv_udb.idl.passes.adoc import to_adoc, to_option_adoc
 from riscv_udb.idl.passes.decode_tree import (
     DecodeEncoding,

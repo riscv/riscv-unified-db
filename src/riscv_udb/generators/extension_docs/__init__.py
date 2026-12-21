@@ -3,6 +3,13 @@
 
 """Extension document source generation."""
 
+__lazy_modules__ = [
+    "riscv_udb.generators.extension_docs.documents",
+    "riscv_udb.generators.extension_docs.model",
+    "riscv_udb.generators.extension_docs.pdf",
+    "riscv_udb.generators.extension_docs.xqci",
+]
+
 from riscv_udb.generators.extension_docs.documents import (
     generate_extension_document,
     render_extension_document,

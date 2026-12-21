@@ -7,8 +7,20 @@ The names in ``__all__`` are the stable public API. Other modules are internal a
 change without notice.
 """
 
-from importlib.metadata import PackageNotFoundError, version
+__lazy_modules__ = [
+    "riscv_udb._version",
+    "riscv_udb.architecture.configuration",
+    "riscv_udb.architecture.configured",
+    "riscv_udb.architecture.encoding",
+    "riscv_udb.conditions.domains",
+    "riscv_udb.conditions.expressions",
+    "riscv_udb.database.database",
+    "riscv_udb.database.schema",
+    "riscv_udb.errors",
+    "riscv_udb.versions",
+]
 
+from riscv_udb._version import __version__
 from riscv_udb.architecture.configuration import (
     Configuration,
     ConfigurationError,
@@ -51,11 +63,6 @@ from riscv_udb.database.database import (
 from riscv_udb.database.schema import SchemaError
 from riscv_udb.errors import DataError, ObjectNotFoundError, UdbError
 from riscv_udb.versions import ExtensionVersion, Version, VersionRequirement
-
-try:
-    __version__ = version("riscv-udb")
-except PackageNotFoundError:  # pragma: no cover - source tree without metadata
-    __version__ = "0+unknown"
 
 __all__ = [
     "ArchitectureCheck",

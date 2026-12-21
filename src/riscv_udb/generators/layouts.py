@@ -9,11 +9,10 @@ The layouts use the template language in :mod:`riscv_udb.generators.templates`.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from importlib import metadata
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from riscv_udb.errors import LayoutError
+from riscv_udb.errors import DataError, LayoutError
 from riscv_udb.generators.files import AuthoringPlan, GeneratedFile
 from riscv_udb.generators.layout_collections import (
     LayoutCollection,
@@ -355,8 +354,8 @@ def _layout_text(
     resource = _relative_path(source if resource is None else resource)
     try:
         bundled = package_data_root().joinpath(*resource.parts)
-    except metadata.PackageNotFoundError as error:
-        raise LayoutError("the installed riscv-udb distribution could not be located") from error
+    except DataError as error:
+        raise LayoutError(str(error)) from error
     if not bundled.is_file():
         raise LayoutError(f"{source}: bundled layout source does not exist: {resource}")
     return _read_layout_text(bundled, Path(source.as_posix()))
