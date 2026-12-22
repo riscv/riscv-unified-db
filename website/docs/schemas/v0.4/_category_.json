@@ -5,6 +5,7 @@
   "collapsed": true,
   "customProps": {
     "current": [
+      "csr_schema",
       "schema_defs"
     ]
   }
