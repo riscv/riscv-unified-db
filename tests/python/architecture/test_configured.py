@@ -16,6 +16,7 @@ from riscv_udb import (
     QueryPresence,
 )
 from riscv_udb.architecture.encoding import instruction_encodings
+from riscv_udb.source import parse_yaml
 
 ROOT = Path(__file__).parents[3]
 
@@ -137,6 +138,77 @@ def test_generic_repository_configurations(database):
         architecture = real.configure(Configuration.load(ROOT / "cfgs" / f"{name}.yaml"))
         assert architecture.check().status is ArchitectureCheckStatus.VALID
         assert architecture.object_presence(real.instruction("add")) is add_presence
+
+
+@pytest.mark.parametrize("xlen", [32, 64])
+@pytest.mark.parametrize(
+    ("time_implemented", "sstc", "delta_implemented", "expected"),
+    [
+        (True, False, None, QueryPresence.MANDATORY),
+        (True, False, False, None),
+        (False, False, None, QueryPresence.POSSIBLE),
+        (False, False, False, QueryPresence.ABSENT),
+        (False, False, True, QueryPresence.MANDATORY),
+        (None, False, False, QueryPresence.ABSENT),
+        (None, False, True, QueryPresence.MANDATORY),
+        (False, True, None, QueryPresence.MANDATORY),
+        (False, True, False, None),
+        (None, True, None, QueryPresence.MANDATORY),
+    ],
+)
+def test_hypervisor_time_delta_csr_presence(
+    xlen, time_implemented, sstc, delta_implemented, expected
+):
+    root = ROOT / "spec/std/isa"
+    records = (
+        "ext/H.yaml",
+        "ext/S.yaml",
+        "ext/Sm.yaml",
+        "ext/U.yaml",
+        "ext/Sstc.yaml",
+        "ext/Zicntr.yaml",
+        "ext/Zicsr.yaml",
+        "param/TIME_CSR_IMPLEMENTED.yaml",
+        "param/HTIMEDELTA_IMPLEMENTED.yaml",
+        "csr/H/htimedelta.yaml",
+        "csr/H/htimedeltah.yaml",
+    )
+    documents = {
+        path: parse_yaml((root / path).read_text(encoding="utf-8"), source=path).value
+        for path in records
+    }
+    documents["param/MXLEN.yaml"] = parameter("MXLEN", True, {"type": "integer", "enum": [32, 64]})
+    database = Database(documents)
+
+    extensions = ["Sm", "U", "S", "H", "Zicsr"]
+    params = {"MXLEN": xlen}
+    if time_implemented is not None:
+        extensions.append("Zicntr")
+        params["TIME_CSR_IMPLEMENTED"] = time_implemented
+    if sstc:
+        extensions.append("Sstc")
+    if delta_implemented is not None:
+        params["HTIMEDELTA_IMPLEMENTED"] = delta_implemented
+
+    architecture = database.configure(
+        config(
+            mandatory_extensions=[{"name": name} for name in extensions],
+            additional_extensions=False,
+            params=params,
+            requirements={"xlen": xlen},
+        )
+    )
+    result = architecture.check()
+    if expected is None:
+        assert result.status is ArchitectureCheckStatus.UNSAT
+        assert "configuration parameter HTIMEDELTA_IMPLEMENTED is defined" in result.conflict
+        return
+
+    assert result.status is ArchitectureCheckStatus.VALID
+    assert architecture.object_presence(database.csr("htimedelta")) is expected
+    assert architecture.object_presence(database.csr("htimedeltah")) is (
+        expected if xlen == 32 else QueryPresence.ABSENT
+    )
 
 
 def test_full_config_checks_exact_set_domains_and_defined_parameters(database):

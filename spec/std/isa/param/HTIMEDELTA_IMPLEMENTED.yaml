@@ -1,0 +1,28 @@
+# Copyright (c) Tuhin Mondal
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/param_schema.json
+
+$schema: param_schema.json#
+kind: parameter
+name: HTIMEDELTA_IMPLEMENTED
+long_name: Hypervisor time-delta register is implemented
+description: |
+  Whether the optional `htimedelta` CSR and its RV32 alias `htimedeltah` are
+  implemented. This choice applies when the hardware `time` CSR and the
+  `Sstc` virtual supervisor timer are both absent.
+schema:
+  type: boolean
+definedBy:
+  allOf:
+    - extension:
+        name: H
+    - noneOf:
+        - extension:
+            name: Sstc
+        - allOf:
+            - extension:
+                name: Zicntr
+            - param:
+                name: TIME_CSR_IMPLEMENTED
+                equal: true
