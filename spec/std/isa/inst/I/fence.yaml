@@ -37,13 +37,13 @@ description: |
   2+|_other_ |_Reserved for future use._
   |===
 
-  When the mode field _fm_ is `0001` and both the predecessor and successor sets are 'RW',
+  When the mode field _fm_ is `1000` and both the predecessor and successor sets are 'RW',
   then the instruction acts as a special-case `fence.tso`. `fence.tso` orders all load operations
   in its predecessor set before all memory operations in its successor set, and all store operations
   in its predecessor set before all store operations in its successor set. This leaves non-AMO store
   operations in the 'fence.tso's predecessor set unordered with non-AMO loads in its successor set.
 
-  When mode field _fm_ is not `0001`, or when mode field _fm_ is `0001` but the _pred_ and
+  When mode field _fm_ is not `1000`, or when mode field _fm_ is `1000` but the _pred_ and
   _succ_ fields are not both 'RW' (0x3), then the fence acts as a baseline fence (_e.g._, _fm_ is
   effectively `0000`). This is unaffected by the FIOM bits, described below (implicit promotion does
   not change how `fence.tso` is decoded).
@@ -181,8 +181,8 @@ operation(): |
   }
 
   fence(
-    pred_i, pred_o, pred_r, pred_w,
-    succ_i, succ_o, succ_r, succ_w
+    pred_i, pred_r, pred_o, pred_w,
+    succ_i, succ_r, succ_o, succ_w
   );
 hints:
   - { $ref: inst/I/fence.tso.yaml# }
