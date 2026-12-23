@@ -660,6 +660,8 @@ function raise_guest_page_fault {
       CSR[hstatus].SPV = 1; # guest page faults always come from a virtual mode
       CSR[hstatus].SPVP = $bits(from_mode)[0];
       CSR[mstatus].SPP = $bits(from_mode)[0];
+      CSR[mstatus].SPIE = CSR[mstatus].SIE;
+      CSR[mstatus].SIE = 1'b0;
     } else {
       assert(handling_mode == PrivilegeMode::M, "unexpected privilege mode");
       CSR[mtval2].VALUE = write_gpa_in_tval ? (gpa >> 2) : 0;
@@ -670,6 +672,8 @@ function raise_guest_page_fault {
       } else {
         CSR[mstatush].MPV = 1;
       }
+      CSR[mstatus].MPIE = CSR[mstatus].MIE;
+      CSR[mstatus].MIE = 1'b0;
     }
 
     # abort the current instruction, and start to refetch from PC
@@ -739,6 +743,8 @@ function raise_precise {
         }
       }
       CSR[mstatus].MPP = $bits(from_mode);
+      CSR[mstatus].MPIE = CSR[mstatus].MIE;
+      CSR[mstatus].MIE = 1'b0;
     } else if (CSR[misa].S == 1 && (handling_mode == PrivilegeMode::S)) {
       CSR[sepc].PC = $pc;
       if (!stval_readonly?()) {
@@ -748,6 +754,8 @@ function raise_precise {
       CSR[scause].INT = 1'b0;
       CSR[scause].CODE = $bits(exception_code);
       CSR[mstatus].SPP = $bits(from_mode)[0];
+      CSR[mstatus].SPIE = CSR[mstatus].SIE;
+      CSR[mstatus].SIE = 1'b0;
       if (CSR[misa].H == 1) {
         # write zero into htval and hinst
         # (when these are non-zero values, raise_guest_page_fault should be callecd)
@@ -786,6 +794,8 @@ function raise_precise {
       CSR[vscause].INT = 1'b0;
       CSR[vscause].CODE = $bits(exception_code);
       CSR[vsstatus].SPP = $bits(from_mode)[0];
+      CSR[vsstatus].SPIE = CSR[vsstatus].SIE;
+      CSR[vsstatus].SIE = 1'b0;
     }
 
     # abort the current instruction, and start to refetch from PC
