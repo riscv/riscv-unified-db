@@ -134,14 +134,19 @@ class CsrSections:
         modes = {"MXLEN": "M", "SXLEN": "S", "VSXLEN": "VS"}
         if length in modes:
             return f"{_XLEN_FIELD[modes[length]]} == {encoding}"
-        if length == "XLEN":
+        if length == "XLEN" or isinstance(length, int):
+            # A fixed-width CSR only needs a condition when one of its fields moves with
+            # XLEN (e.g., mstatus.SD at bit 31 or 63). The location follows the effective
+            # XLEN of the modes that can access the CSR, just as for an XLEN-wide CSR.
             modes = [
                 mode
                 for mode in _MODES[csr.data["priv_mode"]]
                 if multi_xlen_in_mode(self.architecture, mode)
             ]
             if not modes:
-                raise ExtensionDocumentError(f"{csr.name}: no dynamic mode selects XLEN")
+                raise ExtensionDocumentError(
+                    f"All modes with access to {csr.name} have a fixed XLEN"
+                )
             return " || ".join(
                 f"(priv_mode() == PrivilegeMode::{mode} && {_XLEN_FIELD[mode]} == {encoding})"
                 for mode in modes

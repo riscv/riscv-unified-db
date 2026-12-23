@@ -12,8 +12,9 @@ writable: true
 priv_mode: M
 length: 32
 description:
-  The mstatus register tracks and controls the hart's current operating
-  state.
+  Alias of the upper 32 bits (63:32) of `mstatus`, accessible when MXLEN is 32.
+  It has no storage of its own; reads return `mstatus`[63:32] and writes update
+  the matching `mstatus` fields.
 definedBy:
   allOf:
     - xlen: 32
@@ -31,6 +32,9 @@ fields:
     definedBy:
       extension:
         name: Smdbltrp
+    sw_write(csr_value): |
+      CSR[mstatus].MDT = csr_value.MDT;
+      return 0;
   MPELP:
     location: 9
     description: |
@@ -41,6 +45,9 @@ fields:
     definedBy:
       extension:
         name: Zicfilp
+    sw_write(csr_value): |
+      CSR[mstatus].MPELP = csr_value.MPELP;
+      return 0;
   MPV:
     location: 7
     description: |
@@ -51,6 +58,9 @@ fields:
     definedBy:
       extension:
         name: H
+    sw_write(csr_value): |
+      CSR[mstatus].MPV = csr_value.MPV;
+      return 0;
   GVA:
     location: 6
     description: |
@@ -61,6 +71,9 @@ fields:
     definedBy:
       extension:
         name: H
+    sw_write(csr_value): |
+      CSR[mstatus].GVA = csr_value.GVA;
+      return 0;
   MBE:
     location: 5
     description: |
@@ -70,6 +83,11 @@ fields:
     reset_value(): |
       return (M_MODE_ENDIANNESS == "big") ? 1 : 0;
     alias: mstatus.MBE
+    sw_write(csr_value): |
+      if (M_MODE_ENDIANNESS == "dynamic") {
+        CSR[mstatus].MBE = csr_value.MBE;
+      }
+      return 0;
   SBE:
     location: 4
     definedBy:
@@ -88,3 +106,10 @@ fields:
         return UNDEFINED_LEGAL;
       }
     alias: mstatus.SBE
+    sw_write(csr_value): |
+      if (S_MODE_ENDIANNESS == "dynamic") {
+        CSR[mstatus].SBE = csr_value.SBE;
+      }
+      return 0;
+sw_read(): |
+  return $bits(CSR[mstatus])[63:32];
