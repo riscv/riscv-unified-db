@@ -78,8 +78,6 @@ Run `mise tasks` to see all tasks. These are the most common:
 Some tasks need tools that mise does not install:
 
 - C++ hart and ISS: a C++23 compiler (GCC 14 or later, or Clang 17 or later), GMP, and zlib.
-- riscv-tests and vector tests: a RISC-V bare-metal GCC (`riscv64-unknown-elf-gcc`). Set
-  `RISCV_PREFIX` to use a different one.
 - Generated-source tests: `gcc`, `go`, and `verilator`.
 - Extension PDF tests: `asciidoctor-pdf`.
 - IDL language server (`editors/eclipse`): Java 21 and Maven.
@@ -95,11 +93,10 @@ Tests that need a missing tool are skipped.
 | `spec/schemas/`    | JSON schemas for the data                                      |
 | `cfgs/`            | Architecture configurations                                    |
 | `src/riscv_udb/`         | Python package: API, command line, IDL compiler, generators    |
-| `tests/`           | Python, native, and ISA tests                                  |
+| `tests/`           | Python and native tests                                        |
 | `website/`             | Documentation site (Docusaurus)                                |
 | `editors/`         | IDL editor support (VS Code, Eclipse, language server)         |
 | `mise-tasks/`      | Longer mise tasks (native builds and tests)                    |
-| `ext/`             | Git submodules (riscv-tests)                                   |
 | `gen/`             | Generated output (not committed)                               |
 
 All data files are YAML. Each file has a `$schema`, a `kind`, and a `name`. Some data files are

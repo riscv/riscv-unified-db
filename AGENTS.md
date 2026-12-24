@@ -53,13 +53,13 @@ interpreter directly.
 - Keep `__init__.py` files to imports and `__all__`. Put code in regular modules.
 - `website/docs/develop/package-layout.md` explains each package and the import rules. Use
   absolute imports in `src/riscv_udb`.
-- `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`) and ISA test
-  sources (`tests/isa/`). `tests/python/` has one directory for each package area. Each area
-  keeps its test data and goldens in its own `data/` directory.
+- `tests/` — pytest tests (`tests/python/`, `tests/package/`, `tests/llvm/`). `tests/python/` has
+  one directory for each package area. Each area keeps its test data and goldens in its own `data/`
+  directory.
 - `mise-tasks/` — mise file tasks (native builds and tests). `editors/eclipse/` and
   `editors/vscode/` — IDL editor support. `.github/scripts/` — CI scripts (Pages, schema publishing).
 - `website/` — Docusaurus documentation site. `website/docs/use/python-api.md` — Python API guide.
-- `gen/` — generated output (not committed). `ext/` — git submodules.
+- `gen/` — generated output (not committed).
 
 ## Data model
 

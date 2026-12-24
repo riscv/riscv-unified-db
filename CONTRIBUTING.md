@@ -31,8 +31,8 @@ See [Develop UDB](README.md#develop-udb) to set up a checkout. Then:
 - Mark a test that needs an external program with `@pytest.mark.needs_tool("<program>")`. The
   test is skipped when the program is not on `PATH`. CI sets `UDB_REQUIRE_TOOLS=1`, which makes
   a missing tool an error.
-- Native and ISA tests are mise tasks: `test:hart`, `test:native-bits`, `test:riscv-tests`,
-  `test:riscv-vector-tests`, and `test:llvm`.
+- Native and ISA tests are mise tasks: `test:hart`, `test:native-bits`, `test:riscv-tests`, and
+  `test:llvm`.
 
 ### Tasks and CI
 
