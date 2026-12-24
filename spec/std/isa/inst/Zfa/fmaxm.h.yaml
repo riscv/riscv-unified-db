@@ -6,9 +6,12 @@
 $schema: inst_schema.json#
 kind: instruction
 name: fmaxm.h
-long_name: No synopsis available
+long_name: Floating-Point Maximum-Number NaN Half-Precision
 description: |
-  No description available.
+  The `fmaxm.h` instruction writes the larger of the half-precision values in _fs1_ and _fs2_ to _fd_. It is
+  defined like `fmax.h`, except that if either input is a NaN, the result is the canonical NaN instead of the
+  other operand. The value `-0.0` is considered to be less than `+0.0`. Signaling NaN inputs set the invalid
+  operation exception flag.
 definedBy:
   extension:
     allOf:
