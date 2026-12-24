@@ -176,9 +176,30 @@ def _bases(context, descriptor):
     return tuple(base for base in context.xlens if descriptor.defined_in_base(base))
 
 
-def _branch(bases, code, dynamic):
+def _fixed_xlen(context, record, csr):
+    """The XLEN that sets the layout of a CSR whose layout does not change with XLEN.
+
+    A configuration can allow both XLENs in some modes while the CSR has a known length: an
+    MXLEN-length CSR when MXLEN is fixed, for example. The layout is then the one for that
+    length, not the one for the smallest possible XLEN.
+    """
+    bases = _bases(context, csr)
+    if len(bases) > 1 and record.get("length") in ("MXLEN", "SXLEN", "VSXLEN"):
+        length = csr.length()
+        if length in bases:
+            return length
+    return bases[0]
+
+
+def _field_xlen(context, record, csr, field):
+    """The XLEN that sets the layout of ``field`` when its location does not change."""
+    xlen = _fixed_xlen(context, record, csr)
+    return xlen if field.defined_in_base(xlen) else _bases(context, field)[0]
+
+
+def _branch(bases, code, dynamic, fixed=None):
     if not dynamic:
-        return code(bases[0])
+        return code(bases[0] if fixed is None else fixed)
     return "\n".join(
         f"{'if' if index == 0 else 'else if'} (xlen == {base}_b) {{\n{code(base)}\n}}"
         for index, base in enumerate(bases)
@@ -190,10 +211,11 @@ def _location(field, base):
     return bits.stop - 1, bits.start, len(bits)
 
 
-def _field_header(context, record, field):
+def _field_header(context, record, csr, field):
     name = context.symbol("csr_field", record.name, field.name)
     hart = context.symbol("hart")
     bases = _bases(context, field)
+    fixed = _field_xlen(context, record, csr, field)
     width = max(field.width(base) for base in bases)
     dynamic = _field_dynamic(context, field)
     locations = []
@@ -204,7 +226,7 @@ def _field_header(context, record, field):
         location = "xlen == 32_b ? m_location_32 : m_location_64"
         storage = "const CsrFieldLocation m_location_32;\nconst CsrFieldLocation m_location_64;"
     else:
-        high, low, _ = _location(field, bases[0])
+        high, low, _ = _location(field, fixed)
         locations.append(f"m_location({high}, {low})")
         location = "m_location"
         storage = "const CsrFieldLocation m_location;"
@@ -223,7 +245,10 @@ def _field_header(context, record, field):
         # xlen branches for an all-zero field.
         extract_cpp = f"{extract_cpp}\nreturn PossiblyUnknownBits<MAX_POSSIBLE_XLEN>{{0_b}};"
     write_cpp = _branch(
-        bases, lambda base: f"m_value = value & 0x{(1 << field.width(base)) - 1:x}_b;", dynamic
+        bases,
+        lambda base: f"m_value = value & 0x{(1 << field.width(base)) - 1:x}_b;",
+        dynamic,
+        fixed,
     )
     param = "const PossiblyUnknownBits<8>& xlen" if dynamic else ""
     extra = ", xlen" if dynamic else ""
@@ -251,7 +276,7 @@ private:
 """
 
 
-def _field_impl(context, record, field):
+def _field_impl(context, record, csr, field):
     name = context.symbol("csr_field", record.name, field.name)
     bases = _bases(context, field)
     data = record["fields"][field.name]
@@ -284,7 +309,9 @@ def _field_impl(context, record, field):
             else f"_hw_write({literal(reset)}{extra});"
         )
     except IdlValueUnknown:
-        body = context.field_body(record.name, field.name, "reset_value()", bases[0])
+        body = context.field_body(
+            record.name, field.name, "reset_value()", _field_xlen(context, record, csr, field)
+        )
         width = max(field.width(base) for base in bases)
         reset_body_cpp = _with_tail_return(
             body.cpp(), body.ast, f"PossiblyUnknownBits<{width + 1}>{{}}"
@@ -374,7 +401,7 @@ def _csr_header(context, record, csr, fields):
             terms.append(f"({value}.template widening_sll<{field.location(base).start}>())")
         return "return " + (" | ".join(terms) or "0_b") + ";"
 
-    hw_read_body = _branch(bases, read, dynamic)
+    hw_read_body = _branch(bases, read, dynamic, _fixed_xlen(context, record, csr))
     if dynamic:
         # ``_branch`` emits an ``if (xlen == 32_b) {...} else if (xlen == 64_b)
         # {...}`` chain with no terminal ``else``. Append a defensive tail
@@ -474,7 +501,8 @@ def _csr_impl(context, record, csr, fields):
     # multi-xlen CSRs emits an ``if (xlen == 32_b) {...} else if (xlen == 64_b)
     # {...}`` chain the compiler cannot prove exhaustive, so append a
     # defensive fallback that delegates to ``_hw_read``.
-    sw_read_body = _branch(bases, read, dynamic)
+    fixed = _fixed_xlen(context, record, csr)
+    sw_read_body = _branch(bases, read, dynamic, fixed)
     if dynamic:
         sw_read_body = f"{sw_read_body}\n{hw_read_call}"
     return f"""
@@ -483,9 +511,9 @@ template <SocModel SocType>
 template <SocModel SocType>
 typename {scope}::ValueType {scope}::_sw_read({xlen_param}) const {{ {sw_read_body} }}
 template <SocModel SocType>
-void {scope}::_hw_write(const ValueType& value{", const PossiblyUnknownBits<8>& xlen" if dynamic else ""}) {{ {_branch(bases, hw_write, dynamic)} }}
+void {scope}::_hw_write(const ValueType& value{", const PossiblyUnknownBits<8>& xlen" if dynamic else ""}) {{ {_branch(bases, hw_write, dynamic, fixed)} }}
 template <SocModel SocType>
-bool {scope}::_sw_write(const ValueType& value{", " + xlen_param if dynamic else ""}) {{ {_branch(bases, sw_write, dynamic)} return true; }}
+bool {scope}::_sw_write(const ValueType& value{", " + xlen_param if dynamic else ""}) {{ {_branch(bases, sw_write, dynamic, fixed)} return true; }}
 template <SocModel SocType>
 bool {scope}::implemented_without_Q_(const ExtensionName& ext) const {{ return true; }}
 """
@@ -504,10 +532,10 @@ def csr_headers(context, *, progress=None):
         if progress is not None:
             progress("csr_headers", index, total)
         fields = context.fields(record, csr)
-        header += [_field_header(context, record, field) for field in fields]
+        header += [_field_header(context, record, csr, field) for field in fields]
         header += [_views(context, record, csr), _csr_header(context, record, csr, fields)]
         macro, undef = macros(context, parent="m_hart", hart=True)
-        impl += [macro, *(_field_impl(context, record, field) for field in fields), undef]
+        impl += [macro, *(_field_impl(context, record, csr, field) for field in fields), undef]
         macro, undef = macros(context, parent="m_parent", hart=True)
         impl += [macro, _csr_impl(context, record, csr, fields), undef]
     header += [
@@ -543,7 +571,10 @@ def csr_container(context):
         for field in fields:
             if "reset_value()" in record["fields"][field.name]:
                 body = context.field_body(
-                    record.name, field.name, "reset_value()", _bases(context, field)[0]
+                    record.name,
+                    field.name,
+                    "reset_value()",
+                    _field_xlen(context, record, csr, field),
                 )
                 deps.update(referenced_csrs(body.ast))
         deps.discard(record.name)
