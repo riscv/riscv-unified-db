@@ -13,7 +13,9 @@ definedBy:
   extension:
     allOf:
       - name: Zfa
-      - name: Zfh
+      - anyOf:
+          - name: Zfh
+          - name: Zvfh
 assembly: fd, xs1
 encoding:
   match: 111101000001-----000-----1010011
