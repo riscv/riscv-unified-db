@@ -73,7 +73,7 @@ dev = [
   "pytest-cov>=7.1",
   "pytest-xdist>=3.8",
   "reuse==6.3",
-  "ruff==0.17.7",
+  "ruff==0.17.8",
 ]
 
 
