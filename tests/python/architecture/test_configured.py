@@ -15,6 +15,7 @@ from riscv_udb import (
     OverlapKind,
     QueryPresence,
 )
+from riscv_udb.architecture.compiler.compile import ArchitectureCompiler
 from riscv_udb.architecture.encoding import instruction_encodings
 
 ROOT = Path(__file__).parents[3]
@@ -393,3 +394,26 @@ def test_csr_direct_virtual_and_indirect_conflict_keys(database):
         item.key.space == "indirect" and {item.left.name, item.right.name} == {"one", "other_mode"}
         for item in overlaps
     )
+
+
+def test_hgatp_ppn_type_evaluates_when_sxlen_excludes_32():
+    """`hgatp.PPN` must not read a parameter the configuration leaves undefined.
+
+    `SV32X4_TRANSLATION` is defined by `H` together with `SXLEN` including 32, so a
+    64-bit hypervisor configuration leaves it with no value. Reading it unguarded made
+    the field's `type()` and `reset_value()` unevaluable, and the generated hart threw
+    `std::bad_optional_access` while resetting `hgatp`. The configuration supports
+    Sv39x4, so `type()` must evaluate to `CsrFieldType::RW`, which is 2.
+    """
+    text = (ROOT / "cfgs" / "example_rv64_with_overlay.yaml").read_text(encoding="utf-8")
+    text = "\n".join(line for line in text.splitlines() if not line.startswith("arch_overlay:"))
+    architecture = Database.bundled().configure(Configuration.from_yaml(text))
+    compiler = ArchitectureCompiler(architecture)
+
+    symbols = compiler.global_symbol_table
+    assert symbols.get("SXLEN").value == (64,)
+    assert symbols.get("SV32X4_TRANSLATION").value is None
+    assert symbols.get("SV39X4_TRANSLATION").value is True
+
+    compiled = compiler.compile_field("hgatp", "PPN", "type()", effective_xlen=64)
+    assert compiled.return_value() == 2
