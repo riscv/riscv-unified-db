@@ -37,8 +37,6 @@ The standard data is in `spec/std/isa/`. Each record has its own file.
 | `param/`                                        | Parameters                                      |
 | `register_file/`                                | Register files (`X`, `F`, `V`)                  |
 | `exception_code/`, `interrupt_code/`            | Exception and interrupt codes                   |
-| `inst_opcode/`, `inst_type/`, `inst_subtype/`   | Instruction formats                             |
-| `inst_var/`, `inst_var_type/`                   | Instruction encoding variables                  |
 | `profile/`, `profile_release/`, `profile_family/` | Profiles                                      |
 | `isa/`                                          | Shared IDL functions and globals                |
 | `prose/`                                        | Shared description text                         |

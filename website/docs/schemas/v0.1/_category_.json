@@ -1,15 +1,12 @@
 {
   "label": "v0.1",
-  "position": 4,
+  "position": 5,
   "collapsible": true,
   "collapsed": true,
   "customProps": {
     "current": [
       "config_schema",
       "exception_code_schema",
-      "inst_subtype_schema",
-      "inst_type_schema",
-      "inst_var_schema",
       "inst_variable_metadatas",
       "interrupt_code_schema",
       "mmr_schema",

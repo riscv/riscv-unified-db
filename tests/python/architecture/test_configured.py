@@ -284,29 +284,6 @@ def encoding_database():
         "inst/exact_zero.yaml": instruction("exact_zero", ext_a, match),
         "inst/split.yaml": instruction("split", ext_a, "-" * 28 + "0011"),
         "inst/shifted.yaml": instruction("shifted", ext_a, "-" * 28 + "0011"),
-        "inst/fmt.yaml": instruction(
-            "fmt",
-            ext_a,
-            format={
-                "type": {"$ref": "inst_type/R.yaml#"},
-                "subtype": {"$ref": "inst_subtype/R/R-x.yaml#"},
-                "opcodes": {
-                    "opcode": {
-                        "location": "6-0",
-                        "display_name": "OP",
-                        "value": {"$ref": "inst_opcode/OP.yaml#"},
-                    },
-                    "upper": {"location": "31-7", "display_name": "upper", "value": 0},
-                },
-            },
-        ),
-        "inst_type/R.yaml": {"kind": "instruction_type", "name": "R", "length": 32},
-        "inst_subtype/R/R-x.yaml": {"kind": "instruction_subtype", "name": "R-x"},
-        "inst_opcode/OP.yaml": {
-            "kind": "instruction_opcode",
-            "name": "OP",
-            "data": {"value": 0b0011},
-        },
     }
     documents["inst/excluded.yaml"]["encoding"]["variables"] = [
         {"name": "upper", "location": "31-4", "not": 0}
@@ -322,12 +299,9 @@ def encoding_database():
     return Database(documents)
 
 
-def test_encoding_exclusions_hints_aliases_and_format():
+def test_encoding_exclusions_hints_and_aliases():
     database = encoding_database()
     architecture = database.configure(config())
-    fmt = instruction_encodings(architecture, database.instruction("fmt"))
-    assert fmt[0].length == 32
-    assert fmt[0].value == 0b0011
     assert instruction_encodings(architecture, database.instruction("split"))[0].exclusions == (
         (0b10110000, 0b00010000),
     )
@@ -346,7 +320,6 @@ def test_encoding_exclusions_hints_aliases_and_format():
         for left, right, kind in names
     )
     assert not any({left, right} == {"excluded", "exact_zero"} for left, right, _ in names)
-    assert ("base", "fmt", OverlapKind.CONFLICT) in names
 
 
 def test_csr_direct_virtual_and_indirect_conflict_keys(database):
