@@ -24,7 +24,7 @@ from riscv_udb.generators.cpp_hart import (
 )
 from riscv_udb.generators.cpp_hart.catalog import Catalog
 from riscv_udb.generators.cpp_hart.context import Context
-from riscv_udb.generators.cpp_hart.csrs import _reset_order
+from riscv_udb.generators.cpp_hart.csrs import _csr_impl, _field_header, _reset_order
 from riscv_udb.generators.cpp_hart.generator import (
     _unavailable,
     build_type,
@@ -305,6 +305,27 @@ def test_csr_reset_order_collapses_cycles_deterministically():
             "independent": set(),
         }
     ) == ("independent", "misa", "mstatus", "dependent")
+
+
+def test_fixed_length_csr_is_laid_out_at_its_own_xlen(database):
+    """In rv64 only MXLEN is known, so the possible XLENs are 32 and 64. The M-mode CSRs of
+    length MXLEN still have their 64-bit layout."""
+    context = Context(database.configure(Configuration.load("rv64")))
+    assert context.xlens == (32, 64)
+    csrs = {record.name: (record, csr) for record, csr in context.csrs}
+    for name, field_name in (("mepc", "PC"), ("pmpaddr1", "ADDR")):
+        record, csr = csrs[name]
+        fields = context.fields(record, csr)
+        field = next(field for field in fields if field.name == field_name)
+        header = _field_header(context, record, csr, field)
+        impl = _csr_impl(context, record, csr, fields)
+        assert "m_location(63, 0)" in header
+        assert "m_value = value & 0xffffffffffffffff_b;" in header
+        assert f"m_{field_name}._hw_write(value.template extract<63, 0>());" in impl
+    record, csr = csrs["pmpaddr1"]
+    impl = _csr_impl(context, record, csr, context.fields(record, csr))
+    assert "View<64> csr_value(value);" in impl
+    assert "View<32>" not in impl
 
 
 def test_configuration_overlays_apply_only_to_declaring_configuration(tmp_path):
