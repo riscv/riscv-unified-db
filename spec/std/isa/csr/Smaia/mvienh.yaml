@@ -1,0 +1,26 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: mvienh
+long_name: Machine Virtual Interrupt Enables High
+address: 0x318
+writable: true
+priv_mode: M
+length: 32
+description: |
+  Alias of the upper 32 bits (63:32) of `mvien`, for RV32. It has no storage
+  of its own.
+
+  No fields of `mvien` are defined above bit 31, so this CSR has no fields.
+definedBy:
+  allOf:
+    - xlen: 32
+    - extension:
+        allOf:
+          - name: Smaia
+          - name: S
+fields: {}
