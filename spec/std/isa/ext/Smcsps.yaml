@@ -1,0 +1,30 @@
+# Copyright (c) RISC-V International
+# SPDX-License-Identifier: CC-BY-4.0
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Smcsps
+type: privileged
+long_name: Conditional stack pointer swap at Machine level
+description: |
+  The Smcsps extension adds machine-level instructions for conditionally
+  swapping the stack pointer with the machine-level stack pointer for
+  conditional swap (`mspcs`) CSR. The `mcspspush` instruction performs the
+  swap when `mistatus.sppush` is set and records whether the swap occurred
+  in `mistatus.psppush`. The `mcspspop` instruction restores the previous
+  `mistatus.sppush` state and conditionally swaps the stack pointer back
+  when `mistatus.psppush` is set.
+
+  The extension is intended to reduce interrupt-handler entry and return
+  latency by moving the conditional stack pointer swap into dedicated
+  instructions.
+versions:
+  - version: "0.8.0"
+    state: development
+    release_date: "2026-11"
+    url: "https://github.com/riscv/riscv-fast-interrupt/releases/download/v0.21/aclic-v0.21.pdf"
+    repositories:
+      - url: https://github.com/riscv/riscv-fast-interrupt
+        branch: master
