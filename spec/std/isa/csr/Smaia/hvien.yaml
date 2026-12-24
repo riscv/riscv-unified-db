@@ -1,0 +1,54 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: hvien
+long_name: Hypervisor Virtual Interrupt Enables
+address: 0x608
+writable: true
+priv_mode: S
+length: 64
+description: |
+  The `hvien` CSR, together with `hvip`, lets a hypervisor assert virtual
+  interrupts to VS level, much as `mvien` and `mvip` do for supervisor level.
+  Each bit corresponds to a major interrupt number in the range 0-63. Bits
+  12:0 are reserved and read-only zero.
+
+  For interrupts 13-63, when a bit of `hideleg` is zero and the matching bit
+  of `hvien` is one, the same bit of `vsip` is an alias of the matching bit of
+  `hvip`, and the matching bit of `vsie` is writable. A bit of `vsip` is
+  read-only zero when the matching bits of `hideleg` and `hvien` are both
+  zero.
+
+  For interrupts 13-63, the implementation chooses which bits are writable.
+  Parameter `HVIEN_WRITABLE` gives the writable bits.
+
+  For RV32, bits 63:32 are accessed through `hvienh`.
+definedBy:
+  extension:
+    allOf:
+      - name: H
+      - anyOf:
+          - name: Smaia
+          - name: Ssaia
+fields:
+  LCOFI:
+    location: 13
+    long_name: Local Counter Overflow Interrupt Virtual Enable
+    description: |
+      When 1 and `hideleg.LCOFI` is 0, `vsip.LCOFIP` is an alias of `hvip`
+      bit 13, so a hypervisor can assert a virtual local counter overflow
+      interrupt to VS level.
+
+      When Smcdeleg or Ssccfg and Sscofpmf are implemented, this bit is
+      writable.
+    type(): |
+      return HVIEN_WRITABLE[13] ? CsrFieldType::RW : CsrFieldType::RO;
+    reset_value(): |
+      return HVIEN_WRITABLE[13] ? UNDEFINED_LEGAL : 0;
+    definedBy:
+      extension:
+        name: Sscofpmf

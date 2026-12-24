@@ -1,0 +1,74 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: hviprio1
+long_name: Hypervisor VS-level Interrupt Priorities 1
+address: 0x646
+writable: true
+priv_mode: S
+length: 64
+description: |
+  The `hviprio1` and `hviprio2` CSRs configure, in hardware, the priorities of
+  a subset of major interrupts directed to VS level. `hviprio1` holds the
+  priority numbers for interrupts 1, 5, 13, 14, and 15. Bits 7:0, 23:16, and
+  39:32 are reserved for the priority numbers of interrupts 0, 4, and 8, and
+  read as zero.
+
+  Each priority number is a WARL unsigned integer field that is either
+  read-only zero or implements at least IPRIOLEN bits or 6 bits, whichever is
+  larger, and preferably all 8 bits. Implementations may choose which priority
+  number fields are read-only zero, but all other fields implement the same
+  number of bits. A minimal implementation has both `hviprio1` and `hviprio2`
+  read-only zero.
+
+  For RV32, bits 63:32 are accessed through `hviprio1h`.
+definedBy:
+  extension:
+    allOf:
+      - name: H
+      - anyOf:
+          - name: Smaia
+          - name: Ssaia
+fields:
+  IPRIO1:
+    location: 15-8
+    long_name: Priority Number for Interrupt 1
+    description: |
+      Priority number for VS-level interrupt 1 (supervisor software
+      interrupt).
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+  IPRIO5:
+    location: 31-24
+    long_name: Priority Number for Interrupt 5
+    description: |
+      Priority number for VS-level interrupt 5 (supervisor timer
+      interrupt).
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+  IPRIO13:
+    location: 47-40
+    long_name: Priority Number for Interrupt 13
+    description: |
+      Priority number for VS-level interrupt 13 (local counter overflow
+      interrupt).
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+  IPRIO14:
+    location: 55-48
+    long_name: Priority Number for Interrupt 14
+    description: |
+      Priority number for VS-level interrupt 14.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+  IPRIO15:
+    location: 63-56
+    long_name: Priority Number for Interrupt 15
+    description: |
+      Priority number for VS-level interrupt 15.
+    type: RW
+    reset_value: UNDEFINED_LEGAL

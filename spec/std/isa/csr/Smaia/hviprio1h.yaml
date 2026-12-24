@@ -1,0 +1,57 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: hviprio1h
+long_name: Hypervisor VS-level Interrupt Priorities 1 High
+address: 0x656
+writable: true
+priv_mode: S
+length: 32
+description: |
+  Alias of the upper 32 bits (63:32) of `hviprio1`, for RV32. It has no
+  storage of its own; reads return `hviprio1`[63:32] and writes update the
+  matching fields of `hviprio1`.
+definedBy:
+  allOf:
+    - xlen: 32
+    - extension:
+        allOf:
+          - name: H
+          - anyOf:
+              - name: Smaia
+              - name: Ssaia
+fields:
+  IPRIO13:
+    location: 15-8
+    description: |
+      See `hviprio1.IPRIO13`.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+    alias: hviprio1.IPRIO13
+    sw_write(csr_value): |
+      CSR[hviprio1].IPRIO13 = csr_value.IPRIO13;
+      return 0;
+  IPRIO14:
+    location: 23-16
+    description: |
+      See `hviprio1.IPRIO14`.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+    alias: hviprio1.IPRIO14
+    sw_write(csr_value): |
+      CSR[hviprio1].IPRIO14 = csr_value.IPRIO14;
+      return 0;
+  IPRIO15:
+    location: 31-24
+    description: |
+      See `hviprio1.IPRIO15`.
+    type: RW
+    reset_value: UNDEFINED_LEGAL
+    alias: hviprio1.IPRIO15
+    sw_write(csr_value): |
+      CSR[hviprio1].IPRIO15 = csr_value.IPRIO15;
+      return 0;
