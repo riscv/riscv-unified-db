@@ -45,6 +45,14 @@ from riscv_udb.idl.types import VOID_TYPE, WIDTH_UNKNOWN, EnumerationType, Quali
             "8'hf >> 8'h2",
             "(_Bits<8, false>{15_b} >> _Bits<8, false>{2_b})",
         ),
+        ('["a", "b"]', 'std::array<std::string_view, 2>{"a"sv, "b"sv}'),
+        (
+            '[["a"], ["b"]]',
+            (
+                "std::array<std::array<std::string_view, 1>, 2>"
+                '{std::array<std::string_view, 1>{"a"sv}, std::array<std::string_view, 1>{"b"sv}}'
+            ),
+        ),
     ],
 )
 def test_expression_lowering(text, expected):
@@ -52,6 +60,14 @@ def test_expression_lowering(text, expected):
     node = parse_expression(text)
     node.type_check(table)
     assert Emitter(table).expression(node) == expected
+
+
+def test_string_array_literal_with_a_runtime_first_element():
+    table = SymbolTable()
+    table.add("s", Var("s", Type(TypeKind.STRING, width=1)))
+    node = parse_expression('[s, "b"]')
+    node.type_check(table)
+    assert Emitter(table).expression(node) == 'std::array<std::string_view, 2>{s, "b"sv}'
 
 
 def test_emission_owns_scopes_and_preserves_native_decode_access():

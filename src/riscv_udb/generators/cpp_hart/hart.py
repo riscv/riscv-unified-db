@@ -195,8 +195,8 @@ def hart_header(context):
                 f"friend class {context.symbol('csr_field', record.name, field.name)}<SocType>;"
             )
     globals_, reset_globals = [], []
-    for name, dtype, immutable, initializer in context.globals():
-        typ = cpp_type(dtype)
+    for name, dtype, immutable, initializer, value in context.globals():
+        typ = cpp_type(dtype, constexpr_value=value)
         if immutable:
             globals_.append(f"static constexpr {typ} {name} = {initializer};")
         else:
@@ -348,7 +348,7 @@ def hart_implementation(context):
     out = [
         '#pragma once\n#include <memory>\n#include <fmt/core.h>\n#include "udb/inst.hpp"\nusing namespace std::literals;\nnamespace udb {'
     ]
-    for name, dtype, immutable, _ in context.globals():
+    for name, dtype, immutable, _, _ in context.globals():
         if not immutable:
             out.append(f"template <SocModel SocType>\n{cpp_type(dtype)} {hart}<SocType>::{name};")
     printing = []
