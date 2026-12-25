@@ -1,0 +1,28 @@
+# Copyright (c) Tuhin Mondal
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Smsd
+type: privileged
+long_name: Supervisor Domains
+rvi_jira_issue: RVS-1345
+description: |
+  The `Smsd` extension provides Machine-level Supervisor Domains support,
+  allowing M-mode firmware (the Root Domain Security Manager) to partition
+  physical memory permissions per supervisor domain via Memory Protection
+  Tables (MPT), assign hart-local Supervisor Domain Identifiers (`SDID`), and
+  coordinate supervisor-domain configuration.
+versions:
+  - version: "0.9.0"
+    state: frozen
+    release_date: "2026-12"
+    url: "https://github.com/riscv/riscv-smmtt/releases/download/v0.9/supervisor-domains-v0.9-20261214.pdf"
+    repositories:
+      - url: https://github.com/riscv/riscv-smmtt
+        branch: main
+requirements:
+  extension:
+    name: Sm
