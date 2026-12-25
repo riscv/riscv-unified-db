@@ -12,7 +12,7 @@ runs:
   steps:
     - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       with:
-        version: 2026.12.10
+        version: 2026.12.11
     - name: Select the Python version
       shell: bash
       run: echo "UV_PYTHON=${{ inputs.python-version }}" >> "$GITHUB_ENV"
