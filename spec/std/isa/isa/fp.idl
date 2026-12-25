@@ -127,8 +127,8 @@ function mark_f_state_dirty {
 }
 
 function nan_box {
-  returns XReg
-  arguments U32 FROM_SIZE, U32 TO_SIZE, XReg from_value
+  returns Bits<FLEN>
+  arguments U32 FROM_SIZE, U32 TO_SIZE, Bits<FLEN> from_value
   description {
     Produces a properly NaN-boxed floating-point value from a floating-point value
     of smaller size by adding all 1's to the upper bits.
@@ -136,7 +136,12 @@ function nan_box {
   body {
     assert(FROM_SIZE < TO_SIZE, "Bad arguments; FROM_SIZE must be less than TO_SIZE");
 
-    return {{TO_SIZE - FROM_SIZE{1'b1}}, from_value};
+    # from_value is already FLEN bits wide, so set the upper bits in place
+    Bits<FLEN> boxed = from_value;
+    for (U32 i = FROM_SIZE; i < TO_SIZE; i++) {
+      boxed[i] = 1'b1;
+    }
+    return boxed;
   }
 }
 
