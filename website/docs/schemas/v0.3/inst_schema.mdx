@@ -26,8 +26,8 @@ A YAML file that starts with `$schema: "inst_schema.json#"` must match this sche
 | `kind` | `instruction` (constant) | ✓ |  |
 | `name` | `string` | ✓ | Instruction mnemonic (must be lowercase) |
 | `long_name` | `string` | ✓ | One line description of the instruction |
-| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Detailed description of the instruction |
-| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension(s) that defines the instruction |
+| `description` | [`spec_text`](../v0.5/schema_defs.mdx#spec_text) | ✓ | Detailed description of the instruction |
+| `definedBy` | [`condition`](../v0.5/schema_defs.mdx#condition) | ✓ | Extension(s) that defines the instruction |
 | `access` | `object` [↓&nbsp;details](#access-schema) | ✓ |  |
 | `assembly` | `string` | ✓ | Assembly format of the instruction. Can use decode variables |
 | `hints` | Array&lt;`object`&gt; [↓&nbsp;details](#hints-schema) |  | List of HINTs that use this instruction's codepoints |
@@ -88,7 +88,7 @@ Exactly one of:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `$inherits` | One of: [`reference`](../v0.4/schema_defs.mdx#reference) \| Array&lt;[`reference`](../v0.4/schema_defs.mdx#reference)&gt; | ✓ |  |
+| `$inherits` | One of: [`reference`](../v0.5/schema_defs.mdx#reference) \| Array&lt;[`reference`](../v0.5/schema_defs.mdx#reference)&gt; | ✓ |  |
 | `opcodes` | `object` [↓&nbsp;details](#format-option-2-opcodes-schema) | ✓ |  |
 
 <details id="format-option-2-opcodes-schema" className="schema-details">
@@ -104,7 +104,7 @@ Exactly one of:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `display_name` | `string` |  | field name, displayed in encoding drawings |
-| `value` | [`integer`](../v0.4/schema_defs.mdx#integer) |  | An integer, either native to JSON or a number-like string |
+| `value` | [`integer`](../v0.5/schema_defs.mdx#integer) |  | An integer, either native to JSON or a number-like string |
 | `$inherits` | `string` |  |  |
 
 </details>
@@ -139,9 +139,9 @@ Named types that the fields on this page refer to.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `location` | [`field_location`](../v0.4/schema_defs.mdx#field_location) | ✓ | Location of a field in a register |
+| `location` | [`field_location`](../v0.5/schema_defs.mdx#field_location) | ✓ | Location of a field in a register |
 | `display_name` | `string` | ✓ | field name, displayed in encoding drawings |
-| `value` | One of: [`integer`](../v0.4/schema_defs.mdx#integer) \| `object` [↓&nbsp;details](#fully-resolved-opcodes-value-schema) | ✓ |  |
+| `value` | One of: [`integer`](../v0.5/schema_defs.mdx#integer) \| `object` [↓&nbsp;details](#fully-resolved-opcodes-value-schema) | ✓ |  |
 | `$child_of` | One of: `string` \| Array&lt;`string`&gt; [↓&nbsp;details](#fully-resolved-opcodes-child-of-schema) |  |  |
 
 <details id="fully-resolved-opcodes-value-schema" className="schema-details">
@@ -149,7 +149,7 @@ Named types that the fields on this page refer to.
 
 Exactly one of:
 
-**Option 1:** [`integer`](../v0.4/schema_defs.mdx#integer) — An integer, either native to JSON or a number-like string
+**Option 1:** [`integer`](../v0.5/schema_defs.mdx#integer) — An integer, either native to JSON or a number-like string
 
 **Option 2:** `object`
 
@@ -181,7 +181,7 @@ Exactly one of:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `location` | [`possibly_split_field_location`](../v0.5/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
 | `type` | `object` [↓&nbsp;details](#fully-resolved-variables-key-type-schema) | ✓ |  |
 | `$child_of` | `string` |  |  |
 
@@ -200,7 +200,7 @@ Exactly one of:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `$child_of` | One of: [`reference`](../v0.4/schema_defs.mdx#reference) \| Array&lt;[`reference`](../v0.4/schema_defs.mdx#reference)&gt; | ✓ |  |
+| `$child_of` | One of: [`reference`](../v0.5/schema_defs.mdx#reference) \| Array&lt;[`reference`](../v0.5/schema_defs.mdx#reference)&gt; | ✓ |  |
 | `type` | `object` [↓&nbsp;details](#fully-resolved-format-type-schema) | ✓ |  |
 | `subtype` | `object` [↓&nbsp;details](#fully-resolved-format-subtype-schema) | ✓ |  |
 | `opcodes` | `object` [↓&nbsp;details](#fully-resolved-format-opcodes-schema) | ✓ |  |
@@ -270,7 +270,7 @@ Exactly one of:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `location` | [`possibly_split_field_location`](../v0.5/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
 | `sign_extend` | `boolean` |  | Whether or not the field should be sign extended when used |
 | `left_shift` | `integer` |  | Amount the field should be left shifted before use (e.g., for opcode[5:3], left_shift is 3) |
 | `alias` | `string` |  | Alias of the field. Used when a field can represent multiple things, e.g., when a source register is also the destination register |
@@ -294,7 +294,7 @@ Exactly one of:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `name` | `string` | ✓ |  |
-| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `location` | [`possibly_split_field_location`](../v0.5/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
 | `$child_of` | `string` |  | Cookie crumb of the reference to variable metadata |
 | `sign_extend` | `boolean` |  | Whether or not the field should be sign extended when used |
 | `left_shift` | `integer` |  | Amount the field should be left shifted before use (e.g., for opcode[5:3], left_shift is 3) |

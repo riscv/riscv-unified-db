@@ -91,8 +91,9 @@ def _registers(context):
             else f"Bits<{width}>{{value}}"
         )
         out.append(f"""
+unsigned {name}reg_count() const override {{ return {context.register_count(record.name)}; }}
 uint64_t {name}reg(unsigned num) const override {{
-  if (num >= {len(entries)}) throw std::out_of_range("{record.name} register indices are 0 - {len(entries) - 1}, inclusive");
+  if (num >= {name}reg_count()) throw std::out_of_range("{record.name} register index out of range");
   return {convert};
 }}
 {typ} _{name}reg(unsigned num) const {{ {read} }}
@@ -100,7 +101,7 @@ template <template <unsigned, bool> class BitsClass, unsigned N, bool Signed>
   requires (BitsType<BitsClass<N, Signed>>)
 {typ} _{name}reg(const BitsClass<N, Signed>& num) const {{ return _{name}reg(static_cast<unsigned>(num.get())); }}
 void set_{name}reg(unsigned num, uint64_t value) override {{
-  if (num >= {len(entries)}) throw std::out_of_range("{record.name} register indices are 0 - {len(entries) - 1}, inclusive");
+  if (num >= {name}reg_count()) throw std::out_of_range("{record.name} register index out of range");
   _set_{name}reg(Bits<8>{{num}}, {setter_val});
 }}
 template <template <unsigned, bool> class IdxType, unsigned IdxN, bool IdxSigned>
@@ -356,7 +357,7 @@ def hart_implementation(context):
         name = record.name.lower()
         value = f"to_uint64(_{name}reg(i).get())"
         printing.append(
-            f'fmt::print(out, "{record.name} registers:\\n"); for (unsigned i = 0; i < {len(record["registers"])}; i++) fmt::print(out, "{name}{{}}: {{:#x}}\\n", i, {value});'
+            f'fmt::print(out, "{record.name} registers:\\n"); for (unsigned i = 0; i < {name}reg_count(); i++) fmt::print(out, "{name}{{}}: {{:#x}}\\n", i, {value});'
         )
     macro, undef = macros(context, parent="this", hart=True)
     out += [
@@ -392,6 +393,9 @@ enc = _fetch(); this->Notify(FETCH_EVENT, (void*)&enc);
   catch (const AbortInstruction&) { return StopReason::Exception; }
 }
 this->Notify(DECODE_EVENT, (void*)m_cur_inst);"""
+    failure_bb = failure.replace(
+        "return StopReason::Exception;", "current_bb->invalidate(); return StopReason::Exception;"
+    )
     execute = """m_next_pc = m_pc + Bits<MXLEN>{m_cur_inst->enc_len()};
 this->Notify(PREEXECUTE_EVENT, (void*)m_cur_inst);
 m_cur_inst->execute();
@@ -424,7 +428,7 @@ template <SocModel SocType> int {hart}<SocType>::_run_bb() {{
       do {{
         {fetch_decode}
         m_cur_inst = current_bb->alloc_inst();
-        {failure}
+        {failure_bb}
         {execute}
         if (this->m_exit_requested) {{ this->m_exit_requested = false; break; }}
       }} while (!(current_bb->full() || m_cur_inst->control_flow()));

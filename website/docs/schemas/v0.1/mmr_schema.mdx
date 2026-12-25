@@ -28,8 +28,8 @@ A YAML file that starts with `$schema: "mmr_schema.json#"` must match this schem
 | `kind` | `mmr` (constant) | ✓ | Object type |
 | `name` | `string` | ✓ | MMR name |
 | `long_name` | `string` | ✓ | One line description for the MMR |
-| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Function of the register |
-| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension(s) that define the MMR |
+| `description` | [`spec_text`](../v0.5/schema_defs.mdx#spec_text) | ✓ | Function of the register |
+| `definedBy` | [`condition`](../v0.5/schema_defs.mdx#condition) | ✓ | Extension(s) that define the MMR |
 | `physical_address` | `integer` | ✓ | Physical memory address of the register |
 | `writable` | `boolean` | ✓ | Whether or not the register can be written by software |
 | `length` | `8` \| `16` \| `32` \| `64` \| `128` | ✓ | Length, in bits, of the register. Must be a fixed integer (no XLEN-dependent lengths for MMIO). |
