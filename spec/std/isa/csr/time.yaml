@@ -86,4 +86,10 @@ sw_read(): |
     }
   }
 
+  if (mode() == PrivilegeMode::VS || mode() == PrivilegeMode::VU) {
+    # a guest sees the actual time plus htimedelta (overflow is ignored)
+    Bits<64> guest_time = read_mtime() + CSR[htimedelta].DELTA;
+    return guest_time;
+  }
+
   return read_mtime();
