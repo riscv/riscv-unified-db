@@ -1176,6 +1176,8 @@ if pass:[(]handling_mode == PrivilegeMode::M) {
     }
   }
   CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPP[MPP] = $bits(from_mode);
+  CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MPIE[MPIE] = CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MIE[MIE];
+  CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-MIE[MIE] = 1'b0;
 } else if pass:[(]CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-S[S] == 1 && (handling_mode == PrivilegeMode::S)) {
   CSR[xref:#udb-csr-sepc[sepc]].xref:#udb-csrfield-sepc-PC[PC] = $pc;
   if pass:[(]!xref:#udb-function-stval_readonly?[stval_readonly?]pass:[(])) {
@@ -1185,6 +1187,8 @@ if pass:[(]handling_mode == PrivilegeMode::M) {
   CSR[xref:#udb-csr-scause[scause]].xref:#udb-csrfield-scause-INT[INT] = 1'b0;
   CSR[xref:#udb-csr-scause[scause]].xref:#udb-csrfield-scause-CODE[CODE] = $bits(exception_code);
   CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SPP[SPP] = $bits(from_mode)[0];
+  CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SPIE[SPIE] = CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SIE[SIE];
+  CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SIE[SIE] = 1'b0;
   if pass:[(]CSR[xref:#udb-csr-misa[misa]].xref:#udb-csrfield-misa-H[H] == 1) {
     CSR[xref:#udb-csr-htval[htval]].xref:#udb-csrfield-htval-VALUE[VALUE] = 0;
     CSR[xref:#udb-csr-htinst[htinst]].xref:#udb-csrfield-htinst-VALUE[VALUE] = 0;
@@ -1211,6 +1215,8 @@ if pass:[(]handling_mode == PrivilegeMode::M) {
   CSR[xref:#udb-csr-vscause[vscause]].xref:#udb-csrfield-vscause-INT[INT] = 1'b0;
   CSR[xref:#udb-csr-vscause[vscause]].xref:#udb-csrfield-vscause-CODE[CODE] = $bits(exception_code);
   CSR[xref:#udb-csr-vsstatus[vsstatus]].xref:#udb-csrfield-vsstatus-SPP[SPP] = $bits(from_mode)[0];
+  CSR[xref:#udb-csr-vsstatus[vsstatus]].xref:#udb-csrfield-vsstatus-SPIE[SPIE] = CSR[xref:#udb-csr-vsstatus[vsstatus]].xref:#udb-csrfield-vsstatus-SIE[SIE];
+  CSR[xref:#udb-csr-vsstatus[vsstatus]].xref:#udb-csrfield-vsstatus-SIE[SIE] = 1'b0;
 }
 xref:#udb-function-set_mode[set_mode]pass:[(]handling_mode);
 xref:#udb-function-abort_current_instruction[abort_current_instruction]pass:[(]);

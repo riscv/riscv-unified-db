@@ -337,6 +337,8 @@ function take_interrupt {
     if (to_mode == PrivilegeMode::M) {
       CSR[mepc].PC = $pc;
       CSR[mstatus].MPP = $bits(mode())[1:0];
+      CSR[mstatus].MPIE = CSR[mstatus].MIE;
+      CSR[mstatus].MIE = 1'b0;
       if (CSR[misa].H == 1'b1) {
         if(MXLEN == 64) {
           CSR[mstatus].MPV = $bits(mode())[2];
@@ -359,6 +361,8 @@ function take_interrupt {
     } else if ((CSR[misa].S == 1'b1) && (to_mode == PrivilegeMode::S)) {
       CSR[sepc].PC = $pc;
       CSR[mstatus].SPP = $bits(mode())[0];
+      CSR[mstatus].SPIE = CSR[mstatus].SIE;
+      CSR[mstatus].SIE = 1'b0;
       if (CSR[misa].H == 1'b1) {
         CSR[hstatus].SPV = $bits(mode())[2];
       }
@@ -375,6 +379,8 @@ function take_interrupt {
     } else if ((CSR[misa].H == 1'b1) && (to_mode == PrivilegeMode::VS)) {
       CSR[vsepc].PC = $pc;
       CSR[vsstatus].SPP = $bits(mode())[0];
+      CSR[vsstatus].SPIE = CSR[vsstatus].SIE;
+      CSR[vsstatus].SIE = 1'b0;
       CSR[vscause].CODE = $bits(code);
       CSR[vscause].INT = 1'b1;
       CSR[vstval].VALUE = 0;
