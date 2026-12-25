@@ -102,4 +102,4 @@ fields:
       !===
 
     type: RW-H
-    reset_value: 0
+    reset_value: UNDEFINED_LEGAL
