@@ -47,3 +47,40 @@ def test_array_index_is_bounds_checked():
     result = run_semantic_case({"root": "function_body", "text": "Bits<8> ary[4]; ary[4] = 1;"})
     assert result["error"] == "type"
     assert "out of range" in result["message"]
+
+
+def test_array_element_access_rejects_known_negative_index():
+    result = run_semantic_case(
+        {
+            "root": "function_body",
+            "text": "Bits<8> ary[4]; ary[3] = 42; return ary[idx];",
+            "return_type": "Bits<8>",
+            "setup": {"vars": [{"name": "idx", "type": "signed Bits<8>", "value": -1}]},
+        }
+    )
+    assert result["error"] == "type"
+    assert "out of range" in result["message"]
+
+
+def test_array_element_assignment_rejects_known_negative_index():
+    result = run_semantic_case(
+        {
+            "root": "function_body",
+            "text": "Bits<8> ary[4]; ary[idx] = 7;",
+            "setup": {"vars": [{"name": "idx", "type": "signed Bits<8>", "value": -1}]},
+        }
+    )
+    assert result["error"] == "type"
+    assert "out of range" in result["message"]
+
+
+def test_array_element_access_allows_unknown_index():
+    result = run_semantic_case(
+        {
+            "root": "function_body",
+            "text": "Bits<8> ary[4]; return ary[idx];",
+            "return_type": "Bits<8>",
+            "setup": {"vars": [{"name": "idx", "type": "signed Bits<8>"}]},
+        }
+    )
+    assert result["ok"]
