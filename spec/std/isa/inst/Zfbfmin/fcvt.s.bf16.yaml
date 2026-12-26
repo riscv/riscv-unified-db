@@ -6,9 +6,13 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: fcvt.s.bf16
-long_name: No synopsis available
+long_name: Convert BF16 float to a single-precision float
 description: |
-  No description available.
+  Converts a BF16 (bfloat16) number in floating-point register _fs1_ into a single-precision
+  number in floating-point register _fd_. This is a widening conversion, so the result is
+  always exact and _rm_ has no effect on it.
+
+  The result is NaN-boxed in _fd_ when FLEN is greater than 32.
 definedBy:
   extension:
     name: Zfbfmin
