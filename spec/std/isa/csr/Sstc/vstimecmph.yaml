@@ -30,17 +30,21 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
-      if (CSR[menvcfg].STCE == 1'b0 || CSR[mcounteren].TM == 1'b0) {
-        raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
-      } else if (CSR[henvcfg].STCE == 1'b0 || CSR[hcounteren].TM == 1'b0) {
-        raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
+      if (mode() != PrivilegeMode::M) {
+        if (CSR[menvcfg].STCE == 1'b0 || CSR[mcounteren].TM == 1'b0) {
+          raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
+        } else if (virtual_mode?() && (CSR[henvcfg].STCE == 1'b0 || CSR[hcounteren].TM == 1'b0)) {
+          raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
+        }
       }
       CSR[vstimecmp].TIME = {csr_value.TIME, CSR[vstimecmp].TIME[31:0]};
       return csr_value.TIME;
 sw_read(): |
-  if (CSR[menvcfg].STCE == 1'b0 || CSR[mcounteren].TM == 1'b0) {
-    raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
-  } else if (CSR[henvcfg].STCE == 1'b0 || CSR[hcounteren].TM == 1'b0) {
-    raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
+  if (mode() != PrivilegeMode::M) {
+    if (CSR[menvcfg].STCE == 1'b0 || CSR[mcounteren].TM == 1'b0) {
+      raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
+    } else if (virtual_mode?() && (CSR[henvcfg].STCE == 1'b0 || CSR[hcounteren].TM == 1'b0)) {
+      raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
+    }
   }
   return CSR[vstimecmp].TIME[63:32];
