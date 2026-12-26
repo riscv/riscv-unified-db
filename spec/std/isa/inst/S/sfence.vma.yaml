@@ -234,11 +234,11 @@ operation(): |
   }
 
   if (CSR[misa].H == 1 && mode() == PrivilegeMode::VU) {
-    raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
+    raise (ExceptionCode::VirtualInstruction, mode(), $encoding);
   }
 
-  if (CSR[mstatus].TVM == 1 &&
-      ((mode() == PrivilegeMode::S) || (mode() == PrivilegeMode::VS))) {
+  # mstatus.TVM only affects (H)S-mode; hstatus.VTVM is the VS-mode equivalent
+  if (CSR[mstatus].TVM == 1 && mode() == PrivilegeMode::S) {
     raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
   }
 
