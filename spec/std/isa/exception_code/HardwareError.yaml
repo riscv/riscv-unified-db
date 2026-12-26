@@ -11,4 +11,4 @@ display_name: Hardware error
 definedBy:
   extension:
     name: Sm
-    version: ">= 1.12"
+    version: ">= 1.13.0"
