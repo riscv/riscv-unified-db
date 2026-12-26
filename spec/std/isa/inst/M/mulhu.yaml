@@ -40,7 +40,8 @@ access:
 data_independent_timing: true
 operation(): |
   # enlarge and zero-extend the sources
-  Bits<MXLEN*8'd2> src1 = {{MXLEN{1'b0}}, X[xs1]};
-  Bits<MXLEN*8'd2> src2 = {{MXLEN{1'b0}}, X[xs2]};
+  Bits<MXLEN `* 2> src1 = {{xlen(){1'b0}}, X[xs1][xlen()-1:0]};
+  Bits<MXLEN `* 2> src2 = {{xlen(){1'b0}}, X[xs2][xlen()-1:0]};
 
-  X[xd] = (src1 * src2)[(MXLEN*8'd2)-1:MXLEN];
+  # grab the high half of the result, and put it in xd
+  X[xd] = (src1 * src2)[(xlen()*8'd2)-1:xlen()];
