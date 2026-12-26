@@ -134,6 +134,30 @@ def test_restricted_partial_configuration_is_rejected(database):
         ProseRenderer(database.configure(configuration))
 
 
+def test_profile_requirements_do_not_block_prose(database):
+    renderer = ProseRenderer(database.configure("RVA23S64"))
+    assert renderer.render("{% if extensions.Sstc %}Sstc{% endif %}", "test") == "Sstc"
+
+
+def test_requirements_can_make_an_extension_mandatory(database):
+    configuration = partial("needs_h", requirements={"extension": {"name": "H"}})
+    renderer = ProseRenderer(database.configure(configuration))
+    assert renderer.extension("H") and renderer.extension("H", ">= 1.0")
+    assert not renderer.extension("V")
+    assert renderer.render("{% if extensions.H %}H{% endif %}", "test") == "H"
+
+
+def test_requirements_can_rule_records_out(database):
+    configuration = partial("no_h", requirements={"not": {"extension": {"name": "H"}}})
+    renderer = ProseRenderer(database.configure(configuration))
+    rows = "{% for row in exception_code_rows %}{{ row }}\n{% endfor %}"
+    assert not renderer.extension("H") and not renderer.parameter_can_exist("VSXLEN")
+    assert "VirtualInstruction" not in renderer.render(rows, "test")
+    assert "VirtualInstruction" in ProseRenderer(database.configure(partial("any"))).render(
+        rows, "test"
+    )
+
+
 def test_layout_authoring_can_quote_prose_tags(database):
     authoring = (
         'before\n{{ "{%- if extensions.H -%}" }}\nH\n'
