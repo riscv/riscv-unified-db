@@ -102,6 +102,8 @@ operation(): |
   } else {
     if (mode() == PrivilegeMode::U) {
       raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
+    } else if (mode() == PrivilegeMode::S && CSR[mstatus].TSR == 1'b1) {
+      raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
     }
   }
 
