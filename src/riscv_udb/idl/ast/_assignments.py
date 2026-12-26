@@ -189,6 +189,10 @@ class AryElementAssignment(Node):
             self.type_error("Index must be integral")
         try:
             index = self.index.value(symtab)
+            if dtype.kind == TypeKind.ARRAY and index < 0:
+                self.type_error(
+                    f"Array index ({self.index.text} = {index}) out of range (must be nonnegative)"
+                )
             if dtype.width != WIDTH_UNKNOWN and index >= dtype.width:
                 self.type_error(
                     f"Array index ({self.index.text} = {index}) out of range (< {dtype.width})"

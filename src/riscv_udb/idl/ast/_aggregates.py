@@ -442,7 +442,9 @@ class AryElementAccess(Node):
         if var_type.kind == TypeKind.ARRAY:
             try:
                 index_value = self.index.value(symtab)
-                if var_type.width != WIDTH_UNKNOWN and index_value >= var_type.width:
+                if index_value < 0 or (
+                    var_type.width != WIDTH_UNKNOWN and index_value >= var_type.width
+                ):
                     self.type_error("Array index out of range")
             except IdlValueUnknown:
                 pass  # OK, doesn't need to be known
