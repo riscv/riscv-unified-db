@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -205,6 +206,182 @@ def test_additional_extensions_false_and_compatibility(database):
 
     needs_b = config(mandatory_extensions=[{"name": "B", "version": ">= 1"}])
     assert closed.compatible_with(needs_b).status is ArchitectureCheckStatus.UNSAT
+
+
+def write_config(path, kind="partially configured", **changes):
+    data = {
+        "$schema": "config_schema.json#",
+        "kind": "architecture configuration",
+        "type": kind,
+        "name": path.stem,
+        "description": "test",
+    }
+    if kind == "partially configured":
+        data["mandatory_extensions"] = []
+    data.update(changes)
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+def full_config(path, extensions, **changes):
+    params = {"MXLEN": 32, **({"P": 2} if "B" in extensions else {})}
+    return write_config(
+        path,
+        "fully configured",
+        implemented_extensions=[{"name": name, "version": "1.0.0"} for name in extensions],
+        params=params,
+        **changes,
+    )
+
+
+def test_compatible_pointer_requires_full_config_to_meet_listed_config(database, tmp_path):
+    write_config(tmp_path / "needs_b.yaml", mandatory_extensions=[{"name": "B", "version": ">= 1"}])
+
+    missing = full_config(tmp_path / "missing.yaml", ["A"], compatible="./needs_b.yaml")
+    result = database.configure(Configuration.load(missing)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    assert [item.code for item in result.diagnostics] == ["incompatible"]
+    assert "not compatible with `needs_b`" in result.diagnostics[0].message
+    assert "configuration excludes extension B" in result.diagnostics[0].message
+
+    meets = full_config(tmp_path / "meets.yaml", ["A", "B"], compatible=["needs_b.yaml"])
+    assert database.configure(Configuration.load(meets)).check_compatible().valid
+
+
+def test_compatible_pointers_are_transitive_and_stop_at_cycles(database, tmp_path):
+    (tmp_path / "sub").mkdir()
+    write_config(
+        tmp_path / "sub" / "needs_b.yaml", mandatory_extensions=[{"name": "B", "version": ">= 1"}]
+    )
+    # A nested pointer is taken from the directory of the configuration that declares it.
+    write_config(tmp_path / "middle.yaml", compatible=["./sub/needs_b.yaml", "./top.yaml"])
+    top = full_config(tmp_path / "top.yaml", ["A"], compatible="./middle.yaml")
+
+    result = database.configure(Configuration.load(top)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    messages = [item.message for item in result.diagnostics]
+    assert len(messages) == 1
+    assert "not compatible with `needs_b`" in messages[0]
+
+
+def test_unresolvable_compatible_pointer_is_reported(database, tmp_path):
+    bad = full_config(tmp_path / "bad.yaml", ["A"], compatible=["no/such/config", "./gone.yaml"])
+    result = database.configure(Configuration.load(bad)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    assert [item.code for item in result.diagnostics] == ["compatible-pointer"] * 2
+    assert "Cannot resolve compatible pointer 'no/such/config'" in result.diagnostics[0].message
+    assert "Cannot resolve compatible pointer './gone.yaml'" in result.diagnostics[1].message
+
+
+def test_compatible_pointer_names_a_repository_configuration(tmp_path):
+    owner = Configuration.load(write_config(tmp_path / "owner.yaml"))
+    assert owner.load_compatible("profile/RVA23S64").name == "RVA23S64"
+    assert owner.load_compatible("rv64").name == "rv64"
+
+
+def test_compatible_pointer_to_a_config_with_the_same_name_is_still_checked(database, tmp_path):
+    write_config(
+        tmp_path / "other.yaml",
+        name="same",
+        mandatory_extensions=[{"name": "B", "version": ">= 1"}],
+    )
+    top = full_config(tmp_path / "top.yaml", ["A"], name="same", compatible="./other.yaml")
+    result = database.configure(Configuration.load(top)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    assert [item.code for item in result.diagnostics] == ["incompatible"]
+
+
+def test_invalid_compatible_config_reports_its_own_diagnostics(database, tmp_path):
+    write_config(tmp_path / "broken.yaml", params={"NO_SUCH_PARAMETER": 1})
+    top = full_config(tmp_path / "top.yaml", ["A"], compatible="./broken.yaml")
+    result = database.configure(Configuration.load(top)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    assert [item.code for item in result.diagnostics] == ["unknown-parameter"]
+    assert "Compatible configuration `broken` is invalid" in result.diagnostics[0].message
+    assert "NO_SUCH_PARAMETER" in result.diagnostics[0].message
+
+
+def test_bundled_config_resolves_from_the_package_not_the_working_directory(tmp_path, monkeypatch):
+    from riscv_udb.resources import package_data_root
+
+    (tmp_path / "cfgs").mkdir()
+    (tmp_path / "cfgs" / "rv64.yaml").write_text("not a configuration\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    bundled = Configuration.load("rv64")
+    assert bundled.document_path() == package_data_root().joinpath("cfgs", "rv64.yaml")
+
+
+def test_self_contradictory_compatible_config_is_reported_as_invalid(database, tmp_path):
+    write_config(
+        tmp_path / "contradictory.yaml",
+        mandatory_extensions=[{"name": "B", "version": ">= 1"}],
+        prohibited_extensions=[{"name": "B", "version": ">= 1"}],
+    )
+    top = full_config(tmp_path / "top.yaml", ["A", "B"], compatible="./contradictory.yaml")
+    result = database.configure(Configuration.load(top)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    assert result.diagnostics
+    assert all(item.code != "incompatible" for item in result.diagnostics)
+    assert all(
+        "Compatible configuration `contradictory` is invalid" in item.message
+        for item in result.diagnostics
+    )
+
+
+def test_explicit_relative_config_file_is_not_taken_for_a_bundled_one(tmp_path, monkeypatch):
+    (tmp_path / "cfgs").mkdir()
+    write_config(tmp_path / "cfgs" / "rv64.yaml")
+    monkeypatch.chdir(tmp_path)
+    local = Configuration.load(Path("cfgs/rv64.yaml"))
+    assert local.document_path() == Path("cfgs/rv64.yaml")
+
+
+def test_listed_configs_must_be_compatible_with_each_other_too(database, tmp_path):
+    write_config(tmp_path / "needs_b.yaml", mandatory_extensions=[{"name": "B", "version": ">= 1"}])
+    write_config(tmp_path / "no_b.yaml", prohibited_extensions=[{"name": "B", "version": ">= 0"}])
+    write_config(tmp_path / "needs_a.yaml", mandatory_extensions=[{"name": "A", "version": ">= 1"}])
+
+    # This partially configured config leaves B open, so it is compatible with each listed
+    # config on its own, but no implementation can both have and lack B.
+    both = write_config(tmp_path / "both.yaml", compatible=["./needs_b.yaml", "./no_b.yaml"])
+    result = database.configure(Configuration.load(both)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    assert [item.code for item in result.diagnostics] == ["incompatible"]
+    assert "with `needs_b`, `no_b` together" in result.diagnostics[0].message
+
+    fine = write_config(tmp_path / "fine.yaml", compatible=["./needs_b.yaml", "./needs_a.yaml"])
+    assert database.configure(Configuration.load(fine)).check_compatible().valid
+
+
+def test_invalid_owner_is_reported_as_itself_not_as_the_listed_config(database, tmp_path):
+    write_config(tmp_path / "needs_a.yaml", mandatory_extensions=[{"name": "A", "version": ">= 1"}])
+    owner = write_config(
+        tmp_path / "owner.yaml",
+        mandatory_extensions=[{"name": "Xnosuch", "version": ">= 1"}],
+        compatible="./needs_a.yaml",
+    )
+    result = database.configure(Configuration.load(owner)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    assert [item.code for item in result.diagnostics] == ["unknown-extension"]
+    assert "needs_a" not in result.diagnostics[0].message
+
+
+def test_unsatisfiable_owner_is_rejected_even_without_listed_configs(database, tmp_path):
+    owner = write_config(
+        tmp_path / "owner.yaml",
+        mandatory_extensions=[{"name": "B", "version": ">= 1"}],
+        prohibited_extensions=[{"name": "A", "version": ">= 0"}],
+    )
+    result = database.configure(Configuration.load(owner)).check_compatible()
+    assert result.status is ArchitectureCheckStatus.UNSAT
+    assert [item.code for item in result.diagnostics] == ["unsatisfiable"]
+
+
+def test_yaml_pointer_is_a_file_next_to_the_config_not_a_bundled_config(tmp_path):
+    write_config(tmp_path / "rv64.yaml", name="local")
+    owner = Configuration.load(write_config(tmp_path / "owner.yaml"))
+    assert owner.load_compatible("rv64.yaml").name == "local"
+    assert owner.load_compatible("rv64").name == "rv64"
 
 
 def test_parameters_and_object_queries(database):
