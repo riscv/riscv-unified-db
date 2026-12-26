@@ -57,6 +57,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].SE0 == 1'b0){
         return 0;
       }
@@ -73,6 +74,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].ENVCFG == 1'b0){
         return 0;
       }
@@ -94,6 +96,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].CSRIND == 1'b0){
         return 0;
       }
@@ -111,6 +114,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].AIA == 1'b0){
         return 0;
       }
@@ -130,6 +134,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].IMSIC == 1'b0){
         return 0;
       }
@@ -146,6 +151,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].CONTEXT == 1'b0){
         return 0;
       }
@@ -161,6 +167,7 @@ fields:
     type: RW
     reset_value: 0
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].CTR == 1'b0){
         return 0;
       }
@@ -176,6 +183,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].JVT == 1'b0){
         return 0;
       }
@@ -197,6 +205,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].FCSR == 1'b0){
         return 0;
       }
@@ -211,11 +220,13 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].C == 1'b0){
         return 0;
       }
       return csr_value.C;
 sw_read(): |
+  check_stateen0_se0_access($encoding);
   # for every bit in an mstateen CSR that is zero, the same bit
   # appears as read-only zero in the matching hstateen CSR
 
