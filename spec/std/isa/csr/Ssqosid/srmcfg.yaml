@@ -67,7 +67,7 @@ fields:
       return (RCID_WIDTH == 0) ? 0 : UNDEFINED_LEGAL;
     sw_write(csr_value): |
       if (implemented?(ExtensionName::Smstateen)) {
-        if (mode() < PrivilegeMode::M && CSR[mstateen0].SRMCFG == 0) {
+        if (mode() != PrivilegeMode::M && CSR[mstateen0].SRMCFG == 0) {
           raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
         }
         if (virtual_mode?() && CSR[mstateen0].SRMCFG == 1) {
@@ -91,7 +91,7 @@ fields:
       return (MCID_WIDTH == 0) ? 0 : UNDEFINED_LEGAL;
     sw_write(csr_value): |
       if (implemented?(ExtensionName::Smstateen)) {
-        if (mode() < PrivilegeMode::M && CSR[mstateen0].SRMCFG == 0) {
+        if (mode() != PrivilegeMode::M && CSR[mstateen0].SRMCFG == 0) {
           raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
         }
         if (virtual_mode?() && CSR[mstateen0].SRMCFG == 1) {
@@ -106,7 +106,7 @@ fields:
 
 sw_read(): |
   if (implemented?(ExtensionName::Smstateen)) {
-    if (mode() < PrivilegeMode::M && CSR[mstateen0].SRMCFG == 0) {
+    if (mode() != PrivilegeMode::M && CSR[mstateen0].SRMCFG == 0) {
       raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
     }
     if (virtual_mode?() && CSR[mstateen0].SRMCFG == 1) {
@@ -117,4 +117,4 @@ sw_read(): |
       raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
     }
   }
-  return $bits(CSR[mstateen0]);
+  return $bits(CSR[srmcfg]);
