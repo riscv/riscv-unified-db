@@ -6,7 +6,7 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: orc.b
-long_name: Bitware OR-combine, byte granule
+long_name: Bitwise OR-Combine, byte granule
 description: |
   Combines the bits within each byte using bitwise logical OR. This sets the bits
   of each byte in the result xd to all zeros if no bit within the respective byte
