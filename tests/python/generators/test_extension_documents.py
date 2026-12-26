@@ -146,6 +146,45 @@ def test_field_summary_flag_never_evaluates_excluded_descriptions(architecture):
     assert "[[udb-csrfield-fcsr-FRM]]FRM" in text
 
 
+def _csr_sections(architecture):
+    from riscv_udb.generators.extension_docs.compiler import DocumentCompiler
+    from riscv_udb.generators.extension_docs.csrs import CsrSections
+    from riscv_udb.generators.extension_docs.model import SelectionQueries
+
+    return CsrSections(
+        architecture,
+        DocumentCompiler(architecture),
+        SelectionQueries(architecture),
+        DocumentOptions(),
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "field"),
+    [
+        ("mepc", "CSR[misa].MXL"),
+        ("sepc", "CSR[mstatus].SXL"),
+        ("vsepc", "CSR[hstatus].VSXL"),
+    ],
+)
+def test_dynamic_csr_length_uses_the_mxl_encoding(architecture, name, field):
+    # Every XL field uses the misa.MXL encoding: 1 is XLEN 32 and 2 is XLEN 64.
+    sections = _csr_sections(architecture)
+    csr = architecture.database.csr(name)
+    assert sections.length_condition(csr, 32) == f"{field} == 1"
+    assert sections.length_condition(csr, 64) == f"{field} == 2"
+
+
+def test_dynamic_field_location_uses_the_mxl_encoding(architecture):
+    sections = _csr_sections(architecture)
+    csr = architecture.database.csr("mstatus")
+    field = next(item for item in sections.descriptors["mstatus"].fields if item.name == "SD")
+    assert sections.dynamic_location(csr, field)
+    assert sections.location_pretty(csr, field) == (
+        "* 31 when CSR[misa].MXL == 1\n* 63 when CSR[misa].MXL == 2\n"
+    )
+
+
 def test_absent_native_operation_is_not_replaced_with_a_placeholder(architecture):
     from riscv_udb.generators.extension_docs.compiler import DocumentCompiler
     from riscv_udb.generators.extension_docs.instructions import InstructionSections

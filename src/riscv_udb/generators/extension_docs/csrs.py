@@ -37,6 +37,9 @@ _XLEN_FIELD = {
     "VS": "CSR[hstatus].VSXL",
     "VU": "CSR[vsstatus].UXL",
 }
+# Every XL field (misa.MXL, mstatus.SXL/UXL, hstatus.VSXL, vsstatus.UXL) uses the
+# misa.MXL encoding: 1 means XLEN 32 and 2 means XLEN 64.
+_XLEN_ENCODING = {32: 1, 64: 2}
 _MODES = {
     "M": ("M",),
     "D": ("M", "D"),
@@ -129,7 +132,7 @@ class CsrSections:
         self.cache = {}
 
     def length_condition(self, csr: Csr, base: int) -> str:
-        encoding = {32: 0, 64: 1}[base]
+        encoding = _XLEN_ENCODING[base]
         length = csr.data["length"]
         modes = {"MXLEN": "M", "SXLEN": "S", "VSXLEN": "VS"}
         if length in modes:
@@ -170,8 +173,8 @@ class CsrSections:
             mode = csr.data["priv_mode"]
             return (
                 "\n".join(
-                    f"* {text(base)} when {_XLEN_FIELD[mode]} == {index}"
-                    for index, base in enumerate((32, 64))
+                    f"* {text(base)} when {_XLEN_FIELD[mode]} == {_XLEN_ENCODING[base]}"
+                    for base in (32, 64)
                 )
                 + "\n"
             )

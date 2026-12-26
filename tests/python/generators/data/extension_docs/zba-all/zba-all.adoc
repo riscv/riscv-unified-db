@@ -794,6 +794,41 @@ None
 
 |===
 
+[#udb-function-clear_shared_pointer_masking]
+=== clear_shared_pointer_masking
+
+Called after every privilege mode change. xref:#udb-csr-senvcfg[`senvcfg`] is shared: it controls
+VU-mode in a virtual mode and U-mode otherwise. When the mode it controls
+after the change runs with XLEN=32, xref:#udb-csrfield-senvcfg-PMM[`senvcfg.PMM`] is cleared, even though
+no XL field was written (for example on entry to an RV32 guest, or on a
+return from a guest to a host whose U-mode runs with XLEN=32).
+
+
+[cols="1,4"]
+|===
+h| Return Type h| `void`
+h| Arguments
+a|
+
+None
+
+|===
+
+[source,idl,subs="specialchars,macros"]
+----
+if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::Ssnpm)) {
+  PrivilegeMode controlled_mode = PrivilegeMode::U;
+  if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H)) {
+    if pass:[(]xref:#udb-function-virtual_mode?[virtual_mode?]pass:[(])) {
+      controlled_mode = PrivilegeMode::VU;
+    }
+  }
+  if pass:[(]xref:#udb-function-pointer_masking_xlen32?[pointer_masking_xlen32?]pass:[(]controlled_mode)) {
+    CSR[xref:#udb-csr-senvcfg[senvcfg]].xref:#udb-csrfield-senvcfg-PMM[PMM] = 0;
+  }
+}
+----
+
 [#udb-function-creg2reg]
 === creg2reg
 
@@ -1075,6 +1110,159 @@ h! `PrivilegeMode`
 
 |===
 
+[#udb-function-pointer_masking_s_xlen32?]
+=== pointer_masking_s_xlen32?
+
+Returns true when S-mode currently runs with XLEN=32. A fixed SXLEN is
+taken from its parameter; xref:#udb-csrfield-mstatus-SXL[`mstatus.SXL`] is only read when SXLEN is
+mutable. The other pointer masking XLEN helpers call this one, so it
+must not call them.
+
+
+[cols="1,4"]
+|===
+h| Return Type h| `Boolean`
+h| Arguments
+a|
+
+None
+
+|===
+
+[source,idl,subs="specialchars,macros"]
+----
+if pass:[(]MXLEN == 32) {
+  return true;
+} else {
+  if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::S)) {
+    if pass:[(]$array_size(SXLEN) == 1) {
+      return SXLEN[0] == 32;
+    }
+    return CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-SXL[SXL] == $bits(XRegWidth::XLEN32);
+  }
+  return false;
+}
+----
+
+[#udb-function-pointer_masking_vu_xlen32?]
+=== pointer_masking_vu_xlen32?
+
+Returns true when VU-mode runs with XLEN=32, taking `vsxl` as the value of
+xref:#udb-csrfield-hstatus-VSXL[`hstatus.VSXL`] and `uxl` as the value of xref:#udb-csrfield-vsstatus-UXL[`vsstatus.UXL`]. A write to
+xref:#udb-csr-hstatus[`hstatus`] passes the values it leaves, so that HUPMM is checked against
+the same write.
+
+
+[cols="1,4"]
+|===
+h| Return Type h| `Boolean`
+h| Arguments
+a|
+
+[cols="1,4,4"]
+!===
+! Idx ! Type ! Name
+
+! 0
+h! `Bits<2>`
+! vsxl
+! 1
+h! `Bits<2>`
+! uxl
+!===
+
+|===
+
+[source,idl,subs="specialchars,macros"]
+----
+if pass:[(]MXLEN == 32) {
+  return true;
+} else {
+  if pass:[(]xref:#udb-function-pointer_masking_s_xlen32?[pointer_masking_s_xlen32?]pass:[(])) {
+    return true;
+  }
+  if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H)) {
+    if pass:[(]$array_size(VSXLEN) == 1) {
+      if pass:[(]VSXLEN[0] == 32) {
+        return true;
+      }
+    } else if pass:[(]vsxl == $bits(XRegWidth::XLEN32)) {
+      return true;
+    }
+    if pass:[(]$array_size(VUXLEN) == 1) {
+      return VUXLEN[0] == 32;
+    }
+    return uxl == $bits(XRegWidth::XLEN32);
+  }
+  return false;
+}
+----
+
+[#udb-function-pointer_masking_xlen32?]
+=== pointer_masking_xlen32?
+
+Returns true when privilege mode `mode` currently runs with XLEN=32, as the
+pointer masking XLEN rules need it. A narrower parent mode forces its
+children: S-mode at XLEN=32 forces U-mode, VS-mode and VU-mode to XLEN=32,
+and VS-mode at XLEN=32 forces VU-mode to XLEN=32. A fixed XLEN is taken
+from its parameter; the XL field is only read when that XLEN is mutable.
+
+
+[cols="1,4"]
+|===
+h| Return Type h| `Boolean`
+h| Arguments
+a|
+
+[cols="1,4,4"]
+!===
+! Idx ! Type ! Name
+
+! 0
+h! `PrivilegeMode`
+! mode
+!===
+
+|===
+
+[source,idl,subs="specialchars,macros"]
+----
+if pass:[(]MXLEN == 32) {
+  return true;
+} else {
+  Boolean s32 = xref:#udb-function-pointer_masking_s_xlen32?[pointer_masking_s_xlen32?]pass:[(]);
+  if pass:[(]mode == PrivilegeMode::M) {
+    return false;
+  } else if pass:[(]mode == PrivilegeMode::S) {
+    return s32;
+  } else if pass:[(]mode == PrivilegeMode::U) {
+    if pass:[(]s32) {
+      return true;
+    }
+    if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::U)) {
+      if pass:[(]$array_size(UXLEN) == 1) {
+        return UXLEN[0] == 32;
+      }
+      return CSR[xref:#udb-csr-mstatus[mstatus]].xref:#udb-csrfield-mstatus-UXL[UXL] == $bits(XRegWidth::XLEN32);
+    }
+    return false;
+  }
+  if pass:[(]xref:#udb-function-implemented?[implemented?]pass:[(]ExtensionName::H)) {
+    if pass:[(]mode == PrivilegeMode::VS) {
+      if pass:[(]s32) {
+        return true;
+      }
+      if pass:[(]$array_size(VSXLEN) == 1) {
+        return VSXLEN[0] == 32;
+      }
+      return CSR[xref:#udb-csr-hstatus[hstatus]].xref:#udb-csrfield-hstatus-VSXL[VSXL] == $bits(XRegWidth::XLEN32);
+    }
+    return xref:#udb-function-pointer_masking_vu_xlen32?[pointer_masking_vu_xlen32?]pass:[(]CSR[xref:#udb-csr-hstatus[hstatus]].xref:#udb-csrfield-hstatus-VSXL[VSXL], CSR[xref:#udb-csr-vsstatus[vsstatus]].xref:#udb-csrfield-vsstatus-UXL[UXL]);
+  }
+  return false;
+}
+----
+
 [#udb-function-raise]
 === raise
 
@@ -1335,6 +1523,7 @@ h! `PrivilegeMode`
 if pass:[(]new_mode != current_mode) {
   xref:#udb-function-notify_mode_change[notify_mode_change]pass:[(]new_mode, current_mode);
   current_mode = new_mode;
+  xref:#udb-function-clear_shared_pointer_masking[clear_shared_pointer_masking]pass:[(]);
   xref:#udb-function-refresh_pending_interrupts[refresh_pending_interrupts]pass:[(]);
 }
 ----
@@ -1467,6 +1656,27 @@ a|
 None
 
 |===
+
+[#udb-function-virtual_mode?]
+=== virtual_mode?
+
+Returns True if the current mode is virtual (VS or VU).
+
+
+[cols="1,4"]
+|===
+h| Return Type h| `Boolean`
+h| Arguments
+a|
+
+None
+
+|===
+
+[source,idl,subs="specialchars,macros"]
+----
+return (xref:#udb-function-mode[mode]pass:[(]) == PrivilegeMode::VS) || (xref:#udb-function-mode[mode]pass:[(]) == PrivilegeMode::VU);
+----
 
 [#udb-function-vstval_for]
 === vstval_for
