@@ -8,7 +8,9 @@ kind: instruction
 name: vaesz.vs
 long_name: Vector AES round zero
 description: |
-  No description available.
+  Performs a round-zero AES block cipher operation, used for both encryption and decryption. Each round state element group in vd is XORed with the round key in the scalar element group in vs2, which is used for every element group. The new round state is written to vd.
+
+  There is only a .vs form, since a .vv form would be the same as `vxor.vv vd, vs2, vd`.
 definedBy:
   extension:
     name: Zvkned
