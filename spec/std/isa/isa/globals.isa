@@ -433,8 +433,8 @@ function mtval_readonly? {
       REPORT_VA_IN_MTVAL_ON_STORE_AMO_PAGE_FAULT ||
       REPORT_VA_IN_MTVAL_ON_INSTRUCTION_PAGE_FAULT ||
       REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION ||
-      REPORT_CAUSE_IN_MTVAL_ON_SHADOW_STACK_SOFTWARE_CHECK ||
-      REPORT_CAUSE_IN_MTVAL_ON_LANDING_PAD_SOFTWARE_CHECK
+      implemented?(ExtensionName::Zicfilp) ||
+      implemented?(ExtensionName::Zicfiss)
       # || implemented?(ExtensionName::Sdext)
     );
   }
@@ -459,8 +459,8 @@ function stval_readonly? {
         REPORT_VA_IN_STVAL_ON_STORE_AMO_PAGE_FAULT ||
         REPORT_VA_IN_STVAL_ON_INSTRUCTION_PAGE_FAULT ||
         REPORT_ENCODING_IN_STVAL_ON_ILLEGAL_INSTRUCTION ||
-        REPORT_CAUSE_IN_STVAL_ON_SHADOW_STACK_SOFTWARE_CHECK ||
-        REPORT_CAUSE_IN_STVAL_ON_LANDING_PAD_SOFTWARE_CHECK
+        implemented?(ExtensionName::Zicfilp) ||
+        implemented?(ExtensionName::Zicfiss)
         # || implemented?(ExtensionName::Sdext)
       );
     } else {
@@ -488,8 +488,8 @@ function vstval_readonly? {
         REPORT_VA_IN_VSTVAL_ON_STORE_AMO_PAGE_FAULT ||
         REPORT_VA_IN_VSTVAL_ON_INSTRUCTION_PAGE_FAULT ||
         REPORT_ENCODING_IN_VSTVAL_ON_ILLEGAL_INSTRUCTION ||
-        REPORT_CAUSE_IN_VSTVAL_ON_SHADOW_STACK_SOFTWARE_CHECK ||
-        REPORT_CAUSE_IN_VSTVAL_ON_LANDING_PAD_SOFTWARE_CHECK
+        implemented?(ExtensionName::Zicfilp) ||
+        implemented?(ExtensionName::Zicfiss)
         # || implemented?(ExtensionName::Sdext)
       );
     } else {
@@ -529,8 +529,7 @@ function mtval_for {
     } else if (exception_code == ExceptionCode::IllegalInstruction) {
       return REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION ? tval : 0;
     } else if (exception_code == ExceptionCode::SoftwareCheck) {
-      # software check options are more fine-grained (per-software-check type), so always use tval,
-      # which must be config-checked at the call site
+      # xtval always holds the software-check cause
       return tval;
     } else {
       return 0;
@@ -569,8 +568,7 @@ function stval_for {
     } else if (exception_code == ExceptionCode::IllegalInstruction) {
       return REPORT_ENCODING_IN_STVAL_ON_ILLEGAL_INSTRUCTION ? tval : 0;
     } else if (exception_code == ExceptionCode::SoftwareCheck) {
-      # software checks have a fine-grained implementation option (per-software-check type), so always use tval,
-      # which must be config-checked at the call site
+      # xtval always holds the software-check cause
       return tval;
     } else {
       return 0;
@@ -609,8 +607,7 @@ function vstval_for {
     } else if (exception_code == ExceptionCode::IllegalInstruction) {
       return REPORT_ENCODING_IN_VSTVAL_ON_ILLEGAL_INSTRUCTION ? tval : 0;
     } else if (exception_code == ExceptionCode::SoftwareCheck) {
-      # software checks have a fine-grained implementation option (per-software-check type), so always use tval,
-      #  which must be config-checked at the call site
+      # xtval always holds the software-check cause
       return tval;
     } else {
       return 0;

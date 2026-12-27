@@ -326,7 +326,6 @@ params:
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_PAGE_FAULT: true
   REPORT_VA_IN_MTVAL_ON_INSTRUCTION_PAGE_FAULT: true
   REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION: true
-  # REPORT_CAUSE_IN_MTVAL_ON_SOFTWARE_CHECK: true
   MTVAL_WIDTH: 64 # must check that this can hold any valid VA if any REPORT_VA* or Sdext, and, if REPORT_ENCODING*, at least [MXLEN, ILEN].min bits
 
   REPORT_VA_IN_STVAL_ON_BREAKPOINT: true
@@ -340,7 +339,6 @@ params:
   REPORT_VA_IN_STVAL_ON_STORE_AMO_PAGE_FAULT: true
   REPORT_VA_IN_STVAL_ON_INSTRUCTION_PAGE_FAULT: true
   REPORT_ENCODING_IN_STVAL_ON_ILLEGAL_INSTRUCTION: true
-  # REPORT_CAUSE_IN_STVAL_ON_SOFTWARE_CHECK: true
   STVAL_WIDTH: 64 # must check that this can hold any valid VA, and, if REPORT_ENCODING*, at least [SXLEN, ILEN].min bits
 
   REPORT_VA_IN_VSTVAL_ON_BREAKPOINT: true
@@ -354,7 +352,6 @@ params:
   REPORT_VA_IN_VSTVAL_ON_STORE_AMO_PAGE_FAULT: true
   REPORT_VA_IN_VSTVAL_ON_INSTRUCTION_PAGE_FAULT: true
   REPORT_ENCODING_IN_VSTVAL_ON_ILLEGAL_INSTRUCTION: true
-  # REPORT_CAUSE_IN_VSTVAL_ON_SOFTWARE_CHECK: true
   # VSTVAL_WIDTH not needed; "vstval is a WARL register that must be able to hold the same set of values that stval can hold"
 
   # address of the unified discovery configuration data structure
