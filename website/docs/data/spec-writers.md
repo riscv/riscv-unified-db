@@ -8,6 +8,9 @@ sidebar_position: 1
 This guide tells how to add or change specification data: extensions, instructions, CSRs, and
 parameters.
 
+For the complete set of deliverables for a new extension, see
+[Representing a New Extension](./adding-extension.md).
+
 ## Set up a checkout
 
 Development uses [mise](https://mise.jdx.dev). Install mise, then run these commands:
