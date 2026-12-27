@@ -181,7 +181,6 @@ configuration.
 | `./do build:iss`               | `mise run build:hart [-c CFG]` (default `rv64`)                                            |
 | `./do test:cpp_hart`           | `mise run test:hart`                                                    |
 | `./do test:riscv_tests`        | `mise run test:riscv-tests --xlen 32\|64`                               |
-| `./do test:riscv_vector_tests` | `mise run test:riscv-vector-tests`                                      |
 | `./do test:schema`             | `riscv-udb validate data`                                                     |
 | `./do test:idl CFG=...`        | `riscv-udb validate idl [-c CFG]`, or `mise run check:idl [-c CFG]`               |
 | `./do test:inst_encodings`     | `riscv-udb validate encodings`                                                |

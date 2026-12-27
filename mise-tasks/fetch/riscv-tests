@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+#MISE description="Download the precompiled riscv-tests ELFs from sail-riscv-tests"
+set -euo pipefail
+
+# Release of https://github.com/riscv-software-src/sail-riscv-tests
+version=2026-12-16
+dest=gen/sail-riscv-tests/riscv-tests
+
+[ "$(cat "$dest/.version" 2>/dev/null)" = "$version" ] && exit 0
+rm -rf "$dest" && mkdir -p "$dest"
+curl -fsSL "https://github.com/riscv-software-src/sail-riscv-tests/releases/download/$version/riscv-tests.tar.gz" |
+  tar -xz -C "$dest"
+echo "$version" >"$dest/.version"
