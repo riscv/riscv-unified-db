@@ -193,7 +193,7 @@ class AryElementAssignment(Node):
                 self.type_error(
                     f"Array index ({self.index.text} = {index}) out of range (must be nonnegative)"
                 )
-            if dtype.width != WIDTH_UNKNOWN and index >= dtype.width:
+            elif dtype.width != WIDTH_UNKNOWN and index >= dtype.width:
                 self.type_error(
                     f"Array index ({self.index.text} = {index}) out of range (< {dtype.width})"
                 )

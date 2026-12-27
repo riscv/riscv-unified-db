@@ -74,6 +74,23 @@ def test_array_element_assignment_rejects_known_negative_index():
     assert "out of range" in result["message"]
 
 
+def test_unknown_width_array_assignment_rejects_known_negative_index():
+    result = run_semantic_case(
+        {
+            "root": "function_body",
+            "text": "ary[idx] = 7;",
+            "setup": {
+                "vars": [
+                    {"name": "ary", "type": {"width": "unknown", "array": "Bits<8>"}},
+                    {"name": "idx", "type": "signed Bits<8>", "value": -1},
+                ]
+            },
+        }
+    )
+    assert result["error"] == "type"
+    assert "out of range" in result["message"]
+
+
 def test_array_element_access_allows_unknown_index():
     result = run_semantic_case(
         {
