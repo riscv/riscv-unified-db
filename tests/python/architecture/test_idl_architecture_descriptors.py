@@ -256,3 +256,24 @@ def test_genuine_symbolic_xlen_function_checks_without_forcing_rv32_only_fields(
     assert compiled.effective_xlen is None
     assert compiled.symtab.get("MXLEN").value is None
     assert compiled.expected_return_type.width == 8
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("implemented", [True, False])
+def test_genuine_marchid_mimpid_reset_values_follow_implemented_params(implemented):
+    root = Path(__file__).resolve().parents[3]
+    text = (root / "cfgs/rv32-riscv-tests.yaml").read_text(encoding="utf-8")
+    if not implemented:
+        lines = [
+            line
+            for line in text.splitlines()
+            if not line.strip().startswith(("ARCH_ID_VALUE:", "IMP_ID_VALUE:"))
+        ]
+        text = "\n".join(lines) + "\n"
+        for param in ("MARCHID_IMPLEMENTED", "MIMPID_IMPLEMENTED"):
+            text = text.replace(f"{param}: true", f"{param}: false")
+    database = Database.from_path(root / "spec/std/isa", schemas_path=root / "spec/schemas")
+    configuration = Configuration.from_yaml(text, source="rv32-riscv-tests.yaml")
+    table = ArchitectureCompiler(database.configure(configuration)).global_symbol_table
+    resets = {name: table.csr_hash[name].fields[0].reset_value for name in ("marchid", "mimpid")}
+    assert resets == ({"marchid": 1, "mimpid": 0} if implemented else {"marchid": 0, "mimpid": 0})
