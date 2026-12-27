@@ -50,3 +50,25 @@ TEST_CASE("highest_set_bit finds the top set bit", "[util]") {
 
   delete hart_base;
 }
+
+// Regression test: accesses outside RAM, such as a store to a CLINT below the
+// RAM base, used to index past the memory buffer and crash the ISS.
+TEST_CASE("IssSocModel ignores accesses outside RAM", "[util]") {
+  constexpr uint64_t base = 0x80000000;
+  constexpr uint64_t size = 0x1000;
+  IssSocModel soc(size, base);
+
+  soc.write_physical_memory_64(base, 0x0123456789abcdef);
+  REQUIRE(soc.read_physical_memory_64(base) == 0x0123456789abcdef);
+  soc.write_physical_memory_32(base + size - 4, 0xdeadbeef);
+  REQUIRE(soc.read_physical_memory_32(base + size - 4) == 0xdeadbeef);
+
+  // below RAM, past its end, and straddling its last byte
+  for (uint64_t addr : {uint64_t{0x02000000}, base - 1, base + size, base + size - 4,
+                        ~uint64_t{0} - 3}) {
+    soc.write_physical_memory_64(addr, ~uint64_t{0});
+    REQUIRE(soc.read_physical_memory_64(addr) == 0);
+  }
+  REQUIRE(soc.read_physical_memory_32(base + size - 4) == 0xdeadbeef);
+  REQUIRE(soc.read_physical_memory_64(base) == 0x0123456789abcdef);
+}
