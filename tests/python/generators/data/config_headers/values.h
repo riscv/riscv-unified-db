@@ -13,6 +13,9 @@
  *                         #define UDB_NAME_MASK      (bit <index> set when element <index> is true)
  *   Integer arrays:       #define UDB_NAME_<value>   (one per unique element, sorted)
  *   String arrays:        #define UDB_NAME_<VALUE>   (one per unique element, sanitized)
+ *   Fixed-length integer and string arrays (minItems equals maxItems) also get:
+ *                         #define UDB_NAME_IDX<index> value   (integer arrays)
+ *                         #define UDB_NAME_IDX<index>_<VALUE> (string arrays)
  */
 
 #ifndef UDB_CFG_HEADER____DEMO_H
@@ -29,11 +32,19 @@
 #define UDB_INTS_0
 #define UDB_INTS_2
 #define UDB_INTS_10
+#define UDB_INTS_IDX0 10
+#define UDB_INTS_IDX1 2
+#define UDB_INTS_IDX2 10
+#define UDB_INTS_IDX3 0
 #define UDB_MXLEN 32
 #define UDB_MXLEN_32
 #define UDB_STR_MIXED_CASE_VALUE
 #define UDB_STRINGS_A_B
 #define UDB_STRINGS_Z
+#define UDB_STRINGS_IDX0_Z
+#define UDB_STRINGS_IDX1_A_B
+#define UDB_STRINGS_IDX2_A_B
+#define UDB_STRINGS_IDX3_Z
 #define UDB_TRUE
 #define UDB_U32_MAX 4294967295
 #define UDB_U32_MAX_4294967295

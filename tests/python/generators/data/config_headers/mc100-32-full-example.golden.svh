@@ -12,6 +12,9 @@
 //                         `define UDB_NAME_MASK      (bit <index> set when element <index> is true)
 //   Integer arrays:       `define UDB_NAME_<value>   (one per unique element, sorted)
 //   String arrays:        `define UDB_NAME_<VALUE>   (one per unique element, sanitized)
+//   Fixed-length integer and string arrays (minItems equals maxItems) also get:
+//                         `define UDB_NAME_IDX<index> value   (integer arrays)
+//                         `define UDB_NAME_IDX<index>_<VALUE> (string arrays)
 
 `ifndef UDB_CFG_MC100_32_FULL_SVH
 `define UDB_CFG_MC100_32_FULL_SVH

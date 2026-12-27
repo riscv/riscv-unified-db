@@ -26,18 +26,18 @@ FIXTURES = Path(__file__).with_name("data") / "config_headers"
 GOLDEN = FIXTURES / "mc100-32-full-example.golden"
 
 
-def configured(params=None, *, versions=None, name="Header -- demo"):
+def configured(params=None, *, versions=None, name="Header -- demo", variable_length=()):
     values = {"MXLEN": 32, **(params or {})}
     extensions = versions if versions is not None else [["Xdemo", "1.0"]]
 
-    def schema(value):
+    def schema(key, value):
         kinds = {bool: "boolean", int: "integer", str: "string"}
         if isinstance(value, list):
             return {
                 "type": "array",
                 "items": {"type": kinds[type(value[0])] if value else "boolean"},
                 "minItems": len(value),
-                "maxItems": len(value),
+                "maxItems": len(value) + (1 if key in variable_length else 0),
             }
         return {"type": kinds[type(value)]}
 
@@ -52,7 +52,7 @@ def configured(params=None, *, versions=None, name="Header -- demo"):
                 "kind": "parameter",
                 "name": key,
                 "definedBy": True,
-                "schema": schema(value),
+                "schema": schema(key, value),
             }
             for key, value in values.items()
         },
@@ -107,6 +107,8 @@ def test_parameter_macros(language, directive):
     zero = "0" if language == "c" else "32'h0"
     width = "32" if language == "c" else "32'h20"
     mask = "0xA" if language == "c" else "32'hA"
+    two = "2" if language == "c" else "32'h2"
+    ten = "10" if language == "c" else "32'hA"
     assert macros == [
         f"{directive} UDB_BOOLS_1",
         f"{directive} UDB_BOOLS_3",
@@ -116,16 +118,34 @@ def test_parameter_macros(language, directive):
         f"{directive} UDB_INTS_0",
         f"{directive} UDB_INTS_2",
         f"{directive} UDB_INTS_10",
+        f"{directive} UDB_INTS_IDX0 {ten}",
+        f"{directive} UDB_INTS_IDX1 {two}",
+        f"{directive} UDB_INTS_IDX2 {ten}",
+        f"{directive} UDB_INTS_IDX3 {zero}",
         f"{directive} UDB_MXLEN {width}",
         f"{directive} UDB_MXLEN_32",
         f"{directive} UDB_STR_MIXED_CASE_VALUE",
         f"{directive} UDB_STRINGS_A_B",
         f"{directive} UDB_STRINGS_Z",
+        f"{directive} UDB_STRINGS_IDX0_Z",
+        f"{directive} UDB_STRINGS_IDX1_A_B",
+        f"{directive} UDB_STRINGS_IDX2_A_B",
+        f"{directive} UDB_STRINGS_IDX3_Z",
         f"{directive} UDB_TRUE",
         f"{directive} UDB_UNEVALUATED_MXLEN",
         f"{directive} UDB_ZERO {zero}",
         f"{directive} UDB_ZERO_0",
     ]
+
+
+def test_only_fixed_length_arrays_get_positional_macros():
+    architecture = configured(
+        {"INTS": [4, 1], "STRINGS": ["frm", "xct"]}, variable_length=("INTS", "STRINGS")
+    )
+    output = generate_config_header(architecture)
+    assert "_IDX" not in output.split("Configuration parameters")[1]
+    assert "#define UDB_INTS_4\n" in output
+    assert "#define UDB_STRINGS_XCT\n" in output
 
 
 @pytest.mark.parametrize(

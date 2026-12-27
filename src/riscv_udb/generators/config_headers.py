@@ -90,6 +90,9 @@ def generate_config_header(architecture: ConfiguredArchitecture, format: HeaderF
             f"  String arrays:        {directive} UDB_NAME_<VALUE>   "
             "(one per unique element, sanitized)"
         ),
+        "  Fixed-length integer and string arrays (minItems equals maxItems) also get:",
+        f"                        {directive} UDB_NAME_IDX<index> value   (integer arrays)",
+        f"                        {directive} UDB_NAME_IDX<index>_<VALUE> (string arrays)",
     ]
     if format == "c":
         lines = ["/*", *[" *" + (f" {line}" if line else "") for line in conventions], " */"]
@@ -123,6 +126,16 @@ def generate_config_header(architecture: ConfiguredArchitecture, format: HeaderF
         emit(f"{name.upper()}_SUPPORTED")
         emit(f"{name.upper()}{version.to_rvi().upper()}_SUPPORTED")
 
+    def positional(name: str) -> bool:
+        # A fixed length means that each position has a meaning of its own, as in a
+        # table indexed by position, so the elements are also emitted by index.
+        try:
+            schema = architecture.database.parameter(name).schema
+        except KeyError:
+            return False
+        length = schema.get("minItems")
+        return length is not None and length == schema.get("maxItems")
+
     section("Configuration parameters")
     for name, value in sorted(configuration.params.items()):
         prefixed = f"UDB_{name}"
@@ -148,9 +161,15 @@ def generate_config_header(architecture: ConfiguredArchitecture, format: HeaderF
             elif all(type(item) is int for item in value):
                 for item in sorted(set(value)):
                     emit(f"{prefixed}_{item}")
+                if positional(name):
+                    for index, item in enumerate(value):
+                        emit(f"{prefixed}_IDX{index}", _integer(item, format))
             elif all(isinstance(item, str) for item in value):
                 for item in sorted({_sanitize(item) for item in value}):
                     emit(f"{prefixed}_{item}")
+                if positional(name):
+                    for index, item in enumerate(value):
+                        emit(f"{prefixed}_IDX{index}_{_sanitize(item)}")
             else:
                 raise ConfigHeaderError(
                     f"Parameter {name!r} has an unsupported heterogeneous array"
