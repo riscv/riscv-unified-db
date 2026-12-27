@@ -1,0 +1,24 @@
+# Copyright (c) Goyam Jain
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Zvbc32e
+long_name: Vector Carryless Multiplication for SEW <= 32
+description: |
+  General purpose carryless multiplication instructions which are commonly used in cryptography and
+  hashing (e.g., Elliptic curve cryptography, GHASH, CRC).
+
+  `Zvbc32e` defines the same instructions as `Zvbc`, but for SEW=8, 16, and 32 instead of SEW=64.
+  The two extensions can be implemented independently.
+type: unprivileged
+rvi_jira_issue: https://riscv.atlassian.net/browse/RVS-1915
+versions:
+  - version: "0.7.0"
+    state: development
+    url: https://github.com/riscv/riscv-isa-manual/pull/2369
+requirements:
+  extension:
+    name: Zve32x
