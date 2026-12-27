@@ -204,9 +204,11 @@ class Context:
             dtype = self.table.get(name).type
             immutable = False
             initializer = None
+            value = None
             if isinstance(node, ast.GlobalWithInitialization) and dtype.is_const:
                 try:
-                    initializer = literal(node.rhs.value(self.table))
+                    value = node.rhs.value(self.table)
+                    initializer = literal(value)
                     immutable = True
                 except Exception as error:
                     from riscv_udb.idl.errors import IdlValueUnknown
@@ -217,4 +219,4 @@ class Context:
                 initializer = emitter._array_cast(
                     dtype, node.rhs.type(self.table), emitter.expression(node.rhs)
                 )
-            yield name, dtype, immutable, initializer
+            yield name, dtype, immutable, initializer, value
