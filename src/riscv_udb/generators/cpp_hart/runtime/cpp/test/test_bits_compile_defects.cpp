@@ -68,3 +68,16 @@ TEST_CASE("GMP arithmetic right shift handles sign and oversized counts", "[bits
     }
   }
 }
+
+TEST_CASE("String array parameters compare across element types", "[bits][defect][param]") {
+  using namespace std::string_view_literals;
+  const std::array<std::string, 2> runtime_val{"rto", "frm"};
+  constexpr std::array<std::string_view, 2> builtin_val{"rto"sv, "frm"sv};
+  constexpr std::array<std::string_view, 2> other_val{"rto"sv, "xct"sv};
+  CHECK(udb::udb_param_val_eq(runtime_val, builtin_val));
+  CHECK_FALSE(udb::udb_param_val_eq(runtime_val, other_val));
+  const std::vector<std::string> runtime_vec{"rto", "frm"};
+  const std::vector<std::string> longer_vec{"rto", "frm", "xct"};
+  CHECK(udb::udb_param_val_eq(runtime_vec, builtin_val));
+  CHECK_FALSE(udb::udb_param_val_eq(longer_vec, builtin_val));
+}
