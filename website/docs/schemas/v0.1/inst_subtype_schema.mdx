@@ -26,7 +26,7 @@ A YAML file that starts with `$schema: "inst_subtype_schema.json#"` must match t
 |-------|------|----------|-------------|
 | `$schema` | `inst_subtype_schema.json#` (constant) | ✓ | Pointer to schema |
 | `kind` | `instruction_subtype` (constant) | ✓ | Kind of the database object |
-| `name` | [`inst_subtype_name`](../v0.4/schema_defs.mdx#inst_subtype_name) | ✓ | Name of the subtype; also serves as database key |
+| `name` | [`inst_subtype_name`](../v0.5/schema_defs.mdx#inst_subtype_name) | ✓ | Name of the subtype; also serves as database key |
 | `data` | One of: [`polymorphic_data`](#polymorphic_data) \| [`fully_resolved_data`](#fully_resolved_data) | ✓ |  |
 | `$source` | `string` |  | Set by UDB tooling to the path of the source file. Do not set it. |
 
@@ -43,7 +43,7 @@ Named types that the fields on this page refer to.
 | `subtype` | `object` [↓&nbsp;details](#fully-resolved-data-subtype-schema) | ✓ | Instruction format subtype (R-x-type, etc.) |
 | `opcodes` | `object` [↓&nbsp;details](#fully-resolved-data-opcodes-schema) | ✓ |  |
 | `variables` | `object` [↓&nbsp;details](#fully-resolved-data-variables-schema) |  |  |
-| `$parent_of` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+| `$parent_of` | [`ref_url_list`](../v0.5/schema_defs.mdx#ref_url_list) |  |  |
 
 <details id="fully-resolved-data-type-schema" className="schema-details">
 <summary>Fields of <code>type</code></summary>
@@ -68,7 +68,7 @@ Named types that the fields on this page refer to.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| Key matching `^\$child_of$` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+| Key matching `^\$child_of$` | [`ref_url_list`](../v0.5/schema_defs.mdx#ref_url_list) |  |  |
 | Key matching `^[a-z][A-Z0-9]*` | `object` [↓&nbsp;details](#fully-resolved-data-opcodes-key-2-schema) |  |  |
 
 <details id="fully-resolved-data-opcodes-key-2-schema" className="schema-details">
@@ -76,7 +76,7 @@ Named types that the fields on this page refer to.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `location` | [`field_location`](../v0.4/schema_defs.mdx#field_location) | ✓ | Location of a field in a register |
+| `location` | [`field_location`](../v0.5/schema_defs.mdx#field_location) | ✓ | Location of a field in a register |
 | `$child_of` | `string` |  |  |
 
 </details>

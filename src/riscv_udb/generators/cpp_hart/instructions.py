@@ -6,6 +6,7 @@
 import json
 
 from riscv_udb.generators.cpp_hart.conditions import condition_cpp
+from riscv_udb.idl import ast
 from riscv_udb.idl.errors import IdlValueUnknown
 from riscv_udb.idl.parser import parse_expression
 from riscv_udb.idl.passes import (
@@ -14,8 +15,12 @@ from riscv_udb.idl.passes import (
     DecodeVariable,
     control_flow,
     destination_registers,
+    extract_decode_variable,
     source_registers,
 )
+from riscv_udb.idl.passes._walk import walk
+
+_XREG_FIELDS = frozenset({"xd", "xs1", "xs2"})
 
 
 def macros(context, *, parent="m_parent", hart=False):
@@ -196,8 +201,27 @@ private:
     return "\n".join(out + [undef, "}"]) + "\n", "\n".join(impl + ["}"]) + "\n"
 
 
+def _xreg_guards(context, name, xlen, variables):
+    """Reject X register fields at or above ``xreg_count()``, for example x16-x31 with E.
+
+    Fields that the operation does not use (for example, in fence) are not checked.
+    3-bit compressed fields can only name x8-x15, so they are not checked.
+    """
+    body = context.operation(name, xlen)
+    if body is None:
+        return []
+    used = {node.name for node in walk(body.ast) if isinstance(node, ast.Id)}
+    return [
+        f"({extract_decode_variable(variable, 'encoding')}.get() < xreg_count())"
+        for variable in variables
+        if variable.name in _XREG_FIELDS and variable.name in used and variable.width > 4
+    ]
+
+
 def decode(context):
     generator = DecodeGenerator(instruction_class=lambda name: context.symbol("inst", name))
+    xregs = context.database.register_file("X").get("registers", ())
+    full = context.register_count("X") == str(len(xregs))
     branches = []
     for xlen in context.xlens:
         records = []
@@ -216,7 +240,10 @@ def decode(context):
             hint = instruction.instruction.get("hintOf")
             if isinstance(hint, dict):
                 hint = hint.get("name")
-            condition = condition_cpp(context.condition(instruction.instruction), context)
+            guards = [condition_cpp(context.condition(instruction.instruction), context)]
+            if not full:
+                guards += _xreg_guards(context, instruction.name, xlen, variables)
+            condition = " && ".join(guards)
             records.append(
                 DecodeEncoding(instruction.name, encoding.match, variables, hint, condition)
             )

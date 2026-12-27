@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "v0.4",
+  "$id": "v0.5",
   "title": "Common patterns used by all schemas",
   "$defs": {
     "$source": {
@@ -285,41 +285,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "requires_entry": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/extension_requirement"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "anyOf": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/requires_entry"
-              }
-            },
-            "allOf": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/requires_entry"
-              }
-            },
-            "oneOf": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/requires_entry"
-              }
-            },
-            "not": {
-              "type": "object",
-              "$ref": "#/$defs/requires_entry"
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
     },
     "extension_with_version": {
       "type": "object",

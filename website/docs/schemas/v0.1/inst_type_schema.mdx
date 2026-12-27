@@ -26,7 +26,7 @@ A YAML file that starts with `$schema: "inst_type_schema.json#"` must match this
 |-------|------|----------|-------------|
 | `$schema` | `inst_type_schema.json#` (constant) | ✓ |  |
 | `kind` | `instruction_type` (constant) | ✓ |  |
-| `name` | [`inst_type_name`](../v0.4/schema_defs.mdx#inst_type_name) | ✓ |  |
+| `name` | [`inst_type_name`](../v0.5/schema_defs.mdx#inst_type_name) | ✓ |  |
 | `description` | `string` | ✓ |  |
 | `length` | `16` \| `32` | ✓ | Length, in bits, of the encoding |
 | `opcodes` | `object` [↓&nbsp;details](#opcodes-schema) | ✓ |  |
@@ -38,7 +38,7 @@ A YAML file that starts with `$schema: "inst_type_schema.json#"` must match this
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| Key matching `^\$parent_of$` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+| Key matching `^\$parent_of$` | [`ref_url_list`](../v0.5/schema_defs.mdx#ref_url_list) |  |  |
 | Key matching `^[a-z][a-zA-Z0-9]*$` | `object` [↓&nbsp;details](#opcodes-key-2-schema) |  |  |
 
 <details id="opcodes-key-2-schema" className="schema-details">
@@ -46,7 +46,7 @@ A YAML file that starts with `$schema: "inst_type_schema.json#"` must match this
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `location` | [`field_location`](../v0.4/schema_defs.mdx#field_location) | ✓ | Location of a field in a register |
+| `location` | [`field_location`](../v0.5/schema_defs.mdx#field_location) | ✓ | Location of a field in a register |
 
 </details>
 
@@ -64,8 +64,8 @@ A YAML file that starts with `$schema: "inst_type_schema.json#"` must match this
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `location` | [`possibly_split_field_location`](../v0.4/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
-| `$parent_of` | [`ref_url_list`](../v0.4/schema_defs.mdx#ref_url_list) |  |  |
+| `location` | [`possibly_split_field_location`](../v0.5/schema_defs.mdx#possibly_split_field_location) | ✓ | Location specifier for a field |
+| `$parent_of` | [`ref_url_list`](../v0.5/schema_defs.mdx#ref_url_list) |  |  |
 
 </details>
 

@@ -14,8 +14,9 @@ from riscv_udb.architecture.compiler.compile import (
 )
 from riscv_udb.architecture.compiler.condition_binding import IdlConditionBinding
 from riscv_udb.architecture.compiler.environment import possible_xlens
-from riscv_udb.architecture.configured import ConfiguredArchitecture
+from riscv_udb.architecture.configured import ConfiguredArchitecture, QueryPresence
 from riscv_udb.architecture.instruction_fields import InstructionFieldBuilder
+from riscv_udb.generators.cpp_hart.conditions import condition_cpp
 from riscv_udb.generators.cpp_hart.emitter import Emitter
 from riscv_udb.generators.cpp_hart.types import CppGenerationError, literal, names
 from riscv_udb.idl import ast
@@ -196,6 +197,34 @@ class Context:
         # Its register-file symbol type retains the maximum capacity separately.
         dtype = self.table.get(name).type.sub_type
         return dtype.width, dtype.max_width
+
+    def register_count(self, name) -> str:
+        """C++ expression for the number of registers in register file *name*.
+
+        The count is 0 if the register file does not exist. Registers with their own
+        ``definedBy`` must be one trailing block that shares one condition, for example
+        x16-x31, which do not exist with E.
+        """
+        record = self.database.register_file(name)
+        entries = record.get("registers", ())
+        first = next((i for i, entry in enumerate(entries) if "definedBy" in entry), len(entries))
+        defined_by = entries[first]["definedBy"] if first < len(entries) else True
+        if any(entry.get("definedBy", True) != defined_by for entry in entries[first:]):
+            raise CppGenerationError(
+                f"Register file {name}: registers with their own definedBy must be one trailing"
+                " block with the same condition"
+            )
+
+        def select(raw, present, absent):
+            presence = self.arch.condition_presence(raw)
+            if presence is QueryPresence.MANDATORY:
+                return present
+            if presence is QueryPresence.ABSENT:
+                return absent
+            return f"(({condition_cpp(self.condition(record, raw), self)}) ? {present} : {absent})"
+
+        count = select(defined_by, str(len(entries)), str(first))
+        return select(record.data.get("definedBy", True), count, "0")
 
     def globals(self):
         emitter = Emitter(self.table)

@@ -16,8 +16,7 @@
       "non_isa_schema",
       "profile_family_schema",
       "profile_release_schema",
-      "profile_schema",
-      "register_file_schema"
+      "profile_schema"
     ]
   }
 }
