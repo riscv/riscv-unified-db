@@ -387,9 +387,11 @@ catch (const ExitEvent& e) { advance_pc(); this->m_exit_code = e.code(); this->m
 this->Notify(PREFETCH_EVENT, (void*)&m_pc);
 enc = _fetch(); this->Notify(FETCH_EVENT, (void*)&enc);
 """
+    # raise() sets the next PC to the trap vector and throws AbortInstruction. The handler at
+    # the end of _run_one and _run_bb moves the PC there; in _run_bb it also drops the basic
+    # block, which holds a slot for the instruction that did not decode.
     failure = """if (!_decode(m_pc, enc, m_cur_inst)) {
-  try { raise(ExceptionCode{ExceptionCode::IllegalInstruction}, mode(), m_params.REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION.value() ? enc : decltype(enc){0}); }
-  catch (const AbortInstruction&) { return StopReason::Exception; }
+  raise(ExceptionCode{ExceptionCode::IllegalInstruction}, mode(), m_params.REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION.value() ? enc : decltype(enc){0});
 }
 this->Notify(DECODE_EVENT, (void*)m_cur_inst);"""
     execute = """m_next_pc = m_pc + Bits<MXLEN>{m_cur_inst->enc_len()};
