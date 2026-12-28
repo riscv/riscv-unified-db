@@ -678,6 +678,8 @@ function raise_guest_page_fault {
 
     # abort the current instruction, and start to refetch from PC
     set_mode(handling_mode);
+    # set_mode() skips refresh when handling_mode == current_mode (e.g., M -> M).
+    refresh_pending_interrupts();
     abort_current_instruction();
   }
 }
@@ -800,6 +802,8 @@ function raise_precise {
 
     # abort the current instruction, and start to refetch from PC
     set_mode(handling_mode);
+    # set_mode() skips refresh when handling_mode == current_mode (e.g., M -> M).
+    refresh_pending_interrupts();
     abort_current_instruction();
   }
 }

@@ -1219,6 +1219,7 @@ if pass:[(]handling_mode == PrivilegeMode::M) {
   CSR[xref:#udb-csr-vsstatus[vsstatus]].xref:#udb-csrfield-vsstatus-SIE[SIE] = 1'b0;
 }
 xref:#udb-function-set_mode[set_mode]pass:[(]handling_mode);
+xref:#udb-function-refresh_pending_interrupts[refresh_pending_interrupts]pass:[(]);
 xref:#udb-function-abort_current_instruction[abort_current_instruction]pass:[(]);
 ----
 

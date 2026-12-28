@@ -394,5 +394,6 @@ function take_interrupt {
     }
 
     set_mode_no_refresh(to_mode);
+    refresh_pending_interrupts();
   }
 }
