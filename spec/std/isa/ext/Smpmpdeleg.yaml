@@ -13,14 +13,14 @@ description: |
   PMP entries are delegated to SPMP.
 
   The mpmpdeleg CSR contains a pmpnum field in bits [6:0]. Let max_pmp be the
-  implementation's total number of PMP entries. Entries 0 through pmpnum-1
-  remain as PMP entries, while entries pmpnum through max_pmp-1 are delegated
-  to SPMP.
+  number of writable PMP entries. Writes of a value greater than max_pmp read
+  back as max_pmp. Entries 0 through pmpnum-1 remain as PMP entries, while
+  entries pmpnum through max_pmp-1 are delegated to SPMP.
 
-  When pmpnum = 0, all entries are delegated to SPMP.
-  When pmpnum = max_pmp, no entries are delegated to SPMP.
+  When pmpnum = 0, all writable PMP entries are delegated to SPMP.
+  When pmpnum = max_pmp, no PMP entries are delegated to SPMP. At this
+  boundary, SPMP register reads return zero and writes are ignored.
 
-  Writes to SPMP CSRs are ignored when no entries are delegated to SPMP.
 versions:
   - version: "1.0.0"
     state: ratified
