@@ -55,10 +55,14 @@ def _registers(context):
                 + "}"
             )
         for index, entry in enumerate(entries):
-            if "reset_value" in entry:
-                resets.append(
-                    f"m_{name}regs[{index}] = {context.expression(entry['reset_value'])};"
-                )
+            # A register without a reset value starts at zero, so that
+            # programs can read it before they write it.
+            value = (
+                context.expression(entry["reset_value"])
+                if "reset_value" in entry
+                else "_Bits<1, false>{0_b}"
+            )
+            resets.append(f"m_{name}regs[{index}] = {value};")
         read_cases, write_cases = [], []
         for index, entry in enumerate(entries):
             if "arch_read()" in entry:
