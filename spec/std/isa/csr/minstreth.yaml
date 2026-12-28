@@ -31,7 +31,7 @@ fields:
     affectedBy: [Zicntr, Smcntrpmf, Smcdeleg, Ssccfg]
     sw_write(csr_value): |
       CSR[minstret].COUNT = {csr_value.COUNT[31:0], CSR[minstret].COUNT[31:0]};
-      return csr_value.COUNT;
+      return 0;
 definedBy:
   allOf:
     - xlen: 32

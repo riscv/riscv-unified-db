@@ -29,7 +29,7 @@ fields:
     alias: mstateen2.SE2
     sw_write(csr_value): |
       CSR[mstateen2].SE2 = csr_value.SE2;
-      return csr_value.SE2;
+      return 0;
     description: |
       The SE2 bit in `mstateen2h` controls access to the `hstateen2`, `hstateen2h`, and the `sstateen2` CSRs.
     type: RW

@@ -46,6 +46,9 @@ fields:
       } else {
         return 0;
       }
+    sw_write(csr_value): |
+      CSR[mhpmevent3].OF = csr_value.OF;
+      return 0;
     definedBy:
       extension:
         name: Sscofpmf
@@ -66,6 +69,9 @@ fields:
       } else {
         return 0;
       }
+    sw_write(csr_value): |
+      CSR[mhpmevent3].MINH = csr_value.MINH;
+      return 0;
     definedBy:
       extension:
         name: Sscofpmf
@@ -86,9 +92,14 @@ fields:
       } else {
         return 0;
       }
+    sw_write(csr_value): |
+      CSR[mhpmevent3].SINH = csr_value.SINH;
+      return 0;
     definedBy:
       extension:
-        name: Sscofpmf
+        allOf:
+          - name: S
+          - name: Sscofpmf
   UINH:
     location: 28
     alias: mhpmevent3.UINH
@@ -106,9 +117,14 @@ fields:
       } else {
         return 0;
       }
+    sw_write(csr_value): |
+      CSR[mhpmevent3].UINH = csr_value.UINH;
+      return 0;
     definedBy:
       extension:
-        name: Sscofpmf
+        allOf:
+          - name: U
+          - name: Sscofpmf
   VSINH:
     location: 27
     alias: mhpmevent3.VSINH
@@ -126,9 +142,14 @@ fields:
       } else {
         return 0;
       }
+    sw_write(csr_value): |
+      CSR[mhpmevent3].VSINH = csr_value.VSINH;
+      return 0;
     definedBy:
       extension:
-        name: Sscofpmf
+        allOf:
+          - name: H
+          - name: Sscofpmf
   VUINH:
     location: 26
     alias: mhpmevent3.VUINH
@@ -146,9 +167,14 @@ fields:
       } else {
         return 0;
       }
+    sw_write(csr_value): |
+      CSR[mhpmevent3].VUINH = csr_value.VUINH;
+      return 0;
     definedBy:
       extension:
-        name: Sscofpmf
+        allOf:
+          - name: H
+          - name: Sscofpmf
   EVENT:
     location: 25-0
     description: High part of event selector for performance counter `mhpmcounter3`.
@@ -165,3 +191,7 @@ fields:
       } else {
         return 0;
       }
+    sw_write(csr_value): |
+      CSR[mhpmevent3].EVENT = {csr_value.EVENT, CSR[mhpmevent3].EVENT[31:0]};
+      return 0;
+sw_read(): return $bits(CSR[mhpmevent3])[63:32];

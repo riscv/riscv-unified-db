@@ -66,10 +66,8 @@ fields:
       On reset in set to 1, and software should write it to 0 when boot sequence is done.
       When mstatus.MDT=1, direct write by CSR instruction cannot set mstatus.MIE to 1, if not written together.
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: Smdbltrp
+      extension:
+        name: Smdbltrp
     type: RW-H
     reset_value: 1
   MPELP:
@@ -88,10 +86,8 @@ fields:
     type: RW-H
     reset_value: UNDEFINED_LEGAL
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: Zicfilp
+      extension:
+        name: Zicfilp
   MPV:
     location: 39
     long_name: Machine Previous Virtualization mode
@@ -102,10 +98,8 @@ fields:
     type: RW-H
     reset_value: UNDEFINED_LEGAL
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: H
+      extension:
+        name: H
   GVA:
     location: 38
     long_name: Guest Virtual Address
@@ -119,14 +113,10 @@ fields:
     type: RW-H
     reset_value: 0
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: H
+      extension:
+        name: H
   MBE:
     location: 37
-    definedBy:
-      xlen: 64
     long_name: M-mode Big Endian
     description: |
       Controls the endianness of data M-mode (0 = little, 1 = big).
@@ -147,10 +137,8 @@ fields:
   SBE:
     location: 36
     definedBy:
-      allOf:
-        - xlen: 64
-        - extension:
-            name: S
+      extension:
+        name: S
     long_name: S-mode Big Endian
     description: |
       Controls the endianness of S-mode (0 = little, 1 = big).

@@ -28,6 +28,9 @@ fields:
     type: RW-H
     reset_value: 1
     alias: mstatus.MDT
+    sw_write(csr_value): |
+      CSR[mstatus].MDT = csr_value.MDT;
+      return 0;
     definedBy:
       extension:
         name: Smdbltrp
@@ -38,6 +41,9 @@ fields:
     type: RW-H
     reset_value: UNDEFINED_LEGAL
     alias: mstatus.MPELP
+    sw_write(csr_value): |
+      CSR[mstatus].MPELP = csr_value.MPELP;
+      return 0;
     definedBy:
       extension:
         name: Zicfilp
@@ -48,6 +54,9 @@ fields:
     type: RW-H
     reset_value: UNDEFINED_LEGAL
     alias: mstatus.MPV
+    sw_write(csr_value): |
+      CSR[mstatus].MPV = csr_value.MPV;
+      return 0;
     definedBy:
       extension:
         name: H
@@ -58,6 +67,9 @@ fields:
     type: RW-H
     reset_value: 0
     alias: mstatus.GVA
+    sw_write(csr_value): |
+      CSR[mstatus].GVA = csr_value.GVA;
+      return 0;
     definedBy:
       extension:
         name: H
@@ -70,6 +82,9 @@ fields:
     reset_value(): |
       return (M_MODE_ENDIANNESS == "big") ? 1 : 0;
     alias: mstatus.MBE
+    sw_write(csr_value): |
+      CSR[mstatus].MBE = csr_value.MBE;
+      return 0;
   SBE:
     location: 4
     definedBy:
@@ -88,3 +103,24 @@ fields:
         return UNDEFINED_LEGAL;
       }
     alias: mstatus.SBE
+    sw_write(csr_value): |
+      CSR[mstatus].SBE = csr_value.SBE;
+      return 0;
+
+sw_read(): |
+  Bits<32> value = 0;
+  if (implemented?(ExtensionName::Smdbltrp)) {
+    value[10] = CSR[mstatus].MDT;
+  }
+  if (implemented?(ExtensionName::Zicfilp)) {
+    value[9] = CSR[mstatus].MPELP;
+  }
+  if (implemented?(ExtensionName::H)) {
+    value[7] = CSR[mstatus].MPV;
+    value[6] = CSR[mstatus].GVA;
+  }
+  value[5] = CSR[mstatus].MBE;
+  if (implemented?(ExtensionName::S)) {
+    value[4] = CSR[mstatus].SBE;
+  }
+  return value;

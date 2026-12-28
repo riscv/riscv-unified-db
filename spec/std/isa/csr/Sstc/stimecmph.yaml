@@ -33,7 +33,7 @@ fields:
         }
       }
       CSR[stimecmp].TIME = {csr_value.TIME, CSR[stimecmp].TIME[31:0]};
-      return csr_value.TIME;
+      return 0;
 sw_read(): |
   if (mode() != PrivilegeMode::M) {
     if (CSR[menvcfg].STCE == 1'b0 || CSR[mcounteren].TM == 1'b0) {

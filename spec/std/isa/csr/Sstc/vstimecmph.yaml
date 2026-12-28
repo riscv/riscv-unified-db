@@ -36,7 +36,7 @@ fields:
         raise(ExceptionCode::VirtualInstruction, mode(), $encoding);
       }
       CSR[vstimecmp].TIME = {csr_value.TIME, CSR[vstimecmp].TIME[31:0]};
-      return csr_value.TIME;
+      return 0;
 sw_read(): |
   if (CSR[menvcfg].STCE == 1'b0 || CSR[mcounteren].TM == 1'b0) {
     raise(ExceptionCode::IllegalInstruction, mode(), $encoding);

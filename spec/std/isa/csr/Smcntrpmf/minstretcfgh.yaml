@@ -22,6 +22,9 @@ description: |
 fields:
   MINH:
     alias: minstretcfg.MINH
+    sw_write(csr_value): |
+      CSR[minstretcfg].MINH = csr_value.MINH;
+      return 0;
     location: 30
     type: RW
     definedBy:
@@ -32,6 +35,9 @@ fields:
 
   SINH:
     alias: minstretcfg.SINH
+    sw_write(csr_value): |
+      CSR[minstretcfg].SINH = csr_value.SINH;
+      return 0;
     location: 29
     type: RW
     definedBy:
@@ -42,6 +48,9 @@ fields:
 
   UINH:
     alias: minstretcfg.UINH
+    sw_write(csr_value): |
+      CSR[minstretcfg].UINH = csr_value.UINH;
+      return 0;
     location: 28
     type: RW
     definedBy:
@@ -52,6 +61,9 @@ fields:
 
   VSINH:
     alias: minstretcfg.VSINH
+    sw_write(csr_value): |
+      CSR[minstretcfg].VSINH = csr_value.VSINH;
+      return 0;
     location: 27
     type: RW
     definedBy:
@@ -62,6 +74,9 @@ fields:
 
   VUINH:
     alias: minstretcfg.VUINH
+    sw_write(csr_value): |
+      CSR[minstretcfg].VUINH = csr_value.VUINH;
+      return 0;
     location: 26
     type: RW
     definedBy:
@@ -69,3 +84,5 @@ fields:
         name: H
     description: If set, then counting of events in VU-mode is inhibited.
     reset_value: UNDEFINED_LEGAL
+
+sw_read(): return $bits(CSR[minstretcfg])[63:32];

@@ -25,11 +25,7 @@ operation(): |
     }
   }
   if (implemented?(ExtensionName::Smdbltrp)) {
-    if (xlen() == 64) {
-      CSR[mstatus].MDT = 1'b0;
-    } else {
-      CSR[mstatush].MDT = 1'b0;
-    }
+    CSR[mstatus].MDT = 1'b0;
   }
   CSR[mstatus].MIE = CSR[mstatus].MPIE;
   CSR[mstatus].MPIE = 1;

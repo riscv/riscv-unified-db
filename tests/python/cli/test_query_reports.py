@@ -87,7 +87,8 @@ def test_entire_csr_human_report(builders, golden, name):
 
 def test_csr_field_presence_follows_configuration(builders):
     fields = {row.name: row.presence for row in builders["rv32"].csr("mstatus").fields}
-    assert fields["MDT"] == "absent"
+    assert fields["MDT"] == "possible"
+    assert fields["SXL"] == "absent"
     assert fields["MPP"] == "mandatory"
 
 

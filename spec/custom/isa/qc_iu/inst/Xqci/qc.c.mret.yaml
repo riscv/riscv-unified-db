@@ -32,7 +32,7 @@ operation(): |
   CSR[mstatus].MIE = mpie_val;
   CSR[mstatus].MPIE = 1'b1;
   if (implemented?(ExtensionName::Smdbltrp)) {
-    CSR[mstatush].MDT = mpdt_val;
+    CSR[mstatus].MDT = mpdt_val;
   }
   CSR[qc.mcause].sw_write(qc_mcause_val_masked |
                           (32'b1<<27) | (mpie_val`<<26) | (32'b0<<29) |

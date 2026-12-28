@@ -32,11 +32,7 @@ operation(): |
       CSR[mstatus].MPRV = 0;
     }
     if (implemented?(ExtensionName::Smdbltrp)) {
-      if (xlen() == 64) {
-        CSR[mstatus].MDT = 1'b0;
-      } else {
-        CSR[mstatush].MDT = 1'b0;
-      }
+      CSR[mstatus].MDT = 1'b0;
     }
   }
   CSR[mnstatus].NMIE = 1'b1;

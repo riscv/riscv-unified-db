@@ -76,6 +76,9 @@ fields:
       return (HPM_COUNTER_EN[{{ hpm_num }}]) ? CsrFieldType::RWH : CsrFieldType::RO;
     reset_value(): |
       return (HPM_COUNTER_EN[{{ hpm_num }}]) ? UNDEFINED_LEGAL : 0;
+    sw_write(csr_value): |
+      CSR[mhpmcounter{{ hpm_num }}].COUNT = {csr_value.COUNT[31:0], CSR[mhpmcounter{{ hpm_num }}].COUNT[31:0]};
+      return 0;
 sw_read(): |
   if (HPM_COUNTER_EN[{{ hpm_num }}]) {
     return read_hpm_counter({{ hpm_num }})[63:32];
