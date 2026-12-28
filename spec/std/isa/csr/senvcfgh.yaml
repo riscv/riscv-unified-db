@@ -1,0 +1,25 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: senvcfgh
+address: 0x11A
+writable: true
+long_name: Most significant 32 bits of Supervisor Environment Configuration
+description: |
+  The `senvcfgh` CSR is a 32-bit read/write register that aliases the most-significant
+  32 bits of `senvcfg` when XLEN=32. The `senvcfgh` register does not exist when XLEN=64.
+priv_mode: S
+length: 32
+definedBy:
+  allOf:
+    - xlen: 32
+    - extension:
+        allOf:
+          - name: S
+            version: ">=1.12"
+          - name: U
+fields: {}

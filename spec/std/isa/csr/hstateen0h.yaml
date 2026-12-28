@@ -45,7 +45,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
   ENVCFG:
-    long_name: senvcfg access control
+    long_name: senvcfg and senvcfgh access control
     location: 30
     definedBy:
       extension:
@@ -59,7 +59,7 @@ fields:
       CSR[hstateen0].ENVCFG = csr_value.ENVCFG;
       return csr_value.ENVCFG;
     description: |
-      The ENVCFG bit in `hstateen0h` controls access to the `senvcfg` CSRs.
+      The ENVCFG bit in `hstateen0h` controls access to the `senvcfg` and `senvcfgh` CSRs.
     type: RW
     reset_value: UNDEFINED_LEGAL
   CSRIND:

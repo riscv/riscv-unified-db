@@ -62,14 +62,14 @@ fields:
       }
       return csr_value.SE0;
   ENVCFG:
-    long_name: senvcfg access control
+    long_name: senvcfg and senvcfgh access control
     location: 62
     definedBy:
       extension:
         name: S
         version: ">= 1.11"
     description: |
-      The ENVCFG bit in `hstateen0` controls access to the `senvcfg` CSRs.
+      The ENVCFG bit in `hstateen0` controls access to the `senvcfg` and `senvcfgh` CSRs.
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |

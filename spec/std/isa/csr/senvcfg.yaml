@@ -11,6 +11,10 @@ writable: true
 long_name: Supervisor Environment Configuration
 description: |
   Contains fields that control certain characteristics of the U-mode execution environment.
+
+  When XLEN=32, `senvcfgh` is a 32-bit read/write register
+  that aliases bits 63:32 of `senvcfg`.
+  The `senvcfgh` register does not exist when XLEN=64.
 priv_mode: S
 length: SXLEN
 definedBy:

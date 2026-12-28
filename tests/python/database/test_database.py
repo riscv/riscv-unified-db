@@ -9,7 +9,15 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from riscv_udb import Csr, DataError, Extension, Instruction, ObjectNotFoundError, Profile
+from riscv_udb import (
+    Configuration,
+    Csr,
+    DataError,
+    Extension,
+    Instruction,
+    ObjectNotFoundError,
+    Profile,
+)
 from riscv_udb.cli import main
 from riscv_udb.database.database import Database, SourceDatabase
 from riscv_udb.errors import UnknownKindError
@@ -45,6 +53,28 @@ def test_real_database_loads_generated_records(real_database: SourceDatabase) ->
     generated = real_database.csr("mhpmcounter3")
     assert generated.path == Path("csr/Zihpm/mhpmcounter3.yaml")
     assert generated["name"] == "mhpmcounter3"
+
+
+def test_senvcfgh_is_defined_for_rv32() -> None:
+    database = Database.bundled()
+    senvcfgh = database.csr("senvcfgh")
+    assert senvcfgh["address"] == 0x11A
+    assert senvcfgh["length"] == 32
+    assert senvcfgh["priv_mode"] == "S"
+    assert senvcfgh["writable"] is True
+
+    rv32 = database.configure(Configuration.load("rv32"))
+    assert senvcfgh in rv32.possible_csrs
+    assert not [
+        overlap
+        for overlap in rv32.csr_address_overlaps()
+        if senvcfgh.name in (overlap.left.name, overlap.right.name)
+    ]
+
+    rv64 = database.configure(
+        Configuration.load(REPO_ROOT / "cfgs" / "example_rv64_with_overlay.yaml")
+    )
+    assert senvcfgh in rv64.absent_csrs
 
 
 def test_all_standard_yaml_records_are_accessible(real_database: SourceDatabase) -> None:
