@@ -48,6 +48,10 @@ int HostTargetInterface::NotificationCallback(void* pUserParam, uint64_t uiModul
           pThis->m_pSoC->memcpy_to_host((uint8_t*)&command, pThis->m_toHost, sizeof(command));
           if(command.value != 0)
           {
+            uint64_t zero = 0;
+            pThis->m_pSoC->memcpy_from_host(pThis->m_toHost,
+                                            reinterpret_cast<const uint8_t*>(&zero),
+                                            sizeof(zero));
             result = pThis->HandleCommand(command);
           }
         }

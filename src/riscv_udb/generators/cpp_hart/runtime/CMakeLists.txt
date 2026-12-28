@@ -261,6 +261,14 @@ add_executable(test_version
 target_include_directories(test_version PUBLIC ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_version PRIVATE hart Catch2::Catch2WithMain)
 
+add_executable(test_htif
+  ${CMAKE_SOURCE_DIR}/test/test_htif.cpp
+  ${CMAKE_SOURCE_DIR}/src/htif.cpp
+  ${CMAKE_SOURCE_DIR}/src/NotificationHandler.cpp
+)
+target_include_directories(test_htif PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(test_htif PRIVATE hart Catch2::Catch2WithMain)
+
 add_executable(test_softfloat_fp
   ${CMAKE_SOURCE_DIR}/test/test_softfloat_fp.cpp
   ${CMAKE_SOURCE_DIR}/src/NotificationHandler.cpp
@@ -296,5 +304,7 @@ catch_discover_tests(test_util)
 catch_discover_tests(test_softfloat_fp)
 
 catch_discover_tests(test_version)
+
+catch_discover_tests(test_htif)
 
 endif()
