@@ -21,8 +21,21 @@ address: 0x605
 writable: true
 priv_mode: S
 definedBy:
-  extension:
-    name: H
+  allOf:
+    - extension:
+        name: H
+    - anyOf:
+        - extension:
+            name: Sstc
+        - allOf:
+            - extension:
+                name: Zicntr
+            - param:
+                name: TIME_CSR_IMPLEMENTED
+                equal: true
+        - param:
+            name: HTIMEDELTA_IMPLEMENTED
+            equal: true
 length: 64
 fields:
   DELTA:

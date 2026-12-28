@@ -18,6 +18,18 @@ definedBy:
     - xlen: 32
     - extension:
         name: H
+    - anyOf:
+        - extension:
+            name: Sstc
+        - allOf:
+            - extension:
+                name: Zicntr
+            - param:
+                name: TIME_CSR_IMPLEMENTED
+                equal: true
+        - param:
+            name: HTIMEDELTA_IMPLEMENTED
+            equal: true
 length: 32
 fields:
   DELTA:
