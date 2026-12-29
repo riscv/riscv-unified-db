@@ -5,7 +5,7 @@
 
 [tools]
 uv = "0.14.0"
-prek = "0.6.1"
+prek = "0.6.2"
 node = "26.15.1"
 cmake = "4.5.2"
 shellcheck = "0.12.0"
