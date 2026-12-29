@@ -11,7 +11,7 @@ description: |
   Widen and multiply signed scalar integer in register xs1 by unsigned elements from vector register vs2 to produce double-width products, add each product to the double-width elements of vector register vd and store results in vector register vd using vector mask vm.
 definedBy:
   extension:
-    name: Zvl32b
+    name: Zve32x
 assembly: vd, xs1, vs2, vm
 encoding:
   match: 111111-----------110-----1010111

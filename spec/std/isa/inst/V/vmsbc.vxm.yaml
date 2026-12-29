@@ -11,7 +11,7 @@ description: |
   Subtract from each element of vector register vs2 the scalar register xs1 and the respective borrow-in from vector register v0, and write the respective borrow-out to mask register vd. The borrow is defined to be 1 iff the difference, prior to truncation, is negative. `vd.mask[i] = borrow_out(vs2[i] - x[xs1] - v0.mask[i])`
 definedBy:
   extension:
-    name: Zvl32b
+    name: Zve32x
 assembly: vd, vs2, xs1, v0
 encoding:
   match: 0100110----------100-----1010111
