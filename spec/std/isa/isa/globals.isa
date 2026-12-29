@@ -2923,9 +2923,8 @@ function load_reserved {
       raise(ExceptionCode::LoadAccessFault, mode(), virtual_address);
     }
 
-    if (aq == 1) {
-      memory_model_acquire();
-    }
+    # Release precedes the reservation and load; acquire follows the load,
+    # matching read_memory_aligned() and amo().
     if (rl == 1) {
       memory_model_release();
     }
@@ -2937,7 +2936,13 @@ function load_reserved {
       reservation_virtual_address = virtual_address;
     }
 
-    return read_memory_aligned(N, physical_address, encoding, 1'b0, 1'b0);
+    XReg value = read_memory_aligned(N, physical_address, encoding, 1'b0, 1'b0);
+
+    if (aq == 1) {
+      memory_model_acquire();
+    }
+
+    return value;
   }
 }
 
@@ -2973,44 +2978,49 @@ function store_conditional {
     # failed SC still looks like a store to memory protection
     access_check(physical_address, N, virtual_address, MemoryOperation::Write, ExceptionCode::StoreAmoAccessFault, effective_ldst_mode());
 
-    # acquire/release occur regardless of whether or not the SC succeeds
-    if (aq == 1) {
-      memory_model_acquire();
-    }
+    # acquire/release occur regardless of whether or not the SC succeeds.
+    # Release precedes the reservation checks and store; acquire follows them.
     if (rl == 1) {
       memory_model_release();
     }
 
+    Boolean success = false;
     if (reservation_set_valid == false) {
-      return false;
-    }
-
-    if (!contains?(reservation_set_address, reservation_set_size, physical_address, N)) {
+      success = false;
+    } else if (!contains?(reservation_set_address, reservation_set_size, physical_address, N)) {
       # this access is not in the reservation set
       invalidate_reservation_set();
-      return false;
-    }
-
-    if (LRSC_FAIL_ON_NON_EXACT_LRSC) {
-      if (reservation_physical_address != physical_address || reservation_size != N) {
-        # this access does not match the most recent LR
-        invalidate_reservation_set();
-        return false;
+      success = false;
+    } else {
+      Boolean matched = true;
+      if (LRSC_FAIL_ON_NON_EXACT_LRSC) {
+        if (reservation_physical_address != physical_address || reservation_size != N) {
+          # this access does not match the most recent LR
+          invalidate_reservation_set();
+          matched = false;
+        }
+      }
+      if (matched) {
+        if (LRSC_FAIL_ON_VA_SYNONYM) {
+          if (reservation_virtual_address != virtual_address || reservation_size != N) {
+            # this access does not match the most recent LR
+            invalidate_reservation_set();
+            matched = false;
+          }
+        }
+      }
+      if (matched) {
+        # success. perform the store
+        write_physical_memory(N, physical_address, value);
+        success = true;
       }
     }
 
-    if (LRSC_FAIL_ON_VA_SYNONYM) {
-      if (reservation_virtual_address != virtual_address || reservation_size != N) {
-        # this access does not match the most recent LR
-        invalidate_reservation_set();
-        return false;
-      }
+    if (aq == 1) {
+      memory_model_acquire();
     }
 
-    # success. perform the store
-    write_physical_memory(N, physical_address, value);
-
-    return true;
+    return success;
   }
 }
 
