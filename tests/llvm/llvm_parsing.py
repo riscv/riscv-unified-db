@@ -123,6 +123,9 @@ def load_yaml_encoding(instr_name):
         ydata = YAML_SAFE.load(yf)
 
     encoding = safe_get(ydata, "encoding", {})
+    # Register constraints can differ by XLEN even when the instruction bits agree.
+    if "RV32" in encoding and encoding["RV32"]["match"] == encoding["RV64"]["match"]:
+        encoding = encoding["RV32"]
     yaml_match = safe_get(encoding, "match", None)
     yaml_vars = safe_get(encoding, "variables", [])
     hints = safe_get(ydata, "hints", [])
