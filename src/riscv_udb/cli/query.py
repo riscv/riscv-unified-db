@@ -27,11 +27,6 @@ class RecordKind(str, Enum):
     EXCEPTION_CODE = "exception-code"
     EXTENSION = "extension"
     INSTRUCTION = "instruction"
-    INSTRUCTION_OPCODE = "instruction-opcode"
-    INSTRUCTION_SUBTYPE = "instruction-subtype"
-    INSTRUCTION_TYPE = "instruction-type"
-    INSTRUCTION_VARIABLE = "instruction-variable"
-    INSTRUCTION_VARIABLE_TYPE = "instruction-variable-type"
     INTERRUPT_CODE = "interrupt-code"
     PARAMETER = "parameter"
     PROFILE = "profile"
@@ -47,11 +42,6 @@ class RecordKinds(str, Enum):
     EXCEPTION_CODE = "exception-codes"
     EXTENSION = "extensions"
     INSTRUCTION = "instructions"
-    INSTRUCTION_OPCODE = "instruction-opcodes"
-    INSTRUCTION_SUBTYPE = "instruction-subtypes"
-    INSTRUCTION_TYPE = "instruction-types"
-    INSTRUCTION_VARIABLE = "instruction-variables"
-    INSTRUCTION_VARIABLE_TYPE = "instruction-variable-types"
     INTERRUPT_CODE = "interrupt-codes"
     PARAMETER = "parameters"
     PROFILE = "profiles"
@@ -254,11 +244,6 @@ def _inspect(context: typer.Context, subject: str, *, config: str, **options: ob
 
 _INTERNAL_KIND = {
     "exception-code": "exception_code",
-    "instruction-opcode": "instruction_opcode",
-    "instruction-subtype": "instruction_subtype",
-    "instruction-type": "instruction_type",
-    "instruction-variable": "instruction_variable",
-    "instruction-variable-type": "instruction_variable_type",
     "interrupt-code": "interrupt_code",
     "profile-family": "profile family",
     "profile-release": "profile release",

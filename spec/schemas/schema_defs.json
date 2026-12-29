@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "v0.4",
+  "$id": "v0.5",
   "title": "Common patterns used by all schemas",
   "$defs": {
     "$source": {
@@ -407,14 +407,6 @@
           "description": "16-bit encoding"
         }
       ]
-    },
-    "inst_type_name": {
-      "type": "string",
-      "pattern": "[A-Z][A-Za-z0-9\\-]*"
-    },
-    "inst_subtype_name": {
-      "type": "string",
-      "pattern": "[A-Z][A-Za-z0-9\\-]*-[A-Za-z0-9\\-]*"
     },
     "reference": {
       "type": "string",
