@@ -11,7 +11,9 @@ description: |
   Performs a carry-less multiply operation on each element in vector register vs2 with the corresponding element in vector register vs1, storing results in vector register vd according to mask vm. This is useful for cryptographic operations.
 definedBy:
   extension:
-    name: Zvbc
+    anyOf:
+      - name: Zvbc
+      - name: Zvbc32e
 assembly: vd, vs2, vs1, vm
 encoding:
   match: 001100-----------010-----1010111
