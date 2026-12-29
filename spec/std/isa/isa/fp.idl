@@ -20,6 +20,8 @@ Bits<32> SP_CANONICAL_NAN = 32'b0_11111111_10000000000000000000000;
 
 Bits<16> HP_CANONICAL_NAN = 16'b0_11111_1000000000;
 
+Bits<64> DP_CANONICAL_NAN = 64'h7FF8_0000_0000_0000;
+
 Bits<32> WORD_NEG_OVERFLOW = 32'h8000_0000; # minimum signed 32-bit integer
 Bits<32> WORD_POS_OVERFLOW = 32'h7FFF_FFFF; # maximum signed 32-bit integer
 
@@ -2067,5 +2069,58 @@ function softfloat_roundToUI64 {
       set_fp_flag(FpFlag::NX);
     }
     return sig;
+  }
+}
+
+function check_d_ok {
+  arguments
+    Bits<INSTR_ENC_SIZE> encoding
+  description {
+    Checks if instructions from the `D` extension can be executed, and, if not,
+    raise an exception.
+  }
+  body {
+    check_f_ok(encoding);
+
+    if (MUTABLE_MISA_D && CSR[misa].D == 0) {
+      raise(ExceptionCode::IllegalInstruction, mode(), encoding);
+    }
+  }
+}
+
+function read_dp_operand {
+  returns Bits<64>
+  arguments
+    Bits<5> reg
+  description {
+    Returns the double-precision operand in floating-point register +reg+.
+
+    When FLEN is 128, a value that is not properly NaN-boxed is read as the canonical NaN.
+  }
+  body {
+    if (implemented?(ExtensionName::Q)) {
+      if (F[reg][127:64] != 64'hFFFF_FFFF_FFFF_FFFF) {
+        return DP_CANONICAL_NAN;
+      }
+    }
+    return F[reg][63:0];
+  }
+}
+
+function write_dp_result {
+  arguments
+    Bits<5> reg,
+    Bits<64> value
+  description {
+    Writes a double-precision result to floating-point register +reg+, NaN-boxing it when
+    FLEN is 128, and marks the floating-point state dirty.
+  }
+  body {
+    if (implemented?(ExtensionName::Q)) {
+      F[reg] = {64'hFFFF_FFFF_FFFF_FFFF, value};
+    } else {
+      F[reg] = value;
+    }
+    mark_f_state_dirty();
   }
 }

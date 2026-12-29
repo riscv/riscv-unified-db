@@ -33,3 +33,15 @@ access:
   vu: always
 data_independent_timing: false
 operation(): |
+  check_d_ok($encoding);
+
+  XReg virtual_address = X[xs1] + $signed(imm);
+
+  if (xlen() == 64) {
+    write_dp_result(fd, read_memory(64, virtual_address, $encoding));
+  } else {
+    # read_memory returns at most XLEN bits, so use two accesses
+    Bits<32> first = read_memory(32, virtual_address, $encoding);
+    Bits<32> second = read_memory(32, virtual_address + 4, $encoding);
+    write_dp_result(fd, (endianness() == Endian::Big) ? {first, second} : {second, first});
+  }

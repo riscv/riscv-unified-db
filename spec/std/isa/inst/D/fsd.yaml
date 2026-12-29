@@ -32,3 +32,19 @@ access:
   vu: always
 data_independent_timing: false
 operation(): |
+  check_d_ok($encoding);
+
+  XReg virtual_address = X[xs1] + $signed(imm);
+
+  if (xlen() == 64) {
+    write_memory(64, virtual_address, F[fs2][63:0], $encoding);
+  } else {
+    # write_memory takes at most XLEN bits, so use two accesses
+    if (endianness() == Endian::Big) {
+      write_memory(32, virtual_address, F[fs2][63:32], $encoding);
+      write_memory(32, virtual_address + 4, F[fs2][31:0], $encoding);
+    } else {
+      write_memory(32, virtual_address, F[fs2][31:0], $encoding);
+      write_memory(32, virtual_address + 4, F[fs2][63:32], $encoding);
+    }
+  }
