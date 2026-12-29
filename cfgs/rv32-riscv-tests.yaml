@@ -21,6 +21,13 @@ implemented_extensions:
   - [Zifencei, "2.0.0"]
   - [Sv32, "1.0"]
   - [F, "2.2.0"]
+  - [A, "2.1.0"]
+  - [Zaamo, "1.0.0"]
+  - [Zalrsc, "1.0.0"]
+  - [Zbc, "1.0.0"]
+  - [Zbkc, "1.0.1"]
+  - [Zbkx, "1.0.1"]
+  - [Zicond, "1.0.0"]
   - [Zcf, "1.0"]
 
 params:
@@ -397,3 +404,9 @@ params:
       false,
       false,
     ]
+  MUTABLE_MISA_A: false
+  MISALIGNED_AMO: false
+  LRSC_RESERVATION_STRATEGY: reserve naturally-aligned 64-byte region
+  LRSC_FAIL_ON_VA_SYNONYM: false
+  LRSC_MISALIGNED_BEHAVIOR: always raise misaligned exception
+  LRSC_FAIL_ON_NON_EXACT_LRSC: false

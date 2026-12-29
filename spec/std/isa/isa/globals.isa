@@ -3010,6 +3010,9 @@ function store_conditional {
     # success. perform the store
     write_physical_memory(N, physical_address, value);
 
+    # an SC invalidates the reservation whether or not it succeeds
+    invalidate_reservation_set();
+
     return true;
   }
 }
