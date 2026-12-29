@@ -1,0 +1,33 @@
+# Copyright (c) Harsh Kumar
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: vgmul.vs
+long_name: Vector-scalar multiply over GHASH Galois-field
+description: |
+  Multiplies the 128-bit element groups in vd (multiplier) by the multiplicand taken from the scalar 4-element group in vs2 over GF(2^128^) and writes the product to vd. The multiplication is a carry-less multiply of two 128-bit polynomials modulo the GHASH polynomial x^128^ + x^7^ + x^2^ + x + 1. This is the same as `vghsh.vs` with a zero cipher text block.
+
+  This is the vector-scalar form of `vgmul.vv`. The multiplicand is read once from the scalar element group in vs2 rather than once per element group.
+
+  The encoding in which the vd register group overlaps the vs2 scalar element group is reserved.
+definedBy:
+  extension:
+    name: Zvkgs
+assembly: vd, vs2
+encoding:
+  match: 1010011-----10001010-----1110111
+  variables:
+    - name: vs2
+      location: 24-20
+    - name: vd
+      location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: true
+operation(): |
