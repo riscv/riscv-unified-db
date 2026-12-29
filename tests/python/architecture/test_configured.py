@@ -229,6 +229,82 @@ def test_full_config_fast_path_keeps_encoding_errors(monkeypatch):
     assert fast == _results(broken, configuration)
 
 
+def _presence_or_error(architecture, condition):
+    try:
+        return architecture.condition_presence(condition)
+    except SolverError as error:
+        return str(error)
+
+
+_MXLEN = parameter("MXLEN", True, {"type": "integer", "enum": [32, 64]})
+
+
+@pytest.mark.parametrize(
+    ("documents", "params", "query"),
+    [
+        (
+            {
+                "param/X.yaml": parameter(
+                    "X", {"extension": {"name": "Missing"}}, {"type": "integer"}
+                )
+            },
+            {},
+            None,
+        ),
+        (
+            {
+                "param/R.yaml": parameter(
+                    "R",
+                    {"extension": {"name": "B"}},
+                    {"type": "integer", "minimum": 5, "maximum": 1},
+                )
+            },
+            {},
+            {"anyOf": [{"extension": {"name": "A"}}, {"param": {"name": "R", "greaterThan": 0}}]},
+        ),
+        (
+            {
+                "param/V.yaml": parameter(
+                    "V",
+                    {"extension": {"name": "A"}},
+                    {"type": "array", "items": {"type": "integer", "enum": [1, 2]}, "maxItems": 2},
+                )
+            },
+            {"MXLEN": 64, "V": [1]},
+            {"allOf": [{"xlen": 32}, {"param": {"name": "V", "oneOf": [[1], [2]]}}]},
+        ),
+        (
+            {"param/Q.yaml": parameter("Q", {"extension": {"name": "A"}}, {"type": "boolean"})},
+            {"Q": True},
+            {"param": {"name": "Q", "range": "0-0", "equal": 0}},
+        ),
+    ],
+)
+def test_full_config_fast_path_matches_the_solver_on_unusual_data(
+    documents, params, query, monkeypatch
+):
+    broken = Database(
+        {
+            "ext/A.yaml": extension("A"),
+            "ext/B.yaml": extension("B"),
+            "param/MXLEN.yaml": _MXLEN,
+            **documents,
+        }
+    )
+    configuration = _full(["A"], {"MXLEN": 32, **params})
+
+    def results():
+        architecture = broken.configure(configuration)
+        found = _results(broken, configuration)
+        if query is not None:
+            found.append(_presence_or_error(architecture, query))
+        return found
+
+    fast = results()
+    monkeypatch.setattr(ConfiguredArchitecture, "_fixed_value_context", lambda self: None)
+    assert fast == results()
+
+
 def test_rules_with_unknown_names_or_wrong_selectors_are_reported():
     broken = Database(
         {

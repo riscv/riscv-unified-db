@@ -569,6 +569,7 @@ class ConditionSolver:
         if (
             term.operator is ParameterOperator.ONE_OF
             and term.name not in self.context.parameter_domains
+            and term.name not in self._parameter_symbols
         ):
             value_hint = _one_of_scalar_hint(term.value)
         symbol = self._parameter_symbol(term.name, value_hint=value_hint)

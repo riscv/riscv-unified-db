@@ -668,7 +668,7 @@ class ConfiguredArchitecture:
             MappingProxyType(domains),
             tuple(invariants),
             tuple(diagnostics),
-            _domains_are_not_empty(invariants, domains),
+            _domains_are_not_empty(domains),
         )
 
     def _load_parameter_domains(
@@ -863,6 +863,9 @@ class ConfiguredArchitecture:
             if parameter.name in self.configuration.params:
                 continue
             defined = self._defined_by(parameter)
+            errors = _condition_errors(defined, self._catalog, self.parameter_domains)
+            if errors:
+                raise SolverError("; ".join(message for _code, message in errors))
             known = self._fixed_presence(defined)
             if known is QueryPresence.ABSENT:
                 continue
@@ -1079,8 +1082,8 @@ class _DatabaseParts:
     domains: Mapping[str, ParameterDomain]
     invariants: tuple[tuple[Condition, str], ...]
     diagnostics: tuple[ArchitectureDiagnostic, ...]
-    # The fixed values leave out invariants that they make true, so the domains that only those
-    # invariants read are not encoded. Use the fixed values only if no such domain is empty.
+    # The fixed values leave out invariants and skip the solver, so an empty domain can go
+    # unnoticed. Use the fixed values only if no domain is empty.
     fixed_values_usable: bool
 
 
@@ -1129,28 +1132,23 @@ def _condition_errors(
             domain = domains.get(term.name)
             if domain is None:
                 continue
-            if domain.kind is DomainKind.ARRAY:
-                if term.bit_range is not None:
-                    errors.append(
-                        ("parameter-type", f"Parameter `{term.name}` is an array, not an integer")
-                    )
-            elif term.index is not None or term.size or term.operator is ParameterOperator.INCLUDES:
+            if term.bit_range is not None and domain.kind is not DomainKind.INTEGER:
+                errors.append(("parameter-type", f"Parameter `{term.name}` is not an integer"))
+            if domain.kind is not DomainKind.ARRAY and (
+                term.index is not None or term.size or term.operator is ParameterOperator.INCLUDES
+            ):
                 errors.append(("parameter-type", f"Parameter `{term.name}` is not an array"))
     return list(dict.fromkeys(errors))
 
 
-def _domains_are_not_empty(
-    constraints: Iterable[tuple[Condition, str]], domains: Mapping[str, ParameterDomain]
-) -> bool:
-    """Return whether every parameter domain that *constraints* read has a value."""
-    for condition, _ in constraints:
-        for name in condition.parameter_names:
-            domain = domains.get(name)
-            try:
-                if domain is not None and domain.is_empty:
-                    return False
-            except DomainError:
+def _domains_are_not_empty(domains: Mapping[str, ParameterDomain]) -> bool:
+    """Return whether every parameter domain has a value."""
+    for domain in domains.values():
+        try:
+            if domain.is_empty:
                 return False
+        except DomainError:
+            return False
     return True
 
 
