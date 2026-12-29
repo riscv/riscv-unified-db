@@ -1,0 +1,34 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: teb.md
+long_name: Memory dependency transient-execution barrier
+description: |
+  If a signaling explicit memory access instruction appears in predicted program
+  order after a `teb.md` and has a speculative memory dependency on any store
+  instruction that appears in predicted program order before the `teb.md`, the
+  older store instruction must determine its physical address before the
+  signaling explicit memory access instruction executes.
+
+  An older signaling load instruction must not obtain memory results from a
+  younger store instruction.
+
+  This instruction uses the `mop.r.29` codepoint provided by Zimop, with
+  _rd_=`x0` and _rs1_=2.
+definedBy:
+  extension:
+    name: Ziteb
+assembly: ""
+encoding:
+  match: "11001101110100010100000001110011"
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |

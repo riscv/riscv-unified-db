@@ -33,6 +33,11 @@ data_independent_timing: false
 hints:
   - { $ref: inst/Zicfiss/sspopchk.yaml# }
   - { $ref: inst/Zicfiss/ssrdp.yaml# }
+{% elif n == 29 -%}
+hints:
+  - { $ref: inst/Ziteb/teb.ct.yaml# }
+  - { $ref: inst/Ziteb/teb.md.yaml# }
+  - { $ref: inst/Ziteb/teb.rd.yaml# }
 {% endif -%}
 operation(): |
   X[xd] = 0;
