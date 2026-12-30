@@ -22,7 +22,7 @@ def _write(root: Path, relative: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def test_raw_sources_capture_comments_typed_keys_and_idl_scalar_span(tmp_path: Path) -> None:
+def test_raw_sources_capture_typed_keys_and_idl_scalar_span(tmp_path: Path) -> None:
     _write(
         tmp_path,
         "ext/Xsource.yaml",
@@ -44,11 +44,9 @@ operation(): |
 
     assert numeric is not None
     assert numeric.start_line == 5
-    assert numeric.comments == ("# defining comment",)
     assert operation is not None
     assert operation.start_line == 7
     assert operation.style == "|"
-    assert operation.comments == ("# IDL source",)
     assert record.to_dict()["values"] == {7: "seven"}
     assert record.sources is not None
     with pytest.raises(FrozenInstanceError):

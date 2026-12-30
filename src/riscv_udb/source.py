@@ -1,7 +1,7 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
-"""Immutable YAML source locations and comments."""
+"""Immutable YAML source locations."""
 
 from __future__ import annotations
 
@@ -172,7 +172,6 @@ class SourceSpan:
     end_line: int | None = None
     end_column: int | None = None
     style: str | None = None
-    comments: tuple[str, ...] = ()
     layer: str = "source"
 
     @property
@@ -251,54 +250,7 @@ def json_pointer(path: Sequence[str | int]) -> str:
     return "#/" + "/".join(tokens) if path else "#"
 
 
-def _comments(value: Any, *, max_line: int | None = None) -> tuple[str, ...]:
-    found: list[str] = []
-
-    def collect(item: Any) -> None:
-        if item is None:
-            return
-        token_value = getattr(item, "value", None)
-        if isinstance(token_value, str) and token_value.startswith("#"):
-            start_line = getattr(getattr(item, "start_mark", None), "line", None)
-            for offset, line in enumerate(token_value.splitlines()):
-                if max_line is None or start_line is None or start_line + offset <= max_line:
-                    found.append(line)
-            return
-        if isinstance(item, Sequence) and not isinstance(item, (str, bytes, bytearray)):
-            for child in item:
-                collect(child)
-
-    collect(value)
-    return tuple(found)
-
-
-def _preceding_comments(node: Node, lines: tuple[str, ...]) -> tuple[str, ...]:
-    index = node.start_mark.line - 1
-    found: list[str] = []
-    while index >= 0:
-        stripped = lines[index].strip()
-        if not stripped:
-            index -= 1
-            continue
-        if not stripped.startswith("#"):
-            break
-        found.append(stripped)
-        index -= 1
-    return tuple(reversed(found))
-
-
-def _span(
-    node: Node,
-    source: str,
-    layer: str,
-    lines: tuple[str, ...],
-    leading_comments: tuple[str, ...] = (),
-) -> SourceSpan:
-    comments = (
-        *_preceding_comments(node, lines),
-        *leading_comments,
-        *_comments(getattr(node, "comment", None), max_line=node.end_mark.line),
-    )
+def _span(node: Node, source: str, layer: str) -> SourceSpan:
     return SourceSpan(
         source=source,
         start_line=node.start_mark.line + 1,
@@ -306,7 +258,6 @@ def _span(
         end_line=node.end_mark.line + 1,
         end_column=node.end_mark.column + 1,
         style=getattr(node, "style", None),
-        comments=tuple(dict.fromkeys(comments)),
         layer=layer,
     )
 
@@ -319,16 +270,15 @@ def _collect_sources(
     path: ValuePath,
     entries: dict[ValuePath, SourceSpan],
     active: set[int],
-    lines: tuple[str, ...],
+    constructor: Any,
     *,
     record_root: bool = True,
-    leading_comments: tuple[str, ...] = (),
 ) -> None:
     identity = id(node)
     if identity in active:
         raise DataError(f"{source}: Recursive YAML aliases are not supported")
     if record_root:
-        entries[path] = _span(node, source, layer, lines, leading_comments)
+        entries[path] = _span(node, source, layer)
     if isinstance(node, MappingNode):
         active.add(identity)
         try:
@@ -347,19 +297,19 @@ def _collect_sources(
                 for merge_node in merge_nodes:
                     _collect_sources(
                         merge_node,
-                        _construct_node(merge_node),
+                        constructor.construct_document(merge_node),
                         source,
                         layer,
                         path,
                         entries,
                         active,
-                        lines,
+                        constructor,
                         record_root=False,
                     )
             for key_node, value_node in node.value:
                 if key_node.tag == "tag:yaml.org,2002:merge":
                     continue
-                key = _matching_key(key_node, remaining)
+                key = _matching_key(key_node, remaining, constructor)
                 child = value[key]
                 remaining.remove(key)
                 child_path = (*path, key)
@@ -374,8 +324,7 @@ def _collect_sources(
                     child_path,
                     entries,
                     active,
-                    lines,
-                    leading_comments=_comments(getattr(key_node, "comment", None)),
+                    constructor,
                 )
         finally:
             active.remove(identity)
@@ -391,18 +340,14 @@ def _collect_sources(
                     (*path, index),
                     entries,
                     active,
-                    lines,
+                    constructor,
                 )
         finally:
             active.remove(identity)
 
 
-def _construct_node(node: Node) -> Any:
-    return YAML(typ="safe").constructor.construct_object(node, deep=True)
-
-
-def _matching_key(node: Node, candidates: list[Any]) -> Any:
-    constructed = _construct_node(node)
+def _matching_key(node: Node, candidates: list[Any], constructor: Any) -> Any:
+    constructed = constructor.construct_document(node)
     matching = [
         candidate
         for candidate in candidates
@@ -414,14 +359,25 @@ def _matching_key(node: Node, candidates: list[Any]) -> Any:
 
 
 def parse_yaml(text: str, *, source: str, layer: str = "source") -> ParsedYaml:
-    """Safely parse YAML and collect locations/comments without changing values."""
-    syntax = YAML(typ="rt").compose(text)
+    """Safely parse YAML and collect locations without changing values."""
+    # One safe loader for each call: its composer and constructor keep state between documents.
+    yaml = YAML(typ="safe", pure=True)
+    syntax = yaml.compose(text)
     # The safe constructor flattens merge keys in place, so give it a copy.
     data_node = deepcopy(syntax) if "<<" in text else syntax
-    value = None if syntax is None else YAML(typ="safe").constructor.construct_document(data_node)
+    value = None if syntax is None else yaml.constructor.construct_document(data_node)
     entries: dict[ValuePath, SourceSpan] = {}
     if syntax is not None:
-        _collect_sources(syntax, value, source, layer, (), entries, set(), tuple(text.splitlines()))
+        _collect_sources(
+            syntax,
+            value,
+            source,
+            layer,
+            (),
+            entries,
+            set(),
+            yaml.constructor,
+        )
     return ParsedYaml(value, SourceMap(source, entries, layer=layer))
 
 
