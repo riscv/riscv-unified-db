@@ -1,0 +1,48 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/csr_schema.json
+
+$schema: "csr_schema.json#"
+kind: csr
+name: stopi
+long_name: Supervisor Top Interrupt
+address: 0xDB0
+writable: false
+priv_mode: S
+length: SXLEN
+description: |
+  The `stopi` CSR reports the highest-priority interrupt that is pending in
+  `sip` and enabled in `sie` (or, when the H extension is implemented, pending
+  in `hip` and enabled in `hie`) and that is not delegated to a
+  less-privileged level (by `hideleg`, when the H extension is implemented).
+  When no such interrupt exists, `stopi` is zero.
+
+  `stopi` is not affected by the global interrupt enable `sstatus.SIE`.
+definedBy:
+  extension:
+    anyOf:
+      - name: Smaia
+      - name: Ssaia
+fields:
+  IID:
+    location: 27-16
+    description: |
+      Major interrupt number of the interrupt reported by `stopi`.
+    type: RO-H
+    reset_value: UNDEFINED_LEGAL
+  IPRIO:
+    location: 7-0
+    description: |
+      Priority of the interrupt reported in `IID`. If the priority number
+      of the reported interrupt is 1 to 255, `IPRIO` holds that number; if
+      it is greater than 255, `IPRIO` is 255. If the priority number is
+      zero, `IPRIO` is 0 when the default priority of the interrupt is
+      higher than a supervisor external interrupt, and 255 when it is
+      lower. If every byte of the supervisor-level `iprio` array is
+      read-only zero, `IPRIO` may always read as 1 while the CSR is
+      nonzero.
+
+      A priority number of zero means the default priority order applies.
+    type: RO-H
+    reset_value: UNDEFINED_LEGAL
