@@ -8,7 +8,12 @@ kind: instruction
 name: fli.h
 long_name: Floating-point Load Immediate Half-precision
 description: |
-  No description available.
+  The `fli.h` instruction loads one of 32 predefined half-precision constants into _fd_. The constant is selected
+  by the index (0 to 31) encoded in the _xs1_ field. The table is the same as for `fli.s`, with two differences
+  specific to half-precision: entry 1 (the smallest positive normal number) has a different numeric value, and
+  entry 29 (2^16^, which half-precision cannot represent) loads positive infinity instead.
+  Entries 2 and 3 (2^-16^ and 2^-15^) are subnormal in half-precision, so entry 1 is larger than both.
+  `fli.h` never sets any exception flags.
 definedBy:
   extension:
     allOf:
