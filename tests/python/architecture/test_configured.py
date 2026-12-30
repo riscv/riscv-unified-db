@@ -262,6 +262,15 @@ _MXLEN = parameter("MXLEN", True, {"type": "integer", "enum": [32, 64]})
         ),
         (
             {
+                "param/X.yaml": parameter(
+                    "X", {"idl()": "-> unknown_function();"}, {"type": "integer"}
+                )
+            },
+            {},
+            None,
+        ),
+        (
+            {
                 "param/R.yaml": parameter(
                     "R",
                     {"extension": {"name": "B"}},

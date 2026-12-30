@@ -661,8 +661,9 @@ class ConfiguredArchitecture:
         self._add_architecture_invariants(invariants, diagnostics)
         parameters = {parameter.name: parameter for parameter in self.database.parameters}
         # The fixed values can classify a definition without the solver, so check them here.
+        # The invariants already report a definition that does not parse.
         definitions = [
-            (self._defined_by(parameter), f"parameter {parameter.name} definedBy")
+            (self._defined_by(parameter, diagnostics=[]), f"parameter {parameter.name} definedBy")
             for parameter in parameters.values()
         ]
         for condition, label in [*invariants, *definitions]:
