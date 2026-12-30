@@ -1,0 +1,55 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: vqwdotau.vv
+long_name: Vector quad-widening integer dot-product accumulate, unsigned vs2
+description: |
+  Computes the dot product of the active elements of `vs2` and `vs1` and
+  accumulates the scalar result into element 0 of `vd`. The elements of `vs2`
+  are treated as unsigned integers. The `vtype.altfmt` field selects the
+  signedness of the `vs1` elements: 0 for unsigned and 1 for signed.
+
+  With `Zvqwdota8i`, the instruction operates on 8-bit integers when `SEW=8`
+  and the dot product is computed modulo 2^32^. With `Zvqwdota16i`, the
+  instruction operates on 16-bit integers when `SEW=16` and the dot product is
+  computed modulo 2^64^. The instruction is reserved for every other value of
+  `SEW`, and for a `SEW` whose extension is not implemented. The `vd` operand
+  has `EEW=4*SEW`.
+
+  The `vs2` and `vs1` vector register groups have `EMUL=LMUL` and `EEW=SEW`.
+  The `vd` register always has `EMUL=1`. Elements of `vd` other than element 0
+  are tail elements and follow the current tail agnostic or undisturbed
+  policy.
+
+  The instruction is maskable. It always reports exceptions with a `vstart`
+  of 0, and executing it with a nonzero `vstart` is reserved. The encoding is
+  reserved if the destination vector register overlaps either source vector
+  register group.
+definedBy:
+  extension:
+    anyOf:
+      - name: Zvqwdota8i
+      - name: Zvqwdota16i
+assembly: vd, vs2, vs1, vm
+encoding:
+  match: 100110-----------000-----1110111
+  variables:
+    - name: vm
+      location: 25-25
+    - name: vs2
+      location: 24-20
+    - name: vs1
+      location: 19-15
+    - name: vd
+      location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |

@@ -1,0 +1,27 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Zvfqwdota8f
+long_name: OFP8 dot-product extension
+type: unprivileged
+rvi_jira_issue: https://riscv.atlassian.net/browse/RVS-3925
+description: |
+  `Zvfqwdota8f` is a member of the `Zvdota` family of dot-product extensions.
+  It adds instructions that compute a dot product between two OFP8 vectors,
+  accumulating into an FP32 scalar.
+versions:
+  - version: "0.9.0"
+    # tag: zvdota-0.9
+    # date: 2026-11-12
+    # commit: 1b231ce7dd58c066e13905301a2447adfeac552f
+    state: development
+    repositories:
+      - url: https://github.com/riscv/riscv-isa-manual
+        branch: zvbdot
+requirements:
+  extension:
+    name: Zve32f

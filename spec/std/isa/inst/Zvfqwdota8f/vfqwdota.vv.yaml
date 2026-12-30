@@ -1,0 +1,54 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: vfqwdota.vv
+long_name: Vector quad-widening OFP8 dot-product accumulate, E4M3 vs2
+description: |
+  Computes the dot product of the active elements of `vs2` and `vs1`, which
+  hold OFP8 numbers, and accumulates the FP32 scalar result into element 0 of
+  `vd`. The elements of `vs2` are treated as E4M3 numbers. The
+  `vtype.altfmt` field selects the format of the `vs1` elements: 0 for E4M3
+  and 1 for E5M2.
+
+  The instruction is reserved unless `SEW=8`. The `vd` operand has
+  `EEW=4*SEW`.
+
+  The `vs2` and `vs1` vector register groups have `EMUL=LMUL` and `EEW=SEW`.
+  The `vd` register always has `EMUL=1`. Elements of `vd` other than element 0
+  are tail elements and follow the current tail agnostic or undisturbed
+  policy.
+
+  The instruction is maskable. It always reports exceptions with a `vstart`
+  of 0, and executing it with a nonzero `vstart` is reserved. The encoding is
+  reserved if the destination vector register overlaps either source vector
+  register group.
+
+  The dot product is computed using the bulk-normalization scheme defined for
+  the `Zvdota` and `Zvbdota` families, which does not set the inexact
+  exception flag.
+definedBy:
+  extension:
+    name: Zvfqwdota8f
+assembly: vd, vs2, vs1, vm
+encoding:
+  match: 100110-----------001-----1110111
+  variables:
+    - name: vm
+      location: 25-25
+    - name: vs2
+      location: 24-20
+    - name: vs1
+      location: 19-15
+    - name: vd
+      location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |

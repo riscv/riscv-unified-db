@@ -1,0 +1,52 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: vfwdota.vv
+long_name: Vector widening BF16 dot-product accumulate
+description: |
+  Computes the dot product of the active elements of `vs2` and `vs1`, which
+  hold BF16 numbers, and accumulates the FP32 scalar result into element 0 of
+  `vd`.
+
+  The instruction is reserved unless `vtype.altfmt=1` and `SEW=16`. The `vd`
+  operand has `EEW=2*SEW`.
+
+  The `vs2` and `vs1` vector register groups have `EMUL=LMUL` and `EEW=SEW`.
+  The `vd` register always has `EMUL=1`. Elements of `vd` other than element 0
+  are tail elements and follow the current tail agnostic or undisturbed
+  policy.
+
+  The instruction is maskable. It always reports exceptions with a `vstart`
+  of 0, and executing it with a nonzero `vstart` is reserved. The encoding is
+  reserved if the destination vector register overlaps either source vector
+  register group.
+
+  The dot product is computed using the bulk-normalization scheme defined for
+  the `Zvdota` and `Zvbdota` families, which does not set the inexact
+  exception flag.
+definedBy:
+  extension:
+    name: Zvfwdota16bf
+assembly: vd, vs2, vs1, vm
+encoding:
+  match: 100100-----------001-----1110111
+  variables:
+    - name: vm
+      location: 25-25
+    - name: vs2
+      location: 24-20
+    - name: vs1
+      location: 19-15
+    - name: vd
+      location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |
