@@ -253,6 +253,15 @@ _MXLEN = parameter("MXLEN", True, {"type": "integer", "enum": [32, 64]})
         ),
         (
             {
+                "param/X.yaml": parameter(
+                    "X", {"not": {"extension": {"name": "Missing"}}}, {"type": "integer"}
+                )
+            },
+            {"X": 1},
+            None,
+        ),
+        (
+            {
                 "param/R.yaml": parameter(
                     "R",
                     {"extension": {"name": "B"}},

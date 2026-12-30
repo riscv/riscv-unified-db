@@ -660,7 +660,12 @@ class ConfiguredArchitecture:
         invariants: list[tuple[Condition, str]] = []
         self._add_architecture_invariants(invariants, diagnostics)
         parameters = {parameter.name: parameter for parameter in self.database.parameters}
-        for condition, label in invariants:
+        # The fixed values can classify a definition without the solver, so check them here.
+        definitions = [
+            (self._defined_by(parameter), f"parameter {parameter.name} definedBy")
+            for parameter in parameters.values()
+        ]
+        for condition, label in [*invariants, *definitions]:
             for code, message in _condition_errors(condition, catalog, parameters, domains):
                 diagnostics.append(ArchitectureDiagnostic(code, f"{label}: {message}"))
         return _DatabaseParts(
@@ -863,9 +868,6 @@ class ConfiguredArchitecture:
             if parameter.name in self.configuration.params:
                 continue
             defined = self._defined_by(parameter)
-            errors = _condition_errors(defined, self._catalog, self.parameter_domains)
-            if errors:
-                raise SolverError("; ".join(message for _code, message in errors))
             known = self._fixed_presence(defined)
             if known is QueryPresence.ABSENT:
                 continue
