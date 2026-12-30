@@ -6,9 +6,20 @@
 $schema: inst_schema.json#
 kind: instruction
 name: lpad
-long_name: No synopsis available
+long_name: Landing Pad
 description: |
-  No description available.
+  The `lpad` instruction marks a valid target for an indirect call or indirect jump. When Zicfilp is
+  enabled for the current privilege mode, a `jalr`, `c.jr`, or `c.jalr` whose source register is not
+  _x1_, _x5_, or _x7_ sets the expected landing pad state (ELP) to LP_EXPECTED, and the instruction at
+  the jump target must then be an `lpad`.
+
+  When Zicfilp is enabled and ELP is LP_EXPECTED, `lpad` raises a software-check exception, with xtval
+  set to 2 (landing pad fault), if the pc is not 4-byte aligned, or if the 20-bit label in _imm_ is not
+  zero and differs from bits 31:12 of _x7_. Otherwise, it sets ELP to NO_LP_EXPECTED. A label of zero
+  turns off the label check.
+
+  When Zicfilp is not enabled, or ELP is NO_LP_EXPECTED, `lpad` has no effect. It is encoded as
+  `auipc x0, imm`, so a hart without Zicfilp also executes it as a no-op.
 definedBy:
   extension:
     name: Zicfilp
