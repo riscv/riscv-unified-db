@@ -37,6 +37,25 @@ Design notes
 
 from __future__ import annotations
 
+__lazy_modules__ = [
+    "riscv_udb.idl.ast._aggregates",
+    "riscv_udb.idl.ast._assignments",
+    "riscv_udb.idl.ast._base",
+    "riscv_udb.idl.ast._builtins",
+    "riscv_udb.idl.ast._csr",
+    "riscv_udb.idl.ast._declarations",
+    "riscv_udb.idl.ast._functions",
+    "riscv_udb.idl.ast._leaves",
+    "riscv_udb.idl.ast._operators",
+    "riscv_udb.idl.ast._registry",
+    "riscv_udb.idl.ast._statements",
+    "riscv_udb.idl.ast._toplevel",
+    "riscv_udb.idl.errors",
+    "riscv_udb.idl.source",
+    "riscv_udb.idl.symbols",
+    "riscv_udb.idl.types",
+]
+
 import operator as operator
 import re as re
 import warnings as warnings

@@ -13,6 +13,13 @@ table, the type system, and the passes are internal and can change.
 
 from __future__ import annotations
 
+__lazy_modules__ = [
+    "riscv_udb.idl.ast",
+    "riscv_udb.idl.errors",
+    "riscv_udb.idl.parser",
+    "riscv_udb.idl.source",
+]
+
 from riscv_udb.idl.ast import Node
 from riscv_udb.idl.errors import (
     IdlError,

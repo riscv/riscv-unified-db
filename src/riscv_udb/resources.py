@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
-from importlib import metadata, resources
+from importlib import resources
 from pathlib import Path
 from typing import Any
+
+from riscv_udb.errors import DataError
 
 _CHECKOUT = Path(__file__).resolve().parents[2]
 
@@ -34,4 +36,4 @@ def package_data_root() -> Any:
         return bundled
     if (_CHECKOUT / "pyproject.toml").is_file() and (_CHECKOUT / "spec/std/isa").is_dir():
         return _CHECKOUT
-    raise metadata.PackageNotFoundError("riscv-udb data")
+    raise DataError("The riscv-udb data could not be located")
