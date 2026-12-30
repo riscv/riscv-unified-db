@@ -13,6 +13,7 @@ from riscv_udb.idl.ast import (
     BitfieldDefinition,
     BuiltinEnumDefinition,
     EnumDefinition,
+    GlobalWithInitialization,
     IncludeStatement,
     Isa,
     Node,
@@ -36,6 +37,25 @@ def global_ast(database: Database, *, entrypoint: str = "isa/globals.isa") -> Is
     """
     pristine = _parsed_global_ast(database, entrypoint)
     return None if pristine is None else clone(pristine)  # type: ignore[return-value]
+
+
+def global_definition(
+    database: Database, name: str, *, entrypoint: str = "isa/globals.isa"
+) -> GlobalWithInitialization | None:
+    """Return an independent copy of the initialized global *name*, or None.
+
+    This copies one definition, not the whole tree as `global_ast` does.
+    """
+    pristine = _parsed_global_ast(database, entrypoint)
+    if pristine is None:
+        return None
+    for definition in pristine.definitions:
+        if (
+            isinstance(definition, GlobalWithInitialization)
+            and definition.var_decl_with_init.lhs.name == name
+        ):
+            return clone(definition)  # type: ignore[return-value]
+    return None
 
 
 @cache

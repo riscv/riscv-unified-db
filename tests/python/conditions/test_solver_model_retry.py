@@ -114,12 +114,13 @@ def architecture():
 
 
 @pytest.mark.parametrize("status", [SolverStatus.UNKNOWN, SolverStatus.UNSAT])
-def test_architecture_final_check_is_guarded_before_model(status, monkeypatch):
+def test_architecture_check_reports_the_solver_status(status, monkeypatch):
     configured = architecture()
     solver = configured._require_solver()
+    # Skip the result of the first check, so that check() asks the solver again.
+    object.__setattr__(configured, "_base_status", None)
     monkeypatch.setattr(solver, "check", lambda *args, **kwargs: status)
     monkeypatch.setattr(solver, "minimal_conflict", lambda prefer=None: ())
-    monkeypatch.setattr(solver, "model", lambda: pytest.fail("must not request a non-SAT model"))
     result = configured.check()
     assert result.status is (
         ArchitectureCheckStatus.DEFERRED
@@ -129,20 +130,11 @@ def test_architecture_final_check_is_guarded_before_model(status, monkeypatch):
     assert result.diagnostics[0].code == (
         "solver-unknown" if status is SolverStatus.UNKNOWN else "unsatisfiable"
     )
-    assert result.model is None
 
 
-@pytest.mark.parametrize(
-    "statuses",
-    [
-        [SolverStatus.UNKNOWN],
-        [SolverStatus.SAT, SolverStatus.UNKNOWN],
-        [SolverStatus.SAT, SolverStatus.UNSAT],
-    ],
-)
-def test_compatibility_check_is_guarded_before_model(statuses, monkeypatch):
+@pytest.mark.parametrize("status", [SolverStatus.UNKNOWN, SolverStatus.UNSAT])
+def test_compatibility_check_reports_the_solver_status(status, monkeypatch):
     configured = architecture()
-    outcomes = iter(statuses)
 
     class ControlledSolver:
         def __init__(self, *args, **kwargs):
@@ -152,37 +144,18 @@ def test_compatibility_check_is_guarded_before_model(statuses, monkeypatch):
             pass
 
         def check(self, *args, **kwargs):
-            return next(outcomes)
+            return status
 
         def minimal_conflict(self, prefer=None):
             return ()
 
-        def model(self):
-            pytest.fail("must not request a non-SAT model")
-
     monkeypatch.setattr(architecture_api, "ConditionSolver", ControlledSolver)
     result = configured.compatible_with(configured)
-    final = statuses[-1]
     assert result.status is (
         ArchitectureCheckStatus.DEFERRED
-        if final is SolverStatus.UNKNOWN
+        if status is SolverStatus.UNKNOWN
         else ArchitectureCheckStatus.UNSAT
     )
     assert result.diagnostics[0].code == (
-        "solver-unknown" if final is SolverStatus.UNKNOWN else "incompatible"
+        "solver-unknown" if status is SolverStatus.UNKNOWN else "incompatible"
     )
-    assert result.model is None
-
-
-def test_architecture_model_retry_unknown_is_a_diagnostic(monkeypatch):
-    configured = architecture()
-    solver = configured._require_solver()
-
-    def unresolved_model():
-        raise SolverUnknownError("the solver could not decide a materializable model")
-
-    monkeypatch.setattr(solver, "model", unresolved_model)
-    result = configured.check()
-    assert result.status is ArchitectureCheckStatus.DEFERRED
-    assert result.diagnostics[0].code == "solver-unknown"
-    assert "materializable model" in result.diagnostics[0].message

@@ -10,7 +10,7 @@ current values; only compile-time operands and local loop execution are evaluate
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, MutableMapping
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -89,31 +89,46 @@ def resolve_idl_conditions(
     symtab: SymbolTable,
     *,
     source_for: Callable[[UnresolvedIdlCondition], IdlSource | str | None] | None = None,
+    compiled: MutableMapping[str, Condition] | None = None,
 ) -> Condition:
-    """Replace IDL leaves in a condition tree while retaining logical structure and metadata."""
+    """Replace IDL leaves in a condition tree while retaining logical structure and metadata.
+
+    *compiled* maps IDL text to its translation for *symtab*. Give the same mapping for each
+    call with the same symbol table to translate each text only once.
+    """
 
     if isinstance(condition, UnresolvedIdlCondition):
-        source = condition.source if source_for is None else source_for(condition)
-        result = compile_idl_condition(condition.text, symtab, source=source)
+        result = None if compiled is None else compiled.get(condition.text)
+        if result is None:
+            source = condition.source if source_for is None else source_for(condition)
+            result = compile_idl_condition(condition.text, symtab, source=source)
+            if compiled is not None:
+                compiled[condition.text] = result
         return replace(result, reason=condition.reason, source=condition.source)
     if isinstance(condition, (AllOf, AnyOf, ExactlyOne, NoneOf)):
         return replace(
             condition,
             children=tuple(
-                resolve_idl_conditions(child, symtab, source_for=source_for)
+                resolve_idl_conditions(child, symtab, source_for=source_for, compiled=compiled)
                 for child in condition.children
             ),
         )
     if isinstance(condition, Not):
         return replace(
             condition,
-            child=resolve_idl_conditions(condition.child, symtab, source_for=source_for),
+            child=resolve_idl_conditions(
+                condition.child, symtab, source_for=source_for, compiled=compiled
+            ),
         )
     if isinstance(condition, Implies):
         return replace(
             condition,
-            antecedent=resolve_idl_conditions(condition.antecedent, symtab, source_for=source_for),
-            consequent=resolve_idl_conditions(condition.consequent, symtab, source_for=source_for),
+            antecedent=resolve_idl_conditions(
+                condition.antecedent, symtab, source_for=source_for, compiled=compiled
+            ),
+            consequent=resolve_idl_conditions(
+                condition.consequent, symtab, source_for=source_for, compiled=compiled
+            ),
         )
     return condition
 
