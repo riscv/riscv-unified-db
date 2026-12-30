@@ -1,0 +1,63 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: vfwbdota.vv
+long_name: Vector widening BF16 batched dot-product accumulate
+description: |
+  Performs a batched dot-product operation on BF16 vectors, accumulating into
+  FP32.
+
+  The instruction is reserved unless `SEW=16`, `LMUL=1`, and
+  `vtype.altfmt=1`. The `vs1` and `vs2` operands have `EEW=SEW`, and the `vd`
+  operand has `EEW=2*SEW`.
+
+  The batched dot-product family treats `vs1` as an EMUL=1 vector register
+  group and `vs2` as an EMUL=8 vector register group, computing eight
+  independent dot products and accumulating the results into `vd`. `vl` sets
+  the length of each dot product. Tail elements are substituted with the bit
+  pattern of all zeros, then the computation is performed as though
+  `vl=VLMAX`.
+
+  For long-vector implementations with `VLEN > 8*EEW`, `ci` is a 3-bit
+  scaled-by-8 immediate indicating which eight elements of `vd` are read and
+  written. The `ci` field is encoded in `vs2[2:0]`; those bits are not needed
+  for the register address because `vs2` addresses an EMUL=8 register group.
+  The instruction is reserved if `ci >= VLEN/(8*EEW)`. Destination elements
+  at or beyond `ci+8` are tail elements, elements below `ci` are prestart
+  elements, and the remaining elements are body elements. The destination
+  vector register group cannot overlap either source vector register group.
+  Masked-off body elements follow the current mask agnostic or undisturbed
+  policy, and the instruction is reserved when `vstart` is nonzero; exceptions
+  are always reported with `vstart=0`.
+
+  Each dot product is computed using the bulk-normalization scheme defined for
+  the `Zvdota` and `Zvbdota` families, which does not set the inexact
+  exception flag.
+definedBy:
+  extension:
+    name: Zvfwbdota16bf
+assembly: vd, vs2, vs1, ci, vm
+encoding:
+  match: 101100-----------001-----1110111
+  variables:
+    - name: vm
+      location: 25-25
+    - name: vs2
+      location: 24-23
+    - name: ci
+      location: 22-20
+    - name: vs1
+      location: 19-15
+    - name: vd
+      location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |
