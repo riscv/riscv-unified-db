@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
+from pathlib import PureWindowsPath
 from posixpath import dirname, isabs, join, normpath
 from types import MappingProxyType
 from typing import Any, TypeAlias
@@ -19,6 +20,18 @@ from riscv_udb.errors import DataError
 
 PathPart: TypeAlias = str | int
 ValuePath: TypeAlias = tuple[PathPart, ...]
+
+
+def _normalize_origin(path: str) -> str:
+    """Keep a Windows drive outside POSIX normalization so '..' cannot remove it."""
+    if isabs(path):
+        return normpath(path)
+    drive = PureWindowsPath(path).drive
+    return drive.upper() + normpath("/" + path[len(drive) :].lstrip("/"))
+
+
+def _has_drive(path: str) -> bool:
+    return ":" in path and any(PureWindowsPath(part).drive for part in path.split("/"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,11 +102,13 @@ class IdlSourceProvider:
                 not isinstance(layer, str)
                 or not layer
                 or not isinstance(root, str)
-                or not isabs(root)
+                or not (isabs(root) or PureWindowsPath(root).is_absolute())
                 or "\\" in root
             ):
-                raise DataError("IDL source roots require layer keys and absolute POSIX paths")
-            root_paths[layer] = normpath(root)
+                raise DataError(
+                    "IDL source roots require layer keys and absolute paths with forward slashes"
+                )
+            root_paths[layer] = _normalize_origin(root)
         origins: dict[str, list[SourceText]] = {}
         for (layer, path), source in captured.items():
             if layer in root_paths:
@@ -114,6 +129,7 @@ class IdlSourceProvider:
             and bool(path)
             and "\\" not in path
             and not isabs(path)
+            and not _has_drive(path)
             and path not in (".", "..")
             and not path.startswith("../")
             and normpath(path) == path
@@ -126,12 +142,18 @@ class IdlSourceProvider:
             or self.layers.get((owner.layer, owner.source)) != owner
         ):
             raise DataError("IDL include owner must be a captured source")
-        if not isinstance(filename, str) or not filename or isabs(filename) or "\\" in filename:
+        if (
+            not isinstance(filename, str)
+            or not filename
+            or isabs(filename)
+            or _has_drive(filename)
+            or "\\" in filename
+        ):
             raise DataError(f"IDL include escapes the source provider: {filename!r}")
         relative = normpath(join(dirname(owner.source), filename))
         root = self.roots.get(owner.layer)
         if root is not None:
-            origin = normpath(join(root, dirname(owner.source), filename))
+            origin = _normalize_origin(join(root, dirname(owner.source), filename))
             candidates = self._origins.get(origin, ())
             same_layer = next(
                 (source for source in candidates if source.layer == owner.layer), None
