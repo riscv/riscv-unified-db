@@ -1,0 +1,35 @@
+# Copyright (c) Harsh Kumar
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Zvkgs
+long_name: Vector-Scalar GCM/GMAC
+description: |
+  `Zvkgs` adds the vector-scalar (`.vs`) forms of the two `Zvkg` instructions,
+  `vghsh.vs` and `vgmul.vs`.
+
+  In GCM and GMAC the same hash subkey `H` is used for every block of a message.
+  The vector-vector forms read `H` as one 4-element group per element group, so a
+  register group processing many blocks must hold a copy of `H` for each of them.
+  The vector-scalar forms read `H` once, from the scalar 4-element group in `vs2`,
+  which reduces the vector register group needed for the powers of `H` to a single
+  128-bit element group and frees the remaining registers.
+
+  The arithmetic is unchanged from `Zvkg`. Both forms operate on 128-bit element
+  groups of four 32-bit elements, with EGS=4, and both `vl` and `vstart` must be
+  multiples of 4.
+
+  To help avoid side-channel timing attacks, these instructions shall be
+  implemented with data-independent timing.
+type: unprivileged
+rvi_jira_issue: https://riscv.atlassian.net/browse/RVS-1915
+versions:
+  - version: "0.7.0"
+    state: development
+    url: https://github.com/riscv/riscv-isa-manual/pull/2369
+requirements:
+  extension:
+    name: Zvkg
