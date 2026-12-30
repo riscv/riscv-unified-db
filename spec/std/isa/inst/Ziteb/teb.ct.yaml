@@ -1,0 +1,31 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: teb.ct
+long_name: Control-transfer dependency transient-execution barrier
+description: |
+  If a signaling instruction appears in predicted program order after a `teb.ct`
+  and has a speculative control dependency on any control transfer instruction
+  that appears in predicted program order before the `teb.ct`, the older control
+  transfer instruction must execute before the younger signaling instruction
+  executes.
+
+  This instruction uses the `mop.r.29` codepoint provided by Zimop, with
+  _rd_=`x0` and _rs1_=0.
+definedBy:
+  extension:
+    name: Ziteb
+assembly: ""
+encoding:
+  match: "11001101110100000100000001110011"
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |

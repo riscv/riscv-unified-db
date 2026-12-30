@@ -1,0 +1,30 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: teb.rd
+long_name: Register dependency transient-execution barrier
+description: |
+  If a signaling instruction appears in predicted program order after a `teb.rd`
+  and has a speculative register dependency on any instruction that appears in
+  predicted program order before the `teb.rd`, the older instruction must execute
+  before the younger signaling instruction executes.
+
+  This instruction uses the `mop.r.29` codepoint provided by Zimop, with
+  _rd_=`x0` and _rs1_=1.
+definedBy:
+  extension:
+    name: Ziteb
+assembly: ""
+encoding:
+  match: "11001101110100001100000001110011"
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |
