@@ -1,0 +1,112 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/param_schema.json
+
+$schema: param_schema.json#
+kind: parameter
+name: MVIEN_WRITABLE
+description: |
+  Indicates which bits of `mvien` are writable.
+
+  Entry _i_ corresponds to `mvien` bit _i_, which uses the same bit layout as
+  `mip`. When an entry is true, the `mvien` bit is writable. When an entry is
+  false, the `mvien` bit is read-only zero.
+
+  Bits 1 (supervisor software interrupt) and 9 (supervisor external interrupt)
+  are each either writable or read-only zero. The other bits for interrupts
+  0-12 are reserved and must be read-only zero. For interrupts 13-63, the
+  implementation chooses which bits are writable.
+
+  When Smcdeleg and Sscofpmf are implemented, bit 13 (local counter overflow
+  interrupt) must be writable.
+long_name: Bits of mvien that are writable
+schema:
+  type: array
+  items:
+    type: boolean
+  maxItems: 64
+  minItems: 64
+definedBy:
+  extension:
+    allOf:
+      - name: Smaia
+      - name: S
+requirements:
+  allOf:
+    # Reserved bits for interrupts 0-12 (all but 1 and 9) are read-only zero
+    - param:
+        allOf:
+          - name: MVIEN_WRITABLE
+            index: 0
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 2
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 3
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 4
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 5
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 6
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 7
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 8
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 10
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 11
+            equal: false
+          - name: MVIEN_WRITABLE
+            index: 12
+            equal: false
+    # An unimplemented interrupt cannot be enabled as a virtual interrupt
+    - if:
+        param:
+          name: MVIEN_WRITABLE
+          index: 1
+          equal: true
+      then:
+        param:
+          name: SSI_INTR_IMPL
+          equal: true
+    - if:
+        param:
+          name: MVIEN_WRITABLE
+          index: 9
+          equal: true
+      then:
+        param:
+          name: SEI_INTR_IMPL
+          equal: true
+    # LCOFI (bit 13) is defined by Sscofpmf
+    - if:
+        not:
+          extension:
+            name: Sscofpmf
+      then:
+        param:
+          name: MVIEN_WRITABLE
+          index: 13
+          equal: false
+    # With Smcdeleg and Sscofpmf, the LCOFI bit of mvien is writable
+    - if:
+        extension:
+          allOf:
+            - name: Smcdeleg
+            - name: Sscofpmf
+      then:
+        param:
+          name: MVIEN_WRITABLE
+          index: 13
+          equal: true
