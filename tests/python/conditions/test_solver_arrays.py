@@ -202,6 +202,7 @@ def test_array_comparisons_and_oneof_use_full_concrete_values():
             "uniqueItems": True,
             "contains": {"const": 1},
         },
+        {"items": {"type": "integer", "enum": [0, 1, 2]}, "uniqueItems": True},
     ],
 )
 @pytest.mark.parametrize("explicit_items", [0, 64])
