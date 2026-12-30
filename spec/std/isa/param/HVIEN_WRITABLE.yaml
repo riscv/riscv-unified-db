@@ -1,0 +1,101 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/param_schema.json
+
+$schema: param_schema.json#
+kind: parameter
+name: HVIEN_WRITABLE
+description: |
+  Indicates which bits of `hvien` are writable.
+
+  Entry _i_ corresponds to `hvien` bit _i_, which uses the same bit layout as
+  `hvip`. When an entry is true, the `hvien` bit is writable. When an entry is
+  false, the `hvien` bit is read-only zero.
+
+  Bits 12:0 are reserved and must be read-only zero. For interrupts 13-63, the
+  implementation chooses which bits are writable.
+
+  When Smcdeleg or Ssccfg and Sscofpmf are implemented, bit 13 (local counter
+  overflow interrupt) must be writable.
+long_name: Bits of hvien that are writable
+schema:
+  type: array
+  items:
+    type: boolean
+  maxItems: 64
+  minItems: 64
+definedBy:
+  extension:
+    allOf:
+      - name: H
+      - anyOf:
+          - name: Smaia
+          - name: Ssaia
+requirements:
+  allOf:
+    # Bits 12:0 are reserved and read-only zero
+    - param:
+        allOf:
+          - name: HVIEN_WRITABLE
+            index: 0
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 1
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 2
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 3
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 4
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 5
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 6
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 7
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 8
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 9
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 10
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 11
+            equal: false
+          - name: HVIEN_WRITABLE
+            index: 12
+            equal: false
+    # LCOFI (bit 13) is defined by Sscofpmf
+    - if:
+        not:
+          extension:
+            name: Sscofpmf
+      then:
+        param:
+          name: HVIEN_WRITABLE
+          index: 13
+          equal: false
+    # With Smcdeleg/Ssccfg and Sscofpmf, the LCOFI bit of hvien is writable
+    - if:
+        extension:
+          allOf:
+            - name: Sscofpmf
+            - anyOf:
+                - name: Smcdeleg
+                - name: Ssccfg
+      then:
+        param:
+          name: HVIEN_WRITABLE
+          index: 13
+          equal: true
