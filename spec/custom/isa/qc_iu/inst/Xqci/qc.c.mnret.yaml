@@ -36,7 +36,7 @@ operation(): |
   if (CSR[mnstatus].MNPP != 2'b11) {
     CSR[mstatus].MPRV = 0;
     if (implemented?(ExtensionName::Smdbltrp)) {
-      CSR[mstatush].MDT = 1'b0;
+      CSR[mstatus].MDT = 1'b0;
     }
   }
   if (CSR[mnstatus].MNPP == 2'b00) {

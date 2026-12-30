@@ -39,7 +39,7 @@ fields:
         return 0;
       }
       CSR[hstateen3].SE3 = csr_value.SE3;
-      return csr_value.SE3;
+      return 0;
     description: |
       The SE3 bit in `hstateen3h` controls access to the `sstateen3` CSR.
     type: RW

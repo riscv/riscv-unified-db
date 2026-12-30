@@ -26,8 +26,8 @@ definedBy:
 fields:
   COUNT:
     location: 31-0
-    alias: mhpmcounter24h.COUNT[63:32]
-    description: Alias of `mhpmcounter24h.COUNT`.
+    alias: mhpmcounter24.COUNT[63:32]
+    description: Alias of `mhpmcounter24.COUNT`[63:32].
     type: RO-H
     reset_value: UNDEFINED_LEGAL
 sw_read(): |

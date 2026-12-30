@@ -23,8 +23,8 @@ definedBy:
 fields:
   COUNT:
     location: 31-0
-    alias: mhpmcounter{{ hpm_num }}h.COUNT[63:32]
-    description: Alias of `mhpmcounter{{ hpm_num }}h.COUNT`.
+    alias: mhpmcounter{{ hpm_num }}.COUNT[63:32]
+    description: Alias of `mhpmcounter{{ hpm_num }}.COUNT`[63:32].
     type: RO-H
     reset_value: UNDEFINED_LEGAL
 sw_read(): |

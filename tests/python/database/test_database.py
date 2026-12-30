@@ -9,7 +9,15 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from riscv_udb import Csr, DataError, Extension, Instruction, ObjectNotFoundError, Profile
+from riscv_udb import (
+    Configuration,
+    Csr,
+    DataError,
+    Extension,
+    Instruction,
+    ObjectNotFoundError,
+    Profile,
+)
 from riscv_udb.cli import main
 from riscv_udb.database.database import Database, SourceDatabase
 from riscv_udb.errors import UnknownKindError
@@ -45,6 +53,63 @@ def test_real_database_loads_generated_records(real_database: SourceDatabase) ->
     generated = real_database.csr("mhpmcounter3")
     assert generated.path == Path("csr/Zihpm/mhpmcounter3.yaml")
     assert generated["name"] == "mhpmcounter3"
+
+
+def test_high_half_csrs_forward_fields_to_parents() -> None:
+    database = Database.bundled()
+    rv32 = database.configure(Configuration.load("rv32"))
+    rv64 = database.configure(Configuration.load("rv64"))
+    rv32_csrs = {csr.name for csr in rv32.possible_csrs}
+    ignored = {"vsscratch", "mscratch", "sscratch", "sctrdepth", "mnscratch"}
+    high_half_names = sorted(
+        name for name in rv32_csrs if name.endswith("h") and name not in ignored
+    )
+    assert high_half_names
+
+    possible_fields: dict[tuple[str, str], set[str]] = {}
+
+    def fields_for(label: str, arch, csr_name: str) -> set[str]:
+        key = (label, csr_name)
+        if key not in possible_fields:
+            possible_fields[key] = {
+                parent_field.name for parent_field in arch.possible_csr_fields(csr_name)
+            }
+        return possible_fields[key]
+
+    checked_writable = False
+    for name in high_half_names:
+        csr = database.csr(name)
+        for field_name, field in csr["fields"].items():
+            alias = field.get("alias")
+            if not isinstance(alias, str):
+                assert alias, f"{name}.{field_name} has no parent alias"
+                alias = alias[0]
+            parent_name, parent_field_ref = alias.split(".", 1)
+            parent_field_name = parent_field_ref.split("[", 1)[0]
+            assert parent_name not in high_half_names, (
+                f"{name}.{field_name} aliases high-half CSR {parent_name}"
+            )
+            assert parent_field_name in database.csr(parent_name)["fields"]
+            for label, arch in (("RV32", rv32), ("RV64", rv64)):
+                if field_name not in fields_for(label, arch, name):
+                    continue
+                assert parent_field_name in fields_for(label, arch, parent_name), (
+                    f"{name}.{field_name} parent field {parent_name}.{parent_field_name} "
+                    f"is missing on {label}"
+                )
+
+            if not csr["writable"]:
+                continue
+            checked_writable = True
+            body = field.get("sw_write(csr_value)")
+            assert body is not None, f"{name}.{field_name} has no sw_write()"
+            assert f"CSR[{parent_name}].{parent_field_name} =" in body, (
+                f"{name}.{field_name} does not forward writes to {parent_name}.{parent_field_name}"
+            )
+            assert body.rstrip().endswith("return 0;"), (
+                f"{name}.{field_name} sw_write() does not return 0"
+            )
+    assert checked_writable
 
 
 def test_all_standard_yaml_records_are_accessible(real_database: SourceDatabase) -> None:

@@ -18,7 +18,7 @@ Fields:
   MPELP  41                  possible   M-mode Previous Expected Landing Pad state
   MPV    39                  possible   Machine Previous Virtualization mode
   GVA    38                  possible   Guest Virtual Address
-  MBE    37                  possible   M-mode Big Endian
+  MBE    37                  mandatory  M-mode Big Endian
   SBE    36                  possible   S-mode Big Endian
   SXL    35-34               possible   S-mode XLEN
   UXL    33-32               possible   U-mode XLEN

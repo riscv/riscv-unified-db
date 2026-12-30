@@ -190,6 +190,10 @@ def _location(field, base):
     return bits.stop - 1, bits.start, len(bits)
 
 
+def _field_fits_base(field, base, length):
+    return field.location(base).stop <= length
+
+
 def _field_header(context, record, field):
     name = context.symbol("csr_field", record.name, field.name)
     hart = context.symbol("hart")
@@ -307,7 +311,11 @@ def _views(context, record, csr):
     out.append(f"template <unsigned XLEN> class {name};")
     for base in _bases(context, csr):
         length = csr.length(base)
-        fields = [field for field in csr.fields if field.defined_in_base(base)]
+        fields = [
+            field
+            for field in csr.fields
+            if field.defined_in_base(base) and _field_fits_base(field, base, length)
+        ]
         init = ", ".join(f"{field.name}(*this)" for field in fields)
         init = ", " + init if init else ""
         members = "\n".join(
@@ -365,8 +373,9 @@ def _csr_header(context, record, csr, fields):
 
     def read(base):
         terms = []
+        length = csr.length(base)
         for field in fields:
-            if not field.defined_in_base(base):
+            if not field.defined_in_base(base) or not _field_fits_base(field, base, length):
                 continue
             value = f"m_{field.name}._hw_read()"
             if _field_dynamic(context, field):
@@ -437,8 +446,9 @@ def _csr_impl(context, record, csr, fields):
 
     def hw_write(base):
         out = []
+        length = csr.length(base)
         for field in fields:
-            if field.defined_in_base(base):
+            if field.defined_in_base(base) and _field_fits_base(field, base, length):
                 high, low, _ = _location(field, base)
                 extra = ", xlen" if _field_dynamic(context, field) else ""
                 out.append(
@@ -448,8 +458,9 @@ def _csr_impl(context, record, csr, fields):
 
     def sw_write(base):
         out = [f"View<{base}> csr_value(value);"]
+        length = csr.length(base)
         for field in fields:
-            if not field.defined_in_base(base):
+            if not field.defined_in_base(base) or not _field_fits_base(field, base, length):
                 continue
             extra = ", xlen" if _field_dynamic(context, field) else ""
             if "sw_write(csr_value)" in record["fields"][field.name]:

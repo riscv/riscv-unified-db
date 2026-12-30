@@ -60,7 +60,7 @@ operation(): |
     CSR[mstatus].MIE = mpie_val;
     CSR[mstatus].MPIE = 1'b1;
     if (implemented?(ExtensionName::Smdbltrp)) {
-      CSR[mstatush].MDT = mpdt_val;
+      CSR[mstatus].MDT = mpdt_val;
     }
     CSR[qc.mcause].sw_write(qc_mcause_val_masked |
                             (32'b1<<27) | (mpie_val`<<26) | (32'b0<<29) |
@@ -91,7 +91,7 @@ operation(): |
     if (CSR[mnstatus].MNPP != 2'b11) {
       CSR[mstatus].MPRV = 0;
       if (implemented?(ExtensionName::Smdbltrp)) {
-        CSR[mstatush].MDT = 1'b0;
+        CSR[mstatus].MDT = 1'b0;
       }
     }
     if (CSR[mnstatus].MNPP == 2'b00) {

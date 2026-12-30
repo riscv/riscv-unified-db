@@ -25,6 +25,9 @@ fields:
   STCE:
     location: 31
     alias: henvcfg.STCE
+    sw_write(csr_value): |
+      CSR[henvcfg].STCE = csr_value.STCE;
+      return 0;
     description: |
       *STimecmp Enable*
 
@@ -51,6 +54,9 @@ fields:
   PBMTE:
     location: 30
     alias: henvcfg.PBMTE
+    sw_write(csr_value): |
+      CSR[henvcfg].PBMTE = csr_value.PBMTE;
+      return 0;
     description: |
       *Page Based Memory Type Enable*
 
@@ -94,6 +100,9 @@ fields:
   ADUE:
     location: 29
     alias: henvcfg.ADUE
+    sw_write(csr_value): |
+      CSR[henvcfg].ADUE = csr_value.ADUE;
+      return 0;
     description: |
       If the `Svadu` extension is implemented, the ADUE bit controls whether hardware updating of
       PTE A/D bits is enabled for VS-stage address translation.

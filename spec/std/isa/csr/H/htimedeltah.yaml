@@ -22,11 +22,12 @@ length: 32
 fields:
   DELTA:
     location: 31-0
+    alias: htimedelta.DELTA[63:32]
     description: Signed delta
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
       CSR[htimedelta].DELTA = {csr_value.DELTA, CSR[htimedelta].DELTA[31:0]};
-      return csr_value.DELTA;
+      return 0;
 sw_read(): |
   return CSR[htimedelta].DELTA[63:32];

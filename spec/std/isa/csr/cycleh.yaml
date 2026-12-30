@@ -36,8 +36,8 @@ definedBy:
 fields:
   COUNT:
     location: 31-0
-    alias: mcycleh.COUNT[63:32]
-    description: Alias of `mcycleh.COUNT`.
+    alias: mcycle.COUNT[63:32]
+    description: Alias of `mcycle.COUNT`[63:32].
     type: RO-H
     reset_value: UNDEFINED_LEGAL
 sw_read(): |
