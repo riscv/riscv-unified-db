@@ -139,25 +139,25 @@ fields:
       }
 
       if (csr_value.MODE == $bits(HgatpMode::Sv32x4)) {
-        if (!SV32X4_TRANSLATION) {
+        if (!($array_includes?(SXLEN, 32) && SV32X4_TRANSLATION)) {
           return UNDEFINED_LEGAL_DETERMINISTIC;
         }
       }
 
       if (csr_value.MODE == $bits(HgatpMode::Sv39x4)) {
-        if (!SV39X4_TRANSLATION) {
+        if (!($array_includes?(SXLEN, 64) && SV39X4_TRANSLATION)) {
           return UNDEFINED_LEGAL_DETERMINISTIC;
         }
       }
 
       if (csr_value.MODE == $bits(HgatpMode::Sv48x4)) {
-        if (!SV48X4_TRANSLATION) {
+        if (!($array_includes?(SXLEN, 64) && SV48X4_TRANSLATION)) {
           return UNDEFINED_LEGAL_DETERMINISTIC;
         }
       }
 
       if (csr_value.MODE == $bits(HgatpMode::Sv57x4)) {
-        if (!SV57X4_TRANSLATION) {
+        if (!($array_includes?(SXLEN, 64) && SV57X4_TRANSLATION)) {
           return UNDEFINED_LEGAL_DETERMINISTIC;
         }
       }
@@ -206,14 +206,20 @@ fields:
     description: |
       The physical page number (PPN) of the guest-physical root page table.
     type(): |
-      if (!SV32X4_TRANSLATION && !SV39X4_TRANSLATION && !SV48X4_TRANSLATION && !SV57X4_TRANSLATION) {
+      if (!($array_includes?(SXLEN, 32) && SV32X4_TRANSLATION) &&
+          !($array_includes?(SXLEN, 64) && SV39X4_TRANSLATION) &&
+          !($array_includes?(SXLEN, 64) && SV48X4_TRANSLATION) &&
+          !($array_includes?(SXLEN, 64) && SV57X4_TRANSLATION)) {
         # Bare is the only supported mode, PPN is always 0
         return CsrFieldType::RO;
       } else {
         return CsrFieldType::RW;
       }
     reset_value(): |
-      if (!SV32X4_TRANSLATION && !SV39X4_TRANSLATION && !SV48X4_TRANSLATION && !SV57X4_TRANSLATION) {
+      if (!($array_includes?(SXLEN, 32) && SV32X4_TRANSLATION) &&
+          !($array_includes?(SXLEN, 64) && SV39X4_TRANSLATION) &&
+          !($array_includes?(SXLEN, 64) && SV48X4_TRANSLATION) &&
+          !($array_includes?(SXLEN, 64) && SV57X4_TRANSLATION)) {
         # Bare is the only supported mode, PPN is always 0
         return 0;
       } else {
