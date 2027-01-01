@@ -23,14 +23,26 @@ definedBy:
     name: Zacas
 assembly: xd, xs2, (xs1)
 encoding:
-  match: 0010110----------011-----0101111
-  variables:
-    - name: xs2
-      location: 24-20
-    - name: xs1
-      location: 19-15
-    - name: xd
-      location: 11-7
+  RV32:
+    match: 0010110----------011-----0101111
+    variables:
+      - name: xs2
+        location: 24-20
+        not: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31]
+      - name: xs1
+        location: 19-15
+      - name: xd
+        location: 11-7
+        not: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31]
+  RV64:
+    match: 0010110----------011-----0101111
+    variables:
+      - name: xs2
+        location: 24-20
+      - name: xs1
+        location: 19-15
+      - name: xd
+        location: 11-7
 access:
   s: always
   u: always

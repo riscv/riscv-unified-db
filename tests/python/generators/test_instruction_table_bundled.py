@@ -18,7 +18,20 @@ FIXTURES = Path(__file__).parent / "data/instruction_table"
 ROOT = Path(__file__).parents[3]
 # Rows with sign extension (~), left shift (<), invalid values (!), split fields, compressed
 # encodings, and separate RV32 and RV64 encodings.
-SAMPLE = ("add", "addi", "addw", "beq", "c.addi", "c.addi4spn", "c.lwsp", "ld", "lr.w", "vadd.vv")
+SAMPLE = (
+    "add",
+    "addi",
+    "addw",
+    "amocas.d",
+    "amocas.q",
+    "beq",
+    "c.addi",
+    "c.addi4spn",
+    "c.lwsp",
+    "ld",
+    "lr.w",
+    "vadd.vv",
+)
 BASES = {"common", "32", "64", "common,32", "common,64"}
 
 
