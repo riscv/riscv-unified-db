@@ -63,7 +63,7 @@ fields:
       !===
 
       Any other value shall be ignored on a write.
-    reset_value: UNDEFINED_LEGAL
+    reset_value: 0
     sw_write(csr_value): |
       if (csr_value.MODE == 0) {
         if (virtual_mode?() || IGNORE_INVALID_VSATP_MODE_WRITES_WHEN_V_EQ_ZERO) {
