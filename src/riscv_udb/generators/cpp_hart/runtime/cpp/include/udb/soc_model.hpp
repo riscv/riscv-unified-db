@@ -16,6 +16,9 @@ namespace udb {
     { s.read_mtime() } -> std::same_as<uint64_t>;
     { s.sw_write_mcycle(static_cast<uint64_t>(0)) } -> std::same_as<uint64_t>;
     { s.cache_block_zero(static_cast<uint64_t>(0)) };
+    { s.cache_block_clean(static_cast<uint64_t>(0)) };
+    { s.cache_block_flush(static_cast<uint64_t>(0)) };
+    { s.cache_block_inval(static_cast<uint64_t>(0)) };
     { s.eei_ecall_from_m() };
     { s.eei_ecall_from_s() };
     { s.eei_ecall_from_u() };

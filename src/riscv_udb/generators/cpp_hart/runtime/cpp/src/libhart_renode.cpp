@@ -29,6 +29,9 @@ struct RenodeSocModel {
   uint64_t sw_write_mcycle(uint64_t new_value) { return 0; }
 
   void cache_block_zero(uint64_t paddr) {}
+  void cache_block_clean(uint64_t paddr) {}
+  void cache_block_flush(uint64_t paddr) {}
+  void cache_block_inval(uint64_t paddr) {}
 
   // eei_* occur when the configuration indicates that ecall/ebreak don't cause
   // exceptions

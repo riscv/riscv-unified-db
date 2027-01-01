@@ -147,6 +147,10 @@ namespace udb {
     uint64_t read_mtime() { return 0; }
     uint64_t sw_write_mcycle(uint64_t value) { return value; }
     void cache_block_zero(uint64_t cache_block_physical_address) {}
+    // no-ops: the ISS has no cache, so there is nothing to clean, flush, or invalidate
+    void cache_block_clean(uint64_t cache_block_physical_address) {}
+    void cache_block_flush(uint64_t cache_block_physical_address) {}
+    void cache_block_inval(uint64_t cache_block_physical_address) {}
     void eei_ecall_from_m() {}
     void eei_ecall_from_s() {}
     void eei_ecall_from_u() {}

@@ -55,6 +55,7 @@ enum MemoryOperation {
   Write
   ReadModifyWrite
   Fetch
+  CacheBlockManagement # cbo.clean, cbo.flush, cbo.inval: needs load or store permission, never checks or sets D
 }
 
 # Types of Atomic Read-modify-write operations
@@ -635,7 +636,7 @@ function raise_guest_page_fault {
     if (op == MemoryOperation::Read) {
       code = ExceptionCode::LoadGuestPageFault;
       write_gpa_in_tval = REPORT_GPA_IN_TVAL_ON_LOAD_GUEST_PAGE_FAULT;
-    } else if (op == MemoryOperation::Write || op == MemoryOperation::ReadModifyWrite) {
+    } else if (op == MemoryOperation::Write || op == MemoryOperation::ReadModifyWrite || op == MemoryOperation::CacheBlockManagement) {
       code = ExceptionCode::StoreAmoGuestPageFault;
       write_gpa_in_tval = REPORT_GPA_IN_TVAL_ON_STORE_AMO_GUEST_PAGE_FAULT;
     } else {
@@ -1317,6 +1318,9 @@ function pmp_check {
         return false;
       } else if (type == MemoryOperation::Fetch && (cfg.X == 0)) {
         return false;
+      } else if (type == MemoryOperation::CacheBlockManagement && (cfg.R == 0) && (cfg.W == 0)) {
+        # cache-block management needs either load or store permission
+        return false;
       }
     } else if (match_result == PmpMatchResult::NoMatch) {
       # with no matched, M-mode passes and everything else fails
@@ -1634,7 +1638,7 @@ function translate_gstage {
       # Invalid mode
       if (op == MemoryOperation::Read) {
         raise_guest_page_fault(op, gpaddr, vaddr, tinst_value_for_guest_page_fault(op, encoding, true), effective_mode);
-      } else if (op == MemoryOperation::Write || op == MemoryOperation::ReadModifyWrite) {
+      } else if (op == MemoryOperation::Write || op == MemoryOperation::ReadModifyWrite || op == MemoryOperation::CacheBlockManagement) {
         raise_guest_page_fault(op, gpaddr, vaddr, tinst_value_for_guest_page_fault(op, encoding, true), effective_mode);
       } else {
         assert(op == MemoryOperation::Fetch, "unexpected memory op");
@@ -1679,7 +1683,8 @@ function tinst_value_for_guest_page_fault {
           unpredictable("Custom value written into htinst/mtinst");
           return 0;
         }
-      } else if (op == MemoryOperation::Write || op == MemoryOperation::ReadModifyWrite) {
+      } else if (op == MemoryOperation::Write || op == MemoryOperation::ReadModifyWrite || op == MemoryOperation::CacheBlockManagement) {
+        # cache-block management faults are reported as store/AMO guest-page faults
         if (TINST_VALUE_ON_FINAL_STORE_AMO_GUEST_PAGE_FAULT == "always zero") {
           return 0;
         } else if (TINST_VALUE_ON_FINAL_STORE_AMO_GUEST_PAGE_FAULT == "always pseudoinstruction") {
@@ -2010,6 +2015,13 @@ function gstage_page_walk {
             # no read permission
             raise_guest_page_fault(op, gpaddr, vaddr, tinst, effective_mode);
           }
+        } else if (op == MemoryOperation::CacheBlockManagement) {
+          if ((pte_flags.W == 0)
+              && (((!mxr) && (pte_flags.R == 0))
+                  || ((mxr) && (pte_flags.X == 0 && pte_flags.R == 0)))) {
+            # cache-block management needs either load or store permission
+            raise_guest_page_fault(op, gpaddr, vaddr, tinst, effective_mode);
+          }
         }
 
         # ensure remaining PPN bits are zero, otherwise there is a misaligned super page
@@ -2297,9 +2309,16 @@ function stage1_page_walk {
         Bits<PA_SIZE> offset = vaddr[I*VPN_SIZE + 11:0];
 
         # see if there is permission to perform the access
-        if (op == MemoryOperation::Read || op == MemoryOperation::ReadModifyWrite) {
-          if (((!mxr) && (pte_flags.R == 0))
-              || ((mxr) && (pte_flags.X == 0 && pte_flags.R == 0))) {
+        if (op == MemoryOperation::Read || op == MemoryOperation::ReadModifyWrite || op == MemoryOperation::CacheBlockManagement) {
+          if (op == MemoryOperation::CacheBlockManagement) {
+            if ((pte_flags.W == 0)
+                && (((!mxr) && (pte_flags.R == 0))
+                    || ((mxr) && (pte_flags.X == 0 && pte_flags.R == 0)))) {
+              # cache-block management needs either load or store permission
+              raise (page_fault_code, mode(), vaddr);
+            }
+          } else if (((!mxr) && (pte_flags.R == 0))
+                     || ((mxr) && (pte_flags.X == 0 && pte_flags.R == 0))) {
             # no read permission
             raise (page_fault_code, mode(), vaddr);
           }
@@ -2508,7 +2527,7 @@ function translate {
     if (translation_mode == SatpMode::Reserved) {
       if (op == MemoryOperation::Read) {
         raise (ExceptionCode::LoadPageFault, mode(), vaddr);
-      } else if (op == MemoryOperation::Write || op == MemoryOperation::ReadModifyWrite) {
+      } else if (op == MemoryOperation::Write || op == MemoryOperation::ReadModifyWrite || op == MemoryOperation::CacheBlockManagement) {
         raise (ExceptionCode::StoreAmoPageFault, mode(), vaddr);
       } else {
         assert(op == MemoryOperation::Fetch, "Unexpected memory operation");

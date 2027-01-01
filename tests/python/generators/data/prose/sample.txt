@@ -894,7 +894,7 @@ operation():
 
 Both PMP and PMA access control must be the same for all bytes in the block; otherwise, `cbo.clean` has UNSPECIFIED behavior.
 
-Clean operations are treated as stores for page and access permissions. If permission checks fail,
+Clean operations are allowed when either a load or a store to the cache block would be allowed. If permission checks fail,
 one of the following exceptions will occur:
 
   * `Store/AMO Page Fault` if virtual memory translation fails·
@@ -916,7 +916,7 @@ operation():
 `cbo.clean` is ordered by `FENCE` instructions but not `FENCE.I` or `SFENCE.VMA`.
 
 
-Clean operations are treated as stores for page and access permissions. If permission checks fail,
+Clean operations are allowed when either a load or a store to the cache block would be allowed. If permission checks fail,
 one of the following exceptions will occur:
 
   * `Store/AMO Page Fault` if virtual memory translation fails·
@@ -942,7 +942,7 @@ operation():
 `cbo.clean` is ordered by `FENCE` instructions but not `FENCE.I` or `SFENCE.VMA`.
 
 
-Clean operations are treated as stores for page and access permissions. If permission checks fail,
+Clean operations are allowed when either a load or a store to the cache block would be allowed. If permission checks fail,
 one of the following exceptions will occur:
 
   * `Store/AMO Guest-Page Fault` if virtual memory translation fails during G-stage translation.
