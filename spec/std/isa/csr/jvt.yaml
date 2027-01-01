@@ -59,6 +59,10 @@ fields:
         return 0;
       }
       else {
+        if (JVT_READ_ONLY) {
+          # jvt holds a read-only value; writes are ignored, not trapped
+          return CSR[jvt].BASE;
+        }
         if (JVT_BASE_TYPE == "custom") {
           unpredictable("jvt.BASE has custom behavior");
         } else {
@@ -81,9 +85,7 @@ fields:
       }
     reset_value: 0
     sw_write(csr_value): |
-      if (JVT_READ_ONLY || (csr_value.MODE != 0)) {
-        raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
-      }
+      # MODE is WARL and only jump table mode (0) is defined, so writes never raise
       return 0;
 sw_read(): |
   check_zcmt_enabled($encoding);
