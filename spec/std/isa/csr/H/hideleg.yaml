@@ -118,5 +118,5 @@ fields:
       return csr_value.LCOFI;
 
 sw_read(): |
-  XReg mask = CSR[mideleg].VSSI | CSR[mideleg].VSTI | CSR[mideleg].VSEI | CSR[mideleg].LCOFI;
-  return $bits(CSR[hideleg]) & mask;
+  # a bit can only be set here when the same bit is set in mideleg
+  return $bits(CSR[hideleg]) & $bits(CSR[mideleg]);
