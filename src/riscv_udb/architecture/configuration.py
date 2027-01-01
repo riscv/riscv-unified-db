@@ -84,6 +84,7 @@ class Configuration:
     sources: SourceMap = field(repr=False, compare=False)
     source_text: str | None = field(repr=False, compare=False)
     _data: Mapping[str, Any] = field(repr=False)
+    _package_document: Path | None = field(repr=False, compare=False)
 
     def __init__(
         self,
@@ -178,6 +179,7 @@ class Configuration:
         object.__setattr__(self, "sources", sources)
         object.__setattr__(self, "source_text", source_text)
         object.__setattr__(self, "_data", read_only_copy(copied))
+        object.__setattr__(self, "_package_document", None)
 
     @classmethod
     def from_yaml(
@@ -204,10 +206,7 @@ class Configuration:
         ``RVA23U64``) or a configuration file."""
         bundled = bundled_configurations().get(source) if isinstance(source, str) else None
         if bundled is not None:
-            return cls.from_yaml(
-                package_data_root().joinpath(bundled).read_text(encoding="utf-8"),
-                source=bundled,
-            )
+            return cls._from_package(bundled)
         path = Path(source)
         try:
             text = path.read_text(encoding="utf-8")
@@ -235,6 +234,63 @@ class Configuration:
     def compatible(self) -> tuple[str, ...]:
         value = self._data.get("compatible", ())
         return (value,) if isinstance(value, str) else tuple(value)
+
+    def load_compatible(
+        self, pointer: str, *, schema_store: SchemaStore | None = None
+    ) -> Configuration:
+        """Load the configuration that the ``compatible`` *pointer* names.
+
+        A pointer is the name of a configuration under ``cfgs/`` (for example
+        ``profile/RVA23U64``) or a path to a configuration file. A path must end in ``.yaml``
+        or ``.yml``, be absolute, or start with ``./`` or ``../``; a relative path is taken
+        from the directory of this configuration's file.
+        """
+        root = package_data_root()
+        path = Path(pointer)
+        parts = pointer.split("/")
+        is_file_name = pointer.endswith((".yaml", ".yml"))
+        if (
+            not is_file_name
+            and not path.is_absolute()
+            and all(part not in ("", ".", "..") for part in parts)
+        ):
+            named = root.joinpath("cfgs", *parts[:-1], f"{parts[-1]}.yaml")
+            if named.is_file():
+                return Configuration._from_package(
+                    f"cfgs/{pointer}.yaml", schema_store=schema_store
+                )
+        if not (is_file_name or path.is_absolute() or pointer.startswith(("./", "../"))):
+            raise ConfigurationError(
+                f"cannot resolve compatible pointer {pointer!r}: it is not a configuration under"
+                " cfgs/ and not a file path (a .yaml or .yml name, an absolute path, or a path"
+                " that starts with ./ or ../)"
+            )
+        if not path.is_absolute():
+            path = self.document_path().parent / path
+        return Configuration.load(path, schema_store=schema_store)
+
+    @classmethod
+    def _from_package(
+        cls, relative: str, *, schema_store: SchemaStore | None = None
+    ) -> Configuration:
+        """Load the bundled configuration file *relative* to the package data root."""
+        packaged = package_data_root().joinpath(relative)
+        configuration = cls.from_yaml(
+            packaged.read_text(encoding="utf-8"), source=relative, schema_store=schema_store
+        )
+        object.__setattr__(configuration, "_package_document", Path(str(packaged)))
+        return configuration
+
+    def document_path(self) -> Path:
+        """Return the file this configuration came from.
+
+        A bundled configuration (loaded by name) uses its file in the package, even when the
+        working directory has a file at the same relative path. Any other configuration uses
+        its source path as given.
+        """
+        if self._package_document is not None:
+            return self._package_document
+        return Path(self.sources.document)
 
     def to_dict(self) -> dict[str, Any]:
         return plain_copy(self._data)

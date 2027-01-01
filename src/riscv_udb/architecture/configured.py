@@ -500,13 +500,22 @@ class ConfiguredArchitecture:
         candidate = (
             other if isinstance(other, ConfiguredArchitecture) else self.database.configure(other)
         )
-        if candidate.database is not self.database:
+        return self._compatible_with_all((candidate,))
+
+    def _compatible_with_all(
+        self, candidates: tuple[ConfiguredArchitecture, ...]
+    ) -> ArchitectureCheck:
+        """Check this configuration and all *candidates* together in one solver context."""
+
+        if any(candidate.database is not self.database for candidate in candidates):
             raise ArchitectureError("compatibility requires configurations over the same database")
-        if self._static_diagnostics or candidate._static_diagnostics:
-            return ArchitectureCheck(
-                ArchitectureCheckStatus.UNSAT,
-                (*self._static_diagnostics, *candidate._static_diagnostics),
-            )
+        static = [
+            item
+            for architecture in (self, *candidates)
+            for item in architecture._static_diagnostics
+        ]
+        if static:
+            return ArchitectureCheck(ArchitectureCheckStatus.UNSAT, tuple(static))
         solver = ConditionSolver(
             SolverContext(
                 extension_versions=self._catalog, parameter_domains=self.parameter_domains
@@ -514,9 +523,9 @@ class ConfiguredArchitecture:
         )
         for condition, label in self._architecture_constraints():
             solver.add(condition, label)
-        for prefix, architecture in ((self.name, self), (candidate.name, candidate)):
+        for architecture in (self, *candidates):
             for condition, label in architecture._configuration_constraints_only():
-                solver.add(condition, f"{prefix}: {label}")
+                solver.add(condition, f"{architecture.name}: {label}")
         status = solver.check()
         if status is SolverStatus.UNSAT:
             conflict = solver.minimal_conflict(_is_extension_choice)
@@ -540,6 +549,150 @@ class ConfiguredArchitecture:
                 ),
             )
         return _checked_model(solver, compatibility=True)
+
+    def check_compatible(self) -> ArchitectureCheck:
+        """Check this configuration against each configuration its ``compatible`` key names.
+
+        Pointers are followed transitively: if a listed configuration lists another one, this
+        configuration must be compatible with that one too. A pointer is resolved from the
+        configuration that declares it.
+        """
+
+        if self._static_diagnostics or self._base_status is SolverStatus.UNSAT:
+            # This configuration is invalid on its own; report that, not the listed ones.
+            return self.check()
+
+        root = self.database.schemas_root
+        schema_store = SchemaStore(root) if root is not None else None
+        diagnostics: list[ArchitectureDiagnostic] = []
+        conflict: list[str] = []
+        deferred = False
+        # Every listed configuration (transitive ones included) that is compatible on its own.
+        targets: dict[str, ConfiguredArchitecture] = {}
+
+        def visit(owner: Configuration, pointer: str, visited: set[str], top: bool) -> None:
+            nonlocal deferred
+            source = self._config_location("compatible") if top else None
+            what = "compatible pointer" if top else "transitive compatible pointer"
+            try:
+                other = owner.load_compatible(pointer, schema_store=schema_store)
+                # Track files, not names: two configurations can share a name.
+                identity = str(other.document_path().resolve())
+                if identity in visited:
+                    return
+                visited.add(identity)
+                target = self.database.configure(other)
+                # A listed configuration that is invalid on its own is reported as invalid,
+                # not as incompatible with this one.
+                own = target.check()
+                if own.status is ArchitectureCheckStatus.UNSAT:
+                    result = None
+                else:
+                    result = self.compatible_with(target)
+            except DataError as error:
+                diagnostics.append(
+                    ArchitectureDiagnostic(
+                        "compatible-pointer",
+                        f"Cannot resolve {what} '{pointer}': {error}",
+                        source=source,
+                    )
+                )
+                return
+            if result is None:
+                diagnostics.extend(
+                    ArchitectureDiagnostic(
+                        item.code,
+                        f"Compatible configuration `{other.name}` is invalid: {item.message}",
+                        label=item.label,
+                        source=source,
+                    )
+                    for item in own.diagnostics
+                )
+                if not own.diagnostics:
+                    diagnostics.append(
+                        ArchitectureDiagnostic(
+                            "invalid-compatible",
+                            f"Compatible configuration `{other.name}` is invalid: "
+                            + (", ".join(own.conflict) or "it cannot be satisfied"),
+                            source=source,
+                        )
+                    )
+                return
+            if result.status is ArchitectureCheckStatus.UNSAT and not result.conflict:
+                # The listed configuration is invalid on its own; report why.
+                diagnostics.extend(
+                    ArchitectureDiagnostic(
+                        item.code,
+                        f"Compatible configuration `{other.name}` is invalid: {item.message}",
+                        label=item.label,
+                        source=source,
+                    )
+                    for item in result.diagnostics
+                )
+                if not result.diagnostics:
+                    diagnostics.append(
+                        ArchitectureDiagnostic(
+                            "incompatible",
+                            f"Configuration `{self.name}` is not compatible with `{other.name}`",
+                            source=source,
+                        )
+                    )
+            elif result.status is ArchitectureCheckStatus.UNSAT:
+                reason = ", ".join(result.conflict)
+                diagnostics.append(
+                    ArchitectureDiagnostic(
+                        "incompatible",
+                        f"Configuration `{self.name}` is not compatible with `{other.name}`: "
+                        f"{reason}",
+                        source=source,
+                    )
+                )
+                conflict.extend(item for item in result.conflict if item not in conflict)
+            elif result.status is ArchitectureCheckStatus.DEFERRED:
+                deferred = True
+                diagnostics.extend(result.diagnostics)
+            else:
+                targets.setdefault(identity, target)
+            for nested in other.compatible:
+                visit(other, nested, visited, False)
+
+        for pointer in self.configuration.compatible:
+            # Each listed configuration is checked on its own branch; the visited set only
+            # stops a cycle inside one chain of pointers.
+            visit(
+                self.configuration,
+                pointer,
+                {str(self.configuration.document_path().resolve())},
+                True,
+            )
+
+        # One implementation must meet this configuration and every listed one at once, so
+        # configurations that are each compatible with this one are also checked together.
+        if len(targets) > 1 and not diagnostics and not deferred:
+            together = self._compatible_with_all(tuple(targets.values()))
+            names = ", ".join(f"`{target.name}`" for target in targets.values())
+            if together.status is ArchitectureCheckStatus.UNSAT:
+                reason = ", ".join(together.conflict)
+                diagnostics.append(
+                    ArchitectureDiagnostic(
+                        "incompatible",
+                        f"Configuration `{self.name}` is not compatible with {names} together"
+                        + (f": {reason}" if reason else ""),
+                        source=self._config_location("compatible"),
+                    )
+                )
+                conflict.extend(item for item in together.conflict if item not in conflict)
+            elif together.status is ArchitectureCheckStatus.DEFERRED:
+                deferred = True
+                diagnostics.extend(together.diagnostics)
+
+        if any(item.code != "solver-unknown" for item in diagnostics):
+            status = ArchitectureCheckStatus.UNSAT
+        elif deferred:
+            status = ArchitectureCheckStatus.DEFERRED
+        else:
+            status = ArchitectureCheckStatus.VALID
+        return ArchitectureCheck(status, tuple(diagnostics), conflict=tuple(conflict))
 
     def instruction_operation(
         self,

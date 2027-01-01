@@ -163,3 +163,45 @@ def test_cli_accepts_bundled_configuration_name(inputs, capsys, monkeypatch):
     assert main(["--database", str(source), "validate", "cfg", "-c", "rv32"]) == 0
     assert names == ["rv32"]
     assert capsys.readouterr().out == "Configuration `example` is valid\n"
+
+
+@pytest.mark.parametrize(
+    "implemented, exit_code, status", [([], 1, "is not valid"), (["A"], 0, "is valid")]
+)
+def test_cli_checks_compatible_pointers(inputs, tmp_path, capsys, implemented, exit_code, status):
+    source, _ = inputs
+    common = {"$schema": "config_schema.json#", "kind": "architecture configuration"}
+    (tmp_path / "needs_a.yaml").write_text(
+        json.dumps(
+            {
+                **common,
+                "type": "partially configured",
+                "name": "needs_a",
+                "description": "requires A",
+                "mandatory_extensions": [{"name": "A", "version": ">= 1"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    config = tmp_path / "full.yaml"
+    config.write_text(
+        json.dumps(
+            {
+                **common,
+                "type": "fully configured",
+                "name": "full",
+                "description": "claims needs_a",
+                "params": {"MXLEN": 32, "P": 1},
+                "implemented_extensions": [
+                    {"name": name, "version": "1.0.0"} for name in implemented
+                ],
+                "compatible": "./needs_a.yaml",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    assert main(["--database", str(source), "validate", "cfg", "-c", str(config)]) == exit_code
+    output = capsys.readouterr()
+    assert output.out == f"Configuration `full` {status}\n"
+    assert ("is not compatible with `needs_a`" in output.err) is (exit_code == 1)
