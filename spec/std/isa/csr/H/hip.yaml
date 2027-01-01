@@ -77,7 +77,7 @@ fields:
 
   VSSIP:
     location: 2
-    type: RO-H
+    type: RW
     reset_value: 0
     sw_write(csr_value): |
       # VSSIP in hip is an alias of VSSIP in hvip

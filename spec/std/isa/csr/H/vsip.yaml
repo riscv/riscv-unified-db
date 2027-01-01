@@ -59,14 +59,8 @@ fields:
 
   STIP:
     location: 5
-    type: RW-H
+    type: RO-H
     reset_value: UNDEFINED_LEGAL
-    sw_write(csr_value): |
-      if (CSR[hideleg].VSTI == 1) {
-        CSR[hip].VSTIP = csr_value.STIP;
-      }
-      #The actual value of this field is never used, so we can return 0 to avoid warnings
-      return 0;
     description: |
       *Supervisor Timer Interrupt Pending*
       Indicates a pending timer interrupt at the supervisor level.
@@ -74,14 +68,8 @@ fields:
 
   SEIP:
     location: 9
-    type: RW-H
+    type: RO-H
     reset_value: UNDEFINED_LEGAL
-    sw_write(csr_value): |
-      if (CSR[hideleg].VSEI == 1) {
-        CSR[hip].VSEIP = csr_value.SEIP;
-      }
-      #The actual value of this field is never used, so we can return 0 to avoid warnings
-      return 0;
     description: |
       *Supervisor External Interrupt Pending*
       Indicates a pending external interrupt at the supervisor level.
