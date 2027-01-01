@@ -1371,8 +1371,9 @@ function softfloat_addMagsF32 {
 
     if (expDiff == 16'd0) {
       if (expA == 8'd0) {
-        z = a + b;
-        return z; # if exponents of both numbers are zero, then return sum of both numbers
+        # if exponents of both numbers are zero, add the significands and keep the sign of A
+        z = a + sigB;
+        return z;
       }
 
       # check if A is infinity or NaN
@@ -1394,7 +1395,7 @@ function softfloat_addMagsF32 {
         # if significand is even, remove trailing zero
         sigZ = sigZ >> 1;
         # pack the sign, exponent and significand
-        return (32'h0 + (signZ << 31) + (expZ << 23) + sigZ);
+        return packToF32UI(signZ, expZ, sigZ);
       }
 
       sigZ = sigZ << 6;
@@ -1493,7 +1494,10 @@ function softfloat_subMagsF32 {
 
       # check if A is infinity or NaN
       if (expA == 8'hFF) {
-        set_fp_flag(FpFlag::NV);
+        # infinity minus infinity is invalid; a quiet NaN operand is not
+        if ((sigA == 0) && (sigB == 0)) {
+          set_fp_flag(FpFlag::NV);
+        }
         return SP_CANONICAL_NAN;
       }
 
@@ -1512,17 +1516,19 @@ function softfloat_subMagsF32 {
       signZ = signF32UI(a);
 
       # if difference is negative, change the sign of the result
-      if (sigDiff < 0) {
+      if (sigB > sigA) {
         signZ = ~signZ;
-        sigDiff = -32'sh1 * sigDiff;
+        sigDiff = sigB - sigA;
       }
 
       shiftDist = count_leading_zeros(32, sigDiff) - 8;
-      expZ = expA - shiftDist;
 
-      if (expZ < 0) {
+      # the result is subnormal if it cannot be fully normalized
+      if (shiftDist > expA) {
         shiftDist = expA;
-        expZ       = 0;
+        expZ = 0;
+      } else {
+        expZ = expA - shiftDist;
       }
 
       return packToF32UI(signZ, expZ, sigDiff << shiftDist);
