@@ -26,6 +26,18 @@ from riscv_udb.idl.symbols import SymbolTable
 from riscv_udb.idl.types import BOOL_TYPE, CONST_BOOL_TYPE, WIDTH_UNKNOWN, Qualifier, Type, TypeKind
 
 
+def _trunc_div(lhs: int, rhs: int) -> int:
+    """Integer division truncated toward zero (matching RISC-V DIV semantics)."""
+    q = abs(lhs) // abs(rhs)
+    return -q if (lhs < 0) ^ (rhs < 0) else q
+
+
+def _trunc_rem(lhs: int, rhs: int) -> int:
+    """Integer remainder taking the sign of the dividend (matching RISC-V REM semantics)."""
+    r = abs(lhs) % abs(rhs)
+    return -r if lhs < 0 else r
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BinaryExpression(Node):
     """A binary operator expression.
@@ -429,11 +441,11 @@ class BinaryExpression(Node):
                 # A zero divisor makes the compile-time value unknown, so
                 # this is a value error, not a crash.
                 self.value_error("Division by zero")
-            v = lhs_val // rhs_val
+            v = _trunc_div(lhs_val, rhs_val)
         elif op == "%":
             if rhs_val == 0:
                 self.value_error("Division by zero")
-            v = lhs_val % rhs_val
+            v = _trunc_rem(lhs_val, rhs_val)
         elif op == "^":
             v = lhs_val ^ rhs_val
         elif op == ">>":

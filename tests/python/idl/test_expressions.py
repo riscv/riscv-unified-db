@@ -711,6 +711,34 @@ def test_shifting_unknown_bits_truncates_both_masks() -> None:
         assert _eval("4'b10x1 << 4'd4", symtab)[1] == 0
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # Truncating toward zero (RISC-V DIV/REM semantics, matching div.yaml and rem.yaml).
+        ("$signed(8'hF9) / $signed(8'h02)", -3),
+        ("$signed(8'hF9) % $signed(8'h02)", -1),
+        ("$signed(8'h07) / $signed(8'hFE)", -3),
+        ("$signed(8'h07) % $signed(8'hFE)", 1),
+        ("$signed(8'hF9) / $signed(8'hFE)", 3),
+        ("$signed(8'hF9) % $signed(8'hFE)", -1),
+        ("$signed(8'h07) / $signed(8'h02)", 3),
+        ("$signed(8'h07) % $signed(8'h02)", 1),
+        ("$signed(8'hFA) / $signed(8'h02)", -3),
+        ("$signed(8'hFA) % $signed(8'h02)", 0),
+        ("$signed(8'h00) / $signed(8'hFE)", 0),
+        ("$signed(8'h00) % $signed(8'hFE)", 0),
+        ("8'd7 / 8'd2", 3),
+        ("8'd7 % 8'd2", 1),
+        # Avoid float precision loss on wide signed integers.
+        ("$signed(64'h8000000000000001) / $signed(64'h0000000000000002)", -(2**62) + 1),
+        ("$signed(64'h8000000000000001) % $signed(64'h0000000000000002)", -1),
+    ],
+)
+def test_signed_division_and_remainder_truncate_toward_zero(text: str, expected: int) -> None:
+    symtab = SymbolTable(IdlEnvironment())
+    assert _eval(text, symtab)[1] == expected
+
+
 def test_unsized_unknown_bit_literal_evaluates_to_its_partial_value() -> None:
     # The unsized literal gives the same partially known value as the sized literal.
     symtab = SymbolTable(IdlEnvironment())
