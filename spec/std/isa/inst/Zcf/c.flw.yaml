@@ -36,6 +36,16 @@ operation(): |
     reserved_instruction($encoding);
   }
 
+  check_f_ok($encoding);
+
   XReg virtual_address = X[creg2reg(xs1)] + imm;
 
-  F[creg2reg(fd)] = read_memory(32, virtual_address, $encoding);
+  Bits<32> sp_value = read_memory(32, virtual_address, $encoding);
+
+  if (implemented?(ExtensionName::D)) {
+    F[creg2reg(fd)] = nan_box(32, 64, sp_value);
+  } else {
+    F[creg2reg(fd)] = sp_value;
+  }
+
+  mark_f_state_dirty();
