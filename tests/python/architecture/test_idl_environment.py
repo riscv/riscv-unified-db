@@ -11,11 +11,13 @@ configuration construction, and YAML source mapping against ``spec/`` files.
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 
 import pytest
 
 from riscv_udb import Configuration, Database
+from riscv_udb.architecture.compiler.compile import ArchitectureCompiler
 from riscv_udb.architecture.compiler.condition_environment import add_predicate_signatures
 from riscv_udb.architecture.compiler.environment import (
     _CsrFieldAdapter,
@@ -520,6 +522,48 @@ def _build_cfg_arch(name: str):
         overlays=overlays,
     )
     return database.configure(cfg)
+
+
+@cache
+def _misa_mode_compiler(mutable: tuple[str, ...]) -> ArchitectureCompiler:
+    """Compile example_rv64_with_overlay, where only the extensions in ``mutable`` have writable
+    misa bits."""
+    cfg = Configuration.load(REPOSITORY_ROOT / "cfgs/example_rv64_with_overlay.yaml")
+    data = cfg.to_dict()
+    for name in ("U", "S", "H"):
+        data["params"][f"MUTABLE_MISA_{name}"] = name in mutable
+    database = Database.from_path(
+        REPOSITORY_ROOT / "spec/std/isa",
+        schemas_path=REPOSITORY_ROOT / "spec/schemas",
+        overlays=[REPOSITORY_ROOT / "spec/custom/isa" / cfg.overlay],
+    )
+    cfg_arch = database.configure(Configuration(data))
+    assert cfg_arch.check().status.value == "valid"
+    return ArchitectureCompiler(cfg_arch)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    "mutable,cleared,expected",
+    [
+        (("U", "S", "H"), None, [1, 1]),
+        (("U", "S", "H"), "U", [0, 0]),
+        (("U", "S", "H"), "S", [0, 0]),
+        # misa.U is read-only, so writing 0 to it keeps U set and must not clear S or H.
+        (("S", "H"), "U", [1, 1]),
+        (("S", "H"), "S", [0, 0]),
+    ],
+)
+def test_misa_write_clears_extensions_that_depend_on_u_and_s(mutable, cleared, expected) -> None:
+    compiler = _misa_mode_compiler(mutable)
+    bits = {"H": 7, "S": 18, "U": 20}
+    written = sum(1 << bit for name, bit in bits.items() if name != cleared)
+    results = []
+    for name in ("S", "H"):
+        result = compiler.compile_field("misa", name, "sw_write(csr_value)", effective_xlen=64)
+        result.symtab.get("csr_value").value = written
+        results.append(result.return_value())
+    assert results == expected
 
 
 @pytest.mark.slow
