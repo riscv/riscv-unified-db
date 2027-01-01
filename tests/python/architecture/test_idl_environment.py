@@ -535,6 +535,18 @@ def test_idl_environment_builds_for_real_configs(name: str) -> None:
     assert symbol_table(cfg_arch) is not None
 
 
+@pytest.mark.slow
+def test_ialign_is_16_with_zca_but_without_c() -> None:
+    cfg_arch = _build_cfg_arch("qc_iu")
+    symtab = symbol_table(cfg_arch)
+    builtin_funcs = idl_environment(cfg_arch).builtin_funcs
+    assert builtin_funcs.implemented("Zca") is True
+    assert builtin_funcs.implemented("C") is False
+    node = parse_expression("ialign()")
+    node.type_check(symtab)
+    assert node.value(symtab) == 16
+
+
 _SAMPLE_VERSION_REQS = ("= 1.0.0", ">= 2.0.0", "= 0.1.0", "> 1.9.1", "<= 1.9.1")
 _RV32_64_BIT_SUPERVISOR_EXTENSIONS = frozenset(
     {"Sv39", "Sv48", "Sv57", "Svnapot", "Svpbmt", "Svrsw60t59b", "Svukte"}
