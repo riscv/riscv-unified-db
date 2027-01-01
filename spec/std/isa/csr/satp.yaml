@@ -141,21 +141,9 @@ fields:
           return UNDEFINED_LEGAL_DETERMINISTIC;
         }
       } else {
-        XReg shamt = (xlen() == 32 || (CSR[mstatus].SXL == $bits(XRegWidth::XLEN32))) ? 9 : 16;
-        XReg all_ones = ((MXLEN'1 << shamt) - 1);
-        XReg largest_allowed_asid = (MXLEN'1 << shamt) - 1;
-
-        if (csr_value.ASID == all_ones) {
-          # the specification states that if all 1's are written to the ASID field, then
-          # you must return the largest asid
-          return largest_allowed_asid;
-        } else if (csr_value.ASID > largest_allowed_asid) {
-          # ... but is silent on what happens on any other illegal value
-          return UNDEFINED_LEGAL_DETERMINISTIC;
-        } else {
-          # unrestricted
-          return csr_value.ASID;
-        }
+        # Only ASID[ASID_WIDTH-1:0] is implemented; the other ASID bits read as zero,
+        # so writing all ones reads back the implemented ASID bits
+        return csr_value.ASID & ((MXLEN'1 << ASID_WIDTH) - 1);
       }
     reset_value: UNDEFINED_LEGAL
   PPN:
