@@ -33,8 +33,15 @@ description: |
   address-misaligned or access-fault exception will be raised.
 {% endif -%}
 definedBy:
+{%- if size == "d" -%}
+  allOf:
+    - extension:
+        name: Zalasr
+    - xlen: 64
+{%- else -%}
   extension:
     name: Zalasr
+{%- endif -%}
 assembly: xd, (xs1)
 encoding:
   match: 001101{{ rl_bit }}00000-----{{ current_size.funct3 }}-----0101111
