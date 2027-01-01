@@ -26,10 +26,10 @@ A YAML file that starts with `$schema: "csr_schema.json#"` must match this schem
 |-------|------|----------|-------------|
 | `$schema` | `csr_schema.json#` (constant) | ✓ | Path to schema, relative to &lt;UDB ROOT&gt;/schemas |
 | `kind` | `csr` (constant) | ✓ | Object type |
-| `name` | [`csr_name`](../v0.4/schema_defs.mdx#csr_name) | ✓ | CSR name |
+| `name` | [`csr_name`](../v0.5/schema_defs.mdx#csr_name) | ✓ | CSR name |
 | `long_name` | `string` | ✓ | One line description for the CSR |
-| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Function of the field |
-| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) | ✓ | Extension(s) that define the CSR |
+| `description` | [`spec_text`](../v0.5/schema_defs.mdx#spec_text) | ✓ | Function of the field |
+| `definedBy` | [`condition`](../v0.5/schema_defs.mdx#condition) | ✓ | Extension(s) that define the CSR |
 | `writable` | `boolean` | ✓ | Whether or not the CSR can be written by software (i.e., is read-write) |
 | `priv_mode` | `M` \| `S` \| `U` \| `VS` \| `D` | ✓ |  |
 | `length` | `32` \| `64` \| `MXLEN` \| `SXLEN` \| `VSXLEN` \| `XLEN` | ✓ | Length, in bits, of the CSR. Can either be a 32, 64 or MXLEN, SXLEN, VSXLEN to indicate that it is dependent on the effective XLEN for a given mode. XLEN here refers to the effective XLEN in the current execution mode. |
@@ -64,12 +64,12 @@ Field in a CSR register
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `description` | [`spec_text`](../v0.4/schema_defs.mdx#spec_text) | ✓ | Function of the field |
+| `description` | [`spec_text`](../v0.5/schema_defs.mdx#spec_text) | ✓ | Function of the field |
 | `name` | `string` |  | Name of the field. Optional because it is implied by the object key of the CSR object holding the field |
 | `long_name` | `string` |  | One line description of the CSR field |
-| `location` | [`field_location`](../v0.4/schema_defs.mdx#field_location) |  | Location of the field within the CSR register |
-| `location_rv32` | [`field_location`](../v0.4/schema_defs.mdx#field_location) |  | Location of the field within the CSR register when the effective XLEN of the current mode is 32 |
-| `location_rv64` | [`field_location`](../v0.4/schema_defs.mdx#field_location) |  | Location of the field within the CSR register when the effective XLEN of the current mode is 64 |
+| `location` | [`field_location`](../v0.5/schema_defs.mdx#field_location) |  | Location of the field within the CSR register |
+| `location_rv32` | [`field_location`](../v0.5/schema_defs.mdx#field_location) |  | Location of the field within the CSR register when the effective XLEN of the current mode is 32 |
+| `location_rv64` | [`field_location`](../v0.5/schema_defs.mdx#field_location) |  | Location of the field within the CSR register when the effective XLEN of the current mode is 64 |
 | `reset_value` | One of: `integer` \| `UNDEFINED_LEGAL` (constant) [↓&nbsp;details](#csr-field-reset-value-schema) |  | Value of the state after reset. Can be UNDEFINED_LEGAL for the generic architecture spec, but must have an integer value for the implementation spec |
 | `reset_value()` | `string` |  | Configuration-dependent value of the state after reset. Can be UNDEFINED_LEGAL for the generic architecture spec, but must have an integer value for the implementation spec. |
 | `reset_value_ast` | `object` |  |  |
@@ -78,8 +78,8 @@ Field in a CSR register
 | `type` | `RO` \| `RO-H` \| `RW` \| `RW-R` \| `RW-H` \| `RW-RH` |  | Type of the field. One of:  * RO: Read-only immutable  * RO-H: Read-only, updated by hardware  * RW: Read-write, not updated by hardware  * RW-R: Read-write, but values are restricted. sw_write(value) must be provided  * RW-H: Read-write, with hardware updates  * RW-RH: Read-write, with hardware updates, but values are restricted. sw_write(value) must be provided |
 | `type()` | `string` |  | Function that returns a configuration-dependent type. The return value should be a CsrFieldType enum, and must be compile-time-known. |
 | `type_ast` | `object` |  |  |
-| `alias` | One of: [`csr_field`](../v0.4/schema_defs.mdx#csr_field) \| [`csr_field_bits`](../v0.4/schema_defs.mdx#csr_field_bits) \| Array&lt;One of: [`csr_field`](../v0.4/schema_defs.mdx#csr_field) \| [`csr_field_bits`](../v0.4/schema_defs.mdx#csr_field_bits)&gt; |  | When specified, indicates that this field aliases (a portion of) another CSR field |
-| `definedBy` | [`condition`](../v0.4/schema_defs.mdx#condition) |  | Where this field is defined: indicates that the field is only present if the extension(s) are implemented. If definedBy is not given, defaults to the definedBy field of the parent CSR |
+| `alias` | One of: [`csr_field`](../v0.5/schema_defs.mdx#csr_field) \| [`csr_field_bits`](../v0.5/schema_defs.mdx#csr_field_bits) \| Array&lt;One of: [`csr_field`](../v0.5/schema_defs.mdx#csr_field) \| [`csr_field_bits`](../v0.5/schema_defs.mdx#csr_field_bits)&gt; |  | When specified, indicates that this field aliases (a portion of) another CSR field |
+| `definedBy` | [`condition`](../v0.5/schema_defs.mdx#condition) |  | Where this field is defined: indicates that the field is only present if the extension(s) are implemented. If definedBy is not given, defaults to the definedBy field of the parent CSR |
 | `affectedBy` | One of: `string` \| Array&lt;`string`&gt; [↓&nbsp;details](#csr-field-affectedby-schema) |  | Extension(s) that affect the definition of the field beyond the extension (or base) the field is originally defined in |
 
 <details id="csr-field-reset-value-schema" className="schema-details">

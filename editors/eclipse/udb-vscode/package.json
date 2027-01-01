@@ -5,7 +5,7 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.15.0",
+      "version": "26.15.1",
       "onFail": "download"
     }
   },
@@ -57,9 +57,9 @@
     "@types/node": "26.6.12",
     "@types/vscode": "1.150.0",
     "@vscode/test-electron": "4.0.0",
-    "glob": "15.0.5",
+    "glob": "15.0.17",
     "mocha": "12.0.3",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "vscode-languageclient": "^12.0.0"

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 llvm=gen/llvm-project
-llvm_commit=6086e0a4254d7624726f9c16a39889cee14a8dfe # main
+llvm_commit=6f8de4a69dbc75c76f69384da0681fe3c5728f63 # main
 
 # Shallow fetch of one commit; a full LLVM clone is very large.
 if [ "$(git -C "$llvm" rev-parse -q --verify HEAD 2>/dev/null)" != "$llvm_commit" ]; then
