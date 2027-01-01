@@ -471,7 +471,7 @@ function f32_muladd {
       if (sigC != 0) {
         return SP_CANONICAL_NAN;
       }
-      return c;
+      return packToF32UI(signC, expC, sigC);
     }
 
     # Handle zero/subnormal A
@@ -480,7 +480,7 @@ function f32_muladd {
         if (((expC | sigC) == 0) && (signProd != signC)) {
           return packToF32UI((mode == RoundingMode::RDN) ? 1 : 0, 0, 0);
         }
-        return c;
+        return packToF32UI(signC, expC, sigC);
       }
       ExpAndSig norm = softfloat_normSubnormalF32Sig(sigA);
       expA = norm.exp;
@@ -493,7 +493,7 @@ function f32_muladd {
         if (((expC | sigC) == 0) && (signProd != signC)) {
           return packToF32UI((mode == RoundingMode::RDN) ? 1 : 0, 0, 0);
         }
-        return c;
+        return packToF32UI(signC, expC, sigC);
       }
       ExpAndSig norm = softfloat_normSubnormalF32Sig(sigB);
       expB = norm.exp;

@@ -154,11 +154,16 @@ F32MulAddOp parse_muladd_op(std::string_view op) {
   throw std::runtime_error(fmt::format("unsupported muladd op '{}'", op));
 }
 
-uint_fast8_t get_softfloat_muladd_op(std::string_view op) {
-  if (op == "Softfloat_mulAdd_addC") return 0;
-  if (op == "Softfloat_mulAdd_subC") return softfloat_mulAdd_subC;
-  if (op == "Softfloat_mulAdd_subProd") return softfloat_mulAdd_subProd;
-  throw std::runtime_error(fmt::format("unsupported muladd op '{}'", op));
+// softfloat_mulAddF32 returns c without the sign change when c is infinite or the product is zero.
+// Negate the operands of the public f32_mulAdd instead.
+float32_t softfloat_muladd(uint32_t a, uint32_t b, uint32_t c, std::string_view op) {
+  constexpr uint32_t sign = 0x80000000U;
+  if (op == "Softfloat_mulAdd_subC") c ^= sign;
+  else if (op == "Softfloat_mulAdd_subProd") a ^= sign;
+  else if (op != "Softfloat_mulAdd_addC") {
+    throw std::runtime_error(fmt::format("unsupported muladd op '{}'", op));
+  }
+  return f32_mulAdd(float32_t{a}, float32_t{b}, float32_t{c});
 }
 
 Config make_test_config() {
@@ -273,7 +278,7 @@ void check_operation(TestHart& hart, const TestVector& v) {
                                parse_muladd_op(v.muladd_op),
                                rm);
     hart_res = {out.to_defined().get(), read_fflags(hart)};
-    softfloat_res.bits = softfloat_mulAddF32(a32, b32, c32, get_softfloat_muladd_op(v.muladd_op)).v;
+    softfloat_res.bits = softfloat_muladd(a32, b32, c32, v.muladd_op).v;
     softfloat_res.fflags = softfloat_exceptionFlags;
   }
   else if (v.op == "f32_to_i32") {
