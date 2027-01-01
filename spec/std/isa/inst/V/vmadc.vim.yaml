@@ -11,7 +11,7 @@ description: |
   Add each element from vector register vs2 to the immediate value imm and the respective carry-in from vector register v0, and write the respective carry-out to mask register vd. `vd.mask[i] = carry_out(vs2[i] + imm + v0.mask[i])`
 definedBy:
   extension:
-    name: Zvl32b
+    name: Zve32x
 assembly: vd, vs2, imm, v0
 encoding:
   match: 0100010----------011-----1010111

@@ -11,7 +11,7 @@ description: |
   Performs signed arithmetic right shift on elements from vector register vs2 by shift amounts from vector register vs1 and stores results in vector register vd, using vector mask vm. The operation preserves the sign bit.
 definedBy:
   extension:
-    name: Zvl32b
+    name: Zve32x
 assembly: vd, vs2, vs1, vm
 encoding:
   match: 101011-----------000-----1010111

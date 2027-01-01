@@ -11,7 +11,7 @@ description: |
   Add each element from vector register vs2 to the scalar register xs1 and the respective carry-in from vector register v0, and write the result to vector register vd. `vd[i] = vs2[i] + x[xs1] + v0.mask[i]`
 definedBy:
   extension:
-    name: Zvl32b
+    name: Zve32x
 assembly: vd, vs2, xs1, v0
 encoding:
   match: 0100000----------100-----1010111
