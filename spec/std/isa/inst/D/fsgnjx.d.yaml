@@ -37,3 +37,9 @@ pseudoinstructions:
     to: fabs.d fd, fs1
 data_independent_timing: false
 operation(): |
+  check_d_ok($encoding);
+
+  Bits<64> dp_value_a = read_dp_operand(fs1);
+  Bits<64> dp_value_b = read_dp_operand(fs2);
+
+  write_dp_result(fd, {dp_value_a[63] ^ dp_value_b[63], dp_value_a[62:0]});

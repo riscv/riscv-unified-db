@@ -30,3 +30,6 @@ access:
   vu: always
 data_independent_timing: false
 operation(): |
+  check_d_ok($encoding);
+
+  write_dp_result(fd, X[xs1]);
