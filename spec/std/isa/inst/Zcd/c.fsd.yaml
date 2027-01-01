@@ -36,6 +36,8 @@ operation(): |
     reserved_instruction($encoding);
   }
 
+  check_f_ok($encoding);
+
   XReg virtual_address = X[creg2reg(xs1)] + imm;
 
   write_memory(64, virtual_address, F[creg2reg(fs2)][63:0], $encoding);
