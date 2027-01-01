@@ -255,6 +255,7 @@ fields:
         name: Zicbom
     type: RW-R
     sw_write(csr_value): |
+      check_stateen0_envcfg_access($encoding);
       if (csr_value.CBIE == 0 || csr_value.CBIE == 1 || csr_value.CBIE == 3) {
         return csr_value.CBIE;
       } else {
@@ -285,6 +286,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
+      check_stateen0_envcfg_access($encoding);
       if (CSR[menvcfg].SSE == 0){
         return 0;
       }
@@ -335,6 +337,7 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
 sw_read(): |
+  check_stateen0_envcfg_access($encoding);
   Bits<64> value = $bits(CSR[henvcfg]);
   if (implemented?(ExtensionName::Sstc) && CSR[menvcfg].STCE == 0) {
     # henvcfg.STCE must read-as-zero

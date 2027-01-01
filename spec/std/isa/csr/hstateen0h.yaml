@@ -35,6 +35,7 @@ fields:
     location: 31
     alias: hstateen0.SE0
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].SE0 == 1'b0){
         return 0;
       }
@@ -53,6 +54,7 @@ fields:
         version: ">= 1.11"
     alias: hstateen0.ENVCFG
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].ENVCFG == 1'b0){
         return 0;
       }
@@ -74,6 +76,7 @@ fields:
               - name: Sscsrind
     alias: hstateen0.CSRIND
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].CSRIND == 1'b0){
         return 0;
       }
@@ -93,6 +96,7 @@ fields:
         name: Ssaia
     alias: hstateen0.AIA
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].AIA == 1'b0){
         return 0;
       }
@@ -112,6 +116,7 @@ fields:
         name: Ssaia
     alias: hstateen0.IMSIC
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].IMSIC == 1'b0){
         return 0;
       }
@@ -133,6 +138,7 @@ fields:
         name: Sdtrig
     alias: hstateen0.CONTEXT
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].CONTEXT == 1'b0){
         return 0;
       }
@@ -148,6 +154,7 @@ fields:
     location: 22
     alias: hstateen0.CTR
     sw_write(csr_value): |
+      check_stateen0_se0_access($encoding);
       if (CSR[mstateen0].CTR == 1'b0){
         return 0;
       }
