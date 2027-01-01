@@ -6,9 +6,14 @@
 $schema: "inst_schema.json#"
 kind: instruction
 name: fcvt.bf16.s
-long_name: No synopsis available
+long_name: Convert single-precision float to a BF16 float
 description: |
-  No description available.
+  Converts a single-precision number in floating-point register _fs1_ into a BF16 (bfloat16)
+  number in floating-point register _fd_. This is a narrowing conversion.
+
+  `fcvt.bf16.s` rounds according to the _rm_ field.
+
+  It can raise the Overflow, Underflow, Inexact and Invalid exception flags.
 definedBy:
   extension:
     name: Zfbfmin
