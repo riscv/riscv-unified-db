@@ -96,3 +96,6 @@ fields:
 
     type: RW-H
     reset_value: 0
+    sw_write(csr_value): |
+      # software can set NMIE, but attempts to clear it have no effect
+      return CSR[mnstatus].NMIE | csr_value.NMIE;
