@@ -47,7 +47,7 @@ fields:
       extension:
         name: Smepmp
     type: RW-R
-    reset_value: UNDEFINED_LEGAL
+    reset_value: 0
     sw_write(csr_value): |
       # sticky: once set, MML stays set until a PMP reset
       if (CSR[mseccfg].MML == 1) {
@@ -68,7 +68,7 @@ fields:
       extension:
         name: Smepmp
     type: RW-R
-    reset_value: UNDEFINED_LEGAL
+    reset_value: 0
     sw_write(csr_value): |
       # sticky: once set, MMWP stays set until a PMP reset
       if (CSR[mseccfg].MMWP == 1) {
@@ -91,7 +91,7 @@ fields:
       extension:
         name: Smepmp
     type: RW-R
-    reset_value: UNDEFINED_LEGAL
+    reset_value: 0
     sw_write(csr_value): |
       if (CSR[mseccfg].RLB == 0) {
         # RLB stays 0 if any PMP entry, including disabled ones, is locked
