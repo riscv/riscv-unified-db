@@ -155,8 +155,12 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
-      if (CSR[menvcfg].SSE == 0 || CSR[henvcfg].SSE == 0){
+      if (CSR[menvcfg].SSE == 0) {
         return 0;
+      }
+      if (implemented?(ExtensionName::H) && virtual_mode?() && CSR[henvcfg].SSE == 0) {
+        # read-only when V=1, so the write is ignored
+        return CSR[senvcfg].SSE;
       }
       return csr_value.SSE;
   LPE:
@@ -208,7 +212,9 @@ fields:
     reset_value: 0
 sw_read(): |
   Bits<64> value = $bits(CSR[senvcfg]);
-  if (implemented?(ExtensionName::Zicfiss) && (CSR[menvcfg].SSE == 0 || CSR[henvcfg].SSE == 0)) {
+  if (implemented?(ExtensionName::Zicfiss) &&
+      (CSR[menvcfg].SSE == 0 ||
+       (implemented?(ExtensionName::H) && virtual_mode?() && CSR[henvcfg].SSE == 0))) {
     # senvcfg.SSE must read-as-zero
     value = value & ~(64'1 << 3);
   }
