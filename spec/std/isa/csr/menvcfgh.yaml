@@ -89,4 +89,20 @@ fields:
         name: Smcdeleg
     type: RW
     reset_value: UNDEFINED_LEGAL
+  DTE:
+    location: 27
+    alias: menvcfg.DTE
+    sw_write(csr_value): |
+      CSR[menvcfg].DTE = csr_value.DTE;
+      # There is no actual `menvcfgh.DTE`, since it is just an alias.
+      # Return 0 to avoid a compiler warning; the value is unused.
+      return 0;
+    long_name: Double Trap Enable
+    description: |
+      Alias of `menvcfg.DTE`.
+    definedBy:
+      extension:
+        name: Ssdbltrp
+    type: RW
+    reset_value: UNDEFINED_LEGAL
 sw_read(): return $bits(CSR[menvcfg])[63:32];

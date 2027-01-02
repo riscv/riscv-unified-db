@@ -22,6 +22,7 @@ vsstatus CSR
 Fields:
   SD     RV32: 31, RV64: 63  possible
   UXL    33-32               possible
+  SDT    24                  possible  Supervisor Double Trap
   SPELP  23                  possible  VS-mode Previous Expected Landing Pad state
   MXR    19                  possible
   SUM    18                  possible

@@ -3,7 +3,7 @@ mstatus CSR
 
   Address: 0x300
   Privilege mode: M
-  Length: MXLEN
+  Length: 64
   Presence: mandatory
 
   Defined by:
@@ -18,10 +18,11 @@ Fields:
   MPELP  41                  possible   M-mode Previous Expected Landing Pad state
   MPV    39                  possible   Machine Previous Virtualization mode
   GVA    38                  possible   Guest Virtual Address
-  MBE    37                  possible   M-mode Big Endian
+  MBE    37                  mandatory  M-mode Big Endian
   SBE    36                  possible   S-mode Big Endian
   SXL    35-34               possible   S-mode XLEN
   UXL    33-32               possible   U-mode XLEN
+  SDT    24                  possible   Supervisor Double Trap
   SPELP  23                  possible   S-mode Previous Expected Landing Pad state
   TSR    22                  possible   Trap SRET
   TW     21                  possible   Timeout Wait

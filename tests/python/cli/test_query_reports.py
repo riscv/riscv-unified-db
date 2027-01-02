@@ -87,7 +87,10 @@ def test_entire_csr_human_report(builders, golden, name):
 
 def test_csr_field_presence_follows_configuration(builders):
     fields = {row.name: row.presence for row in builders["rv32"].csr("mstatus").fields}
-    assert fields["MDT"] == "absent"
+    # SXL exists only when XLEN is 64, so a 32-bit configuration drops it.
+    assert fields["SXL"] == "absent"
+    # mstatus is 64 bits wide on every XLEN; RV32 reaches MDT through mstatush.
+    assert fields["MDT"] == "possible"
     assert fields["MPP"] == "mandatory"
 
 
