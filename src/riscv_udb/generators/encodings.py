@@ -223,7 +223,7 @@ def _csrs(database, xlens: tuple[int, ...], enabled) -> tuple[tuple[str, int], .
         if not _selected(record, xlens, enabled):
             continue
         address, indirect = record.get("address"), record.get("indirect_address")
-        if not address and not indirect:
+        if address is None and indirect is None:
             continue
         if address is None:
             address = indirect

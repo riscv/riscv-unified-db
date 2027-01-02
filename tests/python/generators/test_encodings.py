@@ -297,3 +297,51 @@ def test_cli_write_failure_is_explicit(output_dir):
     result = _udb("--database", str(isa), "generate", "encoding", "-o", str(output_dir))
     assert result.exit_code == 2
     assert "cannot write" in result.stderr
+
+
+def test_select_includes_zero_address_csrs():
+    db_direct = small(
+        csrs=(
+            {"name": "zero_direct", "address": 0x000},
+            {"name": "nonzero", "address": 0x001},
+            {"name": "unaddressed"},
+        )
+    )
+    assert select(db_direct).csrs == (("zero_direct", 0), ("nonzero", 1))
+
+    db_indirect = small(
+        csrs=(
+            {"name": "zero_indirect", "indirect_address": 0x0},
+            {"name": "nonzero", "address": 0x001},
+            {"name": "unaddressed"},
+        )
+    )
+    assert select(db_indirect).csrs == (("zero_indirect", 0), ("nonzero", 1))
+
+
+def test_zero_address_csr_appears_in_c_sv_and_go_outputs():
+    db_direct = small(
+        csrs=(
+            {"name": "zero_direct", "address": 0x000},
+            {"name": "nonzero", "address": 0x001},
+            {"name": "unaddressed"},
+        )
+    )
+    c_out = generate_encoding(db_direct, "c")
+    assert "#define CSR_ZERO_DIRECT 0x0\n" in c_out
+    assert "DECLARE_CSR(zero_direct, CSR_ZERO_DIRECT)\n" in c_out
+    assert "#define CSR_NONZERO 0x1\n" in c_out
+    assert "unaddressed" not in c_out.lower()
+
+    sv_out = generate_encoding(db_direct, "sv")
+    assert re.search(r"CSR_ZERO_DIRECT\s+=\s+12'h000;", sv_out)
+    assert re.search(r"CSR_NONZERO\s+=\s+12'h001;", sv_out)
+    assert "unaddressed" not in sv_out.lower()
+
+    go_out = generate_encoding(db_direct, "go")
+    assert '0x0 : "ZERO_DIRECT",' in go_out
+    assert '0x1 : "NONZERO",' in go_out
+    assert "unaddressed" not in go_out.lower()
+
+    db_indirect = small(csrs=({"name": "zero_indirect", "indirect_address": 0x0},))
+    assert "#define CSR_ZERO_INDIRECT 0x0\n" in generate_encoding(db_indirect, "c")
