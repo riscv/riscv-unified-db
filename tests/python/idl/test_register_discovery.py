@@ -5,7 +5,10 @@ from __future__ import annotations
 
 import pytest
 
-from .passes_helpers import run_synthetic_case
+from riscv_udb.idl.ast import AryElementAssignment, FunctionCallExpression
+from riscv_udb.idl.passes._walk import walk
+
+from .passes_helpers import destination_registers, prune, run_synthetic_case, source_registers
 
 FIELDS = ("id", "root", "text", "setup", "return_type", "target", "passes", "expected")
 
@@ -517,3 +520,35 @@ REFERENCED_CSRS_CASES = [
 )
 def test_referenced_csrs(row):
     _check(row)
+
+
+@pytest.mark.parametrize(
+    ("instruction", "operand", "discover"),
+    [
+        ("ld", "xd", destination_registers),
+        ("sd", "xs2", source_registers),
+        ("c.sdsp", "xs2", source_registers),
+    ],
+)
+def test_rv32_register_pair_at_x0_does_not_touch_x1(configured, instruction, operand, discover):
+    operation = configured("rv32").instruction_operation(instruction, effective_xlen=32)
+
+    def touched(register):
+        operation.symtab.get(operand).value = register
+        body = prune(operation.ast, operation.symtab)
+        return {ref.index for ref in discover(body, operation.symtab)}
+
+    assert {12, 13} <= touched(12)
+    assert 1 not in touched(0)
+
+
+def test_rv32_ld_reads_both_words_before_it_writes_a_register(configured):
+    # A trap on the second word must leave the base register intact when it is also xd.
+    operation = configured("rv32").instruction_operation("ld", effective_xlen=32)
+    nodes = list(walk(prune(operation.ast, operation.symtab)))
+    reads = [
+        n.start for n in nodes if isinstance(n, FunctionCallExpression) and n.name == "read_memory"
+    ]
+    writes = [n.start for n in nodes if isinstance(n, AryElementAssignment)]
+    assert reads and writes
+    assert max(reads) < min(writes)
