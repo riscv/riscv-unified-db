@@ -61,12 +61,20 @@ operation(): |
   if (xlen() == 64) {
     X[xd] = read_memory(64, virtual_address, $encoding);
   } else if (implemented?(ExtensionName::Zilsd)) {
+    # read both words first: if the second read traps, xs1 must keep its value
+    XReg low;
+    XReg high;
     if (endianness() == Endian::Big) {
-      X[xd+1] = read_memory(32, virtual_address, $encoding);
-      X[xd] = read_memory(32, virtual_address + 4, $encoding);
+      high = read_memory(32, virtual_address, $encoding);
+      low = read_memory(32, virtual_address + 4, $encoding);
     } else {
-      X[xd] = read_memory(32, virtual_address, $encoding);
-      X[xd+1] = read_memory(32, virtual_address + 4, $encoding);
+      low = read_memory(32, virtual_address, $encoding);
+      high = read_memory(32, virtual_address + 4, $encoding);
+    }
+    # when xd is x0, the result is discarded and x1 is not written
+    if (xd != 0) {
+      X[xd] = low;
+      X[xd+1] = high;
     }
   } else {
     raise(ExceptionCode::IllegalInstruction, mode(), $encoding);

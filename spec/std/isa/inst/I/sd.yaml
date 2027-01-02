@@ -57,12 +57,14 @@ operation(): |
   if (xlen() == 64) {
     write_memory(64, virtual_address, X[xs2], $encoding);
   } else if (implemented?(ExtensionName::Zilsd)) {
+    # when xs2 is x0, the whole operand is zero and x1 is not read
+    XReg high = (xs2 == 0) ? 0 : X[xs2 + 1];
     if (endianness() == Endian::Big) {
-      write_memory(32, virtual_address, X[xs2 + 1], $encoding);
+      write_memory(32, virtual_address, high, $encoding);
       write_memory(32, virtual_address + 4, X[xs2], $encoding);
     } else {
       write_memory(32, virtual_address, X[xs2], $encoding);
-      write_memory(32, virtual_address + 4, X[xs2 + 1], $encoding);
+      write_memory(32, virtual_address + 4, high, $encoding);
     }
   } else {
     raise(ExceptionCode::IllegalInstruction, mode(), $encoding);
