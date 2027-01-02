@@ -58,14 +58,17 @@ sw_read(): |
   if (mode() == PrivilegeMode::VS) {
     # In VS-mode, scountovf.OFX access is determined by mcounteren/hcounteren
     mask = $bits(CSR[mcounteren]) & $bits(CSR[hcounteren]);
+  } else if (mode() == PrivilegeMode::M) {
+    # In M-mode, scountovf.OFX is always readable
+    mask = ~32'b0;
   } else {
-    # In M-mode and S-mode, scountovf.OFX access is determined by mcounteren/scounteren
-    mask = $bits(CSR[mcounteren]) & $bits(CSR[scounteren]);
+    # In S/HS-mode, scountovf.OFX access is determined by mcounteren alone
+    mask = $bits(CSR[mcounteren]);
   }
 
   Bits<32> value = 0;
   {%- for num in hpm_numbers -%}
-    value = value | (CSR[mhpmevent{{ num }}].OF << {{ num }});
+    value = value | (CSR[mhpmevent{{ num }}].OF `<< {{ num }});
   {%- endfor -%}
 
   return value & mask;
