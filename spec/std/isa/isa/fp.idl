@@ -1099,7 +1099,11 @@ function softfloat_roundToUI32 {
       roundIncrement = 0;
       if ( sign == 1) {
         if (sig == 0) { return 0; }
-        if (roundingMode == RoundingMode::RDN) { set_fp_flag(FpFlag::NV); }
+        if (roundingMode == RoundingMode::RDN) {
+          # rounds to a negative integer, so the result is invalid and not also inexact
+          set_fp_flag(FpFlag::NV);
+          return UI32_NEG_OVERFLOW;
+        }
       } else {
         if (roundingMode == RoundingMode::RUP) { roundIncrement = 0xFFF; }
       }

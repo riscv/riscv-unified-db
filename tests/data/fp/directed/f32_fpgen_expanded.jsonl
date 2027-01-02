@@ -47,6 +47,9 @@
 {"source":"fpgen_directed","kind":"rounding_boundary","op":"f32_to_i32","rm":"RUP","a":"0x3f7fffff"}
 {"source":"fpgen_directed","kind":"rounding_boundary","op":"f32_to_ui32","rm":"RTZ","a":"0x3f000001"}
 {"source":"fpgen_directed","kind":"rounding_boundary","op":"f32_to_ui32","rm":"RUP","a":"0x3f000001"}
+{"source":"fpgen_directed","kind":"invalid","op":"f32_to_ui32","rm":"RDN","a":"0xbf000000"}
+{"source":"fpgen_directed","kind":"invalid","op":"f32_to_ui32","rm":"RDN","a":"0x80000001"}
+{"source":"fpgen_directed","kind":"invalid","op":"f32_to_ui32","rm":"RTZ","a":"0xbf000000"}
 {"source":"fpgen_directed","kind":"rounding_boundary","op":"f32_add","rm":"RNE","a":"0x3f800000","b":"0x00000040"}
 {"source":"fpgen_directed","kind":"rounding_boundary","op":"f32_add","rm":"RTZ","a":"0x3f800000","b":"0x00000040"}
 {"source":"fpgen_directed","kind":"rounding_boundary","op":"f32_add","rm":"RUP","a":"0x3f800000","b":"0x00000040"}
