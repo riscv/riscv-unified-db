@@ -68,3 +68,12 @@ TEST_CASE("GMP arithmetic right shift handles sign and oversized counts", "[bits
     }
   }
 }
+
+TEST_CASE("make_signed on a signed value returns a copy", "[bits][defect][signed]") {
+  // $signed() of an already signed value emits make_signed() on a const
+  // _Bits<N, true>; it must not try to bind *this to a non-const reference.
+  const udb::_Bits<8, true> value{-2};
+  const auto result = value.make_signed();
+  STATIC_CHECK(std::same_as<std::remove_cvref_t<decltype(result)>, udb::_Bits<8, true>>);
+  bits_test::value<true>(result, mpz_class{-2}, 8);
+}

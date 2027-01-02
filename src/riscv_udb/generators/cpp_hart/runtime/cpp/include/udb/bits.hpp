@@ -551,7 +551,7 @@ namespace udb {
     }
     template <bool _Signed = Signed>
       requires(_Signed == true)
-    constexpr _Bits<N, true> &make_signed() const {
+    constexpr _Bits<N, true> make_signed() const {
       return *this;
     }
 
