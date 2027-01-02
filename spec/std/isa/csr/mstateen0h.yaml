@@ -35,7 +35,7 @@ fields:
     type: RW
     reset_value: 0
   ENVCFG:
-    long_name: henvcfg, henvcfgh, and senvcfg access control
+    long_name: henvcfg, henvcfgh, senvcfg, and senvcfgh access control
     location: 30
     definedBy:
       extension:
@@ -46,7 +46,7 @@ fields:
       CSR[mstateen0].ENVCFG = csr_value.ENVCFG;
       return csr_value.ENVCFG;
     description: |
-      The ENVCFG bit in `mstateen0h` controls access to the `henvcfg`, `henvcfgh`, and the `senvcfg` CSRs.
+      The ENVCFG bit in `mstateen0h` controls access to the `henvcfg`, `henvcfgh`, `senvcfg`, and `senvcfgh` CSRs.
     type: RW
     reset_value: 0
   CSRIND:
