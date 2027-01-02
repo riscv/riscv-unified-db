@@ -37,7 +37,7 @@ fields:
     alias: minstret.COUNT
     description: Alias of `minstret.COUNT`.
     type: RO-H
-    reset_value: 0
+    reset_value: UNDEFINED_LEGAL
 sw_read(): |
   # access is determined by *counteren CSRs
   if (mode() == PrivilegeMode::S) {

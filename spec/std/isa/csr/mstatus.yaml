@@ -117,7 +117,7 @@ fields:
       `stval`, GVA is set to 1. For any other trap into HS-mode,
       GVA is set to 0.
     type: RW-H
-    reset_value: 0
+    reset_value: UNDEFINED_LEGAL
     definedBy:
       allOf:
         - xlen: 64
