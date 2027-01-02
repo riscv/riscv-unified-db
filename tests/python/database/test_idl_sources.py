@@ -9,7 +9,7 @@ import pytest
 from riscv_udb import Database, DataError
 from riscv_udb.architecture.compiler.environment import condition_symbol_table
 from riscv_udb.architecture.compiler.globals import global_ast
-from riscv_udb.source import SourceText
+from riscv_udb.source import IdlSourceProvider, SourceText
 
 
 def _write(root: Path, path: str, text: str) -> None:
@@ -250,9 +250,64 @@ def test_conflicting_effective_and_layered_source_is_rejected() -> None:
         )
 
 
-@pytest.mark.parametrize("roots", [{"source": "relative"}, {"": "/absolute"}, {"source": 7}])
+def test_windows_drive_roots_resolve_captured_includes() -> None:
+    owner = SourceText("isa/globals.isa", "", "custom")
+    helper = SourceText("isa/helpers.idl", "")
+    resolved = Database(
+        {},
+        idl_sources={owner.source: owner, helper.source: helper},
+        idl_source_roots={"source": "c:/spec/base", "custom": "C:/spec/custom"},
+    )
+    assert resolved.resolve_idl_include(owner, "../../base/isa/helpers.idl") is helper
+    with pytest.raises(DataError, match="escapes"):
+        resolved.resolve_idl_include(owner, "C:/spec/base/isa/helpers.idl")
+
+
+@pytest.mark.parametrize("root", ["C:/", "C:/..", "C:/../..", "c:/spec/.."])
+def test_windows_drive_root_keeps_its_anchor(root: str) -> None:
+    owner = SourceText("isa/g.idl", "", "custom")
+    helper = SourceText("h.idl", "")
+    provider = IdlSourceProvider(
+        {owner.source: owner, helper.source: helper},
+        roots={"custom": root, "source": "C:/"},
+    )
+    assert provider.roots["custom"] == "C:/"
+    assert provider.include(owner, "../../h.idl") is helper
+
+
+def test_relative_include_cannot_switch_drives() -> None:
+    owner = SourceText("isa/g.idl", "", "custom")
+    helper = SourceText("h.idl", "")
+    provider = IdlSourceProvider(
+        {owner.source: owner, helper.source: helper},
+        roots={"custom": "C:/", "source": "D:/"},
+    )
+    with pytest.raises(DataError, match="escapes"):
+        provider.include(owner, "../../D:/h.idl")
+
+
+@pytest.mark.parametrize("path", ["C:", "C:helpers.idl", "C:/helpers.idl", "isa/D:helpers.idl"])
+def test_drive_qualified_idl_names_are_rejected(path: str) -> None:
+    with pytest.raises(DataError, match="IDL sources require"):
+        IdlSourceProvider({path: SourceText(path, "")})
+    owner = SourceText("g.idl", "")
+    provider = IdlSourceProvider({owner.source: owner})
+    with pytest.raises(DataError, match="escapes"):
+        provider.include(owner, path)
+
+
+@pytest.mark.parametrize(
+    "roots",
+    [
+        {"source": "relative"},
+        {"source": "C:relative"},
+        {"source": r"C:\spec\base"},
+        {"": "/absolute"},
+        {"source": 7},
+    ],
+)
 def test_invalid_explicit_source_roots_are_rejected(roots) -> None:
-    with pytest.raises(DataError, match="absolute POSIX paths"):
+    with pytest.raises(DataError, match="absolute paths with forward slashes"):
         Database({}, idl_source_roots=roots)
 
 
