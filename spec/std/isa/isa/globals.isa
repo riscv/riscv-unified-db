@@ -2583,6 +2583,21 @@ function canonical_vaddr? {
   }
 }
 
+function satp_mode_supported? {
+  returns Boolean
+  arguments Bits<4> mode_val
+  description {
+    Returns whether +mode_val+ selects a supported `satp.MODE` encoding.
+  }
+  body {
+    return (SATP_MODE_BARE && (mode_val == $bits(SatpMode::Bare))) ||
+           (implemented?(ExtensionName::Sv32) && (mode_val == $bits(SatpMode::Sv32))) ||
+           (implemented?(ExtensionName::Sv39) && (mode_val == $bits(SatpMode::Sv39))) ||
+           (implemented?(ExtensionName::Sv48) && (mode_val == $bits(SatpMode::Sv48))) ||
+           (implemented?(ExtensionName::Sv57) && (mode_val == $bits(SatpMode::Sv57)));
+  }
+}
+
 function canonical_gpaddr? {
   returns Boolean
   arguments XReg gpaddr
