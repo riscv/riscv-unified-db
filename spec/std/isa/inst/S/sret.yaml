@@ -134,13 +134,14 @@ operation(): |
     CSR[mstatus].SPP = 2'b00;
     $pc = CSR[sepc].sw_read();
   } else if (implemented?(ExtensionName::H)) {
-    if (CSR[mstatus].TSR == 1'b1) {
-      raise (ExceptionCode::IllegalInstruction, mode(), $encoding);
-    }
+    # mstatus.TSR does not affect VS-mode
+    PrivilegeMode new_mode = (CSR[vsstatus].SPP == 1'b1) ? PrivilegeMode::VS : PrivilegeMode::VU;
     CSR[vsstatus].SPP = 0;
     CSR[vsstatus].SIE = CSR[vsstatus].SPIE;
     CSR[vsstatus].SPIE = 1;
     $pc = CSR[vsepc].sw_read();
+    # change modes last, because set_mode() re-evaluates pending interrupts using vsstatus.SIE
+    set_mode(new_mode);
   } else {
     unreachable();
   }
