@@ -132,38 +132,20 @@ fields:
     type: RW
     reset_value: UNDEFINED_LEGAL
     sw_write(csr_value): |
-      if (csr_value.MODE == $bits(HgatpMode::Bare)) {
-        if (!GSTAGE_MODE_BARE) {
-          return UNDEFINED_LEGAL_DETERMINISTIC;
-        }
+      if (GSTAGE_MODE_BARE && (csr_value.MODE == $bits(HgatpMode::Bare))) {
+        return csr_value.MODE;
+      } else if (SV32X4_TRANSLATION && (csr_value.MODE == $bits(HgatpMode::Sv32x4))) {
+        return csr_value.MODE;
+      } else if (SV39X4_TRANSLATION && (csr_value.MODE == $bits(HgatpMode::Sv39x4))) {
+        return csr_value.MODE;
+      } else if (SV48X4_TRANSLATION && (csr_value.MODE == $bits(HgatpMode::Sv48x4))) {
+        return csr_value.MODE;
+      } else if (SV57X4_TRANSLATION && (csr_value.MODE == $bits(HgatpMode::Sv57x4))) {
+        return csr_value.MODE;
+      } else {
+        # unsupported or reserved MODE encoding
+        return UNDEFINED_LEGAL_DETERMINISTIC;
       }
-
-      if (csr_value.MODE == $bits(HgatpMode::Sv32x4)) {
-        if (!SV32X4_TRANSLATION) {
-          return UNDEFINED_LEGAL_DETERMINISTIC;
-        }
-      }
-
-      if (csr_value.MODE == $bits(HgatpMode::Sv39x4)) {
-        if (!SV39X4_TRANSLATION) {
-          return UNDEFINED_LEGAL_DETERMINISTIC;
-        }
-      }
-
-      if (csr_value.MODE == $bits(HgatpMode::Sv48x4)) {
-        if (!SV48X4_TRANSLATION) {
-          return UNDEFINED_LEGAL_DETERMINISTIC;
-        }
-      }
-
-      if (csr_value.MODE == $bits(HgatpMode::Sv57x4)) {
-        if (!SV57X4_TRANSLATION) {
-          return UNDEFINED_LEGAL_DETERMINISTIC;
-        }
-      }
-
-      # mode is supported
-      return csr_value.MODE;
   VMID:
     location_rv32: 28-22
     location_rv64: 57-44
